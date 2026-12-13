@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPA計算・単位計算ツール（大学生向け・無料）| べんりツール箱</title>
+<meta name="claude:search" content="科目ごとの単位数と成績からGPA、取得単位、卒業までの残り単位を計算する大学生向けツール。">
+<meta name="description" content="科目の単位数と成績（S・A・B・C・F／秀・優・良・可・不可）を入れるだけでGPAと取得単位数を自動計算。卒業までの残り単位もわかる大学生向けの無料ツール。スマホ対応・登録不要。">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<h1>GPA・単位計算</h1>
+<p class="lead">科目ごとに単位数と成績を選ぶと、GPAと取得単位数がすぐに出ます。入力内容はこの端末のブラウザ内にだけ保存され、外部には送信されません。</p>
+
+<div class="opts">
+  <label>成績の表記
+    <select id="scale">
+      <option value="sabcf">S・A・B・C・F（4〜0点）</option>
+      <option value="shu">秀・優・良・可・不可（4〜0点）</option>
+      <option value="abcdf">A・B・C・D・F（4〜0点）</option>
+      <option value="yu3">優・良・可・不可（3〜0点）</option>
+    </select>
+  </label>
+  <label>卒業に必要な単位数
+    <input id="need" type="number" inputmode="numeric" min="0" value="124">
+  </label>
+  <label class="chk"><input id="incF" type="checkbox" checked> 不可（F）もGPAの計算に含める</label>
+</div>
+
+<div id="rows" class="rows"></div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+  <button id="add">＋ 科目を追加</button>
+  <button id="add5" class="ghost">＋5行</button>
+  <button id="clear" class="ghost">すべて消す</button>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="gpa">-</div><div class="l">GPA</div></div>
+  <div class="stat"><div class="n" id="earned">0</div><div class="l">取得単位（合格分）</div></div>
+  <div class="stat"><div class="n" id="taken">0</div><div class="l">GPA対象の履修単位</div></div>
+  <div class="stat"><div class="n" id="rest">124</div><div class="l">卒業まで残り単位</div></div>
+</div>
+
+<div class="ad">広告スペース</div>
+
+<h2>使い方</h2>
+<p>まず「成績の表記」を、自分の大学の成績表に合わせて選びます。次に科目ごとに「単位数」と「成績」を入力してください。科目名は空欄でもかまいません。入力するたびにGPA、合格した科目の合計単位数（取得単位）、卒業までにあと何単位必要かが自動で計算されます。行が足りないときは「＋ 科目を追加」を押してください。入力した内容はこの端末のブラウザに保存されるので、ページを閉じても次に開いたときに続きから使えます。消したいときは「すべて消す」を押してください。</p>
+
+<h2>GPAの計算方法</h2>
+<p>GPA（Grade Point Average）は、成績ごとの点数（GP）に単位数をかけて合計し、それをGPA対象の単位数の合計で割った値です。多くの大学ではS（秀）=4、A（優）=3、B（良）=2、C（可）=1、F（不可）=0として計算します。たとえば2単位でS、2単位でB、1単位でAなら、(4×2＋2×2＋3×1)÷5＝2.20 になります。小数第3位を四捨五入して小数第2位まで表示しています。</p>
+<p>「認定」「合格（P）」のように点数がつかない科目は、GPAには含めずに取得単位にだけ加えています。また、大学によっては不可（F）や履修取り消しの科目をGPAに含めない場合があります。その場合は「不可（F）もGPAの計算に含める」のチェックを外してください。</p>
+
+<h2>注意点</h2>
+<p>GPAの計算方法や点数の割り当て、卒業に必要な単位数（一般的な4年制大学では124単位以上）は大学・学部によって異なります。このツールの結果はあくまで目安です。奨学金や留学、ゼミ選考などで正式なGPAが必要なときは、必ず大学の学生便覧やポータルサイトの成績表で確認してください。</p>
+</main>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const SCALES={
+  sabcf:[['S',4],['A',3],['B',2],['C',1],['F',0]],
+  shu:[['秀',4],['優',3],['良',2],['可',1],['不可',0]],
+  abcdf:[['A',4],['B',3],['C',2],['D',1],['F',0]],
+  yu3:[['優',3],['良',2],['可',1],['不可',0]]
+};
+const KEY='benri-gpa-v1';
+let state={scale:'sabcf',need:124,incF:true,rows:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.rows))state=Object.assign(state,s)}catch(e){}
+if(!SCALES[state.scale])state.scale='sabcf';
+if(state.rows.length===0)for(let i=0;i<5;i++)state.rows.push({name:'',credit:2,grade:''});
+
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+
+function gradeOptions(sel){
+  const opts=[['','成績'],...SCALES[state.scale].map(([g,p])=>[String(p),g+'（'+p+'）']),['P','認定・合格']];
+  return opts.map(([v,l])=>'<option value="'+v+'"'+(v===sel?' selected':'')+'>'+l+'</option>').join('');
+}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function render(){
+  $('scale').value=state.scale;$('need').value=state.need;$('incF').checked=state.incF;
+  $('rows').innerHTML=state.rows.map((r,i)=>
+    '<div class="row" data-i="'+i+'">'+
+    '<input class="nm" placeholder="科目名（任意）" value="'+esc(r.name)+'">'+
+    '<input class="cr" type="number" inputmode="decimal" min="0" step="0.5" value="'+esc(r.credit)+'" aria-label="単位数"><span class="u">単位</span>'+
+    '<select class="gr" aria-label="成績">'+gradeOptions(r.grade)+'</select>'+
+    '<button class="del ghost" aria-label="この行を削除">×</button></div>').join('');
+  calc();
+}
+
+function calc(){
+  const max=Math.max(...SCALES[state.scale].map(x=>x[1]));
+  let pts=0,gpaCr=0,earned=0;
+  for(const r of state.rows){
+    const c=parseFloat(r.credit);
+    if(!(c>0)||r.grade==='')continue;
+    if(r.grade==='P'){earned+=c;continue}
+    const p=Number(r.grade);
+    if(p>max)continue;
+    if(p>0)earned+=c;
+    if(p===0&&!state.incF)continue;
+    pts+=p*c;gpaCr+=c;
+  }
+  $('gpa').textContent=gpaCr>0?(Math.round(pts/gpaCr*100)/100).toFixed(2):'-';
+  $('earned').textContent=fmt(earned);
+  $('taken').textContent=fmt(gpaCr);
+  const need=parseFloat(state.need)||0;
+  $('rest').textContent=fmt(Math.max(0,need-earned));
+  save();
+}
+function fmt(n){return (Math.round(n*10)/10).toLocaleString()}
+
+$('rows').addEventListener('input',e=>{
+  const row=e.target.closest('.row');if(!row)return;
+  const r=state.rows[row.dataset.i];
+  if(e.target.classList.contains('nm'))r.name=e.target.value;
+  if(e.target.classList.contains('cr'))r.credit=e.target.value;
+  if(e.target.classList.contains('gr'))r.grade=e.target.value;
+  calc();
+});
+$('rows').addEventListener('change',e=>{
+  if(!e.target.classList.contains('gr'))return;
+  state.rows[e.target.closest('.row').dataset.i].grade=e.target.value;calc();
+});
+$('rows').addEventListener('click',e=>{
+  if(!e.target.classList.contains('del'))return;
+  state.rows.splice(Number(e.target.closest('.row').dataset.i),1);render();
+});
+$('add').onclick=()=>{state.rows.push({name:'',credit:2,grade:''});render();
+  const ins=document.querySelectorAll('#rows .nm');ins[ins.length-1].focus()};
+$('add5').onclick=()=>{for(let i=0;i<5;i++)state.rows.push({name:'',credit:2,grade:''});render()};
+$('clear').onclick=()=>{
+  if(!state.rows.some(r=>r.name||r.grade)||confirmClear()){state.rows=[];for(let i=0;i<5;i++)state.rows.push({name:'',credit:2,grade:''});render()}
+};
+let armed=false;
+function confirmClear(){
+  if(armed){armed=false;$('clear').textContent='すべて消す';return true}
+  armed=true;$('clear').textContent='もう一度押すと消えます';
+  setTimeout(()=>{armed=false;$('clear').textContent='すべて消す'},3000);
+  return false;
+}
+$('scale').onchange=()=>{
+  const old=SCALES[state.scale],nw=SCALES[$('scale').value];
+  // 同じ順位の成績に置き換える（例: S→秀、A→優）
+  for(const r of state.rows){
+    if(r.grade===''||r.grade==='P')continue;
+    const idx=old.findIndex(x=>String(x[1])===r.grade);
+    const ni=idx<0?-1:(idx===old.length-1?nw.length-1:Math.min(idx,nw.length-2));
+    r.grade=ni<0?'':String(nw[ni][1]);
+  }
+  state.scale=$('scale').value;render();
+};
+$('need').oninput=()=>{state.need=$('need').value;calc()};
+$('incF').onchange=()=>{state.incF=$('incF').checked;calc()};
+render();
+</script>
+</body>
+</html>
