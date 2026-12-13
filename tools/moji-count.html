@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文字数カウント（空白・改行なしも表示）| べんりツール箱</title>
+<meta name="claude:search" content="文章を貼り付けると文字数、空白なし文字数、行数、原稿用紙換算、バイト数を表示する文字数カウンター。">
+<meta name="description" content="貼り付けるだけで文字数を数える無料ツール。空白・改行を除いた文字数、原稿用紙換算、行数も表示。レポートやES、X(Twitter)の投稿に。">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<h1>文字数カウント</h1>
+<p class="lead">文章を貼り付けると、すぐに文字数が表示されます。入力内容は保存も送信もされません。</p>
+<textarea id="t" placeholder="ここに文章を入力・貼り付け"></textarea>
+<div style="display:flex;gap:8px;margin-top:8px">
+  <button id="copy" class="ghost">文章をコピー</button>
+  <button id="clear" class="ghost">クリア</button>
+</div>
+<div class="stats">
+  <div class="stat"><div class="n" id="all">0</div><div class="l">文字数（すべて）</div></div>
+  <div class="stat"><div class="n" id="nospace">0</div><div class="l">空白・改行を除く</div></div>
+  <div class="stat"><div class="n" id="lines">0</div><div class="l">行数</div></div>
+  <div class="stat"><div class="n" id="genko">0</div><div class="l">原稿用紙（400字）換算</div></div>
+  <div class="stat"><div class="n" id="bytes">0</div><div class="l">バイト数（UTF-8）</div></div>
+  <div class="stat"><div class="n" id="x">280</div><div class="l">Xの残り（全角=2）</div></div>
+</div>
+<div class="ad">広告スペース</div>
+<h2>使い方</h2>
+<p>大学のレポートやエントリーシート（ES）の「〇〇字以内」を確認したいときに使えます。多くの指定は空白・改行を含めて数えるので、迷ったら「文字数（すべて）」を基準にしてください。</p>
+<h2>原稿用紙換算について</h2>
+<p>空白・改行を除いた文字数を400字で割り、切り上げた枚数の目安です。改行による空きマスは含めていません。</p>
+</main>
+<footer>© べんりツール箱</footer>
+<script>
+const t=document.getElementById('t');
+const $=id=>document.getElementById(id);
+function count(){
+  const s=t.value;
+  const chars=[...s.replace(/\r\n/g,'\n')];
+  const all=chars.filter(c=>c!=='\n').length;
+  const nospace=chars.filter(c=>!/\s/.test(c)).length;
+  const lines=s===''?0:s.split(/\r\n|\n/).length;
+  let w=0;for(const c of chars){w+=/[\u0000-\u007f｡-ﾟ]/.test(c)?1:2}
+  $('all').textContent=all.toLocaleString();
+  $('nospace').textContent=nospace.toLocaleString();
+  $('lines').textContent=lines.toLocaleString();
+  $('genko').textContent=Math.ceil(nospace/400)+'枚';
+  $('bytes').textContent=new TextEncoder().encode(s).length.toLocaleString();
+  $('x').textContent=280-w;
+}
+t.addEventListener('input',count);
+$('clear').onclick=()=>{t.value='';count();t.focus()};
+$('copy').onclick=()=>{navigator.clipboard.writeText(t.value);$('copy').textContent='コピーしました';setTimeout(()=>$('copy').textContent='文章をコピー',1500)};
+count();
+</script>
+</body>
+</html>
