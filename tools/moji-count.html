@@ -11,27 +11,38 @@
 <body>
 <header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
 <main>
-<h1>文字数カウント</h1>
+<div class="h1row"><h1>文字数カウント</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
 <p class="lead">文章を貼り付けると、すぐに文字数が表示されます。入力内容は保存も送信もされません。</p>
 <textarea id="t" placeholder="ここに文章を入力・貼り付け"></textarea>
 <div style="display:flex;gap:8px;margin-top:8px">
   <button id="copy" class="ghost">文章をコピー</button>
   <button id="clear" class="ghost">クリア</button>
 </div>
+<div class="opts" style="margin-top:12px">
+  <label>目標の文字数 <input id="goal" type="number" inputmode="numeric" min="0" placeholder="例: 800"> 字 <button type="button" class="i" data-tip="レポートやESの指定文字数を入れると、あと何文字書けばいいか（何文字オーバーか）を表示します。" aria-label="説明">i</button></label>
+  <div id="goalbar" style="display:none"><div style="height:8px;background:var(--line);border-radius:99px;overflow:hidden"><div id="goalfill" style="height:100%;width:0;background:var(--accent)"></div></div><div id="goalmsg" class="note" style="color:var(--sub);font-size:.9rem;margin-top:4px"></div></div>
+</div>
 <div class="stats">
-  <div class="stat"><div class="n" id="all">0</div><div class="l">文字数（すべて）</div></div>
-  <div class="stat"><div class="n" id="nospace">0</div><div class="l">空白・改行を除く</div></div>
+  <div class="stat"><div class="n" id="all">0</div><div class="l">文字数（スペース込み）<button type="button" class="i" data-tip="スペースも1文字として数えます。改行は数えません（Wordの文字数と同じ数え方）。「〇〇字以内」の指定は、基本はこの数字で確認すればOKです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="nospace">0</div><div class="l">空白・改行を除く<button type="button" class="i" data-tip="スペースや改行を数えない文字数です。「空白を含まない」と指定されたときに使います。" aria-label="説明">i</button></div></div>
   <div class="stat"><div class="n" id="lines">0</div><div class="l">行数</div></div>
-  <div class="stat"><div class="n" id="genko">0</div><div class="l">原稿用紙（400字）換算</div></div>
-  <div class="stat"><div class="n" id="bytes">0</div><div class="l">バイト数（UTF-8）</div></div>
-  <div class="stat"><div class="n" id="x">280</div><div class="l">Xの残り（全角=2）</div></div>
+  <div class="stat"><div class="n" id="genko">0</div><div class="l">原稿用紙換算<button type="button" class="i" data-tip="空白・改行を除いた文字数を400で割って切り上げた、だいたいの枚数です。段落の空きマスは含まないので、実際は少し増えることがあります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="bytes">0</div><div class="l">バイト数<button type="button" class="i" data-tip="コンピューター上のデータの大きさです。日本語は1文字3バイト、英数字は1バイト。システムの入力欄で「〇バイト以内」と言われたときに使います。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="x">280</div><div class="l">Xの残り<button type="button" class="i" data-tip="X（旧Twitter）は日本語などの全角を2、英数字を1として280まで投稿できます。マイナスになったら文字数オーバーです。" aria-label="説明">i</button></div></div>
 </div>
 <div class="ad">広告スペース</div>
 <h2>使い方</h2>
 <p>大学のレポートやエントリーシート（ES）の「〇〇字以内」を確認したいときに使えます。多くの指定は空白・改行を含めて数えるので、迷ったら「文字数（すべて）」を基準にしてください。</p>
 <h2>原稿用紙換算について</h2>
 <p>空白・改行を除いた文字数を400字で割り、切り上げた枚数の目安です。改行による空きマスは含めていません。</p>
+<div id="related"></div>
 </main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>下の枠に文章を入力するか、コピーした文章を貼り付けます。</li><li>入力したそばから、文字数などの数字が自動で変わります。</li><li>指定の文字数があるときは「目標の文字数」に入れると、あと何文字かがわかります。</li></ol>
+  <div class="tips">💡 数字の横の ⓘ を押すと、それぞれの数え方の説明が出ます。入力した文章は保存も送信もされません。</div>
+  <button class="close">閉じる</button>
+</dialog>
 <footer>© べんりツール箱</footer>
 <script>
 const t=document.getElementById('t');
@@ -49,11 +60,17 @@ function count(){
   $('genko').textContent=Math.ceil(nospace/400)+'枚';
   $('bytes').textContent=new TextEncoder().encode(s).length.toLocaleString();
   $('x').textContent=280-w;
+  const g=parseInt($('goal').value)||0;
+  $('goalbar').style.display=g?'block':'none';
+  if(g){$('goalfill').style.width=Math.min(100,all/g*100)+'%';$('goalfill').style.background=all>g?'#dc2626':'var(--accent)';
+    $('goalmsg').textContent=all>g?`${(all-g).toLocaleString()}文字オーバーしています`:`あと${(g-all).toLocaleString()}文字（${Math.floor(all/g*100)}%）`}
 }
 t.addEventListener('input',count);
+$('goal').addEventListener('input',count);
 $('clear').onclick=()=>{t.value='';count();t.focus()};
 $('copy').onclick=()=>{navigator.clipboard.writeText(t.value);$('copy').textContent='コピーしました';setTimeout(()=>$('copy').textContent='文章をコピー',1500)};
 count();
 </script>
+<script src="../common.js"></script>
 </body>
 </html>

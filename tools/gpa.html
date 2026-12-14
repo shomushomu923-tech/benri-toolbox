@@ -11,11 +11,11 @@
 <body>
 <header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
 <main>
-<h1>GPA・単位計算</h1>
+<div class="h1row"><h1>GPA・単位計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
 <p class="lead">科目ごとに単位数と成績を選ぶと、GPAと取得単位数がすぐに出ます。入力内容はこの端末のブラウザ内にだけ保存され、外部には送信されません。</p>
 
 <div class="opts">
-  <label>成績の表記
+  <label>成績の表記 <button type="button" class="i" data-tip="大学の成績表に書いてある表記を選びます。点数（GPAの計算に使う数字）は一般的な決め方なので、大学のルールと違う場合は目安として使ってください。" aria-label="説明">i</button>
     <select id="scale">
       <option value="sabcf">S・A・B・C・F（4〜0点）</option>
       <option value="shu">秀・優・良・可・不可（4〜0点）</option>
@@ -23,10 +23,10 @@
       <option value="yu3">優・良・可・不可（3〜0点）</option>
     </select>
   </label>
-  <label>卒業に必要な単位数
+  <label>卒業に必要な単位数 <button type="button" class="i" data-tip="学生便覧などに書いてある卒業要件の単位数です。多くの大学は124単位です。" aria-label="説明">i</button>
     <input id="need" type="number" inputmode="numeric" min="0" value="124">
   </label>
-  <label class="chk"><input id="incF" type="checkbox" checked> 不可（F）もGPAの計算に含める</label>
+  <label class="chk"><input id="incF" type="checkbox" checked> 不可（F）もGPAの計算に含める <button type="button" class="i" data-tip="多くの大学は、落とした科目（不可・F）も0点としてGPAに入れます。大学のルールで含めない場合はチェックを外してください。" aria-label="説明">i</button></label>
 </div>
 
 <div id="rows" class="rows"></div>
@@ -37,10 +37,10 @@
 </div>
 
 <div class="stats">
-  <div class="stat"><div class="n" id="gpa">-</div><div class="l">GPA</div></div>
-  <div class="stat"><div class="n" id="earned">0</div><div class="l">取得単位（合格分）</div></div>
-  <div class="stat"><div class="n" id="taken">0</div><div class="l">GPA対象の履修単位</div></div>
-  <div class="stat"><div class="n" id="rest">124</div><div class="l">卒業まで残り単位</div></div>
+  <div class="stat"><div class="n" id="gpa">-</div><div class="l">GPA<button type="button" class="i" data-tip="（成績の点数×単位数）の合計 ÷ GPA対象の単位数 で計算した平均点です。4点満点なら3.0以上でかなり良い成績です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="earned">0</div><div class="l">取得単位<button type="button" class="i" data-tip="合格した科目の単位数の合計です。不可（F）の科目は入りません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="taken">0</div><div class="l">GPA対象の単位<button type="button" class="i" data-tip="GPAの計算に使った単位数の合計です。成績を選んでいない科目や「認定」は入りません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="rest">124</div><div class="l">卒業まで残り<button type="button" class="i" data-tip="卒業に必要な単位数から、取得単位を引いた数です。" aria-label="説明">i</button></div></div>
 </div>
 
 <div class="ad">広告スペース</div>
@@ -54,7 +54,14 @@
 
 <h2>注意点</h2>
 <p>GPAの計算方法や点数の割り当て、卒業に必要な単位数（一般的な4年制大学では124単位以上）は大学・学部によって異なります。このツールの結果はあくまで目安です。奨学金や留学、ゼミ選考などで正式なGPAが必要なときは、必ず大学の学生便覧やポータルサイトの成績表で確認してください。</p>
+<div id="related"></div>
 </main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>成績表を見ながら、科目ごとに「単位数」と「成績」を選びます（科目名は空でもOK）。</li><li>行が足りなければ「＋科目を追加」で増やします。</li><li>下にGPAと取得単位、卒業まであと何単位かが自動で出ます。</li></ol>
+  <div class="tips">💡 入力はこのスマホの中だけに保存されるので、次に開いたときも続きから使えます。わからない項目は横の ⓘ を押してください。</div>
+  <button class="close">閉じる</button>
+</dialog>
 <footer>© べんりツール箱</footer>
 <script>
 const $=id=>document.getElementById(id);
@@ -155,5 +162,6 @@ $('need').oninput=()=>{state.need=$('need').value;calc()};
 $('incF').onchange=()=>{state.incF=$('incF').checked;calc()};
 render();
 </script>
+<script src="../common.js"></script>
 </body>
 </html>

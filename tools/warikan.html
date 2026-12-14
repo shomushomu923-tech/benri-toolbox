@@ -21,20 +21,20 @@
 <body>
 <header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
 <main>
-<h1>割り勘計算</h1>
+<div class="h1row"><h1>割り勘計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
 <p class="lead">合計金額と人数を入れるだけ。端数の処理や、人によって金額を変える「傾斜」にも対応しています。入力内容は送信されません。</p>
 
 <div class="opts">
-  <label>合計金額 <input type="number" id="total" inputmode="numeric" min="0" placeholder="例: 25800" style="width:9em"> 円</label>
-  <label>端数の単位
+  <label>合計金額 <button type="button" class="i" data-tip="お店のレシートや旅行の宿代など、みんなで払う金額の合計を入れます。" aria-label="説明">i</button> <input type="number" id="total" inputmode="numeric" min="0" placeholder="例: 25800" style="width:9em"> 円</label>
+  <label>端数の単位 <button type="button" class="i" data-tip="1人あたりの金額をこの単位でそろえます。100円にすると小銭が減って集金がラクになります。" aria-label="説明">i</button>
     <select id="unit"><option value="1">1円</option><option value="10">10円</option><option value="100" selected>100円</option><option value="500">500円</option><option value="1000">1000円</option></select>
   </label>
-  <label>端数の処理
+  <label>端数の処理 <button type="button" class="i" data-tip="切り上げ：少し多めに集めて、余りは幹事のおつりに。切り捨て：少なめに集めて、足りない分は幹事が出します。" aria-label="説明">i</button>
     <select id="mode"><option value="ceil" selected>切り上げ（多めに集める）</option><option value="floor">切り捨て（幹事が足りない分を出す）</option><option value="round">四捨五入</option></select>
   </label>
 </div>
 
-<h2 style="margin-top:1em">払う人のグループ</h2>
+<h2 style="margin-top:1em">払う人のグループ <button type="button" class="i" data-tip="全員同じ金額なら1行でOK。先輩は多め・後輩は少なめにしたいときは行を足して、比率を変えます。比率1.5なら普通の人の1.5倍、0.5なら半分です。" aria-label="説明">i</button></h2>
 <p class="note">全員同じ金額なら1行のままでOK。先輩は多め・後輩は少なめにしたいときは行を足して「比率」を変えます（普通=1、多め=1.5 など）。</p>
 <div class="rows" id="groups" style="margin-top:8px"></div>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
@@ -58,7 +58,14 @@
 <h2>傾斜割り勘（先輩多め・後輩少なめ）のやり方</h2>
 <p>「先輩・同期・後輩で分ける」を押すと、比率が1.5・1・0.7の3グループが入ります。人数と比率を好きに変えてください。比率は「普通の人の何倍払うか」という意味で、1.5なら普通の人の1.5倍、0.5なら半分です。社会人と学生、お酒を飲んだ人と飲まない人、などの分け方にも使えます。</p>
 <p>「結果をコピー」を押すと、合計金額と1人あたりの金額がまとまった文章がコピーされるので、そのままLINEのグループに貼り付けて集金の連絡ができます。</p>
+<div id="related"></div>
 </main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「合計金額」にレシートの金額を入れます。</li><li>払う人数を入れます（全員同じ金額なら1行のままでOK）。</li><li>1人あたりの金額が出たら「結果をコピー」でLINEに貼り付けて集金の連絡ができます。</li></ol>
+  <div class="tips">💡 先輩多め・後輩少なめにしたいときは「先輩・同期・後輩で分ける」を押すと、すぐに傾斜割り勘になります。</div>
+  <button class="close">閉じる</button>
+</dialog>
 <footer>© べんりツール箱</footer>
 <script>
 const $=id=>document.getElementById(id);
@@ -123,5 +130,6 @@ $('copy').onclick=async()=>{
 };
 render();
 </script>
+<script src="../common.js"></script>
 </body>
 </html>
