@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>割り勘計算（端数・傾斜対応）| べんりツール箱</title>
+<meta name="description" content="合計金額と人数を入れるだけの無料割り勘計算ツール。100円単位などの端数処理、先輩・後輩で金額を変える傾斜割り勘、幹事のおつり・不足もすぐわかる。LINEに貼れる結果コピー付き。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.grp{display:grid;grid-template-columns:1fr 5em 6.5em auto;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.grp input{min-width:0;width:100%}
+.grp .u{color:var(--sub);font-size:.85rem}
+@media(max-width:480px){.grp{grid-template-columns:1fr 1fr auto}.grp .nm{grid-column:1/-1}}
+.res{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0}
+.res table{width:100%;border-collapse:collapse}
+.res td{padding:6px 4px;border-bottom:1px solid var(--line)}
+.res td.r{text-align:right;font-weight:700;font-size:1.15rem}
+.note{color:var(--sub);font-size:.9rem;margin:.6em 0 0}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<h1>割り勘計算</h1>
+<p class="lead">合計金額と人数を入れるだけ。端数の処理や、人によって金額を変える「傾斜」にも対応しています。入力内容は送信されません。</p>
+
+<div class="opts">
+  <label>合計金額 <input type="number" id="total" inputmode="numeric" min="0" placeholder="例: 25800" style="width:9em"> 円</label>
+  <label>端数の単位
+    <select id="unit"><option value="1">1円</option><option value="10">10円</option><option value="100" selected>100円</option><option value="500">500円</option><option value="1000">1000円</option></select>
+  </label>
+  <label>端数の処理
+    <select id="mode"><option value="ceil" selected>切り上げ（多めに集める）</option><option value="floor">切り捨て（幹事が足りない分を出す）</option><option value="round">四捨五入</option></select>
+  </label>
+</div>
+
+<h2 style="margin-top:1em">払う人のグループ</h2>
+<p class="note">全員同じ金額なら1行のままでOK。先輩は多め・後輩は少なめにしたいときは行を足して「比率」を変えます（普通=1、多め=1.5 など）。</p>
+<div class="rows" id="groups" style="margin-top:8px"></div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+  <button id="add" class="ghost">＋ グループを追加</button>
+  <button id="preset" class="ghost">先輩・同期・後輩で分ける</button>
+</div>
+
+<div class="res" id="res">
+  <table id="tbl"></table>
+  <p class="note" id="sum"></p>
+</div>
+<button id="copy">結果をコピー（LINEに貼れる）</button>
+<span id="copied" class="note" style="margin-left:8px"></span>
+
+<div class="ad">広告スペース</div>
+
+<h2>使い方</h2>
+<p>飲み会やサークルの打ち上げ、旅行の宿代など、みんなでお金を出し合うときに使えます。まず「合計金額」にお店のレシートの金額を入れ、払う人のグループの「人数」を入れると、1人あたりの金額がすぐに表示されます。全員が同じ金額なら、グループは1行のままで大丈夫です。</p>
+<p>「端数の単位」を100円にすると、1人あたりの金額が100円ごとのきりのいい数字になります。小銭のやりとりが減るので、現金で集めるときに便利です。「切り上げ」を選ぶと少し多めに集まり、余った分は幹事のおつりになります。「切り捨て」を選ぶと足りない分を幹事が出す形になります。どちらの場合も、結果の下に余りや不足の金額が表示されます。</p>
+
+<h2>傾斜割り勘（先輩多め・後輩少なめ）のやり方</h2>
+<p>「先輩・同期・後輩で分ける」を押すと、比率が1.5・1・0.7の3グループが入ります。人数と比率を好きに変えてください。比率は「普通の人の何倍払うか」という意味で、1.5なら普通の人の1.5倍、0.5なら半分です。社会人と学生、お酒を飲んだ人と飲まない人、などの分け方にも使えます。</p>
+<p>「結果をコピー」を押すと、合計金額と1人あたりの金額がまとまった文章がコピーされるので、そのままLINEのグループに貼り付けて集金の連絡ができます。</p>
+</main>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-warikan';
+let st=JSON.parse(localStorage.getItem(KEY)||'null')||{total:'',unit:'100',mode:'ceil',groups:[{name:'全員',n:4,w:1}]};
+function save(){localStorage.setItem(KEY,JSON.stringify(st))}
+const yen=n=>Math.round(n).toLocaleString()+'円';
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function render(){
+  $('total').value=st.total;$('unit').value=st.unit;$('mode').value=st.mode;
+  $('groups').innerHTML=st.groups.map((g,i)=>`<div class="grp" data-i="${i}">
+    <input class="nm" value="${esc(g.name)}" placeholder="名前（例: 先輩）">
+    <label class="u"><input class="n" type="number" inputmode="numeric" min="0" value="${g.n}"> 人</label>
+    <label class="u">比率 <input class="w" type="number" inputmode="decimal" min="0" step="0.1" value="${g.w}"></label>
+    <button class="ghost del" ${st.groups.length<2?'disabled':''}>×</button></div>`).join('');
+  calc();
+}
+function rnd(x,u,m){return (m==='ceil'?Math.ceil(x/u-1e-9):m==='floor'?Math.floor(x/u+1e-9):Math.round(x/u))*u}
+let lastText='';
+function calc(){
+  const total=parseFloat(st.total)||0,u=parseInt(st.unit),m=st.mode;
+  const gs=st.groups.map(g=>({name:g.name||'メンバー',n:Math.max(0,Math.floor(parseFloat(g.n)||0)),w:Math.max(0,parseFloat(g.w)||0)}));
+  const wsum=gs.reduce((a,g)=>a+g.n*g.w,0);
+  const people=gs.reduce((a,g)=>a+g.n,0);
+  if(!total||!wsum){$('tbl').innerHTML='<tr><td>合計金額と人数を入れてください</td></tr>';$('sum').textContent='';lastText='';save();return}
+  const base=total/wsum;
+  let got=0;
+  const rows=gs.filter(g=>g.n>0).map(g=>{const p=rnd(base*g.w,u,m);got+=p*g.n;return {...g,p}});
+  const multi=rows.length>1;
+  $('tbl').innerHTML=rows.map(r=>`<tr><td>${multi?esc(r.name)+'（'+r.n+'人）':'1人あたり（'+r.n+'人）'}</td><td class="r">${yen(r.p)}</td></tr>`).join('');
+  const diff=got-total;
+  let s=`集まる金額 ${yen(got)}（${people}人）。`;
+  if(diff>0)s+=`${yen(diff)}多く集まります（幹事のおつり）。`;
+  else if(diff<0)s+=`${yen(-diff)}足りません（幹事が負担）。`;
+  else s+='ぴったりです。';
+  $('sum').textContent=s;
+  lastText=`【割り勘】合計 ${yen(total)}\n`+rows.map(r=>`${multi?r.name+'：':'1人'}${yen(r.p)}`).join('\n');
+  save();
+}
+$('total').oninput=e=>{st.total=e.target.value;calc()};
+$('unit').onchange=e=>{st.unit=e.target.value;calc()};
+$('mode').onchange=e=>{st.mode=e.target.value;calc()};
+$('groups').addEventListener('input',e=>{
+  const row=e.target.closest('.grp');if(!row)return;const g=st.groups[row.dataset.i];
+  if(e.target.classList.contains('nm'))g.name=e.target.value;
+  if(e.target.classList.contains('n'))g.n=e.target.value;
+  if(e.target.classList.contains('w'))g.w=e.target.value;
+  calc();
+});
+$('groups').addEventListener('click',e=>{
+  if(!e.target.classList.contains('del')||st.groups.length<2)return;
+  st.groups.splice(Number(e.target.closest('.grp').dataset.i),1);render();
+});
+$('add').onclick=()=>{st.groups.push({name:'',n:1,w:1});render()};
+$('preset').onclick=()=>{st.groups=[{name:'先輩',n:2,w:1.5},{name:'同期',n:3,w:1},{name:'後輩',n:3,w:0.7}];render()};
+$('copy').onclick=async()=>{
+  if(!lastText)return;
+  try{await navigator.clipboard.writeText(lastText);$('copied').textContent='コピーしました'}
+  catch{$('copied').textContent='コピーできませんでした'}
+  setTimeout(()=>$('copied').textContent='',2000);
+};
+render();
+</script>
+</body>
+</html>
