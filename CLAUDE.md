@@ -15,7 +15,7 @@
 3. 各ツールに: 検索されやすい `<title>` と `meta description`、使い方の説明文（SEO用に300字以上）、広告スペース。
 4. `index.html` のカードを更新（「近日公開」を実リンクに）。
 5. `TODO.md` を更新し、`CHANGELOG.md` に1行追記。
-6. 1つのコミットで `main` にpush。
+6. 1つのコミットで `main` にpushし、公開用に `gh-pages` にも同じものをpush（`git push origin main main:gh-pages`）。公開URL: https://shomushomu923-tech.github.io/benri-toolbox/
 7. 報告のスレッドは「解決済み」にしない（オーナーが朝に見つけられるように開いたままにする）。
 8. 報告は必ず次の形で、やさしい日本語で短く:
    - 🔧 今日やったこと（作業の中身）
