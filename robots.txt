@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://shorn0618.github.io/benri-toolbox/sitemap.xml

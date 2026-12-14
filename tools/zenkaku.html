@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全角⇔半角 変換（英数字・記号・カタカナ） | べんりツール箱</title>
+<meta name="description" content="全角と半角を一発で変換する無料ツール。英数字・記号・スペース・カタカナを選んで変換でき、フォームの「半角数字で入力」や書類の表記そろえに便利。入力内容は送信されません。">
+<link rel="stylesheet" href="../style.css">
+
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>全角⇔半角 変換</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">文章を貼り付けてボタンを押すだけで、全角と半角を変換します。変換する文字の種類も選べます。</p>
+<textarea id="in" placeholder="ここに変換したい文章を入力・貼り付け"></textarea>
+<div class="opts" style="margin-top:10px">
+  <label><input type="checkbox" id="o-an" checked> 英数字 <button type="button" class="i" data-tip="ＡＢＣ１２３ ⇔ ABC123 のように、アルファベットと数字を変換します。" aria-label="説明">i</button></label>
+  <label><input type="checkbox" id="o-sym" checked> 記号 <button type="button" class="i" data-tip="！？（）＠＃ などの記号を変換します。" aria-label="説明">i</button></label>
+  <label><input type="checkbox" id="o-sp" checked> スペース <button type="button" class="i" data-tip="全角スペース（　）⇔ 半角スペース（ ）を変換します。" aria-label="説明">i</button></label>
+  <label><input type="checkbox" id="o-kana"> カタカナ <button type="button" class="i" data-tip="アイウ ⇔ ｱｲｳ のように、カタカナを変換します。濁点（ガ⇔ｶﾞ）にも対応。半角カタカナは文字化けの原因になりやすいので、ふだんはオフがおすすめです。" aria-label="説明">i</button></label>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+  <button id="toH">全角 → 半角</button>
+  <button id="toZ">半角 → 全角</button>
+  <button id="cp" class="ghost">結果をコピー</button>
+  <button id="clr" class="ghost">クリア</button>
+</div>
+<h2 style="margin-top:1em">変換結果 <button type="button" class="i" data-tip="ボタンを押すとここに結果が出ます。上の入力欄はそのまま残ります。" aria-label="説明">i</button></h2>
+<textarea id="out" readonly style="min-height:160px"></textarea>
+<div class="ad">広告スペース</div>
+<h2>使い方</h2>
+<p>文章を貼り付けて「全角 → 半角」か「半角 → 全角」を押すと、英数字・記号・スペース・カタカナをまとめて変換します。どの文字を変換するかはチェックボックスで選べるので、「数字だけ半角にしたい」「カタカナはそのままにしたい」といった使い方もできます。</p>
+<p>ネットの申し込みフォームで「半角数字で入力してください」と言われたとき、電話番号や郵便番号、住所の番地を一気に半角にできます。逆に、書類やレポートで英数字を全角にそろえたいときにも使えます。エクセルやスプレッドシートのデータで全角と半角がまざっていて検索や並べ替えがうまくいかないときの整理にも便利です。</p>
+<h2>半角カタカナについて</h2>
+<p>半角カタカナ（ｱｲｳ）は、メールや一部のシステムで文字化けすることがあります。そのため、このツールでは最初はカタカナを変換しない設定にしています。半角カタカナを全角に直したいときは、「カタカナ」にチェックを入れて「半角 → 全角」を押してください。</p>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上の枠に文章を貼り付けます。</li><li>変換したい文字の種類（英数字・記号など）にチェックを入れます。</li><li>「全角→半角」か「半角→全角」を押し、結果をコピーして使います。</li></ol>
+  <div class="tips">💡 フォームで「半角で入力してください」と言われたときに便利です。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+
+const $=id=>document.getElementById(id);
+const Z='。「」、・ヲァィゥェォャュョッーアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン゛゜';
+const H='｡｢｣､･ｦｧｨｩｪｫｬｭｮｯｰｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝﾞﾟ';
+const DK='ガギグゲゴザジズゼゾダヂヅデドバビブベボヴ',DB='カキクケコサシスセソタチツテトハヒフヘホウ';
+const PK='パピプペポ',PB='ハヒフヘホ';
+function isAN(c){return /[0-9A-Za-z]/.test(c)}
+function toH(s){
+  const an=$('o-an').checked,sym=$('o-sym').checked,sp=$('o-sp').checked,kana=$('o-kana').checked;let r='';
+  for(const c of s){const k=c.charCodeAt(0);
+    if(k===0x3000){r+=sp?' ':c;continue}
+    if(k>=0xFF01&&k<=0xFF5E){const h=String.fromCharCode(k-0xFEE0);r+=(isAN(h)?an:sym)?h:c;continue}
+    if(kana){let i=DK.indexOf(c);if(i>=0){r+=H[Z.indexOf(DB[i])]+'ﾞ';continue}
+      i=PK.indexOf(c);if(i>=0){r+=H[Z.indexOf(PB[i])]+'ﾟ';continue}
+      i=Z.indexOf(c);if(i>=0){r+=H[i];continue}}
+    r+=c}
+  return r}
+function toZ(s){
+  const an=$('o-an').checked,sym=$('o-sym').checked,sp=$('o-sp').checked,kana=$('o-kana').checked;let r='';const a=[...s];
+  for(let j=0;j<a.length;j++){const c=a[j],k=c.charCodeAt(0);
+    if(c===' '){r+=sp?'　':c;continue}
+    if(k>=0x21&&k<=0x7E){r+=(isAN(c)?an:sym)?String.fromCharCode(k+0xFEE0):c;continue}
+    if(kana){const i=H.indexOf(c);if(i>=0){let z=Z[i];const nx=a[j+1];
+      if(nx==='ﾞ'&&DB.includes(z)){z=DK[DB.indexOf(z)];j++}
+      else if(nx==='ﾟ'&&PB.includes(z)){z=PK[PB.indexOf(z)];j++}
+      r+=z;continue}}
+    r+=c}
+  return r}
+$('toH').onclick=()=>{$('out').value=toH($('in').value)};
+$('toZ').onclick=()=>{$('out').value=toZ($('in').value)};
+$('cp').onclick=async()=>{try{await navigator.clipboard.writeText($('out').value);$('cp').textContent='コピーしました'}catch{$('cp').textContent='コピーできませんでした'}setTimeout(()=>$('cp').textContent='結果をコピー',1500)};
+$('clr').onclick=()=>{$('in').value='';$('out').value='';$('in').focus()};
+
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

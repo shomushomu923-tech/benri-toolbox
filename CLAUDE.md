@@ -15,7 +15,7 @@
 3. 各ツールに: 検索されやすい `<title>` と `meta description`、使い方の説明文（SEO用に300字以上）、広告スペース。
    - **入力項目・結果の項目ごとに ⓘ ボタン**（`<button type="button" class="i" data-tip="やさしい説明">i</button>`）を付ける。オーナーの強い希望。
    - h1の横に「ⓘ 使い方」ボタン＋`<dialog id="howto" class="help">`（3ステップ）、`</main>`の前に`<div id="related"></div>`、`</body>`の前に`<script src="../common.js"></script>`。既存ツールと同じ形にする。
-   - 新ツールは `common.js` の `TOOLS` 一覧にも1行追加する。
+   - 新ツールは `common.js` の `TOOLS` 一覧と `sitemap.xml` にも1行追加する。
 4. `index.html` のカードを更新（「近日公開」を実リンクに）。
 5. `TODO.md` を更新し、`CHANGELOG.md` に1行追記。
 6. 1つのコミットで `main` にpushし、公開用に `gh-pages` にも同じものをpush（`git push origin main main:gh-pages`）。公開URL: https://shorn0618.github.io/benri-toolbox/
