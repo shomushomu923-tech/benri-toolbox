@@ -5,6 +5,7 @@
     ['moji-count.html','文字数カウント','レポート・ESの文字数をすぐ確認'],
     ['gpa.html','GPA・単位計算','成績と単位数からGPAと残り単位'],
     ['warikan.html','割り勘計算','端数処理・傾斜割り勘もOK'],
+    ['nissu.html','日数計算','〇日後・期間・あと何日'],
   ];
 
   // 項目ごとのⓘ: <button type="button" class="i" data-tip="説明">i</button>
