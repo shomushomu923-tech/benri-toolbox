@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>消費税計算（税込⇔税抜・10%/8%）| べんりツール箱</title>
+<meta name="description" content="金額を入れるだけで税込・税抜・消費税額を計算する無料ツール。10%と軽減税率8%に対応し、端数の切り捨て・切り上げ・四捨五入も選べます。複数の商品の合計にも対応。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.items{display:grid;gap:8px;margin-top:8px}
+.it{display:grid;grid-template-columns:1fr 6.5em auto;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.it input,.it select{min-width:0;width:100%}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>消費税計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">金額を入れると、税込・税抜・消費税額がすぐにわかります。10%と8%（軽減税率）がまざっていても大丈夫です。</p>
+
+<div class="opts">
+  <label>入れる金額は
+    <select id="kind"><option value="ex">税抜（本体価格）</option><option value="in">税込</option></select>
+    <button type="button" class="i" data-tip="値札に書いてある金額が税抜なら「税抜」、レシートの金額など税金が入っている金額なら「税込」を選びます。" aria-label="説明">i</button></label>
+  <label>端数の処理
+    <select id="rnd"><option value="floor">切り捨て</option><option value="round">四捨五入</option><option value="ceil">切り上げ</option></select>
+    <button type="button" class="i" data-tip="消費税の1円未満の端数をどうするかです。お店では「切り捨て」が一番多く使われています。" aria-label="説明">i</button></label>
+</div>
+
+<h2 style="margin-top:1em">金額 <button type="button" class="i" data-tip="商品ごとに金額と税率を入れます。食料品（お酒・外食を除く）や新聞は8%、それ以外は10%です。" aria-label="説明">i</button></h2>
+<div class="items" id="items"></div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+  <button id="add" class="ghost">＋ 商品を追加</button>
+  <button id="clear" class="ghost">クリア</button>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="o-in">0</div><div class="l">税込の合計 <button type="button" class="i" data-tip="消費税を含めた、実際に払う金額です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-ex">0</div><div class="l">税抜の合計 <button type="button" class="i" data-tip="消費税を含まない本体価格の合計です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-tax">0</div><div class="l">消費税額 <button type="button" class="i" data-tip="税込と税抜の差、つまり払う消費税の金額です。下に10%分と8%分の内訳が出ます。" aria-label="説明">i</button></div></div>
+</div>
+<p id="detail" style="color:var(--sub);font-size:.9rem"></p>
+
+<div class="ad">広告スペース</div>
+
+<h2>使い方</h2>
+<p>値札や見積もりの金額を入れると、消費税を含めた金額と税金の額をすぐに計算します。「入れる金額は」で、入力する金額が税抜（本体価格）か税込かを選んでください。税込の金額を入れれば、本体価格がいくらで消費税がいくらなのかを逆算できます。レシートの内訳を確かめたり、フリマやバイト先で税込価格を出したりするときに便利です。</p>
+<p>日本の消費税は基本が10%で、お酒と外食をのぞく飲み物・食べ物や、定期購読の新聞は軽減税率の8%です。コンビニで「持ち帰り」なら8%、「店内で食べる」なら10%になります。商品を追加すれば、10%と8%がまざった買い物の合計も計算できます。</p>
+<p>1円未満の端数は、お店によって切り捨て・四捨五入・切り上げのどれかで処理されます。多くのお店は切り捨てですが、ずれが出るときは端数の処理を変えてみてください。計算は商品ごとではなく、税率ごとの合計に対して行っています（レシートと同じ方式）。</p>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>入れる金額が「税抜」か「税込」かを選びます。</li><li>金額を入れて、税率（10%か8%）を選びます。商品が複数なら「＋商品を追加」。</li><li>税込・税抜の合計と消費税額が下に出ます。</li></ol>
+  <div class="tips">💡 食べ物・飲み物（お酒と外食をのぞく）は8%、それ以外は10%です。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+let items=[{v:'',r:10}];
+const R=(x,m)=>m==='ceil'?Math.ceil(x-1e-9):m==='round'?Math.round(x):Math.floor(x+1e-9);
+function render(){
+  $('items').innerHTML=items.map((x,i)=>`<div class="it" data-i="${i}">
+    <input class="v" type="number" inputmode="numeric" min="0" placeholder="金額（円）" value="${x.v}">
+    <select class="r"><option value="10"${x.r==10?' selected':''}>10%</option><option value="8"${x.r==8?' selected':''}>8%（軽減）</option></select>
+    <button class="ghost del" ${items.length<2?'disabled':''}>×</button></div>`).join('');
+  calc();
+}
+function calc(){
+  const kind=$('kind').value,m=$('rnd').value;
+  const sum={10:0,8:0};
+  for(const x of items){const v=parseFloat(x.v);if(v>0)sum[x.r]+=v}
+  let ex=0,inc=0,tax=0;const det=[];
+  for(const r of [10,8]){
+    const v=sum[r];if(!v)continue;
+    let e,t;
+    if(kind==='ex'){e=v;t=R(v*r/100,m)}
+    else{t=v-R(v*100/(100+r),m==='floor'?'ceil':m==='ceil'?'floor':'round');e=v-t}
+    ex+=e;tax+=t;inc+=e+t;det.push(`${r}%対象 ${(e+t).toLocaleString()}円（うち消費税 ${t.toLocaleString()}円）`);
+  }
+  $('o-in').textContent=inc.toLocaleString()+'円';
+  $('o-ex').textContent=ex.toLocaleString()+'円';
+  $('o-tax').textContent=tax.toLocaleString()+'円';
+  $('detail').textContent=det.join('／');
+}
+$('items').addEventListener('input',e=>{const row=e.target.closest('.it');if(!row)return;const x=items[row.dataset.i];
+  if(e.target.classList.contains('v'))x.v=e.target.value;if(e.target.classList.contains('r'))x.r=+e.target.value;calc()});
+$('items').addEventListener('change',e=>{if(e.target.classList.contains('r')){items[e.target.closest('.it').dataset.i].r=+e.target.value;calc()}});
+$('items').addEventListener('click',e=>{if(!e.target.classList.contains('del')||items.length<2)return;items.splice(+e.target.closest('.it').dataset.i,1);render()});
+$('add').onclick=()=>{items.push({v:'',r:10});render();const v=document.querySelectorAll('#items .v');v[v.length-1].focus()};
+$('clear').onclick=()=>{items=[{v:'',r:10}];render()};
+$('kind').onchange=calc;$('rnd').onchange=calc;
+render();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
