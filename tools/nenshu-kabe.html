@@ -26,23 +26,24 @@
 <div class="h1row"><h1>バイト年収計算・年収の壁チェック</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
 <p class="lead">時給と働く時間を入れると、1年でいくらになるかと、「年収の壁」まであといくら・あと何時間働けるかがわかります。<b>2026年（令和8年分）のルール</b>で計算しています。入力内容は送信されません。</p>
 
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
 <div class="opts">
   <label>入れ方
     <select id="mode"><option value="hour">時給と時間で計算</option><option value="month">月の給料で計算</option><option value="year">年収を直接入れる</option></select>
     <button type="button" class="i" data-tip="シフトが決まっている人は「時給と時間」、毎月の給料がだいたい分かっている人は「月の給料」、もう1年分の合計が分かっている人は「年収を直接」を選びます。" aria-label="説明">i</button></label>
   <div id="m-hour" class="opts" style="margin:0;padding:0;border:0">
-    <label>時給 <button type="button" class="i" data-tip="1時間あたりの給料です。深夜や休日で時給が変わる人は、だいたいの平均を入れてください。" aria-label="説明">i</button> <input type="number" id="wage" inputmode="numeric" min="0" placeholder="例: 1100" value="1100"> 円</label>
-    <label>1週間に働く時間 <button type="button" class="i" data-tip="1週間で働く時間の合計です。例：1日4時間×週3日なら12時間。休憩時間は入れません。" aria-label="説明">i</button> <input type="number" id="hours" inputmode="decimal" min="0" step="0.5" placeholder="例: 15" value="15"> 時間</label>
-    <label>交通費（1か月） <button type="button" class="i" data-tip="お店からもらう通勤の交通費です。税金の壁（178万円など）には入りませんが、社会保険の壁（130万円など）には入ります。ない人は0のままで大丈夫です。" aria-label="説明">i</button> <input type="number" id="commute" inputmode="numeric" min="0" placeholder="0" value="0" style="width:7em"> 円</label>
+    <label>時給 <button type="button" class="i" data-tip="1時間あたりの給料です。深夜や休日で時給が変わる人は、だいたいの平均を入れてください。" aria-label="説明">i</button> <input type="number" id="wage" inputmode="numeric" min="0" placeholder="例: 1100"> 円</label>
+    <label>1週間に働く時間 <button type="button" class="i" data-tip="1週間で働く時間の合計です。例：1日4時間×週3日なら12時間。休憩時間は入れません。" aria-label="説明">i</button> <input type="number" id="hours" inputmode="decimal" min="0" step="0.5" placeholder="例: 15"> 時間</label>
+    <label>交通費（1か月） <button type="button" class="i" data-tip="お店からもらう通勤の交通費です。税金の壁（178万円など）には入りませんが、社会保険の壁（130万円など）には入ります。ない人は0のままで大丈夫です。" aria-label="説明">i</button> <input type="number" id="commute" inputmode="numeric" min="0" placeholder="0" style="width:7em"> 円</label>
   </div>
   <div id="m-month" class="opts" style="margin:0;padding:0;border:0" hidden>
     <label>月の給料（額面） <button type="button" class="i" data-tip="税金などが引かれる前の金額（給与明細の「支給額」）です。月によってちがう人は平均を入れてください。交通費は入れません。" aria-label="説明">i</button> <input type="number" id="monthly" inputmode="numeric" min="0" placeholder="例: 80000" style="width:8em"> 円</label>
-    <label>交通費（1か月） <button type="button" class="i" data-tip="お店からもらう通勤の交通費です。税金の壁には入りませんが、社会保険の壁には入ります。" aria-label="説明">i</button> <input type="number" id="commute2" inputmode="numeric" min="0" value="0" style="width:7em"> 円</label>
+    <label>交通費（1か月） <button type="button" class="i" data-tip="お店からもらう通勤の交通費です。税金の壁には入りませんが、社会保険の壁には入ります。" aria-label="説明">i</button> <input type="number" id="commute2" inputmode="numeric" min="0" placeholder="0" style="width:7em"> 円</label>
   </div>
   <div id="m-year" class="opts" style="margin:0;padding:0;border:0" hidden>
     <label>1年の給料（1〜12月の合計） <button type="button" class="i" data-tip="1月から12月までにもらう給料の合計（交通費をのぞく、額面）です。税金の壁はこの金額で決まります。" aria-label="説明">i</button> <input type="number" id="yearly" inputmode="numeric" min="0" placeholder="例: 1200000" style="width:9em"> 円</label>
   </div>
-  <label>12月31日時点の年齢 <button type="button" class="i" data-tip="その年の12月31日に何歳かを入れます。19〜22歳は親の税金の控除が大きく、壁の金額がちがいます。" aria-label="説明">i</button> <input type="number" id="age" inputmode="numeric" min="15" max="99" value="20"> 歳</label>
+  <label>12月31日時点の年齢 <button type="button" class="i" data-tip="その年の12月31日に何歳かを入れます。19〜22歳は親の税金の控除が大きく、壁の金額がちがいます。" aria-label="説明">i</button> <input type="number" id="age" inputmode="numeric" min="15" max="99" placeholder="例: 20"> 歳</label>
   <label><input type="checkbox" id="parent" checked> 親（家族）の扶養に入っている <button type="button" class="i" data-tip="親や家族の税金・健康保険の「扶養」に入っている人はチェックします。一人暮らしでも、親が仕送りしていれば扶養に入っていることが多いです。" aria-label="説明">i</button></label>
   <label><input type="checkbox" id="student" checked> 学生（昼間の大学・専門・高校など） <button type="button" class="i" data-tip="学生だと「勤労学生控除」が使え、さらに106万円の壁（勤め先の社会保険）は原則関係なくなります。夜間・通信制の学生は対象外のことがあります。" aria-label="説明">i</button></label>
 </div>
@@ -69,7 +70,7 @@
 </main>
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
-  <ol><li>時給と、1週間に働く時間を入れます（月の給料や年収で入れることもできます）。</li><li>12月31日時点の年齢、扶養に入っているか、学生かを選びます。</li><li>年収の見込みと、それぞれの壁まであといくら・あと何時間かが下に出ます。</li></ol>
+  <ol><li>時給と、1週間に働く時間を入れます（月の給料や年収で入れることもできます）。入れなかった項目は0として計算します。</li><li>12月31日時点の年齢、扶養に入っているか、学生かを選びます。</li><li>年収の見込みと、それぞれの壁まであといくら・あと何時間かが下に出ます。</li></ol>
   <div class="tips">💡 緑＝まだ大丈夫、黄色＝あと少し、赤＝超えています。2026年（令和8年分）のルールで計算しています。</div>
   <button class="close">閉じる</button>
 </dialog>
