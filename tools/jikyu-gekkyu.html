@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時給⇔月給換算（日給・年収もわかる）| べんりツール箱</title>
+<meta name="description" content="時給から月給・年収を、月給から時給を計算する無料ツール。1日の勤務時間と勤務日数（週・月どちらでもOK）を入れるだけ。バイトと正社員の比較や、求人の給料チェックに便利です。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.form{display:grid;gap:10px;margin-top:8px}
+.form label{display:grid;gap:4px;font-weight:600}
+.row2{display:grid;grid-template-columns:1fr 8.5em;gap:6px}
+.row2 input,.row2 select,.form input,.form select{min-width:0;width:100%}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>時給⇔月給換算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">時給から月給・年収を、月給から時給を計算します。バイトと正社員の給料をくらべたいときに便利です。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="form">
+  <label><span>計算する向き <button type="button" class="i" data-tip="時給がわかっていて月給や年収を知りたいなら「時給→月給」、月給がわかっていて時給になおすといくらかを知りたいなら「月給→時給」を選びます。" aria-label="説明">i</button></span>
+    <select id="mode"><option value="h">時給 → 月給・年収</option><option value="m">月給 → 時給</option></select></label>
+  <label id="lab-pay"><span><span id="pay-name">時給（円）</span> <button type="button" class="i" id="pay-tip" data-tip="求人やシフト表に書いてある1時間あたりの給料です。" aria-label="説明">i</button></span>
+    <input id="pay" type="number" inputmode="numeric" min="0" placeholder="例：1100"></label>
+  <label><span>1日の勤務時間（時間） <button type="button" class="i" data-tip="休憩をのぞいた、実際に働く時間です。30分は0.5、15分は0.25のように小数で入れられます。" aria-label="説明">i</button></span>
+    <input id="hrs" type="number" inputmode="decimal" min="0" step="0.25" placeholder="例：8"></label>
+  <label><span>勤務日数 <button type="button" class="i" data-tip="働く日の数です。右の切りかえで「1週間あたり」か「1か月あたり」を選べます。週の日数を入れると、1か月は平均4.33週（52週÷12か月）として計算します。" aria-label="説明">i</button></span>
+    <span class="row2"><input id="days" type="number" inputmode="decimal" min="0" step="0.5" placeholder="例：5">
+    <select id="unit"><option value="w">日／1週間</option><option value="m">日／1か月</option></select></span></label>
+</div>
+<div style="display:flex;gap:8px;margin-top:8px"><button id="clear" class="ghost">クリア</button></div>
+
+<div class="stats" id="stats-h">
+  <div class="stat"><div class="n" id="o-day">0円</div><div class="l">日給 <button type="button" class="i" data-tip="1日働いたときの給料です（時給×1日の勤務時間）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-mon">0円</div><div class="l">月給 <button type="button" class="i" data-tip="1か月働いたときの給料の目安です（日給×1か月の勤務日数）。税金や保険料を引く前の金額（額面）です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-year">0円</div><div class="l">年収 <button type="button" class="i" data-tip="月給×12か月の目安です。ボーナスや交通費はふくみません。扶養や年収の壁が気になる人は「年収の壁」ツールも見てください。" aria-label="説明">i</button></div></div>
+</div>
+<div class="stats" id="stats-m" style="display:none">
+  <div class="stat"><div class="n" id="o-hour">0円</div><div class="l">時給 <button type="button" class="i" data-tip="月給を1か月の勤務時間（1日の勤務時間×1か月の勤務日数）で割った、1時間あたりの給料です。1円未満は切り捨てています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-day2">0円</div><div class="l">日給 <button type="button" class="i" data-tip="月給を1か月の勤務日数で割った、1日あたりの給料です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-year2">0円</div><div class="l">年収 <button type="button" class="i" data-tip="月給×12か月の目安です。ボーナスはふくみません。" aria-label="説明">i</button></div></div>
+</div>
+<p id="detail" style="color:var(--sub);font-size:.9rem"></p>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、<mark class="t">時給</mark>と<mark class="t">月給</mark>をおたがいに換算する計算機です。「時給→月給・年収」を選んで時給・1日の勤務時間・勤務日数を入れると、日給、月給、年収の目安がすぐに出ます。「月給→時給」を選べば、正社員や契約社員の月給を時給になおすといくらになるかがわかります。<mark class="k">バイトと正社員の求人をくらべるときは、時給にそろえると比べやすくなります</mark>。</p>
+<p>勤務日数は「1週間あたり」と「1か月あたり」を切りかえられます。週の日数で入れたときは、1年を<b>52週</b>として1か月を平均<b>約4.33週</b>で計算します。たとえば時給<b>1,100円</b>で1日<b>5時間</b>、週<b>3日</b>働くと、月給はおよそ<b>71,500円</b>です。1日の勤務時間には休憩時間を入れず、実際に働いた時間を入れてください。</p>
+<p>ここで出る金額は、税金や社会保険料を引く前の<mark class="t">額面</mark>です。<mark class="k">実際に振り込まれる手取りは、額面より少なくなります</mark>。また、<mark class="t">残業代</mark>・深夜手当・交通費・ボーナスはふくんでいません。扶養や「年収の壁」が気になる人は、「バイト年収計算・年収の壁」ツールもあわせて使うと安心です。入力した数字はブラウザの中だけで計算し、どこにも送信しません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「時給→月給」か「月給→時給」を選びます。</li><li>時給（または月給）、1日の勤務時間、勤務日数を入れます。</li><li>日給・月給・年収（または時給）が下に出ます。</li></ol>
+  <div class="tips">💡 勤務日数は「週〇日」でも「月〇日」でも入れられます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return v>0?v:0};
+const yen=v=>Math.floor(v+1e-9).toLocaleString()+'円';
+const WPM=52/12;
+function calc(){
+  const mode=$('mode').value,pay=num('pay'),h=num('hrs'),d=num('days');
+  const dm=$('unit').value==='w'?d*WPM:d; // 1か月の勤務日数
+  const mh=h*dm; // 1か月の勤務時間
+  $('stats-h').style.display=mode==='h'?'':'none';$('stats-m').style.display=mode==='m'?'':'none';
+  if(mode==='h'){
+    const day=pay*h,mon=day*dm;
+    $('o-day').textContent=yen(day);$('o-mon').textContent=yen(mon);$('o-year').textContent=yen(mon*12);
+  }else{
+    $('o-hour').textContent=mh?yen(pay/mh):'0円';
+    $('o-day2').textContent=dm?yen(pay/dm):'0円';
+    $('o-year2').textContent=yen(pay*12);
+  }
+  $('detail').textContent=`1か月の勤務日数 約${(Math.round(dm*10)/10).toLocaleString()}日／1か月の勤務時間 約${(Math.round(mh*10)/10).toLocaleString()}時間`
+    +(mode==='m'&&pay&&!mh?'（時給を出すには勤務時間と日数を入れてください）':'');
+}
+$('mode').onchange=()=>{const m=$('mode').value==='m';
+  $('pay-name').textContent=m?'月給（円）':'時給（円）';
+  $('pay').placeholder=m?'例：220000':'例：1100';
+  $('pay-tip').dataset.tip=m?'1か月の給料（額面＝税金などを引く前の金額）です。残業代や交通費はのぞいて入れると正確です。':'求人やシフト表に書いてある1時間あたりの給料です。';
+  calc()};
+['pay','hrs','days'].forEach(id=>$(id).addEventListener('input',calc));
+$('unit').onchange=calc;
+$('clear').onclick=()=>{['pay','hrs','days'].forEach(id=>$(id).value='');calc()};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

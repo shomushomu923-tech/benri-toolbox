@@ -12,6 +12,7 @@
     ['nenshu-kabe.html','バイト年収計算・年収の壁','178万・136万・130万の壁まであといくら？'],
     ['zenkaku.html','全角⇔半角 変換','英数字・記号・カタカナをまとめて変換'],
     ['qr.html','QRコード作成','URLや文章からQRコード、画像で保存OK'],
+    ['jikyu-gekkyu.html','時給⇔月給換算','時給から月給・年収、月給から時給を計算'],
   ];
 
   // 項目ごとのⓘ: <button type="button" class="i" data-tip="説明">i</button>
