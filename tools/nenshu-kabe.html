@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>バイト年収計算・年収の壁チェック【2026年対応】| べんりツール箱</title>
+<meta name="description" content="時給と働く時間から、バイトの年収見込みと「年収の壁」（178万円・136万円・130万円・150万円など）まであといくらかを計算する無料ツール。2026年（令和8年分）の税制改正に対応。学生・扶養内で働きたい人向け。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.walls{display:grid;gap:8px;margin:14px 0}
+.wall{background:var(--card);border:1px solid var(--line);border-left:6px solid #16a34a;border-radius:10px;padding:10px 12px}
+.wall.over{border-left-color:#dc2626}
+.wall.near{border-left-color:#f59e0b}
+.wall .t{display:flex;align-items:center;gap:6px;font-weight:700}
+.wall .t .amt{margin-left:auto;font-size:.75rem;white-space:nowrap;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:1px 8px;font-weight:400}
+.wall .s{color:var(--sub);font-size:.9rem}
+.wall .st{font-weight:700}
+.wall.over .st{color:#dc2626}.wall.near .st{color:#b45309}.wall .st{color:#15803d}
+.note{color:var(--sub);font-size:.9rem}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>バイト年収計算・年収の壁チェック</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">時給と働く時間を入れると、1年でいくらになるかと、「年収の壁」まであといくら・あと何時間働けるかがわかります。<b>2026年（令和8年分）のルール</b>で計算しています。入力内容は送信されません。</p>
+
+<div class="opts">
+  <label>入れ方
+    <select id="mode"><option value="hour">時給と時間で計算</option><option value="month">月の給料で計算</option><option value="year">年収を直接入れる</option></select>
+    <button type="button" class="i" data-tip="シフトが決まっている人は「時給と時間」、毎月の給料がだいたい分かっている人は「月の給料」、もう1年分の合計が分かっている人は「年収を直接」を選びます。" aria-label="説明">i</button></label>
+  <div id="m-hour" class="opts" style="margin:0;padding:0;border:0">
+    <label>時給 <button type="button" class="i" data-tip="1時間あたりの給料です。深夜や休日で時給が変わる人は、だいたいの平均を入れてください。" aria-label="説明">i</button> <input type="number" id="wage" inputmode="numeric" min="0" placeholder="例: 1100" value="1100"> 円</label>
+    <label>1週間に働く時間 <button type="button" class="i" data-tip="1週間で働く時間の合計です。例：1日4時間×週3日なら12時間。休憩時間は入れません。" aria-label="説明">i</button> <input type="number" id="hours" inputmode="decimal" min="0" step="0.5" placeholder="例: 15" value="15"> 時間</label>
+    <label>交通費（1か月） <button type="button" class="i" data-tip="お店からもらう通勤の交通費です。税金の壁（178万円など）には入りませんが、社会保険の壁（130万円など）には入ります。ない人は0のままで大丈夫です。" aria-label="説明">i</button> <input type="number" id="commute" inputmode="numeric" min="0" placeholder="0" value="0" style="width:7em"> 円</label>
+  </div>
+  <div id="m-month" class="opts" style="margin:0;padding:0;border:0" hidden>
+    <label>月の給料（額面） <button type="button" class="i" data-tip="税金などが引かれる前の金額（給与明細の「支給額」）です。月によってちがう人は平均を入れてください。交通費は入れません。" aria-label="説明">i</button> <input type="number" id="monthly" inputmode="numeric" min="0" placeholder="例: 80000" style="width:8em"> 円</label>
+    <label>交通費（1か月） <button type="button" class="i" data-tip="お店からもらう通勤の交通費です。税金の壁には入りませんが、社会保険の壁には入ります。" aria-label="説明">i</button> <input type="number" id="commute2" inputmode="numeric" min="0" value="0" style="width:7em"> 円</label>
+  </div>
+  <div id="m-year" class="opts" style="margin:0;padding:0;border:0" hidden>
+    <label>1年の給料（1〜12月の合計） <button type="button" class="i" data-tip="1月から12月までにもらう給料の合計（交通費をのぞく、額面）です。税金の壁はこの金額で決まります。" aria-label="説明">i</button> <input type="number" id="yearly" inputmode="numeric" min="0" placeholder="例: 1200000" style="width:9em"> 円</label>
+  </div>
+  <label>12月31日時点の年齢 <button type="button" class="i" data-tip="その年の12月31日に何歳かを入れます。19〜22歳は親の税金の控除が大きく、壁の金額がちがいます。" aria-label="説明">i</button> <input type="number" id="age" inputmode="numeric" min="15" max="99" value="20"> 歳</label>
+  <label><input type="checkbox" id="parent" checked> 親（家族）の扶養に入っている <button type="button" class="i" data-tip="親や家族の税金・健康保険の「扶養」に入っている人はチェックします。一人暮らしでも、親が仕送りしていれば扶養に入っていることが多いです。" aria-label="説明">i</button></label>
+  <label><input type="checkbox" id="student" checked> 学生（昼間の大学・専門・高校など） <button type="button" class="i" data-tip="学生だと「勤労学生控除」が使え、さらに106万円の壁（勤め先の社会保険）は原則関係なくなります。夜間・通信制の学生は対象外のことがあります。" aria-label="説明">i</button></label>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="o-year">0円</div><div class="l">年収の見込み <button type="button" class="i" data-tip="1年間（1〜12月）の給料の見込みです。交通費はふくみません。税金の壁はこの金額でくらべます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-month">0円</div><div class="l">月の平均 <button type="button" class="i" data-tip="年収の見込みを12で割った、1か月あたりの給料です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-left">-</div><div class="l">次の壁まで <button type="button" class="i" data-tip="まだ超えていない壁のうち、一番近い壁まであと何円かせげるかです。時給を入れた人は、あと何時間働けるかも出ます。" aria-label="説明">i</button></div></div>
+</div>
+<p class="note" id="o-hint"></p>
+
+<h2>年収の壁チェック <button type="button" class="i" data-tip="緑はまだ大丈夫、黄色はあと少し（10万円以内）、赤は超えています。それぞれの壁を超えると何が起きるかも書いてあります。" aria-label="説明">i</button></h2>
+<div class="walls" id="walls"></div>
+<p class="note">※2026年（令和8年分）の所得税のルールと、2026年12月時点の社会保険のルールにもとづく目安です。アルバイトの給料だけの場合で計算しています。住民税は住んでいる市区町村で少しちがいます。正確なことは勤め先・親の会社・市区町村・税務署で確認してください。</p>
+
+<div class="ad">広告スペース</div>
+
+<h2>使い方</h2>
+<p>時給と1週間に働く時間を入れると、1年間でいくらかせぐことになるか（年収の見込み）を計算し、税金や社会保険の「年収の壁」まであといくらか、あと何時間働けるかを表示します。月の給料や、1年分の合計がわかっている人は「入れ方」を切りかえてください。12月31日時点の年齢と、親の扶養に入っているか、学生かどうかを選ぶと、自分に関係のある壁だけが出てきます。</p>
+<p>「年収の壁」とは、その金額を超えると税金がかかり始めたり、親の税金が増えたり、自分で健康保険や年金を払うことになったりする境目のことです。2025年と2026年の税制改正で、所得税がかからない上限は103万円から160万円、さらに2026年分からは178万円に上がりました。親の扶養控除の条件も、給料だけなら年収136万円以下に広がっています。</p>
+<p>とくに19〜22歳の人は「特定親族特別控除」という仕組みがあり、年収159万円までは親の控除が満額のまま、それを超えても197万円までは少しずつ減るだけです。いっぽう、社会保険（親の健康保険の扶養）の壁は税金とは別で、ふつうは130万円、19〜22歳は150万円です。こちらは交通費もふくめた金額で、1年の見込みで判断されるので、月の給料が大きく増えた月が続くと注意が必要です。</p>
+<p>このツールの結果は目安です。ほかに収入がある人や、家族の事情によって変わることがあります。税金は毎年のように見直されているので、大事な判断の前には勤め先や親の会社、市区町村の窓口で確認してください。</p>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>時給と、1週間に働く時間を入れます（月の給料や年収で入れることもできます）。</li><li>12月31日時点の年齢、扶養に入っているか、学生かを選びます。</li><li>年収の見込みと、それぞれの壁まであといくら・あと何時間かが下に出ます。</li></ol>
+  <div class="tips">💡 緑＝まだ大丈夫、黄色＝あと少し、赤＝超えています。2026年（令和8年分）のルールで計算しています。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const yen=n=>Math.round(n).toLocaleString()+'円';
+const man=n=>(n/10000).toLocaleString()+'万円';
+function walls(age,parent,student){
+  const tok=age>=19&&age<=22,w=[];
+  // 税金（交通費をふくまない、1〜12月の給料）
+  w.push({v:1100000,b:'tax',n:'住民税がかかり始める（約110万円）',s:'自分に住民税がかかり始めます（翌年の6月ごろから）。金額は住む市区町村で少しちがいます。'+(student?'学生は勤労学生控除の手続きをすると、約135万円までかからないことが多いです。':''),tip:'住民税は市区町村の税金です。多くの地域で給料が約110万円を超えるとかかり始めます。地域によっては少し低いこともあります。'});
+  if(parent&&!tok)w.push({v:1360000,b:'tax',n:'親の扶養控除が外れる（136万円）',s:'親の税金が増えます（親の年収によって年に数万円〜十数万円）。',tip:'19〜22歳以外の人は、給料が136万円を超えると親の「扶養控除」が使えなくなり、親の税金が増えます。2026年分から123万円→136万円に上がりました。'});
+  if(parent&&tok){
+    w.push({v:1590000,b:'tax',n:'親の控除が減り始める（159万円）',s:'ここまでは親の控除が満額。超えると197万円まで少しずつ減ります。',tip:'19〜22歳は「特定親族特別控除」があり、給料159万円までは親の控除（所得税63万円）が満額のままです。'});
+    w.push({v:1970000,b:'tax',n:'親の控除がなくなる（197万円）',s:'親の控除がゼロになります。',tip:'給料が197万円を超えると、親の特定親族特別控除がなくなります。'});
+  }
+  if(student)w.push({v:1630000,b:'tax',n:'勤労学生控除が使えなくなる（163万円）',s:'このラインまでは勤労学生控除で住民税を減らしたり、0にできたりします。',tip:'勤労学生控除は、給料が163万円以下の学生が年末調整や確定申告で使える控除です。主に住民税を減らすのに役立ちます。'});
+  w.push({v:1780000,b:'tax',n:'所得税がかかり始める（178万円）',s:'自分に所得税がかかります（超えた分の約5%）。',tip:'2026年分から、給料だけの人は178万円まで所得税がかかりません（基礎控除104万円＋給与所得控除74万円）。'});
+  // 社会保険（交通費をふくむ見込み）
+  if(parent)w.push({v:tok?1500000:1300000,b:'si',n:tok?'親の健康保険の扶養から外れる（150万円）':'親の健康保険の扶養から外れる（130万円）',s:'自分で国民健康保険・国民年金などに入ることになり、年に数十万円の負担になることがあります。',tip:tok?'親が会社員・公務員の場合、19〜22歳は交通費をふくめた年収の見込みが150万円以上になると、親の健康保険の扶養から外れます（2025年10月から）。':'親が会社員・公務員の場合、交通費をふくめた年収の見込みが130万円以上になると、親の健康保険の扶養から外れます。'});
+  if(!student)w.push({v:1060000,b:'si',n:'勤め先の社会保険に入る（約106万円）',s:'週20時間以上・月8.8万円以上などの条件で、勤め先の健康保険・厚生年金に入ります。保険料が給料から引かれます。',tip:'従業員51人以上の会社などで、週20時間以上・月8.8万円以上・2か月を超えて働く見込みなどの条件を満たすと、勤め先の社会保険に入ります。昼間の学生は原則として対象外です。'});
+  return w.sort((a,b)=>a.v-b.v);
+}
+function calc(){
+  const mode=$('mode').value;
+  ['hour','month','year'].forEach(k=>$('m-'+k).hidden=k!==mode);
+  let year=0,commute=0,wage=0;
+  if(mode==='hour'){wage=+$('wage').value||0;year=wage*(+$('hours').value||0)*52;commute=(+$('commute').value||0)*12}
+  else if(mode==='month'){year=(+$('monthly').value||0)*12;commute=(+$('commute2').value||0)*12}
+  else year=+$('yearly').value||0;
+  const age=+$('age').value||0,list=walls(age,$('parent').checked,$('student').checked);
+  $('o-year').textContent=yen(year);
+  $('o-month').textContent=yen(year/12);
+  let next=null;
+  $('walls').innerHTML=list.map(w=>{
+    const base=w.b==='si'?year+commute:year,left=w.v-base;
+    const over=w.b==='si'?left<=0:left<0;
+    if(!over&&(!next||left<next.left))next={w,left};
+    const cls=over?'over':left<=100000?'near':'';
+    const st=over?'超えています（'+yen(-left)+'オーバー）':'あと '+yen(left)+(wage?'（約'+Math.floor(left/wage)+'時間）':'');
+    return `<div class="wall ${cls}"><div class="t">${w.n} <button type="button" class="i" data-tip="${w.tip}" aria-label="説明">i</button><span class="amt">${w.b==='si'?'社会保険':'税金'}</span></div>
+      <div class="st">${st}</div><div class="s">${w.s}${w.b==='si'?'（交通費もふくめて判定）':''}</div></div>`;
+  }).join('');
+  if(next){$('o-left').textContent=yen(next.left);
+    $('o-hint').textContent='一番近い壁は「'+next.w.n+'」です。'+(wage?'今の時給なら、1年であと約'+Math.floor(next.left/wage)+'時間（1週間あたり約'+(Math.floor(next.left/wage/52*10)/10)+'時間）多く働けます。':'');}
+  else{$('o-left').textContent='すべて超過';$('o-hint').textContent='表示しているすべての壁を超えています。'}
+}
+document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

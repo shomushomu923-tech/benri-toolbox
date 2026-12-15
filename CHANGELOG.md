@@ -6,3 +6,4 @@
 - 2026-12-14: 日数計算ツールを追加（tools/nissu.html）
 - 2026-12-14: 消費税計算ツールを追加（tools/shohizei.html）
 - 2026-12-14: 年齢・干支計算、パスワード生成、全角⇔半角変換を追加。sitemap.xml と robots.txt を追加
+- 2026-12-15: バイト年収計算・年収の壁チェックを追加（tools/nenshu-kabe.html、2026年分のルール）
