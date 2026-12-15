@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>割り勘計算（端数・傾斜対応）| べんりツール箱</title>
-<meta name="description" content="合計金額と人数を入れるだけの無料割り勘計算ツール。100円単位などの端数処理、先輩・後輩で金額を変える傾斜割り勘、幹事のおつり・不足もすぐわかる。LINEに貼れる結果コピー付き。">
+<title>割り勘計算・立て替え精算（端数・傾斜対応）| べんりツール箱</title>
+<meta name="description" content="合計金額と人数を入れるだけの無料割り勘計算ツール。100円単位などの端数処理、先輩・後輩で金額を変える傾斜割り勘、幹事のおつり・不足もすぐわかる。旅行や飲み会で「誰がいくら立て替えたか」を入れると、最少の送金回数で精算方法を出す立て替え精算にも対応。LINEに貼れる結果コピー付き。">
 <link rel="stylesheet" href="../style.css">
 <style>
 .grp{display:grid;grid-template-columns:1fr 5em 6.5em auto;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
@@ -16,6 +16,18 @@
 .res td{padding:6px 4px;border-bottom:1px solid var(--line)}
 .res td.r{text-align:right;font-weight:700;font-size:1.15rem}
 .note{color:var(--sub);font-size:.9rem;margin:.6em 0 0}
+.tabs{display:flex;gap:6px;margin:4px 0 12px}
+.tabs button{flex:1;background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:10px 6px}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pm{display:grid;grid-template-columns:1fr 8em 5.5em auto;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.pm input{min-width:0;width:100%}
+.pm .u{color:var(--sub);font-size:.85rem;display:flex;align-items:center;gap:4px;white-space:nowrap}
+@media(max-width:480px){.pm{grid-template-columns:1fr 1fr auto}.pm .nm{grid-column:1/-1}}
+.res td.p{color:#0a7d3c}.res td.m{color:#c0392b}
+.res th{font-size:.8rem;color:var(--sub);font-weight:400;text-align:right;padding:4px}
+.res th:first-child{text-align:left}
+.tr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 4px;border-bottom:1px solid var(--line);font-size:1.05rem}
+.tr b.amt{margin-left:auto;font-size:1.2rem}
 </style>
 </head>
 <body>
@@ -24,6 +36,11 @@
 <div class="h1row"><h1>割り勘計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
 <p class="lead">合計金額と人数を入れるだけ。端数の処理や、人によって金額を変える「傾斜」にも対応しています。入力内容は送信されません。</p>
 
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="t-collect" aria-selected="true">1人いくら？（集金）</button>
+  <button type="button" role="tab" id="t-settle" aria-selected="false">立て替え精算</button>
+</div>
+<div id="p-collect">
 <p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
 <div class="opts">
   <label>合計金額 <button type="button" class="i" data-tip="お店のレシートや旅行の宿代など、みんなで払う金額の合計を入れます。" aria-label="説明">i</button> <input type="number" id="total" inputmode="numeric" min="0" placeholder="例: 25800" style="width:9em"> 円</label>
@@ -49,6 +66,31 @@
 </div>
 <button id="copy">結果をコピー（LINEに貼れる）</button>
 <span id="copied" class="note" style="margin-left:8px"></span>
+</div>
+
+<div id="p-settle" hidden>
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<p class="note" style="margin:0 0 8px">旅行や飲み会で、何人かが別々にお金を立て替えたときに使います。全員分の「立て替えた金額」を入れると、<b>だれがだれにいくら払えば精算が終わるか</b>を、できるだけ少ない送金回数で出します。</p>
+<h2 style="margin-top:.6em">メンバーと立て替えた金額 <button type="button" class="i" data-tip="参加した人を全員入れます。立て替えていない人も、金額を空欄（0円）のまま行を作ってください。同じ人が何回か払ったときは「3000+1200」のように＋でつなぐと合計します。比率は負担の重さで、全部空欄なら全員同じ。1.5なら普通の人の1.5倍、0なら負担なし（立て替えただけの人）です。" aria-label="説明">i</button></h2>
+<div class="rows" id="members" style="margin-top:8px"></div>
+<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+  <button id="addm" class="ghost">＋ メンバーを追加</button>
+</div>
+<div class="opts" style="margin-top:12px">
+  <label>送金額のまるめ <button type="button" class="i" data-tip="送る金額を10円・100円単位にそろえます。小銭のやりとりが減りますが、1回の送金ごとに最大で半分の単位（100円なら50円）までずれます。" aria-label="説明">i</button>
+    <select id="punit"><option value="1">しない（1円単位）</option><option value="10">10円単位</option><option value="100">100円単位</option></select>
+  </label>
+</div>
+<div class="res">
+  <h2 style="margin:0 0 6px;font-size:1rem">精算のしかた <button type="button" class="i" data-tip="この通りに送金（または現金で手渡し）すると、全員の負担が同じ（比率を変えた人は比率どおり）になります。送金の回数ができるだけ少なくなるように組み合わせています。" aria-label="説明">i</button></h2>
+  <div id="trs"></div>
+  <p class="note" id="psum"></p>
+</div>
+<div class="res">
+  <h2 style="margin:0 0 6px;font-size:1rem">1人ずつの内訳 <button type="button" class="i" data-tip="立て替え＝その人が払った金額。負担＝その人が本当に出すべき金額（合計を人数と比率で分けたもの）。差し引きがプラスの人はお金をもらい、マイナスの人は払います。" aria-label="説明">i</button></h2>
+  <table id="ptbl"></table>
+</div>
+</div>
 
 <div class="ad">広告スペース</div>
 <section class="guide">
@@ -58,6 +100,9 @@
 
 <h2><mark class="t">傾斜割り勘</mark>（先輩多め・後輩少なめ）のやり方</h2>
 <p>「先輩・同期・後輩で分ける」を押すと、<mark class="t">比率</mark>が1.5・1・0.7の3グループが入ります。人数と比率を好きに変えてください。比率は「普通の人の何倍払うか」という意味で、1.5なら普通の人の1.5倍、0.5なら半分です。社会人と学生、お酒を飲んだ人と飲まない人、などの分け方にも使えます。</p>
+<h2><mark class="t">立て替え精算</mark>（だれがだれにいくら払う？）</h2>
+<p>旅行では、宿代はAさん、レンタカーはBさん、夕食はCさんのように、別々の人がまとめて払うことがよくあります。そんなときは上の「<b>立て替え精算</b>」タブを開き、メンバー全員の名前と、それぞれが立て替えた金額を入れてください。1人で何回か払ったときは「<b>3000+1200</b>」のように＋でつなげば合計されます。<mark class="k">立て替えていない人も、金額を空欄のまま必ず1行入れてください</mark>。人数に入らないと、その人の負担が計算されません。</p>
+<p>結果には「Aさん → Bさん 2,400円」のような<mark class="t">送金</mark>の一覧が出ます。全員の<mark class="t">差し引き</mark>（立て替えた金額−本当の負担）を計算し、払う人ともらう人をうまく組み合わせて、<mark class="k">送金の回数ができるだけ少なくなる</mark>ようにしています。メンバーが多いと「全員が幹事に払って、幹事が配る」より手間がずっと減ります。お酒を飲んだ人は多めにしたいときは、その人の比率を1.5などにします。比率を全部空欄にすると全員同じ負担です。PayPayなどで送るときは、送金額のまるめを「しない」にすると1円までぴったり精算できます。</p>
 <p>「結果をコピー」を押すと、合計金額と1人あたりの金額がまとまった文章がコピーされるので、<mark class="k">そのままLINEのグループに貼り付けて</mark>集金の連絡ができます。</p>
 </section>
 <div id="related"></div>
@@ -65,6 +110,7 @@
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
   <ol><li>「合計金額」にレシートの金額を入れます。</li><li>払う人数を入れます（全員同じ金額なら1行のままでOK）。</li><li>1人あたりの金額が出たら「結果をコピー」でLINEに貼り付けて集金の連絡ができます。</li></ol>
+  <div class="tips">💡 何人かが別々に立て替えたときは「立て替え精算」タブへ。全員の立て替えた金額を入れると、だれがだれにいくら払えばいいかが出ます。</div>
   <div class="tips">💡 先輩多め・後輩少なめにしたいときは「先輩・同期・後輩で分ける」を押すと、すぐに傾斜割り勘になります。</div>
   <button class="close">閉じる</button>
 </dialog>
@@ -73,6 +119,9 @@
 const $=id=>document.getElementById(id);
 const KEY='benri-warikan';
 let st=JSON.parse(localStorage.getItem(KEY)||'null')||{total:'',unit:'100',mode:'ceil',groups:[{name:'全員',n:'',w:''}]};
+if(!st.tab)st.tab='collect';
+if(!Array.isArray(st.mem)||!st.mem.length)st.mem=[{name:'',paid:'',w:''},{name:'',paid:'',w:''},{name:'',paid:'',w:''}];
+if(!st.punit)st.punit='1';
 function save(){localStorage.setItem(KEY,JSON.stringify(st))}
 const yen=n=>Math.round(n).toLocaleString()+'円';
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -131,8 +180,95 @@ $('copy').onclick=async()=>{
   catch{$('copied').textContent='コピーできませんでした'}
   setTimeout(()=>$('copied').textContent='',2000);
 };
-render();
-window.btShare=()=>lastText.replace(/^【割り勘】/,'');
+
+// ===== 立て替え精算 =====
+// 「3000+1200」「3,000 1,200」なども合計する（全角数字もOK）
+function sumText(t){
+  t=String(t||'').replace(/[０-９．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/[,，円]/g,'');
+  return (t.match(/\d+(\.\d+)?/g)||[]).reduce((a,x)=>a+parseFloat(x),0);
+}
+function renderMem(){
+  $('punit').value=st.punit;
+  $('members').innerHTML=st.mem.map((m,i)=>`<div class="pm" data-i="${i}">
+    <input class="nm" value="${esc(m.name)}" placeholder="名前（例: ${['Aさん','Bさん','Cさん','Dさん'][i%4]}）">
+    <label class="u"><input class="pd" type="text" inputmode="text" placeholder="例: 3000+1200" value="${esc(m.paid)}">円</label>
+    <label class="u">比率<input class="w" type="number" inputmode="decimal" min="0" step="0.1" placeholder="例: 1" value="${esc(m.w)}"></label>
+    <button class="ghost del" ${st.mem.length<3?'disabled':''} aria-label="この人を消す">×</button></div>`).join('');
+  settle();
+}
+// 差し引きを0にする組み合わせをできるだけ多く作る＝送金回数が最少（人数が多いときは大きい順に組み合わせる）
+function plan(bal){
+  const ids=bal.map((b,i)=>i).filter(i=>bal[i]!==0),n=ids.length,out=[];
+  let order=ids;
+  if(n>1&&n<=14){
+    const N=1<<n,sum=new Float64Array(N),dp=new Int8Array(N);
+    for(let m=1;m<N;m++){const lb=m&-m,i=31-Math.clz32(lb);sum[m]=sum[m^lb]+bal[ids[i]]}
+    for(let m=1;m<N;m++){let best=0;for(let r=m;r;r&=r-1){const v=dp[m^(r&-r)];if(v>best)best=v}dp[m]=best+(sum[m]===0?1:0)}
+    // 取り出す順番を復元（0になるところでグループが分かれる）
+    const seq=[];let m=N-1;
+    while(m){const z=sum[m]===0?1:0;for(let r=m;r;r&=r-1){const lb=r&-r;if(dp[m^lb]+z===dp[m]){seq.push(31-Math.clz32(lb));m^=lb;break}}}
+    seq.reverse();
+    const groups=[];let cur=[],acc=0;
+    for(const k of seq){cur.push(ids[k]);acc+=bal[ids[k]];if(acc===0){groups.push(cur);cur=[];}}
+    if(cur.length)groups.push(cur);
+    groups.forEach(g=>greedy(g,bal,out));return out;
+  }
+  greedy(order,bal,out);return out;
+}
+function greedy(g,bal,out){
+  const pos=g.filter(i=>bal[i]>0).map(i=>({i,v:bal[i]})),neg=g.filter(i=>bal[i]<0).map(i=>({i,v:-bal[i]}));
+  while(pos.length&&neg.length){
+    pos.sort((a,b)=>b.v-a.v);neg.sort((a,b)=>b.v-a.v);
+    const p=pos[0],q=neg[0],x=Math.min(p.v,q.v);
+    out.push({from:q.i,to:p.i,amt:x});p.v-=x;q.v-=x;
+    if(!p.v)pos.shift();if(!q.v)neg.shift();
+  }
+}
+let lastSettle='';
+function settle(){
+  const ms=st.mem.map((m,i)=>({name:(m.name||'').trim()||(i+1)+'人目',paid:Math.max(0,Math.round(sumText(m.paid))),w:Math.max(0,parseFloat(m.w)||0)}));
+  if(ms.every(m=>m.w===0))ms.forEach(m=>m.w=1);
+  const total=ms.reduce((a,m)=>a+m.paid,0),wsum=ms.reduce((a,m)=>a+m.w,0);
+  if(!total||!wsum){$('trs').innerHTML='<p class="note" style="margin:0">立て替えた金額を入れると、ここに精算のしかたが出ます。</p>';$('psum').textContent='';$('ptbl').innerHTML='';lastSettle='';save();return}
+  // 負担を1円単位で出し、端数は大きい順に1円ずつ配って合計をぴったりにする
+  const raw=ms.map(m=>total*m.w/wsum),share=raw.map(Math.floor);
+  let rest=total-share.reduce((a,b)=>a+b,0);
+  raw.map((r,i)=>({i,f:r-Math.floor(r)})).sort((a,b)=>b.f-a.f||a.i-b.i).forEach(o=>{if(rest>0){share[o.i]++;rest--}});
+  const bal=ms.map((m,i)=>m.paid-share[i]);
+  const u=parseInt(st.punit)||1;
+  const trs=plan(bal.slice()).map(t=>({...t,amt:Math.round(t.amt/u)*u})).filter(t=>t.amt>0);
+  $('trs').innerHTML=trs.length?trs.map(t=>`<div class="tr"><span>${esc(ms[t.from].name)}</span><span aria-label="から">→</span><span>${esc(ms[t.to].name)}</span><b class="amt">${yen(t.amt)}</b></div>`).join('')
+    :'<p class="note" style="margin:0">送金は必要ありません（すでにぴったりです）。</p>';
+  const cnt=ms.filter(m=>m.w>0).length;
+  let s=`合計 ${yen(total)}・負担する人 ${cnt}人${wsum&&ms.every(m=>m.w===ms[0].w)?`（1人あたり約${yen(total/cnt)}）`:''}。送金 ${trs.length}回で精算できます。`;
+  if(u>1)s+=`送金額を${u}円単位にまるめたので、少しずれることがあります。`;
+  $('psum').textContent=s;
+  $('ptbl').innerHTML='<tr><th>名前</th><th>立て替え</th><th>負担</th><th>差し引き</th></tr>'+ms.map((m,i)=>`<tr><td>${esc(m.name)}</td><td class="r" style="font-size:.95rem;font-weight:400">${yen(m.paid)}</td><td class="r" style="font-size:.95rem;font-weight:400">${yen(share[i])}</td><td class="r ${bal[i]>0?'p':bal[i]<0?'m':''}">${bal[i]>0?'+':bal[i]<0?'−':'±'}${yen(Math.abs(bal[i]))}</td></tr>`).join('');
+  lastSettle=`立て替え精算（合計 ${yen(total)}）\n`+(trs.length?trs.map(t=>`${ms[t.from].name} → ${ms[t.to].name}：${yen(t.amt)}`).join('\n'):'送金は必要ありません');
+  save();
+}
+$('members').addEventListener('input',e=>{
+  const row=e.target.closest('.pm');if(!row)return;const m=st.mem[row.dataset.i];
+  if(e.target.classList.contains('nm'))m.name=e.target.value;
+  if(e.target.classList.contains('pd'))m.paid=e.target.value;
+  if(e.target.classList.contains('w'))m.w=e.target.value;
+  settle();
+});
+$('members').addEventListener('click',e=>{
+  if(!e.target.classList.contains('del')||st.mem.length<3)return;
+  st.mem.splice(Number(e.target.closest('.pm').dataset.i),1);renderMem();
+});
+$('addm').onclick=()=>{st.mem.push({name:'',paid:'',w:''});renderMem()};
+$('punit').onchange=e=>{st.punit=e.target.value;settle()};
+function showTab(t){
+  st.tab=t;
+  ['collect','settle'].forEach(k=>{$('t-'+k).setAttribute('aria-selected',k===t);$('p-'+k).hidden=k!==t});
+  save();
+}
+$('t-collect').onclick=()=>showTab('collect');
+$('t-settle').onclick=()=>showTab('settle');
+render();renderMem();showTab(st.tab);
+window.btShare=()=>st.tab==='settle'?lastSettle:lastText.replace(/^【割り勘】/,'');
 </script>
 <script src="../common.js"></script>
 </body>
