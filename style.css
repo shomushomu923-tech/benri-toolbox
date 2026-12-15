@@ -74,3 +74,27 @@ button.fav.on{background:#fff8db;color:#b45309;border-color:#fcd34d}
 .share button.share-line{background:#06c755}
 .share-msg{flex-basis:100%;font-size:.85rem;color:#047857}
 .share-msg:empty{display:none}
+/* GPA・単位計算（学期・区分） */
+.reqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px 12px;border-top:1px dashed var(--line);padding-top:10px}
+.reqs-t{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:.95rem}
+.reqs label{display:grid;grid-template-columns:auto auto 1fr;flex-wrap:nowrap;gap:5px;font-size:.88rem;white-space:nowrap}
+.reqs input[type=number]{width:100%;min-width:3.5em}
+.terms{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#eef2ff;border:1px solid #c7d2fe;border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.terms label{display:flex;align-items:center;gap:6px;font-size:.95rem;flex-wrap:wrap}
+.terms select{max-width:12em}.terms input{width:9em}
+.terms-btn{display:flex;gap:8px;flex-wrap:wrap}
+.rowhead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:.85rem;color:var(--sub);margin:0 0 6px}
+.row.g{grid-template-columns:1fr 4.2em auto 6.5em 6.5em auto}
+@media(max-width:480px){.row.g{grid-template-columns:4.2em auto 1fr 1fr auto}}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.gtbl-w{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.gtbl{width:100%;border-collapse:collapse;font-size:.92rem}
+.gtbl th,.gtbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.gtbl th:first-child,.gtbl td:first-child{text-align:left}
+.gtbl th{background:var(--bg);font-weight:600;color:var(--sub)}
+.gtbl tr:last-child td{border-bottom:0}
+.gtbl tr.cur td{background:#eef2ff}
+.gtbl tr.tot td{font-weight:700;background:var(--bg)}
+.gtbl td.emp{text-align:left;color:var(--sub);white-space:normal}
+.gtbl .ng{color:#b91c1c}.gtbl .ok{color:#047857;font-weight:600}
+.gtbl button.tl{background:none;color:var(--accent);padding:0;text-decoration:underline;font-size:inherit}

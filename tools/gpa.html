@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GPA計算・単位計算ツール（大学生向け・無料）| べんりツール箱</title>
-<meta name="claude:search" content="科目ごとの単位数と成績からGPA、取得単位、卒業までの残り単位を計算する大学生向けツール。">
-<meta name="description" content="科目の単位数と成績（S・A・B・C・F／秀・優・良・可・不可）を入れるだけでGPAと取得単位数を自動計算。卒業までの残り単位もわかる大学生向けの無料ツール。スマホ対応・登録不要。">
+<title>GPA計算・単位計算ツール｜学期ごと保存で通算GPA・卒業まで残り単位（大学生向け・無料）| べんりツール箱</title>
+<meta name="claude:search" content="学期ごとに成績を保存して通算GPAを計算し、卒業・進級まで残り何単位か、必修・選択など区分ごとに表示する大学生向けツール。">
+<meta name="description" content="科目の単位数と成績（S・A・B・C・F／秀・優・良・可・不可）を入れるだけでGPAを自動計算。学期ごとに保存して通算GPAもわかり、卒業・進級まであと何単位か、必修・選択必修・選択など区分ごとの残り単位も表示。スマホ対応・登録不要の無料ツール。">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
 <header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
 <main>
 <div class="h1row"><h1>GPA・単位計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
-<p class="lead">科目ごとに単位数と成績を選ぶと、GPAと取得単位数がすぐに出ます。入力内容はこの端末のブラウザ内にだけ保存され、外部には送信されません。</p>
+<p class="lead">学期ごとに単位数と成績を入れると、その学期のGPAと通算GPA、卒業・進級まであと何単位かがすぐに出ます。入力内容はこの端末のブラウザ内にだけ保存され、外部には送信されません。</p>
 
 <p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
 <div class="opts">
-  <label>成績の表記 <button type="button" class="i" data-tip="大学の成績表に書いてある表記を選びます。点数（GPAの計算に使う数字）は一般的な決め方なので、大学のルールと違う場合は目安として使ってください。" aria-label="説明">i</button>
+  <label>成績の表記 <button type="button" class="i" data-tip="大学の成績表に書いてある表記を選びます。点数（GPAの計算に使う数字）は一般的な決め方なので、大学のルールと違う場合は目安として使ってください。全部の学期に同じ表記が使われます。" aria-label="説明">i</button>
     <select id="scale">
       <option value="sabcf">S・A・B・C・F（4〜0点）</option>
       <option value="shu">秀・優・良・可・不可（4〜0点）</option>
@@ -27,40 +27,77 @@
   <label>卒業に必要な単位数 <button type="button" class="i" data-tip="学生便覧などに書いてある卒業要件の単位数です。多くの大学は124単位です。" aria-label="説明">i</button>
     <input id="need" type="number" inputmode="numeric" min="0" placeholder="例: 124">
   </label>
+  <label>進級に必要な単位数 <button type="button" class="i" data-tip="「3年生になるまでに〇単位」のような進級の条件がある場合に入れます。いままでの全学期の取得単位と比べます。条件がなければ空でOKです。" aria-label="説明">i</button>
+    <input id="prog" type="number" inputmode="numeric" min="0" placeholder="例: 60">
+  </label>
   <label class="chk"><input id="incF" type="checkbox" checked> 不可（F）もGPAの計算に含める <button type="button" class="i" data-tip="多くの大学は、落とした科目（不可・F）も0点としてGPAに入れます。大学のルールで含めない場合はチェックを外してください。" aria-label="説明">i</button></label>
+  <div class="reqs">
+    <div class="reqs-t">区分ごとに必要な単位（わかる分だけ） <button type="button" class="i" data-tip="学生便覧の卒業要件に「必修〇単位・選択必修〇単位…」と書いてあれば入れてください。科目の行で選んだ「区分」ごとに、あと何単位必要かを下に出します。" aria-label="説明">i</button></div>
+    <label>必修 <button type="button" class="i" data-tip="必ず合格しないといけない科目の単位数です。" aria-label="説明">i</button><input id="rq-req" type="number" inputmode="numeric" min="0" placeholder="単位"></label>
+    <label>選択必修 <button type="button" class="i" data-tip="決められたグループの中から選んで取る科目の単位数です。" aria-label="説明">i</button><input id="rq-sreq" type="number" inputmode="numeric" min="0" placeholder="単位"></label>
+    <label>選択 <button type="button" class="i" data-tip="自分で自由に選んで取る科目（専門の選択科目など）の単位数です。" aria-label="説明">i</button><input id="rq-ele" type="number" inputmode="numeric" min="0" placeholder="単位"></label>
+    <label>自由 <button type="button" class="i" data-tip="他学部の科目など、どの区分にも入る「自由科目」の単位数です。教養科目などを分けたいときにも使えます。" aria-label="説明">i</button><input id="rq-free" type="number" inputmode="numeric" min="0" placeholder="単位"></label>
+  </div>
 </div>
 
+<div class="terms">
+  <label>学期 <button type="button" class="i" data-tip="学期（前期・後期など）ごとに成績を分けて保存できます。ここで選んだ学期の科目が下に出ます。" aria-label="説明">i</button>
+    <select id="term" aria-label="学期を選ぶ"></select></label>
+  <label>学期の名前 <button type="button" class="i" data-tip="「1年前期」のように好きな名前を付けられます。" aria-label="説明">i</button>
+    <input id="termName" type="text" placeholder="例: 1年前期" maxlength="20"></label>
+  <div class="terms-btn">
+    <button id="addTerm">＋ 学期を追加</button>
+    <button id="delTerm" class="ghost">この学期を消す</button>
+  </div>
+</div>
+
+<div class="rowhead">科目名 <button type="button" class="i" data-tip="空欄でもかまいません。あとで見返すときのメモです。" aria-label="説明">i</button>
+  単位 <button type="button" class="i" data-tip="その科目の単位数です（例: 2）。0.5単位も入れられます。" aria-label="説明">i</button>
+  成績 <button type="button" class="i" data-tip="成績表の評価を選びます。点数のつかない「認定・合格」はGPAに入れず、取得単位にだけ数えます。" aria-label="説明">i</button>
+  区分 <button type="button" class="i" data-tip="必修・選択必修・選択・自由のどれかを選ぶと、区分ごとの残り単位がわかります。選ばなくてもGPAは計算できます。" aria-label="説明">i</button></div>
 <div id="rows" class="rows"></div>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
   <button id="add">＋ 科目を追加</button>
   <button id="add5" class="ghost">＋5行</button>
-  <button id="clear" class="ghost">すべて消す</button>
+  <button id="clear" class="ghost">この学期の行を消す</button>
 </div>
 
 <div class="stats">
-  <div class="stat"><div class="n" id="gpa">-</div><div class="l">GPA<button type="button" class="i" data-tip="（成績の点数×単位数）の合計 ÷ GPA対象の単位数 で計算した平均点です。4点満点なら3.0以上でかなり良い成績です。" aria-label="説明">i</button></div></div>
-  <div class="stat"><div class="n" id="earned">0</div><div class="l">取得単位<button type="button" class="i" data-tip="合格した科目の単位数の合計です。不可（F）の科目は入りません。" aria-label="説明">i</button></div></div>
-  <div class="stat"><div class="n" id="taken">0</div><div class="l">GPA対象の単位<button type="button" class="i" data-tip="GPAの計算に使った単位数の合計です。成績を選んでいない科目や「認定」は入りません。" aria-label="説明">i</button></div></div>
-  <div class="stat"><div class="n" id="rest">0</div><div class="l">卒業まで残り<button type="button" class="i" data-tip="卒業に必要な単位数から、取得単位を引いた数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="tgpa">-</div><div class="l">この学期のGPA<button type="button" class="i" data-tip="いま選んでいる学期だけで計算したGPAです。（成績の点数×単位数）の合計 ÷ GPA対象の単位数 です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="gpa">-</div><div class="l">通算GPA<button type="button" class="i" data-tip="全部の学期の科目をまとめて計算したGPAです。学期ごとのGPAの平均ではなく、単位数の重みをつけて計算します。4点満点なら3.0以上でかなり良い成績です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="tearned">0</div><div class="l">この学期の取得単位<button type="button" class="i" data-tip="いま選んでいる学期で合格した科目の単位数の合計です。不可（F）の科目は入りません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="earned">0</div><div class="l">通算の取得単位<button type="button" class="i" data-tip="全部の学期で合格した科目の単位数の合計です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="rest">0</div><div class="l">卒業まで残り<button type="button" class="i" data-tip="卒業に必要な単位数から、通算の取得単位を引いた数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="prest">0</div><div class="l">進級まで残り<button type="button" class="i" data-tip="進級に必要な単位数から、通算の取得単位を引いた数です。" aria-label="説明">i</button></div></div>
 </div>
+
+<h2 class="sub">区分ごとの残り単位 <button type="button" class="i" data-tip="上で入れた「区分ごとに必要な単位」と、科目の行で選んだ区分の取得単位を比べます。0になればその区分はクリアです。" aria-label="説明">i</button></h2>
+<div class="gtbl-w"><table class="gtbl"><thead><tr><th>区分</th><th>必要</th><th>取得</th><th>残り</th></tr></thead><tbody id="cats"></tbody></table></div>
+
+<h2 class="sub">学期ごとの成績 <button type="button" class="i" data-tip="保存した学期の一覧です。学期名を押すと、その学期の科目を開けます。いちばん下が全部の学期の合計（通算）です。" aria-label="説明">i</button></h2>
+<div class="gtbl-w"><table class="gtbl"><thead><tr><th>学期</th><th>GPA</th><th>GPA対象</th><th>取得単位</th></tr></thead><tbody id="tlist"></tbody></table></div>
 
 <div class="ad">広告スペース</div>
 <section class="guide">
 <h2>使い方</h2>
-<p>まず「成績の表記」を、自分の大学の成績表に合わせて選びます。次に科目ごとに「単位数」と「成績」を入力してください。科目名は空欄でもかまいません。入力するたびにGPA、合格した科目の合計単位数（<mark class="t">取得単位</mark>）、卒業までにあと何単位必要かが自動で計算されます。行が足りないときは「＋ 科目を追加」を押してください。<mark class="k">入力した内容はこの端末のブラウザに保存される</mark>ので、ページを閉じても次に開いたときに続きから使えます。消したいときは「すべて消す」を押してください。</p>
+<p>まず「成績の表記」を、自分の大学の成績表に合わせて選びます。次に科目ごとに「単位数」と「成績」を入力してください。科目名は空欄でもかまいません。入力するたびに、その学期のGPA、合格した科目の合計単位数（<mark class="t">取得単位</mark>）、卒業までにあと何単位必要かが自動で計算されます。<mark class="k">入力した内容はこの端末のブラウザに保存される</mark>ので、ページを閉じても次に開いたときに続きから使えます。</p>
+<p>次の学期になったら「<b>＋ 学期を追加</b>」を押して、新しい学期に成績を入れていきます。学期には「1年前期」のように名前を付けられ、下の「学期ごとの成績」の表で学期名を押すと、前の学期の科目を見直せます。全部の学期をまとめた<mark class="t">通算GPA</mark>と通算の取得単位も一緒に表示されるので、<mark class="k">成績表を見ながら1学期ずつ足していくだけで、大学4年間の記録帳になります</mark>。</p>
+
+<h2>必修・選択など区分ごとの残り単位</h2>
+<p>卒業の条件は「合計124単位」だけでなく、<mark class="t">必修</mark>・<mark class="t">選択必修</mark>・<mark class="t">選択</mark>・<mark class="t">自由科目</mark>のように区分ごとに必要な単位数が決まっていることが多いです。学生便覧の卒業要件を見て「区分ごとに必要な単位」を入れ、科目の行で区分を選ぶと、<mark class="k">どの区分があと何単位足りないか</mark>が表でわかります。たとえば必修が<b>40単位</b>必要で、これまでに必修を<b>32単位</b>取っていれば「残り8」と出ます。進級に条件がある大学では「進級に必要な単位数」も入れておくと、進級まであと何単位かも出ます。</p>
 
 <h2>GPAの計算方法</h2>
-<p><mark class="t">GPA（Grade Point Average）</mark>は、成績ごとの点数（GP）に単位数をかけて合計し、それをGPA対象の単位数の合計で割った値です。多くの大学では<mark class="k">S（秀）=4、A（優）=3、B（良）=2、C（可）=1、F（不可）=0</mark>として計算します。たとえば2単位でS、2単位でB、1単位でAなら、<b>(4×2＋2×2＋3×1)÷5＝2.20</b> になります。小数第3位を四捨五入して小数第2位まで表示しています。</p>
+<p><mark class="t">GPA（Grade Point Average）</mark>は、成績ごとの点数（GP）に単位数をかけて合計し、それをGPA対象の単位数の合計で割った値です。多くの大学では<mark class="k">S（秀）=4、A（優）=3、B（良）=2、C（可）=1、F（不可）=0</mark>として計算します。たとえば2単位でS、2単位でB、1単位でAなら、<b>(4×2＋2×2＋3×1)÷5＝2.20</b> になります。通算GPAは学期ごとのGPAの平均ではなく、全部の科目をまとめて同じ式で計算しています。小数第3位を四捨五入して小数第2位まで表示しています。</p>
 <p>「認定」「合格（P）」のように点数がつかない科目は、<mark class="k">GPAには含めずに取得単位にだけ加えています</mark>。また、大学によっては不可（F）や履修取り消しの科目をGPAに含めない場合があります。その場合は「不可（F）もGPAの計算に含める」のチェックを外してください。</p>
 
 <h2>注意点</h2>
-<p>GPAの計算方法や点数の割り当て、卒業に必要な単位数（一般的な4年制大学では<b>124単位以上</b>）は大学・学部によって異なります。このツールの結果はあくまで目安です。奨学金や留学、ゼミ選考などで正式なGPAが必要なときは、<mark class="k">必ず大学の学生便覧やポータルサイトの成績表で確認してください</mark>。</p>
+<p>GPAの計算方法や点数の割り当て、卒業に必要な単位数（一般的な4年制大学では<b>124単位以上</b>）は大学・学部によって異なります。落とした科目を取り直した場合の扱い（前の不可をGPAから外すかどうか）も大学ごとに違います。このツールの結果はあくまで目安です。奨学金や留学、ゼミ選考などで正式なGPAが必要なときは、<mark class="k">必ず大学の学生便覧やポータルサイトの成績表で確認してください</mark>。</p>
 </section>
 <div id="related"></div>
 </main>
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
-  <ol><li>成績表を見ながら、科目ごとに「単位数」と「成績」を選びます（科目名は空でもOK）。</li><li>行が足りなければ「＋科目を追加」で増やします。</li><li>下にGPAと取得単位、卒業まであと何単位かが自動で出ます。</li></ol>
+  <ol><li>成績表を見ながら、科目ごとに「単位数」と「成績」を選びます（科目名・区分は空でもOK）。</li><li>次の学期は「＋ 学期を追加」で新しい学期に入れていきます。</li><li>この学期のGPAと通算GPA、卒業・進級まであと何単位か、区分ごとの残りが自動で出ます。</li></ol>
   <div class="tips">💡 入力はこのスマホの中だけに保存されるので、次に開いたときも続きから使えます。わからない項目は横の ⓘ を押してください。</div>
   <button class="close">閉じる</button>
 </dialog>
@@ -73,86 +110,183 @@ const SCALES={
   abcdf:[['A',4],['B',3],['C',2],['D',1],['F',0]],
   yu3:[['優',3],['良',2],['可',1],['不可',0]]
 };
+const CATS=[['req','必修'],['sreq','選択必修'],['ele','選択'],['free','自由']];
 const KEY='benri-gpa-v1';
-let state={scale:'sabcf',need:'',incF:true,rows:[]};
-try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.rows))state=Object.assign(state,s)}catch(e){}
+const blank=()=>({name:'',credit:'',grade:'',cat:''});
+const newTerm=n=>{const t={name:n+'学期目',rows:[]};for(let i=0;i<5;i++)t.rows.push(blank());return t};
+let state={scale:'sabcf',need:'',prog:'',incF:true,reqs:{req:'',sreq:'',ele:'',free:''},terms:[],cur:0};
+try{
+  const s=JSON.parse(localStorage.getItem(KEY));
+  if(s&&Array.isArray(s.terms))state=Object.assign(state,s);
+  else if(s&&Array.isArray(s.rows)){ // 前の版（学期なし）のデータを1学期目に引きつぐ
+    state.scale=s.scale;state.need=s.need||'';state.incF=s.incF!==false;
+    state.terms=[{name:'1学期目',rows:s.rows}];
+  }
+}catch(e){}
 if(!SCALES[state.scale])state.scale='sabcf';
-if(state.rows.length===0)for(let i=0;i<5;i++)state.rows.push({name:'',credit:'',grade:''});
+if(!state.reqs||typeof state.reqs!=='object')state.reqs={};
+for(const [k] of CATS)if(state.reqs[k]==null)state.reqs[k]='';
+state.terms=(state.terms||[]).filter(t=>t&&Array.isArray(t.rows));
+state.terms.forEach((t,i)=>{if(typeof t.name!=='string')t.name=(i+1)+'学期目';t.rows=t.rows.map(r=>Object.assign(blank(),r))});
+if(state.terms.length===0)state.terms.push(newTerm(1));
+if(!(state.cur>=0&&state.cur<state.terms.length))state.cur=state.terms.length-1;
+const T=()=>state.terms[state.cur];
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function fmt(n){return (Math.round(n*10)/10).toLocaleString()}
+function gstr(pts,cr){return cr>0?(Math.round(pts/cr*100)/100).toFixed(2):'-'}
+function tname(t,i){return t.name.trim()||((i+1)+'学期目')}
 
 function gradeOptions(sel){
   const opts=[['','成績'],...SCALES[state.scale].map(([g,p])=>[String(p),g+'（'+p+'）']),['P','認定・合格']];
   return opts.map(([v,l])=>'<option value="'+v+'"'+(v===sel?' selected':'')+'>'+l+'</option>').join('');
 }
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function catOptions(sel){
+  return [['','区分'],...CATS].map(([v,l])=>'<option value="'+v+'"'+(v===sel?' selected':'')+'>'+l+'</option>').join('');
+}
 
 function render(){
-  $('scale').value=state.scale;$('need').value=state.need;$('incF').checked=state.incF;
-  $('rows').innerHTML=state.rows.map((r,i)=>
-    '<div class="row" data-i="'+i+'">'+
-    '<input class="nm" placeholder="科目名（任意）" value="'+esc(r.name)+'">'+
+  $('scale').value=state.scale;$('need').value=state.need;$('prog').value=state.prog;$('incF').checked=state.incF;
+  for(const [k] of CATS)$('rq-'+k).value=state.reqs[k];
+  $('term').innerHTML=state.terms.map((t,i)=>'<option value="'+i+'"'+(i===state.cur?' selected':'')+'>'+esc(tname(t,i))+'</option>').join('');
+  $('termName').value=T().name;
+  $('rows').innerHTML=T().rows.map((r,i)=>
+    '<div class="row g" data-i="'+i+'">'+
+    '<input class="nm" placeholder="科目名（任意）" value="'+esc(r.name)+'" aria-label="科目名">'+
     '<input class="cr" type="number" inputmode="decimal" min="0" step="0.5" placeholder="単位" value="'+esc(r.credit)+'" aria-label="単位数"><span class="u">単位</span>'+
     '<select class="gr" aria-label="成績">'+gradeOptions(r.grade)+'</select>'+
+    '<select class="ct" aria-label="区分">'+catOptions(r.cat)+'</select>'+
     '<button class="del ghost" aria-label="この行を削除">×</button></div>').join('');
   calc();
 }
 
-function calc(){
+// 1つの学期の集計
+function sum(rows){
   const max=Math.max(...SCALES[state.scale].map(x=>x[1]));
-  let pts=0,gpaCr=0,earned=0;
-  for(const r of state.rows){
+  const o={pts:0,gpaCr:0,earned:0,cat:{}};
+  for(const r of rows){
     const c=parseFloat(r.credit);
     if(!(c>0)||r.grade==='')continue;
-    if(r.grade==='P'){earned+=c;continue}
-    const p=Number(r.grade);
-    if(p>max)continue;
-    if(p>0)earned+=c;
-    if(p===0&&!state.incF)continue;
-    pts+=p*c;gpaCr+=c;
+    let pass=false;
+    if(r.grade==='P')pass=true;
+    else{
+      const p=Number(r.grade);
+      if(!(p<=max))continue;
+      pass=p>0;
+      if(p>0||state.incF){o.pts+=p*c;o.gpaCr+=c}
+    }
+    if(pass){o.earned+=c;const k=r.cat||'none';o.cat[k]=(o.cat[k]||0)+c}
   }
-  $('gpa').textContent=gpaCr>0?(Math.round(pts/gpaCr*100)/100).toFixed(2):'-';
-  $('earned').textContent=fmt(earned);
-  $('taken').textContent=fmt(gpaCr);
-  const need=parseFloat(state.need)||0;
-  $('rest').textContent=fmt(Math.max(0,need-earned));
+  return o;
+}
+
+let last=null;
+function calc(){
+  const per=state.terms.map(t=>sum(t.rows));
+  const all={pts:0,gpaCr:0,earned:0,cat:{}};
+  per.forEach(o=>{all.pts+=o.pts;all.gpaCr+=o.gpaCr;all.earned+=o.earned;for(const k in o.cat)all.cat[k]=(all.cat[k]||0)+o.cat[k]});
+  const cur=per[state.cur];
+  $('tgpa').textContent=gstr(cur.pts,cur.gpaCr);
+  $('gpa').textContent=gstr(all.pts,all.gpaCr);
+  $('tearned').textContent=fmt(cur.earned);
+  $('earned').textContent=fmt(all.earned);
+  const need=parseFloat(state.need)||0,prog=parseFloat(state.prog)||0;
+  $('rest').textContent=fmt(Math.max(0,need-all.earned));
+  $('prest').textContent=fmt(Math.max(0,prog-all.earned));
+  // 区分ごと
+  const lines=[];
+  for(const [k,l] of CATS){
+    const nd=parseFloat(state.reqs[k])||0,got=all.cat[k]||0;
+    if(!nd&&!got)continue;
+    const rest=Math.max(0,nd-got);
+    lines.push({l,nd,got,rest});
+  }
+  if(all.cat.none)lines.push({l:'区分なし',nd:null,got:all.cat.none,rest:null});
+  $('cats').innerHTML=lines.length?lines.map(x=>'<tr><td>'+x.l+'</td><td>'+(x.nd==null?'—':fmt(x.nd))+'</td><td>'+fmt(x.got)+'</td><td>'+
+    (x.rest==null?'—':x.rest>0?'<b class="ng">あと'+fmt(x.rest)+'</b>':(x.nd>0?'<span class="ok">✓ クリア</span>':'0'))+'</td></tr>').join('')
+    :'<tr><td colspan="4" class="emp">科目の行で「区分」を選ぶと、ここに区分ごとの単位が出ます</td></tr>';
+  // 学期ごと
+  $('tlist').innerHTML=per.map((o,i)=>'<tr'+(i===state.cur?' class="cur"':'')+'><td><button type="button" class="tl" data-t="'+i+'">'+esc(tname(state.terms[i],i))+'</button></td><td>'+gstr(o.pts,o.gpaCr)+'</td><td>'+fmt(o.gpaCr)+'</td><td>'+fmt(o.earned)+'</td></tr>').join('')+
+    '<tr class="tot"><td>通算</td><td>'+gstr(all.pts,all.gpaCr)+'</td><td>'+fmt(all.gpaCr)+'</td><td>'+fmt(all.earned)+'</td></tr>';
+  last={per,all,lines,need,prog};
   save();
 }
-function fmt(n){return (Math.round(n*10)/10).toLocaleString()}
+
+// 結果をコピー・LINEで送る（common.js が使う）
+window.btShare=()=>{
+  if(!last)return'';
+  const {per,all,lines,need,prog}=last;
+  const used=per.filter(o=>o.gpaCr>0||o.earned>0).length;
+  const out=['通算GPA：'+gstr(all.pts,all.gpaCr)+(used?'（'+used+'学期分）':''),'通算の取得単位：'+fmt(all.earned)+'単位'];
+  if(need)out.push('卒業まで残り：'+fmt(Math.max(0,need-all.earned))+'単位');
+  if(prog)out.push('進級まで残り：'+fmt(Math.max(0,prog-all.earned))+'単位');
+  const cl=lines.filter(x=>x.nd).map(x=>x.l+(x.rest>0?' あと'+fmt(x.rest):' クリア'));
+  if(cl.length)out.push('区分ごと：'+cl.join('、'));
+  const tl=per.map((o,i)=>o.gpaCr>0||o.earned>0?tname(state.terms[i],i)+' GPA'+gstr(o.pts,o.gpaCr)+'・'+fmt(o.earned)+'単位':'').filter(Boolean);
+  if(tl.length>1)out.push('学期ごと：'+tl.join(' / '));
+  return out.join('\n');
+};
 
 $('rows').addEventListener('input',e=>{
   const row=e.target.closest('.row');if(!row)return;
-  const r=state.rows[row.dataset.i];
+  const r=T().rows[row.dataset.i];
   if(e.target.classList.contains('nm'))r.name=e.target.value;
   if(e.target.classList.contains('cr'))r.credit=e.target.value;
   if(e.target.classList.contains('gr'))r.grade=e.target.value;
+  if(e.target.classList.contains('ct'))r.cat=e.target.value;
   calc();
 });
 $('rows').addEventListener('change',e=>{
-  if(!e.target.classList.contains('gr'))return;
-  state.rows[e.target.closest('.row').dataset.i].grade=e.target.value;calc();
+  const row=e.target.closest('.row');if(!row)return;
+  const r=T().rows[row.dataset.i];
+  if(e.target.classList.contains('gr'))r.grade=e.target.value;
+  else if(e.target.classList.contains('ct'))r.cat=e.target.value;
+  else return;
+  calc();
 });
 $('rows').addEventListener('click',e=>{
   if(!e.target.classList.contains('del'))return;
-  state.rows.splice(Number(e.target.closest('.row').dataset.i),1);render();
+  T().rows.splice(Number(e.target.closest('.row').dataset.i),1);render();
 });
-$('add').onclick=()=>{state.rows.push({name:'',credit:'',grade:''});render();
+$('add').onclick=()=>{T().rows.push(blank());render();
   const ins=document.querySelectorAll('#rows .nm');ins[ins.length-1].focus()};
-$('add5').onclick=()=>{for(let i=0;i<5;i++)state.rows.push({name:'',credit:'',grade:''});render()};
-$('clear').onclick=()=>{
-  if(!state.rows.some(r=>r.name||r.grade)||confirmClear()){state.rows=[];for(let i=0;i<5;i++)state.rows.push({name:'',credit:'',grade:''});render()}
-};
-let armed=false;
-function confirmClear(){
-  if(armed){armed=false;$('clear').textContent='すべて消す';return true}
-  armed=true;$('clear').textContent='もう一度押すと消えます';
-  setTimeout(()=>{armed=false;$('clear').textContent='すべて消す'},3000);
-  return false;
+$('add5').onclick=()=>{for(let i=0;i<5;i++)T().rows.push(blank());render()};
+
+// 2回押しで確定するボタン（まちがえて消さないように）
+function twoTap(btn,label,ok){
+  let armed=false,tm=0;
+  btn.onclick=()=>{
+    if(!ok()){doIt();return}
+    if(armed){clearTimeout(tm);armed=false;btn.textContent=label;doIt();return}
+    armed=true;btn.textContent='もう一度押すと消えます';
+    tm=setTimeout(()=>{armed=false;btn.textContent=label},3000);
+  };
+  let doIt=()=>{};
+  return f=>{doIt=f};
 }
+const hasData=t=>t.rows.some(r=>r.name||r.credit||r.grade);
+twoTap($('clear'),'この学期の行を消す',()=>hasData(T()))(()=>{T().rows=[];for(let i=0;i<5;i++)T().rows.push(blank());render()});
+twoTap($('delTerm'),'この学期を消す',()=>hasData(T()))(()=>{
+  state.terms.splice(state.cur,1);
+  if(state.terms.length===0)state.terms.push(newTerm(1));
+  state.cur=Math.min(state.cur,state.terms.length-1);render();
+});
+$('addTerm').onclick=()=>{state.terms.push(newTerm(state.terms.length+1));state.cur=state.terms.length-1;render();
+  $('termName').focus();$('termName').select()};
+$('term').onchange=()=>{state.cur=Number($('term').value);render()};
+$('termName').oninput=()=>{T().name=$('termName').value;
+  const o=$('term').options[state.cur];if(o)o.textContent=tname(T(),state.cur);calc()};
+$('tlist').addEventListener('click',e=>{
+  const b=e.target.closest('.tl');if(!b)return;
+  state.cur=Number(b.dataset.t);render();
+  $('term').scrollIntoView({behavior:'smooth',block:'center'});
+});
+
 $('scale').onchange=()=>{
   const old=SCALES[state.scale],nw=SCALES[$('scale').value];
-  // 同じ順位の成績に置き換える（例: S→秀、A→優）
-  for(const r of state.rows){
+  // 同じ順位の成績に置き換える（例: S→秀、A→優）。全部の学期に使う
+  for(const t of state.terms)for(const r of t.rows){
     if(r.grade===''||r.grade==='P')continue;
     const idx=old.findIndex(x=>String(x[1])===r.grade);
     const ni=idx<0?-1:(idx===old.length-1?nw.length-1:Math.min(idx,nw.length-2));
@@ -161,6 +295,8 @@ $('scale').onchange=()=>{
   state.scale=$('scale').value;render();
 };
 $('need').oninput=()=>{state.need=$('need').value;calc()};
+$('prog').oninput=()=>{state.prog=$('prog').value;calc()};
+for(const [k] of CATS)$('rq-'+k).oninput=()=>{state.reqs[k]=$('rq-'+k).value;calc()};
 $('incF').onchange=()=>{state.incF=$('incF').checked;calc()};
 render();
 </script>
