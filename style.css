@@ -48,3 +48,11 @@ dialog.help .tips{background:var(--bg);border-radius:10px;padding:10px 12px;font
 dialog.help .close{width:100%;margin-top:12px}
 .stat .l{display:flex;align-items:center;gap:4px}
 #related{margin-top:2em}
+/* 使い方の説明文（読みやすさ用）: 用語=緑マーカー mark.t、重要=黄マーカー mark.k。1段落に1〜2個まで */
+.guide{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px 16px 8px;margin-top:2em}
+.guide h2{font-size:1.05rem;margin:1.2em 0 .5em;padding-left:10px;border-left:4px solid var(--accent)}
+.guide p{line-height:1.9;margin:.5em 0 1em}
+.guide b{font-weight:700}
+mark.t,mark.k{color:inherit;padding:0 .1em;border-radius:2px}
+mark.t{background:linear-gradient(transparent 55%,#a7f3d0 55%);font-weight:600}
+mark.k{background:linear-gradient(transparent 50%,#fef08a 50%)}
