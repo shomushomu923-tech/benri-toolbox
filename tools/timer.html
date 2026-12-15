@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ストップウォッチ・タイマー（ラップ・アラーム音つき） | べんりツール箱</title>
+<meta name="description" content="スマホでそのまま使える無料のストップウォッチとタイマー。ラップ計測、時・分・秒のカウントダウン、終了時のアラーム音とバイブ、勉強用のポモドーロ25分にも対応。登録・アプリのインストール不要で、ブラウザ内だけで動きます。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs button{flex:1;background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:10px}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.lbl{display:flex;align-items:center;gap:6px;font-weight:700;margin:0 0 6px}
+.disp{font-size:clamp(2.6rem,13vw,4.4rem);font-weight:700;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 8px;margin:0 0 12px;line-height:1.2}
+.disp small{font-size:.5em;color:var(--sub)}
+.disp.done{background:#fef3c7;border-color:#f59e0b;animation:blink 1s step-start infinite}
+@keyframes blink{50%{opacity:.55}}
+@media(prefers-reduced-motion:reduce){.disp.done{animation:none}}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.big button{font-size:1.15rem;padding:14px 10px}
+.big button.stop{background:#dc2626}
+.hms{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.hms label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.hms label span{display:flex;align-items:center;gap:4px}
+.hms input{width:100%;font-size:1.3rem;text-align:center}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px;align-items:center}
+.pre button{padding:6px 12px}
+#laps{margin:0;padding:0;list-style:none}
+#laps li{display:grid;grid-template-columns:4em 1fr 1fr;gap:6px;padding:6px 4px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+#laps li.hd{color:var(--sub);font-size:.85rem}
+#laps li.best{color:#059669}#laps li.worst{color:#dc2626}
+.msg{color:#b45309;font-size:.95rem;min-height:1.4em;margin:0 0 8px}
+.pane[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>ストップウォッチ・タイマー</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">スマホでそのまま使えるストップウォッチとタイマーです。ラップ計測や、時間になったらアラーム音でお知らせする機能があります。</p>
+
+<div class="tabs" role="tablist">
+  <button role="tab" id="t-sw" aria-selected="true">⏱ ストップウォッチ</button>
+  <button role="tab" id="t-tm" aria-selected="false">⏳ タイマー</button>
+</div>
+
+<section class="pane" id="p-sw">
+  <p class="lbl">経過時間 <button type="button" class="i" data-tip="スタートを押してからの時間です。「分:秒.100分の1秒」で表示し、1時間をこえると「時:分:秒」になります。一時停止しても、もう一度スタートを押すと続きから数えます。" aria-label="説明">i</button></p>
+  <div class="disp" id="sw">00:00<small>.00</small></div>
+  <div class="big">
+    <button id="sw-go">スタート</button>
+    <button id="sw-sub" class="ghost">ラップ</button>
+  </div>
+  <p class="lbl">ラップ <button type="button" class="i" data-tip="動いている間に「ラップ」を押すと、そこまでの時間を記録します。「ラップ」はその1周だけにかかった時間、「合計」はスタートからの時間です。一番速い周は緑、一番おそい周は赤で表示します。止めている間は、ボタンが「リセット」になります。" aria-label="説明">i</button></p>
+  <ul id="laps"></ul>
+  <p><button id="lap-copy" class="ghost">ラップをコピー</button></p>
+</section>
+
+<section class="pane" id="p-tm" hidden>
+  <p class="note" style="margin:0 0 8px;color:var(--sub);font-size:.9rem">※入力しなかった項目は「0」として計算します。</p>
+  <div class="hms">
+    <label><span>時間 <button type="button" class="i" data-tip="何時間はかるかです。1時間未満なら空欄のままでOK（0時間として計算します）。" aria-label="説明">i</button></span><input id="h" type="number" inputmode="numeric" min="0" max="99" step="1" placeholder="0"></label>
+    <label><span>分 <button type="button" class="i" data-tip="何分はかるかです。60以上を入れても大丈夫です（例：90分→1時間30分として数えます）。" aria-label="説明">i</button></span><input id="m" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+    <label><span>秒 <button type="button" class="i" data-tip="何秒はかるかです。カップめんの3分なら、分に3を入れて秒は空欄でOKです。" aria-label="説明">i</button></span><input id="s" type="number" inputmode="numeric" min="0" step="1" placeholder="0"></label>
+  </div>
+  <div class="pre">
+    <span class="lbl" style="margin:0">すぐ使う <button type="button" class="i" data-tip="よく使う時間をワンタッチで入れます。押すとすぐにタイマーが始まります。25分は、25分集中して5分休む勉強法「ポモドーロ・テクニック」用です。" aria-label="説明">i</button></span>
+    <button class="ghost" data-p="60">1分</button><button class="ghost" data-p="180">3分</button><button class="ghost" data-p="300">5分</button><button class="ghost" data-p="600">10分</button><button class="ghost" data-p="1500">25分</button><button class="ghost" data-p="3600">60分</button>
+  </div>
+  <p class="lbl">残り時間 <button type="button" class="i" data-tip="終わるまでの残りの時間です。0になるとアラーム音が鳴り、画面が光ります（対応しているスマホではバイブもします）。止めるには「ストップ」を押してください。" aria-label="説明">i</button></p>
+  <div class="disp" id="tm">00:00</div>
+  <p class="msg" id="tm-msg"></p>
+  <div class="big">
+    <button id="tm-go">スタート</button>
+    <button id="tm-sub" class="ghost">リセット</button>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="snd" checked> 終わったら音を鳴らす
+      <button type="button" class="i" data-tip="0になったとき「ピピピ」と音を鳴らします。マナーモードやスマホの音量が0だと聞こえないことがあります。図書館などではオフにしてください。" aria-label="説明">i</button></label>
+    <label><input type="checkbox" id="wake"> 画面を消さない
+      <button type="button" class="i" data-tip="オンにすると、使っている間スマホの画面が自動で暗くならないようにします（対応しているブラウザだけ）。電池を多めに使うので、必要なときだけオンにしてください。" aria-label="説明">i</button></label>
+    <label>終わる時刻 <b id="end">―</b>
+      <button type="button" class="i" data-tip="タイマーが0になる予定の時刻です。スタートした時刻に残り時間を足して出しています。" aria-label="説明">i</button></label>
+  </div>
+</section>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このページは、<mark class="t">ストップウォッチ</mark>と<mark class="t">タイマー</mark>が1つになった無料ツールです。アプリを入れなくても、スマホやパソコンのブラウザで開くだけですぐに使えます。上のボタンで<b>⏱ ストップウォッチ</b>と<b>⏳ タイマー</b>を切りかえられます。時間の計算は<mark class="k">このページの中だけで行い、どこにも送信しません</mark>。</p>
+<p>ストップウォッチは<b>スタート</b>で計測を始め、<b>ストップ</b>で止まります。動いている間に<b>ラップ</b>を押すと、1周ごとの時間を記録する<mark class="t">ラップタイム</mark>がとれます。ランニングや水泳の練習、プレゼンの時間はかり、面接の受け答えの練習などに便利です。一番速かった周は緑、おそかった周は赤で表示されるので、ペースの変化がひと目でわかります。<b>ラップをコピー</b>で記録をメモアプリやLINEに貼り付けられます。</p>
+<h2>タイマーの使い方</h2>
+<p>タイマーは、時間・分・秒を入れて<b>スタート</b>を押すと<mark class="t">カウントダウン</mark>が始まり、0になると音と画面の点めつで知らせます。カップめんの<b>3分</b>や、勉強の<b>25分</b>などはボタン1つで始められます。25分集中して5分休むくり返しは<mark class="t">ポモドーロ・テクニック</mark>と呼ばれ、集中力が続きやすい勉強法として知られています。</p>
+<p>時間は時計の時刻をもとに計算しているので、ほかのアプリを開いていても<mark class="k">戻ってきたときの残り時間はずれません</mark>。ただし、スマホの画面を消したりブラウザを閉じたりすると、0になったときの音が鳴らないことがあります。確実に知りたいときは<b>画面を消さない</b>をオンにして、このページを開いたままにしてください。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のボタンで「ストップウォッチ」か「タイマー」を選びます。</li><li>タイマーは時間・分・秒を入れます（「3分」などのボタンでもOK）。</li><li>「スタート」で開始、「ストップ」で止まります。ストップウォッチは「ラップ」で1周ごとの時間を記録できます。</li></ol>
+  <div class="tips">💡 タイマーの音を確実に聞きたいときは「画面を消さない」をオンにして、このページを開いたままにしてください。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const p2=n=>String(n).padStart(2,'0');
+function fmt(ms,cs){ms=Math.max(0,ms);const t=Math.floor(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;
+  const base=(h?h+':'+p2(m):p2(m))+':'+p2(s);return cs?[base,'.'+p2(Math.floor(ms%1000/10))]:base}
+function fmtTxt(ms){const a=fmt(ms,true);return a[0]+a[1]}
+/* タブ */
+function tab(w){const sw=w==='sw';$('t-sw').setAttribute('aria-selected',sw);$('t-tm').setAttribute('aria-selected',!sw);$('p-sw').hidden=!sw;$('p-tm').hidden=sw}
+$('t-sw').onclick=()=>tab('sw');$('t-tm').onclick=()=>tab('tm');
+/* 画面を消さない */
+let lock=null;
+async function wake(on){try{if(on&&'wakeLock' in navigator){if(!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}else if(lock){await lock.release();lock=null}}catch{}}
+function wantWake(){return $('wake').checked&&(swRun||tmRun)}
+$('wake').onchange=()=>{wake(wantWake());if($('wake').checked&&!('wakeLock' in navigator))$('tm-msg').textContent='このブラウザは「画面を消さない」に対応していません。'};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake(wantWake());tick()}});
+/* ストップウォッチ */
+let swRun=false,swStart=0,swAcc=0,laps=[];
+const swNow=()=>swAcc+(swRun?performance.now()-swStart:0);
+function swDraw(){const a=fmt(swNow(),true);$('sw').innerHTML=a[0]+'<small>'+a[1]+'</small>'}
+function swBtns(){$('sw-go').textContent=swRun?'ストップ':(swAcc?'再スタート':'スタート');$('sw-go').classList.toggle('stop',swRun);$('sw-sub').textContent=swRun?'ラップ':'リセット'}
+$('sw-go').onclick=()=>{if(swRun){swAcc=swNow();swRun=false}else{swStart=performance.now();swRun=true}swBtns();swDraw();wake(wantWake());loop()};
+$('sw-sub').onclick=()=>{if(swRun){laps.push(swNow());drawLaps()}else{swAcc=0;laps=[];drawLaps();swDraw()}swBtns()};
+function lapRows(){return laps.map((t,i)=>({n:i+1,lap:t-(i?laps[i-1]:0),tot:t}))}
+function drawLaps(){const r=lapRows();if(!r.length){$('laps').innerHTML='';return}
+  let best=-1,worst=-1;if(r.length>1){const v=r.map(x=>x.lap);best=v.indexOf(Math.min(...v));worst=v.indexOf(Math.max(...v))}
+  $('laps').innerHTML='<li class="hd"><span>周</span><span>ラップ</span><span>合計</span></li>'+r.slice().reverse().map(x=>`<li class="${x.n-1===best?'best':x.n-1===worst?'worst':''}"><span>${x.n}</span><span>${fmtTxt(x.lap)}</span><span>${fmtTxt(x.tot)}</span></li>`).join('')}
+$('lap-copy').onclick=async()=>{const b=$('lap-copy'),r=lapRows();const back=()=>setTimeout(()=>b.textContent='ラップをコピー',1500);
+  if(!r.length){b.textContent='まだラップがありません';back();return}
+  try{await navigator.clipboard.writeText('【ラップ】\n'+r.map(x=>`${x.n}周目 ${fmtTxt(x.lap)}（合計 ${fmtTxt(x.tot)}）`).join('\n'));b.textContent='コピーしました'}catch{b.textContent='コピーできませんでした'}back()};
+/* タイマー */
+let tmRun=false,tmEnd=0,tmLeft=0,tmSet=0,ringing=false,beepIv=null,actx=null;
+const num=id=>{const v=Math.floor(Number($(id).value));return isFinite(v)&&v>0?v:0};
+const inputMs=()=>(num('h')*3600+num('m')*60+num('s'))*1000;
+function tmNow(){return tmRun?tmEnd-Date.now():tmLeft}
+function tmDraw(){const left=tmNow(),show=ringing?0:Math.ceil(Math.max(0,left)/1000)*1000;$('tm').textContent=fmt(show,false);
+  document.title=tmRun?'⏳ '+fmt(show,false)+' | タイマー':ringing?'⏰ 時間です！':TITLE}
+const TITLE=document.title;
+function tmBtns(){$('tm-go').textContent=ringing?'ストップ':tmRun?'一時停止':(tmLeft&&tmLeft<tmSet?'再スタート':'スタート');$('tm-go').classList.toggle('stop',tmRun||ringing)}
+function endAt(){if(!tmRun){$('end').textContent='―';return}const d=new Date(tmEnd);$('end').textContent=p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())}
+function audio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch{}}
+function beep(){if(!$('snd').checked||!actx)return;const t=actx.currentTime;for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+i*.25);g.gain.exponentialRampToValueAtTime(.35,t+i*.25+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.25+.18);o.connect(g).connect(actx.destination);o.start(t+i*.25);o.stop(t+i*.25+.2)}}
+function ring(){tmRun=false;tmLeft=0;ringing=true;$('tm').classList.add('done');$('tm-msg').textContent='⏰ 時間になりました！「ストップ」で止まります。';
+  beep();beepIv=setInterval(()=>{beep();if(navigator.vibrate)navigator.vibrate(300)},1000);if(navigator.vibrate)navigator.vibrate([300,150,300]);
+  setTimeout(()=>{if(ringing)stopRing()},60000);tmBtns();endAt();wake(wantWake())}
+function stopRing(){ringing=false;clearInterval(beepIv);if(navigator.vibrate)navigator.vibrate(0);$('tm').classList.remove('done');$('tm-msg').textContent='';tmLeft=tmSet;tmDraw();tmBtns()}
+function tmStart(ms){audio();tmSet=ms;tmLeft=ms;tmEnd=Date.now()+ms;tmRun=true;$('tm-msg').textContent='';tmBtns();endAt();tmDraw();wake(wantWake());loop()}
+$('tm-go').onclick=()=>{
+  if(ringing){stopRing();return}
+  if(tmRun){tmLeft=tmNow();tmRun=false;tmBtns();endAt();tmDraw();wake(wantWake());return}
+  if(tmLeft>0&&tmLeft<tmSet){audio();tmEnd=Date.now()+tmLeft;tmRun=true;tmBtns();endAt();wake(wantWake());loop();return}
+  const ms=inputMs();if(!ms){$('tm-msg').textContent='時間が0です。時間・分・秒のどれかに1以上の数を入れてください。';return}
+  if(ms>100*3600*1000){$('tm-msg').textContent='100時間より長いタイマーは使えません。';return}
+  tmStart(ms)};
+$('tm-sub').onclick=()=>{if(ringing)stopRing();tmRun=false;tmSet=inputMs();tmLeft=tmSet;$('tm-msg').textContent='';tmBtns();endAt();tmDraw();wake(wantWake())};
+['h','m','s'].forEach(id=>$(id).addEventListener('input',()=>{if(!tmRun&&!ringing){tmSet=inputMs();tmLeft=tmSet;tmDraw();tmBtns()}}));
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(ringing)stopRing();const sec=+b.dataset.p;$('h').value='';$('m').value=sec>=60?sec/60:'';$('s').value=sec<60?sec:'';tmStart(sec*1000)});
+/* 描画ループ */
+let raf=0;
+function tick(){if(swRun)swDraw();if(tmRun){if(tmNow()<=0)ring();tmDraw()}}
+function loop(){if(raf)return;const f=()=>{tick();raf=(swRun||tmRun)?requestAnimationFrame(f):0};raf=requestAnimationFrame(f)}
+setInterval(()=>{if(tmRun&&tmNow()<=0)tick()},500);
+swBtns();tmBtns();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
