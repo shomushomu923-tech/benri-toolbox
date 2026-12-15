@@ -13,7 +13,7 @@
     ['zenkaku.html','全角⇔半角 変換','英数字・記号・カタカナをまとめて変換'],
     ['qr.html','QRコード作成','URLや文章からQRコード、画像で保存OK'],
     ['jikyu-gekkyu.html','時給⇔月給換算','時給から月給・年収、月給から時給を計算'],
-    ['kinmu-jikan.html','勤務時間計算','出勤・退勤・休憩から実働時間と給料'],
+    ['kinmu-jikan.html','勤務時間計算','実働時間と給料・1か月のシフトから月給'],
     ['bmi.html','BMI・適正体重計算','身長と体重からBMI・肥満度・適正体重'],
     ['heikin.html','平均点・合計の計算','数字を貼るだけで合計・平均・最大最小・偏差値'],
     ['tani-henkan.html','単位変換','cm・インチ・kg・ポンド・℃・℉・坪・畳を一度に変換'],
@@ -88,7 +88,7 @@
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
   const OWN={'gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei'};
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
-  const EXTRA={'nissu.html':'benri-nissu-dl'};
+  const EXTRA={'nissu.html':'benri-nissu-dl','kinmu-jikan.html':'benri-kinmu-shift'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
   if(isTool&&head){
     const KEY='bt-in:'+me,OFF='bt-memo-off';

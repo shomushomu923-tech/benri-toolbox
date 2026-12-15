@@ -122,6 +122,17 @@ function calc(){
 }
 document.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',calc));
 calc();
+// 「勤務時間計算」の1か月のシフトから来たとき（?monthly=給料&commute=交通費）。前回の入力を呼び出したあとで上書きする
+document.addEventListener('DOMContentLoaded',()=>{
+  const q=new URLSearchParams(location.search);if(!q.has('monthly'))return;
+  const n=k=>Math.max(0,Math.floor(+q.get(k)||0));
+  const set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))};
+  $('mode').value='month';$('mode').dispatchEvent(new Event('change',{bubbles:true}));set('mode',$('mode').value);
+  set('monthly',n('monthly'));set('commute2',n('commute')||'');
+  const p=document.createElement('p');p.className='note';p.textContent='「勤務時間計算」で出した1か月の給料を入れました。毎月この金額をもらうとして、1年分（×12か月）で計算しています。';
+  $('monthly').closest('label').after(p);
+  history.replaceState(null,'',location.pathname);
+});
 </script>
 <script src="../common.js"></script>
 </body>

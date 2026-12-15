@@ -3,14 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>勤務時間計算（出勤・退勤・休憩から実働時間と給料）| べんりツール箱</title>
-<meta name="description" content="出勤時刻・退勤時刻・休憩時間を入れるだけで、実働時間と給料がわかる無料ツール。日付をまたぐ夜勤にも対応し、深夜手当（22時〜5時）と残業代（8時間超）も自動で計算。バイトのシフトや給料のチェックに便利です。">
+<title>勤務時間計算（実働時間と給料・1か月のシフトから月給）| べんりツール箱</title>
+<meta name="description" content="出勤時刻・退勤時刻・休憩時間を入れるだけで、実働時間と給料がわかる無料ツール。日付をまたぐ夜勤にも対応し、深夜手当（22時〜5時）と残業代（8時間超）も自動で計算。1か月分のシフトをまとめて入れて月給を出し、そのまま年収の壁もチェックできます。バイトの給料明細の確認に便利です。">
 <link rel="stylesheet" href="../style.css">
 <style>
 .form{display:grid;gap:10px;margin-top:8px}
 .form label{display:grid;gap:4px;font-weight:600}
 .form input{min-width:0;width:100%}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tabs{display:flex;gap:6px;margin:4px 0 12px}
+.tabs button{flex:1;background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:10px 6px}
+.tabs button[aria-selected=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.shifts{display:grid;gap:8px;margin-top:8px}
+.sh{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:6px}
+.sh .top{display:flex;gap:6px;align-items:center}
+.sh .top input{flex:1;min-width:0}
+.sh .tm{display:grid;grid-template-columns:1fr 1fr 5.5em;gap:6px}
+.sh .tm label{display:grid;gap:2px;font-size:.8rem;color:var(--sub)}
+.sh input{min-width:0;width:100%}
+.sh .del{padding:6px 10px}
+.sh .r{font-size:.85rem;color:var(--sub)}
+.btns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.tokabe{display:block;text-align:center;margin-top:10px;padding:12px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none}
 </style>
 </head>
 <body>
@@ -19,6 +33,11 @@
 <div class="h1row"><h1>勤務時間計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
 <p class="lead">出勤・退勤の時刻と休憩時間から、実際に働いた時間（実働時間）と給料を計算します。夜勤や残業にも対応しています。</p>
 
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="t-day" aria-selected="true">1日の計算</button>
+  <button type="button" role="tab" id="t-month" aria-selected="false">📅 1か月のシフト</button>
+</div>
+<div id="p-day">
 <p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
 <div class="form">
   <div class="row2">
@@ -45,6 +64,36 @@
   <div class="stat"><div class="n" id="o-tp">0円</div><div class="l">合計の給料 <button type="button" class="i" data-tip="1日の給料×日数です。1か月分を出したいときは、その月のシフト日数を入れてください。" aria-label="説明">i</button></div></div>
 </div>
 <p id="detail" style="color:var(--sub);font-size:.9rem"></p>
+</div>
+
+<div id="p-month" hidden>
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="form">
+  <div class="row2">
+    <label><span>時給（円） <button type="button" class="i" data-tip="1時間あたりの給料です。1か月のすべてのシフトにこの時給を使います。" aria-label="説明">i</button></span>
+      <input id="m-pay" type="number" inputmode="numeric" min="0" placeholder="例：1100"></label>
+    <label><span>交通費（1日・往復） <button type="button" class="i" data-tip="お店から出る1日分の交通費（往復）です。出勤した日数をかけて合計します。出ない人は空欄でOKです。" aria-label="説明">i</button></span>
+      <input id="m-fare" type="number" inputmode="numeric" min="0" placeholder="例：400"></label>
+  </div>
+</div>
+<h2 style="margin-top:1em">シフト <button type="button" class="i" data-tip="働いた日（働く予定の日）を1行に1日ずつ入れます。日付は空欄でも計算できます。退勤が出勤より早い時刻なら、日付をまたぐ夜勤として計算します。" aria-label="説明">i</button></h2>
+<div class="shifts" id="shifts"></div>
+<div class="btns">
+  <button type="button" id="m-add" class="ghost">＋ 1日追加</button>
+  <button type="button" id="m-dup" class="ghost">＋ 前の行と同じ時間で次の日を追加</button>
+</div>
+<div class="stats">
+  <div class="stat"><div class="n" id="m-days">0日</div><div class="l">出勤日数 <button type="button" class="i" data-tip="出勤と退勤の時刻を入れた行の数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="m-work">0時間0分</div><div class="l">合計の実働時間 <button type="button" class="i" data-tip="全部のシフトの実働時間（休憩をのぞく）をたしたものです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="m-ot">0時間0分</div><div class="l">残業時間の合計 <button type="button" class="i" data-tip="1日8時間をこえた分の合計です。1.25倍で計算します（週40時間ごえの残業はふくみません）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="m-night">0時間0分</div><div class="l">深夜の時間の合計 <button type="button" class="i" data-tip="夜10時〜朝5時に働いた時間の合計です。時給の0.25倍が上乗せされます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="m-total">0円</div><div class="l">1か月の給料（額面） <button type="button" class="i" data-tip="時給×実働時間に残業代と深夜手当を足した、税金などを引く前の金額です。交通費はふくみません。年収の壁にはこの金額を使います。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="m-fsum">0円</div><div class="l">交通費の合計 <button type="button" class="i" data-tip="1日の交通費×出勤日数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="m-all">0円</div><div class="l">給料＋交通費 <button type="button" class="i" data-tip="1か月の給料と交通費をたした、振りこまれる前の合計です（税金や保険料を引く前）。" aria-label="説明">i</button></div></div>
+</div>
+<a id="tokabe" class="tokabe" href="nenshu-kabe.html">この月給で「年収の壁」をチェック →</a>
+<p class="note">ボタンを押すと、この月の給料と交通費を「バイト年収計算・年収の壁」に入れた状態で開きます（同じサイトの中だけで、外には送りません）。毎月だいたい同じ給料になる人向けの目安です。</p>
+</div>
 
 <div class="ad">広告スペース</div>
 <section class="guide">
@@ -52,6 +101,7 @@
 <p>このツールは、<mark class="t">出勤時刻</mark>・<mark class="t">退勤時刻</mark>・<mark class="t">休憩時間</mark>を入れるだけで、その日に実際に働いた<mark class="t">実働時間</mark>を計算します。時給も入れると、1日の給料の目安もすぐに出ます。<mark class="k">給料が出るのは、休憩をのぞいた実働時間だけです</mark>。たとえば<b>10:00</b>出勤、<b>19:00</b>退勤で休憩<b>60分</b>なら、実働は<b>8時間</b>です。</p>
 <p>退勤時刻が出勤時刻より前のときは、日付をまたいだ夜勤として計算します。<b>22:00</b>出勤、<b>6:00</b>退勤のような夜勤や、深夜までの飲食店バイトでも使えます。夜10時〜朝5時の時間は<mark class="t">深夜手当</mark>として時給の<b>0.25倍</b>が上乗せされます。また、1日<b>8時間</b>をこえた分は<mark class="t">残業代</mark>として<b>1.25倍</b>になります。<mark class="k">深夜に残業したときは、両方が重なって1.5倍です</mark>。これらは労働基準法で決まった最低の割増率で、会社によってはもっと高いこともあります。</p>
 <p>「同じ勤務をした日数」を入れると、合計の時間と給料も出ます。同じシフトを週に何回か入っている人は、1か月の日数を入れれば月給の目安になります。シフトの時間が日によってちがう人は、1日ずつ計算してたし合わせてください。<mark class="k">給料明細の金額とくらべて、少なすぎないかチェックするのにも役立ちます</mark>。</p>
+<p>シフトの時間が日によってちがう人は、「<b>📅 1か月のシフト</b>」タブが便利です。働いた日を1行ずつ入れると、<mark class="t">出勤日数</mark>、合計の実働時間、残業と深夜の時間、<mark class="t">月給</mark>（額面）がまとめて出ます。<b>前の行と同じ時間で次の日を追加</b>ボタンを使えば、同じシフトが続く日もすぐに入れられます。<mark class="k">出てきた月給は、ボタン1つで「年収の壁」ツールに引きつげます</mark>。毎月このくらい働くと1年でいくらになり、103万円などの壁まであとどれくらいかがわかります。シフトはこの端末の中だけに保存され、次に開いたときも続きから使えます。</p>
 <p>ここで出る金額は税金を引く前の<mark class="t">額面</mark>で、交通費はふくみません。月給や年収をくわしく知りたいときは「時給⇔月給換算」、扶養が気になるときは「バイト年収計算・年収の壁」ツールも使ってみてください。入力した時刻や金額はブラウザの中だけで計算し、どこにも送信しません。</p>
 </section>
 <div id="related"></div>
@@ -59,7 +109,7 @@
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
   <ol><li>出勤時刻と退勤時刻を入れます。</li><li>休憩時間（分）と時給を入れます。</li><li>実働時間と給料が下に出ます。日数を入れると合計も出ます。</li></ol>
-  <div class="tips">💡 退勤が出勤より早い時刻なら、日付をまたぐ夜勤として計算します。</div>
+  <div class="tips">💡 退勤が出勤より早い時刻なら、日付をまたぐ夜勤として計算します。<br>💡 日によって時間がちがうときは「📅 1か月のシフト」タブで1日ずつ入れると、月給がまとめて出ます。</div>
   <button class="close">閉じる</button>
 </dialog>
 <footer>© べんりツール箱</footer>
@@ -70,6 +120,19 @@ const tm=id=>{const v=$(id).value;if(!v)return 0;const [h,m]=v.split(':').map(Nu
 const hm=m=>`${Math.floor(m/60)}時間${Math.round(m%60)}分`;
 const yen=v=>Math.floor(v+1e-9).toLocaleString()+'円';
 const isNight=m=>{const t=m%1440;return t>=1320||t<300};
+const toMin=v=>{if(!v)return 0;const [h,m]=v.split(':').map(Number);return h*60+m};
+// 1日分の計算（休憩は勤務のまん中でとったとする）
+function shift(s,e,brkIn){
+  if(e<s)e+=1440;
+  const span=e-s,brk=Math.min(Math.round(brkIn),span);
+  const bs=s+Math.floor((span-brk)/2),be=bs+brk;
+  let work=0,night=0,ot=0;
+  for(let m=s;m<e;m++){
+    if(m>=bs&&m<be)continue;
+    work++;if(isNight(m))night++;if(work>480)ot++;
+  }
+  return {span,brk,work,night,ot};
+}
 function calc(){
   const s=tm('start');let e=tm('end');if(e<s)e+=1440;
   const span=e-s,brk=Math.min(Math.round(num('brk')),span);
@@ -93,6 +156,75 @@ function calc(){
 ['start','end','brk','pay','days'].forEach(id=>$(id).addEventListener('input',calc));
 $('clear').onclick=()=>{['start','end','brk','pay','days'].forEach(id=>$(id).value='');calc()};
 calc();
+
+// ===== 1か月のシフト =====
+const SK='benri-kinmu-shift';
+let rows=[];
+try{rows=JSON.parse(localStorage.getItem(SK))||[]}catch(e){rows=[]}
+if(!Array.isArray(rows))rows=[];
+if(!rows.length)rows=[{d:'',s:'',e:'',b:''}];
+const saveRows=()=>{try{localStorage.setItem(SK,JSON.stringify(rows))}catch(e){}};
+const esc=v=>String(v).replace(/[&"<>]/g,c=>({'&':'&amp;','"':'&quot;','<':'&lt;','>':'&gt;'}[c]));
+const wd=d=>{if(!d)return'';const t=new Date(d+'T00:00');return isNaN(t)?'':'（'+'日月火水木金土'[t.getDay()]+'）'};
+function draw(){
+  $('shifts').innerHTML=rows.map((r,i)=>`<div class="sh" data-i="${i}">
+  <div class="top"><input type="date" class="f-d" value="${esc(r.d)}" aria-label="日付"><span class="wd">${wd(r.d)}</span><button type="button" class="ghost del" aria-label="この行を消す">✕</button></div>
+  <div class="tm"><label>出勤<input type="time" class="f-s" value="${esc(r.s)}"></label><label>退勤<input type="time" class="f-e" value="${esc(r.e)}"></label><label>休憩(分)<input type="number" class="f-b" inputmode="numeric" min="0" step="5" value="${esc(r.b)}"></label></div>
+  <div class="r"></div></div>`).join('');
+  calcM();
+}
+let lastMonth='';
+function calcM(){
+  const pay=num('m-pay'),fare=num('m-fare');
+  let days=0,work=0,ot=0,night=0,total=0;const lines=[];
+  document.querySelectorAll('#shifts .sh').forEach(el=>{
+    const r=rows[+el.dataset.i],out=el.querySelector('.r');
+    if(!r.s||!r.e){out.textContent='出勤と退勤の時刻を入れると計算します';return}
+    const x=shift(toMin(r.s),toMin(r.e),parseFloat(r.b)>0?parseFloat(r.b):0);
+    const p=pay*(x.work+x.ot*0.25+x.night*0.25)/60;
+    days++;work+=x.work;ot+=x.ot;night+=x.night;total+=p;
+    out.textContent='実働 '+hm(x.work)+(x.ot?'（残業 '+hm(x.ot)+'）':'')+(x.night?'・深夜 '+hm(x.night):'')+(pay?'　→ '+yen(p):'');
+    lines.push((r.d?r.d.slice(5).replace('-','/')+wd(r.d)+' ':'')+r.s+'〜'+r.e+' 実働'+hm(x.work)+(pay?' '+yen(p):''));
+  });
+  const tot=Math.floor(total+1e-9),fs=fare*days;
+  $('m-days').textContent=days+'日';$('m-work').textContent=hm(work);$('m-ot').textContent=hm(ot);$('m-night').textContent=hm(night);
+  $('m-total').textContent=yen(tot);$('m-fsum').textContent=yen(fs);$('m-all').textContent=yen(tot+fs);
+  $('tokabe').href='nenshu-kabe.html?monthly='+tot+'&commute='+Math.floor(fs);
+  lastMonth=days?'出勤 '+days+'日／実働 '+hm(work)+'\n1か月の給料（額面）：'+yen(tot)+(fs?'\n交通費：'+yen(fs)+'（合計 '+yen(tot+fs)+'）':'')+'\n\n'+lines.join('\n'):'';
+}
+$('shifts').addEventListener('input',e=>{
+  const el=e.target.closest('.sh');if(!el)return;const r=rows[+el.dataset.i];
+  const c=e.target.className;
+  if(c==='f-d'){r.d=e.target.value;el.querySelector('.wd').textContent=wd(r.d)}
+  else if(c==='f-s')r.s=e.target.value;else if(c==='f-e')r.e=e.target.value;else if(c==='f-b')r.b=e.target.value;
+  saveRows();calcM();
+});
+$('shifts').addEventListener('click',e=>{
+  const b=e.target.closest('.del');if(!b)return;
+  rows.splice(+b.closest('.sh').dataset.i,1);if(!rows.length)rows=[{d:'',s:'',e:'',b:''}];
+  saveRows();draw();
+});
+$('m-add').onclick=()=>{rows.push({d:'',s:'',e:'',b:''});saveRows();draw()};
+$('m-dup').onclick=()=>{
+  const p=rows[rows.length-1]||{d:'',s:'',e:'',b:''};let d='';
+  if(p.d){const t=new Date(p.d+'T00:00');t.setDate(t.getDate()+1);d=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+  rows.push({d,s:p.s,e:p.e,b:p.b});saveRows();draw();
+};
+['m-pay','m-fare'].forEach(id=>$(id).addEventListener('input',calcM));
+draw();
+
+// タブ
+let tab='day';
+const setTab=t=>{tab=t;$('t-day').setAttribute('aria-selected',t==='day');$('t-month').setAttribute('aria-selected',t==='month');
+  $('p-day').hidden=t!=='day';$('p-month').hidden=t!=='month'};
+$('t-day').onclick=()=>setTab('day');$('t-month').onclick=()=>setTab('month');
+if(rows.some(r=>r.s||r.e))setTab('month');
+
+window.btShare=()=>{
+  if(tab==='month')return lastMonth;
+  const g=id=>$(id).textContent;
+  return '実働時間（1日）：'+g('o-work')+'\n給料（1日）：'+g('o-pay')+'\n残業時間：'+g('o-ot')+'\n深夜の時間：'+g('o-night')+(num('days')?'\n合計の実働時間：'+g('o-tw')+'\n合計の給料：'+g('o-tp'):'');
+};
 </script>
 <script src="../common.js"></script>
 </body>
