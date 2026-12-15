@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>割引計算（〇%オフ・〇割引・2点目半額・税込）| べんりツール箱</title>
+<meta name="description" content="値段と割引を入れるだけで、割引後の値段といくら安くなるかを計算する無料ツール。〇%オフ・〇割引・〇円引き・2点目半額に対応。さらに〇%オフの重ね割引、税抜価格からの税込計算、10%〜90%オフの早見表つき。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.opts select,.opts input{max-width:100%}
+.opts input[type=number]{width:8em}
+.unit{color:var(--sub)}
+.sm{font-size:.85rem;color:var(--sub)}
+table.hy{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:6px}
+table.hy th,table.hy td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+table.hy th:first-child,table.hy td:first-child{text-align:left}
+#hy-wrap[hidden],.sec[hidden]{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>割引計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">値段と割引を入れると、割引後の値段と「いくら安くなるか」がすぐにわかります。〇%オフ・〇割引・〇円引き・2点目半額、税込の計算にも対応しています。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="opts">
+  <label>元の値段
+    <input id="p" type="number" inputmode="numeric" min="0" placeholder="例: 3980"><span class="unit">円</span>
+    <button type="button" class="i" data-tip="割引される前の値段です。値札に書いてある金額をそのまま入れてください。" aria-label="説明">i</button></label>
+  <label>値段の表示
+    <select id="tax"><option value="in">税込の値段</option><option value="ex10">税抜の値段（10%）</option><option value="ex8">税抜の値段（8%・食品）</option></select>
+    <button type="button" class="i" data-tip="値札が「税込」か「税抜」かを選びます。税抜を選ぶと、レジで払う税込の金額も出します。食べ物・飲み物（お酒と外食をのぞく）は8%です。" aria-label="説明">i</button></label>
+  <label>割引の種類
+    <select id="kind"><option value="pct">〇%オフ</option><option value="wari">〇割引</option><option value="yen">〇円引き</option><option value="second">2点目〇%オフ（半額など）</option></select>
+    <button type="button" class="i" data-tip="お店の表示に合わせて選びます。「3割引」は30%オフと同じです。「2点目半額」は、2点目の割引を50%にします。" aria-label="説明">i</button></label>
+  <label id="d1-row"><span id="d1-lbl">割引</span>
+    <input id="d1" type="number" inputmode="decimal" min="0" step="any"><span class="unit" id="d1-unit">%</span>
+    <button type="button" class="i" id="d1-tip" data-tip="何%安くなるかを入れます。例: 20%オフなら「20」。" aria-label="説明">i</button></label>
+  <div class="sec" id="second-box" hidden>
+    <label>2点目の値段
+      <input id="p2" type="number" inputmode="numeric" min="0"><span class="unit">円</span>
+      <button type="button" class="ghost" id="same" style="padding:4px 10px">1点目と同じ</button>
+      <button type="button" class="i" data-tip="割引される2点目の値段です。同じ商品なら「1点目と同じ」を押してください。ちがう値段のときは、ふつう安いほうが割引になります。" aria-label="説明">i</button></label>
+  </div>
+  <label>さらに
+    <input id="d2" type="number" inputmode="decimal" min="0" step="any"><span class="unit">%オフ</span>
+    <button type="button" class="i" data-tip="「30%オフからさらに10%オフ」のような重ね割引のときに入れます。ないときは空欄のままでOKです。合わせて40%オフにはならない点に注意。" aria-label="説明">i</button></label>
+  <label>端数の処理
+    <select id="rnd"><option value="floor">切り捨て</option><option value="round">四捨五入</option><option value="ceil">切り上げ</option></select>
+    <button type="button" class="i" data-tip="1円未満の端数をどうするかです。お店では「切り捨て」が多いですが、ちがうこともあります。" aria-label="説明">i</button></label>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="o-after">0円</div><div class="l">割引後の値段 <button type="button" class="i" data-tip="割引をしたあとの値段です。「値段の表示」で選んだのと同じ、税込または税抜の金額です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-pay">0円</div><div class="l">支払う金額（税込） <button type="button" class="i" data-tip="レジで実際に払う、消費税をふくめた金額です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-save">0円</div><div class="l">安くなった金額 <button type="button" class="i" data-tip="元の値段とくらべて、いくらお得になったかです（税込で計算）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-rate">0%</div><div class="l">実質の割引率 <button type="button" class="i" data-tip="全部合わせて、元の値段から何%安くなったかです。2点目半額や重ね割引のときに、本当は何%オフなのかがわかります。" aria-label="説明">i</button></div></div>
+</div>
+<p id="detail" class="sm"></p>
+
+<div id="hy-wrap" hidden>
+<h2>早見表 <button type="button" class="i" data-tip="元の値段が10%〜90%オフになったときの値段の一覧です。値札の割引を見くらべるときに使えます。" aria-label="説明">i</button></h2>
+<table class="hy"><thead><tr><th>割引</th><th>割引後</th><th>支払う金額（税込）</th></tr></thead><tbody id="hy"></tbody></table>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>セールの値札を見て「結局いくらになるの？」と思ったときに使う計算ツールです。<b>元の値段</b>と割引を入れると、割引後の値段・レジで払う金額・安くなった金額がすぐに出ます。割引の種類は<mark class="t">〇%オフ</mark>、<mark class="t">〇割引</mark>、〇円引き、<mark class="t">2点目半額</mark>の4つから選べます。<mark class="k">「3割引」は30%オフと同じ</mark>で、「元の値段×0.7」が割引後の値段です。</p>
+<p>「30%オフからさらに10%オフ」のような<mark class="t">重ね割引</mark>は、「さらに」の欄に10を入れてください。重ね割引は、割引したあとの値段からもう一度割り引くので、<mark class="k">合わせて40%オフではなく37%オフ</mark>になります。下の「実質の割引率」で本当の割引率がわかります。</p>
+<p>「2点目半額」は、2つ買うと2点目が50%オフになるセールです。<mark class="k">2つ合わせると実質25%オフ</mark>なので、1つだけほしいときは25%オフ以上のほかのセールのほうがお得かもしれません。値段が税抜で書かれているお店では、「値段の表示」で税抜を選ぶと、消費税をふくめた<b>支払う金額</b>も計算します。食べ物・飲み物（お酒と外食をのぞく）は<mark class="t">軽減税率</mark>の8%です。</p>
+<p>1円未満の端数は、多くのお店で切り捨てですが、お店によっては四捨五入や切り上げのこともあるので、レジの金額とずれるときは「端数の処理」を変えてみてください。入力した数字はこのページの中だけで計算し、どこにも送信しません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>元の値段を入れて、値札が税込か税抜かを選びます。</li><li>割引の種類（%オフ・割引・円引き・2点目）を選び、割引の数字を入れます。</li><li>割引後の値段・支払う金額・安くなった金額が下に出ます。</li></ol>
+  <div class="tips">💡 「30%オフからさらに10%オフ」は「さらに」の欄に10。合わせて37%オフになります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const R=(x,m)=>m==='ceil'?Math.ceil(x-1e-9):m==='round'?Math.round(x):Math.floor(x+1e-9);
+const yen=v=>v.toLocaleString()+'円';
+const LBL={pct:['割引','%','何%安くなるかを入れます。例: 20%オフなら「20」。'],
+  wari:['割引','割','何割安くなるかを入れます。例: 3割引なら「3」（30%オフと同じ）。'],
+  yen:['値引き','円','何円安くなるかを入れます。例: 500円引きなら「500」。'],
+  second:['2点目の割引','%','2点目が何%安くなるかを入れます。半額なら「50」です。']};
+function setKind(){
+  const k=$('kind').value,l=LBL[k];
+  $('d1-lbl').textContent=l[0];$('d1-unit').textContent=l[1];$('d1-tip').dataset.tip=l[2];
+  $('second-box').hidden=k!=='second';
+  calc();
+}
+function calc(){
+  const m=$('rnd').value,k=$('kind').value,tx=$('tax').value;
+  const rate=tx==='ex10'?10:tx==='ex8'?8:0;
+  const toIn=v=>rate?R(v*(100+rate)/100,m):v;
+  const p=num('p'),p2=k==='second'?num('p2'):0;
+  let d1=num('d1'),d2=Math.min(num('d2'),100);const warn=[];
+  let pct=k==='wari'?d1*10:d1;
+  if(k!=='yen'&&pct>100){pct=100;warn.push('割引は100%までで計算しました。')}
+  if(num('d2')>100)warn.push('「さらに」は100%までで計算しました。');
+  let base=p+p2,after;
+  if(k==='yen'){after=Math.max(p-d1,0);if(d1>p&&p>0)warn.push('値引きが元の値段より大きいので0円にしました。')}
+  else if(k==='second'){after=p+R(p2*(100-pct)/100,m)}
+  else after=R(p*(100-pct)/100,m);
+  if(d2>0)after=R(after*(100-d2)/100,m);
+  const baseIn=toIn(base),pay=toIn(after),save=baseIn-pay;
+  const eff=base>0?(base-after)/base*100:0;
+  $('o-after').textContent=yen(after)+(rate?'（税抜）':'');
+  $('o-pay').textContent=yen(pay);
+  $('o-save').textContent=yen(save);
+  $('o-rate').textContent=(Math.round(eff*10)/10)+'%';
+  const det=[];
+  if(base>0){
+    det.push(`元の値段 ${yen(baseIn)}（税込）→ ${yen(pay)}`);
+    det.push(`実質 ${Math.round(eff*10)/100}割引（定価の${Math.round((100-eff)*10)/10}%を払う）`);
+  }
+  $('detail').textContent=det.concat(warn).join('／');
+  // 早見表
+  $('hy-wrap').hidden=!(p>0);
+  if(p>0){
+    let h='';
+    for(let r=10;r<=90;r+=10){const a=R(p*(100-r)/100,m);h+=`<tr><td>${r}%オフ（${r/10}割引）</td><td>${yen(a)}</td><td>${yen(toIn(a))}</td></tr>`}
+    $('hy').innerHTML=h;
+  }
+}
+['p','p2','d1','d2'].forEach(id=>$(id).addEventListener('input',calc));
+['tax','rnd'].forEach(id=>$(id).addEventListener('change',calc));
+$('kind').addEventListener('change',setKind);
+$('same').onclick=()=>{$('p2').value=$('p').value;calc()};
+setKind();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
