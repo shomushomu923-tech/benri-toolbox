@@ -11,6 +11,7 @@
     ['password.html','パスワード生成','安全なランダムパスワードをすぐ作成'],
     ['nenshu-kabe.html','バイト年収計算・年収の壁','178万・136万・130万の壁まであといくら？'],
     ['zenkaku.html','全角⇔半角 変換','英数字・記号・カタカナをまとめて変換'],
+    ['qr.html','QRコード作成','URLや文章からQRコード、画像で保存OK'],
   ];
 
   // 項目ごとのⓘ: <button type="button" class="i" data-tip="説明">i</button>

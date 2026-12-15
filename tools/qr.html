@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QRコード作成（無料・登録不要・画像保存OK） | べんりツール箱</title>
+<meta name="description" content="URLや文章からQRコードを無料で作成。日本語OK、サイズと読み取りやすさ（誤り訂正レベル）を選べて、PNG画像で保存できます。入力内容は端末内だけで処理され、送信されません。">
+<link rel="stylesheet" href="../style.css">
+<style>
+#qrbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center;margin:12px 0}
+#qr{max-width:100%;height:auto;image-rendering:pixelated;background:#fff}
+#qrbox .msg{color:var(--sub);font-size:.95rem;padding:24px 0}
+.btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.qrinfo{color:var(--sub);font-size:.85rem;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap}
+#txt{min-height:110px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>QRコード作成</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">URLや文章を入れるだけで、その場でQRコードができます。日本語もOK。画像（PNG）で保存して、チラシやスライドに貼れます。</p>
+<label for="txt" style="display:flex;align-items:center;gap:6px;font-weight:600;margin-bottom:6px">QRコードにする内容 <button type="button" class="i" data-tip="URL（https://〜）や文章、メールアドレス、電話番号などを入れます。スマホのカメラで読み取ると、ここに入れた内容がそのまま表示されます。長くするほどQRコードの点が細かくなります。" aria-label="説明">i</button></label>
+<textarea id="txt" placeholder="例：https://example.com"></textarea>
+<div class="opts" style="margin-top:10px">
+  <label>読み取りやすさ <button type="button" class="i" data-tip="「誤り訂正レベル」のことです。高くするほど、汚れたり一部が欠けたりしても読み取れますが、点が細かくなります。ふつうは「標準（M）」で大丈夫です。" aria-label="説明">i</button>
+    <select id="ecl"><option value="0">低（L）・点が少ない</option><option value="1" selected>標準（M）</option><option value="2">やや高（Q）</option><option value="3">高（H）・汚れに強い</option></select></label>
+  <label>画像の大きさ <button type="button" class="i" data-tip="保存する画像の1辺のおおよその大きさ（ピクセル）です。印刷するなら大きめ、SNSやスライドなら中くらいがおすすめです。" aria-label="説明">i</button>
+    <select id="px"><option value="256">小（約256px）</option><option value="512" selected>中（約512px）</option><option value="1024">大（約1024px・印刷向け）</option></select></label>
+</div>
+<div id="qrbox">
+  <div class="msg" id="msg">上の欄に内容を入れると、ここにQRコードが出ます。</div>
+  <canvas id="qr" width="0" height="0" hidden></canvas>
+  <div class="qrinfo" id="info" hidden>文字数 <b id="nch">0</b>（<b id="nby">0</b>バイト）／ 型番 <b id="ver">-</b> <button type="button" class="i" data-tip="「型番（バージョン）」はQRコードの細かさで、1〜40まであります。入れる内容が長いほど大きい番号になり、点が細かくなります。10以下なら小さく印刷しても読み取りやすいです。" aria-label="説明">i</button></div>
+  <div class="btns" id="btns" hidden>
+    <button id="dl">⬇ 画像を保存（PNG）</button>
+    <button class="ghost" id="cp">内容をコピー</button>
+  </div>
+</div>
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>上の欄にURLや文章を入れると、すぐ下に<mark class="t">QRコード</mark>ができます。ボタンを押す必要はなく、文字を直すとその場で作り直されます。できたQRコードは<b>画像を保存（PNG）</b>ボタンで画像として保存でき、サークルの新歓チラシ、ゼミの発表スライド、お店のメニュー、名刺などに貼って使えます。入力した内容はこのページの中（あなたのスマホやパソコンの中）だけで処理され、<mark class="k">どこにも送信・保存されません</mark>。外部のサービスを使っていないので、人に見せたくない内容でも安心です。</p>
+<p>日本語の文章もそのまま入れられます。iPhoneやAndroidのカメラアプリで読み取ると、URLならそのページを開くボタンが、文章ならその文字がそのまま表示されます。作ったQRコードには有効期限がなく、ずっと使えます。</p>
+<h2>読み取りやすさ（誤り訂正レベル）の選び方</h2>
+<p>QRコードには、一部が汚れたり欠けたりしても読み取れるしくみがあり、その強さを<mark class="t">誤り訂正レベル</mark>といいます。低い順に<b>L・M・Q・H</b>の4段階で、Hにすると約3割が隠れても読み取れます。ただし、レベルを上げるほど点が細かくなるので、<mark class="k">ふつうは「標準（M）」、紙に印刷して外に貼るなら「高（H）」</mark>がおすすめです。</p>
+<h2>きれいに読み取ってもらうコツ</h2>
+<p>入れる内容が長いほど、QRコードの<mark class="t">型番（バージョン）</mark>が大きくなり点が細かくなります。長いURLは、短いページのURLを使うと読み取りやすくなります。印刷するときは、<mark class="k">1辺2cm以上で、まわりに白い余白を残す</mark>のが目安です。この余白（クワイエットゾーン）がないと読み取れないことがあるので、画像のまわりの白い部分は切り取らずに使ってください。</p>
+<p>※QRコードは株式会社デンソーウェーブの登録商標です。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>URLや文章を上の欄に入れます（貼り付けでもOK）。</li><li>必要なら「読み取りやすさ」と「画像の大きさ」を選びます。</li><li>「画像を保存（PNG）」を押して、チラシやスライドに貼ります。</li></ol>
+  <div class="tips">💡 スマホなら、できたQRコードを長押ししても画像を保存できます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+// ===== QRコード生成（ライブラリなし。バイトモード・UTF-8、型番1〜40） =====
+const QR=(()=>{
+  // [L,M,Q,H] ブロックごとの誤り訂正コード語数 と ブロック数（index=型番）
+  const ECC=[
+    [-1,7,10,15,20,26,18,20,24,30,18,20,24,26,30,22,24,28,30,28,28,28,28,30,30,26,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,10,16,26,18,24,16,18,22,22,26,30,22,22,24,24,28,28,26,26,26,26,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28,28],
+    [-1,13,22,18,26,18,24,18,22,20,24,28,26,24,20,30,24,28,28,26,30,28,30,30,30,30,28,30,30,30,30,30,30,30,30,30,30,30,30,30,30],
+    [-1,17,28,22,16,22,28,26,26,24,28,24,28,22,24,24,30,28,28,26,28,30,24,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]];
+  const NB=[
+    [-1,1,1,1,1,1,2,2,2,2,4,4,4,4,4,6,6,6,6,7,8,8,9,9,10,12,12,12,13,14,15,16,17,18,19,19,20,21,22,24,25],
+    [-1,1,1,1,2,2,4,4,4,5,5,5,8,9,9,10,10,11,13,14,16,17,17,18,20,21,23,25,26,28,29,31,33,35,37,38,40,43,45,47,49],
+    [-1,1,1,2,2,4,4,6,6,8,8,8,10,12,16,12,17,16,18,21,20,23,23,25,27,29,34,34,35,38,40,43,45,48,51,53,56,59,62,65,68],
+    [-1,1,1,2,4,4,4,5,6,8,8,11,11,16,16,18,16,19,21,25,25,25,34,30,32,35,37,40,42,45,48,51,54,57,60,63,66,70,74,77,81]];
+  const FMT=[1,0,3,2]; // L,M,Q,H の形式情報ビット
+  const raw=v=>{let r=(16*v+128)*v+64;if(v>=2){const n=Math.floor(v/7)+2;r-=(25*n-10)*n-55;if(v>=7)r-=36}return r};
+  const dataCw=(v,e)=>Math.floor(raw(v)/8)-ECC[e][v]*NB[e][v];
+  const bit=(x,i)=>((x>>>i)&1)!==0;
+  function mul(x,y){let z=0;for(let i=7;i>=0;i--){z=(z<<1)^((z>>>7)*0x11D);z^=((y>>>i)&1)*x}return z}
+  function rsDiv(d){const r=new Array(d).fill(0);r[d-1]=1;let root=1;
+    for(let i=0;i<d;i++){for(let j=0;j<d;j++){r[j]=mul(r[j],root);if(j+1<d)r[j]^=r[j+1]}root=mul(root,2)}return r}
+  function rsRem(data,div){const r=new Array(div.length).fill(0);
+    for(const b of data){const f=b^r.shift();r.push(0);div.forEach((c,i)=>r[i]^=mul(c,f))}return r}
+  function alignPos(v){if(v===1)return[];const n=Math.floor(v/7)+2,size=v*4+17;
+    const step=Math.floor((v*8+n*3+5)/(n*4-4))*2;const r=[6];
+    for(let p=size-7;r.length<n;p-=step)r.splice(1,0,p);return r}
+
+  function encode(bytes,e,forceMask){
+    // 型番を決める
+    let v=1;
+    for(;;v++){if(v>40)return null;const cc=v<10?8:16;if(4+cc+bytes.length*8<=dataCw(v,e)*8)break}
+    const cap=dataCw(v,e)*8,bits=[];
+    const put=(val,len)=>{for(let i=len-1;i>=0;i--)bits.push((val>>>i)&1)};
+    put(4,4);put(bytes.length,v<10?8:16);bytes.forEach(b=>put(b,8));
+    put(0,Math.min(4,cap-bits.length));put(0,(8-bits.length%8)%8);
+    for(let p=0xEC;bits.length<cap;p^=0xEC^0x11)put(p,8);
+    const data=[];for(let i=0;i<bits.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bits[i+j];data.push(b)}
+    // ブロック分けと誤り訂正
+    const nb=NB[e][v],el=ECC[e][v],rc=Math.floor(raw(v)/8),ns=nb-rc%nb,sl=Math.floor(rc/nb),div=rsDiv(el),blocks=[];
+    for(let i=0,k=0;i<nb;i++){const d=data.slice(k,k+sl-el+(i<ns?0:1));k+=d.length;const ec=rsRem(d,div);if(i<ns)d.push(0);blocks.push(d.concat(ec))}
+    const cw=[];for(let i=0;i<blocks[0].length;i++)blocks.forEach((b,j)=>{if(i!==sl-el||j>=ns)cw.push(b[i])});
+    // 図形を置く
+    const size=v*4+17,M=[],F=[];
+    for(let y=0;y<size;y++){M.push(new Array(size).fill(false));F.push(new Array(size).fill(false))}
+    const set=(x,y,d)=>{M[y][x]=d;F[y][x]=true};
+    for(let i=0;i<size;i++){set(6,i,i%2===0);set(i,6,i%2===0)}
+    [[3,3],[size-4,3],[3,size-4]].forEach(([cx,cy])=>{for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
+      const d=Math.max(Math.abs(dx),Math.abs(dy)),x=cx+dx,y=cy+dy;if(x>=0&&x<size&&y>=0&&y<size)set(x,y,d!==2&&d!==4)}});
+    const ap=alignPos(v),na=ap.length;
+    for(let i=0;i<na;i++)for(let j=0;j<na;j++){if((i===0&&j===0)||(i===0&&j===na-1)||(i===na-1&&j===0))continue;
+      for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++)set(ap[i]+dx,ap[j]+dy,Math.max(Math.abs(dx),Math.abs(dy))!==1)}
+    const drawFmt=m=>{const d=FMT[e]<<3|m;let r=d;for(let i=0;i<10;i++)r=(r<<1)^((r>>>9)*0x537);const b=(d<<10|r)^0x5412;
+      for(let i=0;i<=5;i++)set(8,i,bit(b,i));set(8,7,bit(b,6));set(8,8,bit(b,7));set(7,8,bit(b,8));
+      for(let i=9;i<15;i++)set(14-i,8,bit(b,i));for(let i=0;i<8;i++)set(size-1-i,8,bit(b,i));
+      for(let i=8;i<15;i++)set(8,size-15+i,bit(b,i));set(8,size-8,true)};
+    drawFmt(0);
+    if(v>=7){let r=v;for(let i=0;i<12;i++)r=(r<<1)^((r>>>11)*0x1F25);const b=v<<12|r;
+      for(let i=0;i<18;i++){const a=size-11+i%3,c=Math.floor(i/3);set(a,c,bit(b,i));set(c,a,bit(b,i))}}
+    // データを置く（右下からジグザグ）
+    let k=0;
+    for(let right=size-1;right>=1;right-=2){if(right===6)right=5;
+      for(let vt=0;vt<size;vt++)for(let j=0;j<2;j++){const x=right-j,up=((right+1)&2)===0,y=up?size-1-vt:vt;
+        if(!F[y][x]&&k<cw.length*8){M[y][x]=bit(cw[k>>>3],7-(k&7));k++}}}
+    // マスク
+    const cond=[(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,
+      (x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,
+      (x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+    const applyMask=m=>{for(let y=0;y<size;y++)for(let x=0;x<size;x++)if(!F[y][x]&&cond[m](x,y))M[y][x]=!M[y][x]};
+    let best=forceMask;
+    if(best==null){let min=Infinity;for(let m=0;m<8;m++){applyMask(m);drawFmt(m);const p=penalty(M,size);if(p<min){min=p;best=m}applyMask(m)}}
+    applyMask(best);drawFmt(best);
+    return{version:v,size,modules:M,mask:best};
+  }
+  function penalty(M,n){
+    let p=0,dark=0;const line=get=>{let run=1;const s=[];for(let i=0;i<n;i++)s.push(get(i));
+      for(let i=1;i<=n;i++){if(i<n&&s[i]===s[i-1])run++;else{if(run>=5)p+=run-2;run=1}}
+      const pat=[1,0,1,1,1,0,1];
+      for(let i=-4;i<n;i++){const at=j=>(j<0||j>=n)?0:(s[j]?1:0);
+        if(pat.every((c,t)=>at(i+4+t)===c)){const before=[0,1,2,3].every(t=>at(i+t)===0),after=[0,1,2,3].every(t=>at(i+11+t)===0);
+          if(before)p+=40;if(after)p+=40}}};
+    for(let y=0;y<n;y++)line(x=>M[y][x]);
+    for(let x=0;x<n;x++)line(y=>M[y][x]);
+    for(let y=0;y<n-1;y++)for(let x=0;x<n-1;x++){const c=M[y][x];if(c===M[y][x+1]&&c===M[y+1][x]&&c===M[y+1][x+1])p+=3}
+    for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(M[y][x])dark++;
+    p+=Math.floor(Math.abs(dark*100/(n*n)-50)/5)*10;
+    return p;
+  }
+  return{encode};
+})();
+
+// ===== 画面 =====
+const $=id=>document.getElementById(id);
+const QUIET=4;
+let last=null;
+function draw(){
+  const s=$('txt').value,c=$('qr');
+  $('btns').hidden=$('info').hidden=c.hidden=true;$('msg').hidden=false;last=null;
+  if(!s){$('msg').textContent='上の欄に内容を入れると、ここにQRコードが出ます。';return}
+  const bytes=[...new TextEncoder().encode(s)];
+  const q=QR.encode(bytes,+$('ecl').value);
+  if(!q){$('msg').textContent=`内容が長すぎます（いま${bytes.length}バイト）。${$('ecl').value!=='0'?'文章を短くするか、「読み取りやすさ」を低（L）にしてください。':'文章を短くしてください（最大2953バイト）。'}日本語は1文字=約3バイトです。`;return}
+  const total=q.size+QUIET*2,scale=Math.max(1,Math.round(+$('px').value/total)),w=total*scale;
+  c.width=c.height=w;c.style.width=Math.min(w,320)+'px';
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,w);g.fillStyle='#000';
+  for(let y=0;y<q.size;y++)for(let x=0;x<q.size;x++)if(q.modules[y][x])g.fillRect((x+QUIET)*scale,(y+QUIET)*scale,scale,scale);
+  $('nch').textContent=[...s].length;$('nby').textContent=bytes.length;$('ver').textContent=q.version;
+  $('msg').hidden=true;c.hidden=$('info').hidden=$('btns').hidden=false;last=s;
+}
+$('dl').onclick=()=>{const a=document.createElement('a');a.download='qrcode.png';a.href=$('qr').toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()};
+$('cp').onclick=async()=>{const b=$('cp');try{await navigator.clipboard.writeText(last||'');b.textContent='コピー済み'}catch{b.textContent='失敗'}setTimeout(()=>b.textContent='内容をコピー',1500)};
+$('txt').addEventListener('input',draw);$('ecl').addEventListener('change',draw);$('px').addEventListener('change',draw);
+draw();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
