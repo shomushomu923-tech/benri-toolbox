@@ -24,6 +24,7 @@
 <div class="h1row"><h1>割り勘計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
 <p class="lead">合計金額と人数を入れるだけ。端数の処理や、人によって金額を変える「傾斜」にも対応しています。入力内容は送信されません。</p>
 
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
 <div class="opts">
   <label>合計金額 <button type="button" class="i" data-tip="お店のレシートや旅行の宿代など、みんなで払う金額の合計を入れます。" aria-label="説明">i</button> <input type="number" id="total" inputmode="numeric" min="0" placeholder="例: 25800" style="width:9em"> 円</label>
   <label>端数の単位 <button type="button" class="i" data-tip="1人あたりの金額をこの単位でそろえます。100円にすると小銭が減って集金がラクになります。" aria-label="説明">i</button>
@@ -34,7 +35,7 @@
   </label>
 </div>
 
-<h2 style="margin-top:1em">払う人のグループ <button type="button" class="i" data-tip="全員同じ金額なら1行でOK。先輩は多め・後輩は少なめにしたいときは行を足して、比率を変えます。比率1.5なら普通の人の1.5倍、0.5なら半分です。" aria-label="説明">i</button></h2>
+<h2 style="margin-top:1em">払う人のグループ <button type="button" class="i" data-tip="全員同じ金額なら1行でOK。先輩は多め・後輩は少なめにしたいときは行を足して、比率を変えます。比率1.5なら普通の人の1.5倍、0.5なら半分です。比率を全部空欄にすると、全員同じ金額で割ります。" aria-label="説明">i</button></h2>
 <p class="note">全員同じ金額なら1行のままでOK。先輩は多め・後輩は少なめにしたいときは行を足して「比率」を変えます（普通=1、多め=1.5 など）。</p>
 <div class="rows" id="groups" style="margin-top:8px"></div>
 <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
@@ -71,7 +72,7 @@
 <script>
 const $=id=>document.getElementById(id);
 const KEY='benri-warikan';
-let st=JSON.parse(localStorage.getItem(KEY)||'null')||{total:'',unit:'100',mode:'ceil',groups:[{name:'全員',n:4,w:1}]};
+let st=JSON.parse(localStorage.getItem(KEY)||'null')||{total:'',unit:'100',mode:'ceil',groups:[{name:'全員',n:'',w:''}]};
 function save(){localStorage.setItem(KEY,JSON.stringify(st))}
 const yen=n=>Math.round(n).toLocaleString()+'円';
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -80,8 +81,8 @@ function render(){
   $('total').value=st.total;$('unit').value=st.unit;$('mode').value=st.mode;
   $('groups').innerHTML=st.groups.map((g,i)=>`<div class="grp" data-i="${i}">
     <input class="nm" value="${esc(g.name)}" placeholder="名前（例: 先輩）">
-    <label class="u"><input class="n" type="number" inputmode="numeric" min="0" value="${g.n}"> 人</label>
-    <label class="u">比率 <input class="w" type="number" inputmode="decimal" min="0" step="0.1" value="${g.w}"></label>
+    <label class="u"><input class="n" type="number" inputmode="numeric" min="0" placeholder="例: 4" value="${g.n}"> 人</label>
+    <label class="u">比率 <input class="w" type="number" inputmode="decimal" min="0" step="0.1" placeholder="例: 1" value="${g.w}"></label>
     <button class="ghost del" ${st.groups.length<2?'disabled':''}>×</button></div>`).join('');
   calc();
 }
@@ -90,6 +91,7 @@ let lastText='';
 function calc(){
   const total=parseFloat(st.total)||0,u=parseInt(st.unit),m=st.mode;
   const gs=st.groups.map(g=>({name:g.name||'メンバー',n:Math.max(0,Math.floor(parseFloat(g.n)||0)),w:Math.max(0,parseFloat(g.w)||0)}));
+  if(gs.every(g=>g.w===0))gs.forEach(g=>g.w=1);
   const wsum=gs.reduce((a,g)=>a+g.n*g.w,0);
   const people=gs.reduce((a,g)=>a+g.n,0);
   if(!total||!wsum){$('tbl').innerHTML='<tr><td>合計金額と人数を入れてください</td></tr>';$('sum').textContent='';lastText='';save();return}
@@ -121,7 +123,7 @@ $('groups').addEventListener('click',e=>{
   if(!e.target.classList.contains('del')||st.groups.length<2)return;
   st.groups.splice(Number(e.target.closest('.grp').dataset.i),1);render();
 });
-$('add').onclick=()=>{st.groups.push({name:'',n:1,w:1});render()};
+$('add').onclick=()=>{st.groups.push({name:'',n:'',w:''});render()};
 $('preset').onclick=()=>{st.groups=[{name:'先輩',n:2,w:1.5},{name:'同期',n:3,w:1},{name:'後輩',n:3,w:0.7}];render()};
 $('copy').onclick=async()=>{
   if(!lastText)return;

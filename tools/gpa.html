@@ -14,6 +14,7 @@
 <div class="h1row"><h1>GPA・単位計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
 <p class="lead">科目ごとに単位数と成績を選ぶと、GPAと取得単位数がすぐに出ます。入力内容はこの端末のブラウザ内にだけ保存され、外部には送信されません。</p>
 
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
 <div class="opts">
   <label>成績の表記 <button type="button" class="i" data-tip="大学の成績表に書いてある表記を選びます。点数（GPAの計算に使う数字）は一般的な決め方なので、大学のルールと違う場合は目安として使ってください。" aria-label="説明">i</button>
     <select id="scale">
@@ -24,7 +25,7 @@
     </select>
   </label>
   <label>卒業に必要な単位数 <button type="button" class="i" data-tip="学生便覧などに書いてある卒業要件の単位数です。多くの大学は124単位です。" aria-label="説明">i</button>
-    <input id="need" type="number" inputmode="numeric" min="0" value="124">
+    <input id="need" type="number" inputmode="numeric" min="0" placeholder="例: 124">
   </label>
   <label class="chk"><input id="incF" type="checkbox" checked> 不可（F）もGPAの計算に含める <button type="button" class="i" data-tip="多くの大学は、落とした科目（不可・F）も0点としてGPAに入れます。大学のルールで含めない場合はチェックを外してください。" aria-label="説明">i</button></label>
 </div>
@@ -40,7 +41,7 @@
   <div class="stat"><div class="n" id="gpa">-</div><div class="l">GPA<button type="button" class="i" data-tip="（成績の点数×単位数）の合計 ÷ GPA対象の単位数 で計算した平均点です。4点満点なら3.0以上でかなり良い成績です。" aria-label="説明">i</button></div></div>
   <div class="stat"><div class="n" id="earned">0</div><div class="l">取得単位<button type="button" class="i" data-tip="合格した科目の単位数の合計です。不可（F）の科目は入りません。" aria-label="説明">i</button></div></div>
   <div class="stat"><div class="n" id="taken">0</div><div class="l">GPA対象の単位<button type="button" class="i" data-tip="GPAの計算に使った単位数の合計です。成績を選んでいない科目や「認定」は入りません。" aria-label="説明">i</button></div></div>
-  <div class="stat"><div class="n" id="rest">124</div><div class="l">卒業まで残り<button type="button" class="i" data-tip="卒業に必要な単位数から、取得単位を引いた数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="rest">0</div><div class="l">卒業まで残り<button type="button" class="i" data-tip="卒業に必要な単位数から、取得単位を引いた数です。" aria-label="説明">i</button></div></div>
 </div>
 
 <div class="ad">広告スペース</div>
@@ -73,10 +74,10 @@ const SCALES={
   yu3:[['優',3],['良',2],['可',1],['不可',0]]
 };
 const KEY='benri-gpa-v1';
-let state={scale:'sabcf',need:124,incF:true,rows:[]};
+let state={scale:'sabcf',need:'',incF:true,rows:[]};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.rows))state=Object.assign(state,s)}catch(e){}
 if(!SCALES[state.scale])state.scale='sabcf';
-if(state.rows.length===0)for(let i=0;i<5;i++)state.rows.push({name:'',credit:2,grade:''});
+if(state.rows.length===0)for(let i=0;i<5;i++)state.rows.push({name:'',credit:'',grade:''});
 
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 
@@ -91,7 +92,7 @@ function render(){
   $('rows').innerHTML=state.rows.map((r,i)=>
     '<div class="row" data-i="'+i+'">'+
     '<input class="nm" placeholder="科目名（任意）" value="'+esc(r.name)+'">'+
-    '<input class="cr" type="number" inputmode="decimal" min="0" step="0.5" value="'+esc(r.credit)+'" aria-label="単位数"><span class="u">単位</span>'+
+    '<input class="cr" type="number" inputmode="decimal" min="0" step="0.5" placeholder="単位" value="'+esc(r.credit)+'" aria-label="単位数"><span class="u">単位</span>'+
     '<select class="gr" aria-label="成績">'+gradeOptions(r.grade)+'</select>'+
     '<button class="del ghost" aria-label="この行を削除">×</button></div>').join('');
   calc();
@@ -135,11 +136,11 @@ $('rows').addEventListener('click',e=>{
   if(!e.target.classList.contains('del'))return;
   state.rows.splice(Number(e.target.closest('.row').dataset.i),1);render();
 });
-$('add').onclick=()=>{state.rows.push({name:'',credit:2,grade:''});render();
+$('add').onclick=()=>{state.rows.push({name:'',credit:'',grade:''});render();
   const ins=document.querySelectorAll('#rows .nm');ins[ins.length-1].focus()};
-$('add5').onclick=()=>{for(let i=0;i<5;i++)state.rows.push({name:'',credit:2,grade:''});render()};
+$('add5').onclick=()=>{for(let i=0;i<5;i++)state.rows.push({name:'',credit:'',grade:''});render()};
 $('clear').onclick=()=>{
-  if(!state.rows.some(r=>r.name||r.grade)||confirmClear()){state.rows=[];for(let i=0;i<5;i++)state.rows.push({name:'',credit:2,grade:''});render()}
+  if(!state.rows.some(r=>r.name||r.grade)||confirmClear()){state.rows=[];for(let i=0;i<5;i++)state.rows.push({name:'',credit:'',grade:''});render()}
 };
 let armed=false;
 function confirmClear(){

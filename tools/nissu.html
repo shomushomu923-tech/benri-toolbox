@@ -29,9 +29,10 @@
 </div>
 
 <section class="pane on" id="after">
+  <p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
   <div class="opts">
     <label>基準の日 <button type="button" class="i" data-tip="ここから数え始める日です。最初は今日の日付が入っています。" aria-label="説明">i</button> <input type="date" id="a-base"></label>
-    <label><input type="number" id="a-n" inputmode="numeric" value="30" style="width:6em"> 日
+    <label><input type="number" id="a-n" inputmode="numeric" min="0" placeholder="例: 30" style="width:6em"> 日
       <select id="a-dir"><option value="1">後</option><option value="-1">前</option></select>
       <button type="button" class="i" data-tip="何日後（何日前）かを入れます。例えば「30日後」なら、基準の日の翌日を1日目として30日目の日付が出ます。" aria-label="説明">i</button></label>
     <label><input type="checkbox" id="a-biz"> 土日を数えない（平日だけで数える） <button type="button" class="i" data-tip="「5営業日後」のように、土曜・日曜をとばして数えます。祝日はとばさないので、祝日をはさむときは1日ずつ後ろにずらしてください。" aria-label="説明">i</button></label>
@@ -113,7 +114,6 @@ function calcU(){
 }
 const td=iso(today());
 $('a-base').value=td;$('b-from').value=td;
-$('b-to').value=iso(today()+30*DAY);$('u-to').value=iso(today()+30*DAY);
 ['a-base','a-n','a-dir','a-biz'].forEach(id=>$(id).addEventListener('input',calcA));
 ['b-from','b-to','b-inc'].forEach(id=>$(id).addEventListener('input',calcB));
 $('u-to').addEventListener('input',calcU);
