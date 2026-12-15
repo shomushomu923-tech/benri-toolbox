@@ -1,4 +1,4 @@
-// べんりツール箱 共通スクリプト（ⓘ説明・使い方ダイアログ・関連ツール・お気に入り）
+// べんりツール箱 共通スクリプト（ⓘ説明・使い方ダイアログ・関連ツール・お気に入り・入力の保存）
 (function(){
   // ツール一覧（新しいツールを作ったらここに1行足す）
   const TOOLS=[
@@ -82,6 +82,57 @@
     if(rec.length)h+='<h2>🕘 最近使ったツール</h2><div class="grid">'+rec.map(t=>card(t,'tools/')).join('')+'</div>';
     if(fav.length||rec.length)h+='<h2>すべてのツール</h2>';
     home.innerHTML=h;
+  }
+
+  // 入力をこの端末に覚えておく（次に開いたとき続きから。外部には送らない）
+  // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
+  const OWN={'gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei'};
+  const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
+  if(isTool&&head){
+    const KEY='bt-in:'+me,OFF='bt-memo-off';
+    const off=()=>{try{return localStorage.getItem(OFF)==='1'}catch(e){return false}};
+    const wipe=()=>{try{localStorage.removeItem(KEY);if(OWN[me])localStorage.removeItem(OWN[me])}catch(e){}};
+    const fields=()=>[...main.querySelectorAll('input,select,textarea')].filter(el=>
+      !el.closest('.memo,dialog,.guide,#related')&&!el.readOnly&&!el.disabled&&
+      !/^(button|submit|file|password|hidden)$/.test(el.type)&&(el.id||(el.type==='radio'&&el.name)));
+    const keyOf=el=>el.type==='radio'?'r:'+el.name:el.id;
+    const bar=document.createElement('div');bar.className='memo';
+    bar.innerHTML='<span class="memo-g"><label><input type="checkbox" class="memo-on"> この端末に入力を覚えておく</label>'+
+      '<button type="button" class="i" data-tip="オンにすると、入れた数字や文字をこのスマホ（パソコン）のブラウザの中だけに保存し、次に開いたときに続きから使えます。インターネットには送りません。共用のパソコンではオフにしてください。" aria-label="説明">i</button></span>'+
+      '<span class="memo-g"><button type="button" class="ghost memo-clr">入力を消す</button>'+
+      '<button type="button" class="i" data-tip="このページに入れた内容と、覚えておいた内容をまとめて消して、最初の状態にもどします。" aria-label="説明">i</button></span>'+
+      '<span class="memo-msg" aria-live="polite"></span>';
+    const lead=main.querySelector('p.lead');
+    (lead&&lead.previousElementSibling===head?lead:head).after(bar);
+    const chk=bar.querySelector('.memo-on'),msg=bar.querySelector('.memo-msg');
+    chk.checked=!off();
+    let data={};
+    try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+    // 前回の入力をもどす（ユーザーが自分で変えた項目だけ保存しているので、「今日の日付」などの自動の値は上書きしない）
+    let restoring=false;
+    if(!off()&&!OWN[me]){
+      let n=0;restoring=true;
+      fields().forEach(el=>{const k=keyOf(el);if(!(k in data))return;const v=data[k];
+        if(el.type==='radio'){if(el.value!==v)return;el.checked=true}
+        else if(el.type==='checkbox')el.checked=!!v;else el.value=v;
+        n++;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
+      restoring=false;
+      if(n)msg.textContent='前回の入力を呼び出しました';
+    }
+    let timer=0;
+    const save=el=>{
+      if(off()||OWN[me]||!el||!fields().includes(el))return;
+      data[keyOf(el)]=el.type==='checkbox'?el.checked:String(el.value).slice(0,100000);
+      clearTimeout(timer);timer=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}},300);
+    };
+    ['input','change'].forEach(t=>main.addEventListener(t,e=>{if(!restoring)save(e.target)}));
+    chk.addEventListener('change',()=>{
+      try{if(chk.checked){localStorage.removeItem(OFF);msg.textContent='これから入れる内容を覚えておきます'}
+      else{localStorage.setItem(OFF,'1');wipe();data={};msg.textContent='覚えておくのをやめました'}}catch(e){}
+    });
+    // オフのときは、ツールが自分で保存した分もページを閉じるときに消す
+    addEventListener('pagehide',()=>{if(off())wipe()});
+    bar.querySelector('.memo-clr').addEventListener('click',()=>{clearTimeout(timer);wipe();location.reload()});
   }
 
   // 関連ツール: <div id="related"></div>

@@ -60,3 +60,10 @@ mark.k{background:linear-gradient(transparent 50%,#fef08a 50%)}
 button.fav{background:#fff;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.9rem;font-weight:600}
 button.fav.on{background:#fff8db;color:#b45309;border-color:#fcd34d}
 #home-favs .grid{margin-bottom:6px}
+/* 入力をこの端末に覚えておく（common.js） */
+.memo{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:.88rem;color:var(--sub);margin:0 0 10px}
+.memo label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.memo-g{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.memo button.memo-clr{padding:4px 10px;font-size:.85rem}
+.memo-msg{flex-basis:100%;font-size:.8rem;color:#047857}
+.memo-msg:empty{display:none}

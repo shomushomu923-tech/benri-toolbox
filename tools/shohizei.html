@@ -60,7 +60,9 @@
 <footer>© べんりツール箱</footer>
 <script>
 const $=id=>document.getElementById(id);
+const KEY='benri-shohizei';
 let items=[{v:'',r:10}];
+try{const sv=JSON.parse(localStorage.getItem(KEY));if(sv&&Array.isArray(sv.items)&&sv.items.length){items=sv.items;$('kind').value=sv.kind||'ex';$('rnd').value=sv.rnd||'floor'}}catch(e){}
 const R=(x,m)=>m==='ceil'?Math.ceil(x-1e-9):m==='round'?Math.round(x):Math.floor(x+1e-9);
 function render(){
   $('items').innerHTML=items.map((x,i)=>`<div class="it" data-i="${i}">
@@ -85,6 +87,7 @@ function calc(){
   $('o-ex').textContent=ex.toLocaleString()+'円';
   $('o-tax').textContent=tax.toLocaleString()+'円';
   $('detail').textContent=det.join('／');
+  try{localStorage.setItem(KEY,JSON.stringify({items,kind,rnd:m}))}catch(e){}
 }
 $('items').addEventListener('input',e=>{const row=e.target.closest('.it');if(!row)return;const x=items[row.dataset.i];
   if(e.target.classList.contains('v'))x.v=e.target.value;if(e.target.classList.contains('r'))x.r=+e.target.value;calc()});
