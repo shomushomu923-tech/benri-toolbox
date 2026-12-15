@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>単位変換ツール（長さ・重さ・温度・面積・体積・速さ）| べんりツール箱</title>
+<meta name="description" content="cm・インチ・フィート、kg・ポンド、℃・℉、坪・畳・㎡、mL・カップ・大さじ・合、km/h・ノットなどを一度にまとめて変換する無料の単位変換ツール。数字を入れるだけで全部の単位を同時に表示。登録不要・入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.cats button{background:#fff;color:var(--text);border:1px solid var(--line);padding:8px 12px;font-size:.95rem}
+.cats button[aria-pressed=true]{background:var(--accent);color:#fff;border-color:transparent}
+.stat .n{font-size:1.1rem;word-break:break-all}
+.stat.from{outline:2px solid var(--accent)}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>単位変換</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">数字と単位をえらぶと、ほかの単位にまとめて変換します。長さ・重さ・温度・面積・体積・速さに対応。</p>
+
+<div class="cats" id="cats" role="group" aria-label="種類"></div>
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="opts">
+  <label>数字
+    <input id="v" type="number" inputmode="decimal" step="any" placeholder="例 170">
+    <button type="button" class="i" data-tip="変換したい数字を入れます。小数やマイナス（温度など）も入れられます。" aria-label="説明">i</button></label>
+  <label>単位
+    <select id="u"></select>
+    <button type="button" class="i" data-tip="入れた数字の単位をえらびます。たとえば「170cm」を変換したいなら「cm」をえらびます。" aria-label="説明">i</button></label>
+</div>
+
+<div class="stats" id="out"></div>
+<p id="msg" style="color:var(--sub);font-size:.9rem"></p>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>上のボタンで「長さ」「重さ」などの種類をえらび、数字と単位を入れると、<mark class="k">その種類のほかの単位すべてに同時に変換</mark>します。たとえば長さで<b>170</b>と<b>cm</b>を入れると、1.7m、約66.93インチ、約5.58フィートのように一度に表示されます。海外の通販サイトでサイズを見るとき、レシピの分量を量るとき、部屋の広さをくらべるときなどに便利です。ボタンをもう一度押す必要はなく、入力したそばから結果が変わります。</p>
+<p>長さの<mark class="t">インチ</mark>は2.54cm、<mark class="t">フィート</mark>は30.48cm、<mark class="t">マイル</mark>は約1.609kmです。重さの<mark class="t">ポンド</mark>は約453.6g、<mark class="t">オンス</mark>は約28.35gです。温度は単純なかけ算ではなく、<b>℉ = ℃ × 1.8 + 32</b>という式で計算します。体温の36.5℃は約97.7℉、お風呂の40℃は104℉です。</p>
+<p>面積の<mark class="t">坪</mark>は約3.306㎡、<mark class="t">畳</mark>は1.62㎡で計算しています。<mark class="k">畳の大きさは地域（江戸間・京間など）で少しちがう</mark>ため、不動産広告で使われる「1畳＝1.62㎡」を目安にしています。体積の<b>大さじ1</b>は15mL、<b>小さじ1</b>は5mL、<b>1カップ</b>は日本の計量カップの200mL、お米の<mark class="t">合</mark>は約180mLです。アメリカのレシピの1カップ（約240mL）とはちがうので注意してください。速さの<mark class="t">ノット</mark>は船や飛行機で使われる単位で、1ノット＝1.852km/hです。結果は見やすいように最大10けたで丸めています。入力した数字はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「長さ」「重さ」などの種類をえらびます。</li><li>数字を入れて、その単位をえらびます。</li><li>ほかの単位に変換した結果が下にまとめて出ます。</li></ol>
+  <div class="tips">💡 1インチ＝2.54cm、1ポンド≒453.6g、1坪≒3.306㎡。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+// [記号, 名前, 基準単位での大きさ, 説明]
+const CATS={
+  '長さ':{base:'m',units:[
+    ['mm','ミリメートル',0.001,'1mmは1cmの10分の1です。'],
+    ['cm','センチメートル',0.01,'1cmは1mの100分の1です。身長や服のサイズでよく使います。'],
+    ['m','メートル',1,'長さの基本の単位です。'],
+    ['km','キロメートル',1000,'1kmは1000mです。道のりや距離で使います。'],
+    ['in','インチ',0.0254,'1インチは2.54cmです。テレビやスマホの画面、ジーンズのサイズで使います。'],
+    ['ft','フィート',0.3048,'1フィートは12インチ＝30.48cmです。アメリカで身長や高さに使います。'],
+    ['yd','ヤード',0.9144,'1ヤードは3フィート＝91.44cmです。ゴルフやアメフトで使います。'],
+    ['mi','マイル',1609.344,'1マイルは約1.609kmです。アメリカやイギリスの道路で使います。'],
+    ['尺','尺（しゃく）',10/33,'日本の昔の長さの単位で、1尺は約30.3cmです。建築や着物で今も使われます。'],
+    ['寸','寸（すん）',1/33,'1寸は1尺の10分の1で、約3.03cmです。'],
+  ]},
+  '重さ':{base:'g',units:[
+    ['mg','ミリグラム',0.001,'1mgは1gの1000分の1です。薬やサプリの成分量で使います。'],
+    ['g','グラム',1,'重さの身近な単位です。'],
+    ['kg','キログラム',1000,'1kgは1000gです。体重や荷物の重さで使います。'],
+    ['t','トン',1e6,'1トンは1000kgです。車やトラックの重さで使います。'],
+    ['oz','オンス',28.349523125,'1オンスは約28.35gです。アメリカの食品やボクシングのグローブで使います。'],
+    ['lb','ポンド',453.59237,'1ポンドは16オンス＝約453.6gです。アメリカで体重やお肉の重さに使います。'],
+    ['匁','匁（もんめ）',3.75,'日本の昔の重さの単位で、1匁は3.75gです。真珠の重さで今も使われます。'],
+    ['貫','貫（かん）',3750,'1貫は1000匁＝3.75kgです。'],
+  ]},
+  '温度':{base:'℃',units:[
+    ['℃','摂氏（せっし）',0,'日本でふつうに使う温度です。水がこおるのが0℃、ふっとうするのが100℃です。'],
+    ['℉','華氏（かし）',0,'アメリカで使う温度です。℉＝℃×1.8＋32で計算します。'],
+    ['K','ケルビン',0,'理科で使う温度で、いちばん低い温度（絶対零度）を0Kとします。K＝℃＋273.15です。'],
+  ]},
+  '面積':{base:'㎡',units:[
+    ['cm²','平方センチメートル',0.0001,'1辺1cmの正方形の広さです。'],
+    ['㎡','平方メートル',1,'1辺1mの正方形の広さです。部屋の広さで使います。'],
+    ['a','アール',100,'1アールは100㎡（10m×10m）です。'],
+    ['ha','ヘクタール',10000,'1ヘクタールは10000㎡（100m×100m）です。田畑や公園の広さで使います。'],
+    ['km²','平方キロメートル',1e6,'1辺1kmの正方形の広さです。市町村の面積で使います。'],
+    ['坪','坪（つぼ）',400/121,'1坪は約3.306㎡（約2畳分）です。土地や家の広さで使います。'],
+    ['畳','畳（じょう）',1.62,'畳1枚分の広さです。地域で大きさがちがうので、不動産広告と同じ1畳＝1.62㎡で計算しています。'],
+    ['ft²','平方フィート',0.09290304,'1辺1フィートの正方形の広さで、約0.093㎡です。アメリカの家の広さで使います。'],
+    ['ac','エーカー',4046.8564224,'1エーカーは約4047㎡です。アメリカやイギリスの土地の広さで使います。'],
+  ]},
+  '体積':{base:'mL',units:[
+    ['mL','ミリリットル',1,'1mLは1Lの1000分の1で、1cc・1cm³と同じです。'],
+    ['L','リットル',1000,'1Lは1000mLです。ペットボトルや牛乳パックで使います。'],
+    ['m³','立方メートル',1e6,'1辺1mの立方体の体積で、1000Lです。水道の使用量で使います。'],
+    ['大さじ','大さじ',15,'料理の計量スプーンで、大さじ1は15mLです。'],
+    ['小さじ','小さじ',5,'料理の計量スプーンで、小さじ1は5mLです。'],
+    ['カップ','カップ（日本）',200,'日本の計量カップで、1カップは200mLです。アメリカのカップ（約240mL）とはちがいます。'],
+    ['合','合（ごう）',2401000/13310,'お米やお酒で使う単位で、1合は約180mLです。'],
+    ['升','升（しょう）',24010000/13310,'1升は10合＝約1.8Lです。一升びんで使います。'],
+    ['gal','ガロン（アメリカ）',3785.411784,'アメリカの1ガロンは約3.785Lです。ガソリンや牛乳で使います。'],
+  ]},
+  '速さ':{base:'m/s',units:[
+    ['m/s','メートル毎秒',1,'1秒間に進むメートル数です。風の強さや理科で使います。'],
+    ['km/h','キロメートル毎時',1000/3600,'1時間に進むキロメートル数です。車の速さで使います。'],
+    ['mph','マイル毎時',1609.344/3600,'1時間に進むマイル数です。アメリカの道路や野球の球速で使います。'],
+    ['kt','ノット',1852/3600,'船や飛行機で使う速さで、1ノットは1.852km/hです。'],
+  ]},
+};
+let cat='長さ';
+function fmt(x){
+  if(!isFinite(x))return '—';
+  if(x===0)return '0';
+  const a=Math.abs(x);
+  if(a>=1e15||a<1e-6)return x.toPrecision(6).replace(/\.?0+e/,'e');
+  return x.toLocaleString('ja-JP',{maximumSignificantDigits:10});
+}
+// 温度は℃を経由
+const toC={'℃':v=>v,'℉':v=>(v-32)/1.8,'K':v=>v-273.15};
+const fromC={'℃':c=>c,'℉':c=>c*1.8+32,'K':c=>c+273.15};
+function setCat(c,keep){
+  cat=c;
+  document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.textContent===c));
+  const us=CATS[c].units;
+  $('u').innerHTML=us.map(u=>`<option value="${u[0]}">${u[0]}（${u[1]}）</option>`).join('');
+  $('u').value=keep||CATS[c].base;
+  $('out').innerHTML=us.map((u,i)=>`<div class="stat" id="s${i}"><div class="n" id="r${i}">—</div><div class="l">${u[0]}（${u[1]}）<button type="button" class="i" data-tip="${u[3]}" aria-label="説明">i</button></div></div>`).join('');
+  calc();
+}
+function calc(){
+  const v=parseFloat($('v').value)||0,from=$('u').value,us=CATS[cat].units;
+  let note='';
+  if(cat==='温度'){
+    const c=toC[from](v);
+    us.forEach((u,i)=>$('r'+i).textContent=fmt(fromC[u[0]](c))+' '+u[0]);
+    if(c<-273.15)note='⚠ 絶対零度（−273.15℃）より低い温度は実際にはありえません。';
+  }else{
+    const base=v*us.find(u=>u[0]===from)[2];
+    us.forEach((u,i)=>$('r'+i).textContent=fmt(base/u[2])+' '+u[0]);
+    if(v<0)note='⚠ マイナスの'+cat+'は実際にはありえないので、数字を確認してください。';
+  }
+  us.forEach((u,i)=>$('s'+i).classList.toggle('from',u[0]===from));
+  $('msg').textContent=note||(($('v').value==='')?'数字を入れると変換します（いまは0として計算しています）。':'');
+}
+$('cats').innerHTML=Object.keys(CATS).map(c=>`<button type="button">${c}</button>`).join('');
+$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCat(b.textContent)});
+$('v').addEventListener('input',calc);$('u').addEventListener('change',calc);
+setCat('長さ');
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

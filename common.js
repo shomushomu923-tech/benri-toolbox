@@ -16,6 +16,7 @@
     ['kinmu-jikan.html','勤務時間計算','出勤・退勤・休憩から実働時間と給料'],
     ['bmi.html','BMI・適正体重計算','身長と体重からBMI・肥満度・適正体重'],
     ['heikin.html','平均点・合計の計算','数字を貼るだけで合計・平均・最大最小・偏差値'],
+    ['tani-henkan.html','単位変換','cm・インチ・kg・ポンド・℃・℉・坪・畳を一度に変換'],
   ];
 
   // 項目ごとのⓘ: <button type="button" class="i" data-tip="説明">i</button>
