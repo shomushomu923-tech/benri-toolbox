@@ -7,12 +7,48 @@
 <meta name="claude:search" content="文章を貼り付けると文字数、空白なし文字数、行数、原稿用紙換算、バイト数を表示する文字数カウンター。">
 <meta name="description" content="貼り付けるだけで文字数を数える無料ツール。空白・改行を除いた文字数、400字詰め原稿用紙で何枚何行か、文の数、よく使う言葉の回数も表示。レポートやES、X(Twitter)の投稿に。">
 <link rel="stylesheet" href="../style.css">
+<style>
+.tabs{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap;align-items:center}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#gkw{position:relative;display:none}
+body.gkm #gkw{display:block}
+body.gkm #t{position:absolute;opacity:0;width:2px;height:2px;min-height:0;padding:0;border:0;resize:none;pointer-events:none;font-size:16px;z-index:-1}
+#gkpages{display:flex;flex-direction:column;gap:14px;align-items:center}
+.gk-pg{position:relative}
+.gk-no{font-size:.75rem;color:var(--sub);text-align:center;margin-bottom:2px}
+.gk-g{display:grid;grid-template-columns:repeat(20,var(--g)) calc(var(--g)*.9);grid-auto-rows:var(--g);background:#fff;border:2px solid #d9826a;border-inline-end:0;cursor:text;touch-action:manipulation}
+.gk.v .gk-g{grid-template-columns:repeat(20,var(--g));grid-template-rows:repeat(20,var(--g)) calc(var(--g)*.9);grid-auto-rows:auto;grid-auto-flow:column;border-inline-end:2px solid #d9826a;border-bottom:0}
+.gk-g>span{position:relative;display:flex;align-items:center;justify-content:center;font-size:calc(var(--g)*.72);line-height:1;border:.5px solid #efb7a6;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.gk-g>span.m{border:0;background:var(--bg);color:#9a3412}
+.gk-g>span:nth-child(21n+20){border-right:2px solid #d9826a}
+.gk.v .gk-g>span:nth-child(21n+20){border-right:.5px solid #efb7a6;border-bottom:2px solid #d9826a}
+.gk-g>span.cur{background:#fef3c7}
+body.gkf .gk-g>span.cur::before{content:"";position:absolute;inset-inline-start:1px;inset-block-start:12%;inline-size:2px;block-size:76%;background:var(--accent);animation:gkb 1s steps(1) infinite}
+body.gkf .gk.v .gk-g>span.cur::before{inset-inline-start:12%;inset-block-start:1px;inline-size:76%;block-size:2px}
+@keyframes gkb{50%{opacity:0}}
+.gk-help{font-size:.8rem;color:var(--sub);margin:6px 0 0}
+</style>
 </head>
 <body>
 <header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
 <main>
 <div class="h1row"><h1>文字数カウント</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
 <p class="lead">文章を貼り付けると、すぐに文字数が表示されます。入力内容は保存も送信もされません。</p>
+<div class="tabs" id="mode">
+  <button type="button" data-m="n" class="on">📝 ふつうに入力</button>
+  <button type="button" data-m="g">📜 原稿用紙に書く</button>
+  <button type="button" class="i" data-tip="「原稿用紙に書く」にすると、400字詰め（20字×20行）の原稿用紙のマス目に、書いた文字がそのまま並びます。マスをタップするとそこから書けます。改行すると次の行へ、段落の始めは1マスあきます。" aria-label="説明">i</button>
+</div>
+<div id="gkw" class="gk v">
+  <div class="tabs">
+    <button type="button" data-d="v" class="on">縦書き</button>
+    <button type="button" data-d="h">横書き</button>
+    <button type="button" class="i" data-tip="縦書きは右の行から左へ、1枚目が上に来ます。横書きは上の行から下へ進みます。数え方はどちらも同じです。" aria-label="説明">i</button>
+  </div>
+  <div id="gkpages"></div>
+  <p class="gk-help">マスをタップするとキーボードが出て、そのマスから書けます。行の終わりの「、」「。」は、決まりどおり枠の外（下のあき）に書きます。</p>
+</div>
 <textarea id="t" placeholder="ここに文章を入力・貼り付け"></textarea>
 <div style="display:flex;gap:8px;margin-top:8px">
   <button id="copy" class="ghost">文章をコピー</button>
@@ -53,7 +89,9 @@
 <h2>使い方</h2>
 <p>大学のレポートや<mark class="t">エントリーシート（ES）</mark>の「〇〇字以内」を確認したいときに使えます。上の枠に文章を貼り付けると、文字数・空白や改行を除いた数・行数・段落数・文の数が、入力したそばから表示されます。多くの指定はスペースを含めて数えるので、<mark class="k">迷ったら「文字数（スペース込み）」を基準にしてください</mark>。「目標の文字数」に<b>800</b>のように入れると、あと何文字書けばいいかがバーで見られます。</p>
 <h2><mark class="t">原稿用紙換算</mark>について</h2>
-<p>「原稿用紙<b>3枚</b>以上」のような課題では、文字数を400で割るだけでは足りないことがあります。原稿用紙は1行<b>20マス</b>なので、改行するとその行の残りのマスは空いたままになるからです。このツールでは、行ごとに使うマスを数えて、<mark class="k">実際に書き写したときの「〇枚と〇行」を計算します</mark>。<mark class="t">段落</mark>の始めを1マスあけるかどうかは、チェックで切りかえられます。かぎかっこの行頭のルールや、句読点を行の最後のマスに入れるルール（<mark class="t">禁則処理</mark>）までは計算しないので、ぴったり何行かは書き写して確かめてください。</p>
+<p>「原稿用紙<b>3枚</b>以上」のような課題では、文字数を400で割るだけでは足りないことがあります。原稿用紙は1行<b>20マス</b>なので、改行するとその行の残りのマスは空いたままになるからです。このツールでは、行ごとに使うマスを数えて、<mark class="k">実際に書き写したときの「〇枚と〇行」を計算します</mark>。<mark class="t">段落</mark>の始めを1マスあけるかどうかは、チェックで切りかえられます。行の終わりに来た「、」「。」「」」は、次の行の頭に送らず枠の外に書く決まり（<mark class="t">禁則処理</mark>）どおりに数えます。先生によってルールがちがうこともあるので、指定があればそれに合わせてください。</p>
+<h2>原稿用紙に書くように入力する</h2>
+<p>上の<b>📜 原稿用紙に書く</b>を押すと、入力欄が<mark class="t">400字詰め原稿用紙</mark>のマス目に変わります。マスをタップするとキーボードが出て、その場所から書きこめます。<mark class="k">清書する前に、どこで行が変わり何枚目まで行くかを画面で確かめられる</mark>ので、手書きで提出する作文やレポートの下書きに便利です。<b>縦書き</b>と<b>横書き</b>は切りかえられ、行の終わりに来た「、」「。」は枠の外に書く形（ぶら下げ）で表示します。</p>
 <h2>よく使う言葉と1文の長さ</h2>
 <p>同じ言葉を何度も使うと、文章が単調に見えます。「よく使う言葉」の表で<b>2回以上</b>出てくる言葉を確かめて、多すぎるものは言いかえるのがおすすめです。言葉の区切りはブラウザに入っている機能で自動で判定するので、ときどき区切り方がずれることがあります。また、<mark class="t">1文の平均文字数</mark>が長いと読みにくくなります。<mark class="k">平均が60字をこえていたら、長い文を2つに分けてみましょう</mark>。入力した文章は保存も送信もされず、このページの中だけで数えています。</p>
 </section>
@@ -61,7 +99,7 @@
 </main>
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
-  <ol><li>下の枠に文章を入力するか、コピーした文章を貼り付けます。</li><li>入力したそばから、文字数などの数字が自動で変わります。</li><li>指定の文字数があるときは「目標の文字数」に入れます。下にスクロールすると、原稿用紙で何枚何行か、よく使う言葉のランキングも見られます。</li></ol>
+  <ol><li>下の枠に文章を入力するか、コピーした文章を貼り付けます。「📜 原稿用紙に書く」を押すと、原稿用紙のマス目に書くように入力できます。</li><li>入力したそばから、文字数などの数字が自動で変わります。</li><li>指定の文字数があるときは「目標の文字数」に入れます。下にスクロールすると、原稿用紙で何枚何行か、よく使う言葉のランキングも見られます。</li></ol>
   <div class="tips">💡 数字の横の ⓘ を押すと、それぞれの数え方の説明が出ます。入力した文章は保存も送信もされません。</div>
   <button class="close">閉じる</button>
 </dialog>
@@ -90,9 +128,9 @@ function count(){
   $('sents').textContent=sents.toLocaleString();
   $('avg').textContent=sents?Math.round(nospace/sents)+'字':'0';
   // 原稿用紙（20字×20行）
-  const body=ls.slice();while(body.length&&body[body.length-1].trim()==='')body.pop();
-  let rows=0;
-  for(const l of body){let n=[...l].length;if($('indent').checked&&n&&!/^[\s　「『（(]/.test(l))n++;rows+=Math.max(1,Math.ceil(n/20))}
+  const L=layout(s);
+  let rows=0;{const body=ls.slice();while(body.length&&body[body.length-1].trim()==='')body.pop();rows=body.length?L.lineLast[body.length-1]+1:0}
+  drawGk(L);
   const pg=Math.ceil(rows/20), full=Math.floor(rows/20), rest=rows%20;
   $('genko').textContent=pg+'枚';
   $('gk-rows').textContent=rows.toLocaleString()+'行';
@@ -124,12 +162,79 @@ function freq(s){
   const top=[...m].filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,15);
   $('freq').innerHTML=top.length?top.map(([w,n])=>`<tr><td>${esc(w)}</td><td>${n}回</td></tr>`).join(''):`<tr><td class="emp" colspan="2">${s.trim()?'2回以上出てくる言葉はありません。':'文章を入れると、2回以上出てくる言葉がここに出ます。'}</td></tr>`;
 }
+// ===== 原稿用紙モード =====
+const VF={'、':'︑','。':'︒','，':'︐','「':'﹁','」':'﹂','『':'﹃','』':'﹄','（':'︵','）':'︶','(':'︵',')':'︶','ー':'︱','－':'︱','―':'︱','…':'︙','‥':'︰','〜':'≀','～':'≀','：':'︓','！':'︕','？':'︖','【':'︻','】':'︼','［':'﹇','］':'﹈','｛':'︷','｝':'︸','〈':'︿','〉':'﹀','《':'︽','》':'︾'};
+const KIN=/^[、。，．,.」』）)]$/;
+function layout(s){
+  const pos=[],cell=new Map(),rowEnd=[],lineStart=[],lineLast=[];
+  let r=0,i=0;const lines=s.split('\n');
+  lines.forEach((ln,k)=>{
+    const st=i;let col=0;lineStart.push({r,st});
+    if($('indent').checked&&ln.trim()!==''&&!/^[\s　「『（(]/.test(ln))col=1;
+    for(const ch of ln){
+      if(col===20&&KIN.test(ch)){}else if(col>=20){r++;col=0}
+      pos[i]={r,c:col};cell.set(r*21+col,{i,ch});col++;i+=ch.length;
+    }
+    pos[i]=col>=20?{r:r+1,c:0}:{r,c:col};rowEnd[r]=i;lineLast.push(r);
+    if(k<lines.length-1){i++;r++}
+  });
+  return {pos,cell,rowEnd,lineStart,lineLast,rows:r+1,len:i};
+}
+let gkDir='v',GL=null;
+const gkp=$('gkpages');
+function gkOn(){return document.body.classList.contains('gkm')}
+function drawGk(L){
+  GL=L;if(!gkOn())return;
+  const cp=L.pos[Math.min(t.selectionStart,L.len)]||{r:0,c:0};
+  const pages=Math.max(1,Math.ceil(Math.max(L.rows,cp.r+1)/20));
+  const w=$('gkw').clientWidth||340;
+  const g=Math.max(14,Math.min(30,Math.floor((w-6)/20.9)));
+  gkp.style.setProperty('--g',g+'px');
+  let h='';
+  for(let p=0;p<pages;p++){
+    h+=`<div class="gk-pg"><div class="gk-no">${p+1}枚目</div><div class="gk-g" data-p="${p}">`;
+    for(let rr=0;rr<20;rr++){const R=p*20+rr;for(let c=0;c<21;c++){const o=L.cell.get(R*21+c);let ch=o?o.ch:'';if(gkDir==='v'&&VF[ch])ch=VF[ch];
+      const st=gkDir==='v'?` style="grid-column:${20-rr};grid-row:${c+1}"`:'';
+      h+=`<span data-r="${R}" data-c="${c}"${st}${c===20?' class="m"':''}>${ch==='<'?'&lt;':ch==='&'?'&amp;':ch}</span>`}}
+    h+='</div></div>';
+  }
+  gkp.innerHTML=h;
+  const cc=gkp.querySelector(`span[data-r="${cp.r}"][data-c="${cp.c}"]`);
+  if(cc){cc.classList.add('cur');const cr=cc.getBoundingClientRect();t.style.top=(cr.top+scrollY)+'px';t.style.left=(cr.left+scrollX)+'px'}
+}
+gkp.addEventListener('click',e=>{
+  const sp=e.target.closest('span[data-r]');if(!sp||!GL)return;
+  const R=+sp.dataset.r,C=+sp.dataset.c,o=GL.cell.get(R*21+C);let k;
+  if(o)k=o.i;
+  else if(GL.rowEnd[R]!=null)k=GL.rowEnd[R];
+  else if(R>=GL.rows)k=GL.len;
+  else{const ls=GL.lineStart.filter(x=>x.r<=R).pop();k=ls?ls.st:0}
+  t.focus({preventScroll:true});t.setSelectionRange(k,k);drawGk(GL);
+});
+function setMode(m){
+  document.body.classList.toggle('gkm',m==='g');
+  document.querySelectorAll('#mode button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+  try{localStorage.setItem('moji-mode',m)}catch(e){}
+  count();
+}
+document.querySelectorAll('#mode button[data-m]').forEach(b=>b.onclick=()=>setMode(b.dataset.m));
+document.querySelectorAll('#gkw button[data-d]').forEach(b=>b.onclick=()=>{
+  gkDir=b.dataset.d;$('gkw').classList.toggle('v',gkDir==='v');
+  document.querySelectorAll('#gkw button[data-d]').forEach(x=>x.classList.toggle('on',x===b));
+  try{localStorage.setItem('moji-dir',gkDir)}catch(e){}
+  count();
+});
+document.addEventListener('selectionchange',()=>{if(gkOn()&&document.activeElement===t&&GL)drawGk(GL)});
+t.addEventListener('focus',()=>document.body.classList.add('gkf'));
+t.addEventListener('blur',()=>document.body.classList.remove('gkf'));
+addEventListener('resize',()=>{if(gkOn())count()});
 t.addEventListener('input',count);
 $('indent').addEventListener('change',count);
 $('kanji').addEventListener('change',count);
 $('goal').addEventListener('input',count);
 $('clear').onclick=()=>{t.value='';count();t.focus()};
 $('copy').onclick=()=>{navigator.clipboard.writeText(t.value);$('copy').textContent='コピーしました';setTimeout(()=>$('copy').textContent='文章をコピー',1500)};
+try{const d=localStorage.getItem('moji-dir');if(d==='h')document.querySelector('#gkw button[data-d="h"]').click();if(localStorage.getItem('moji-mode')==='g')setMode('g')}catch(e){}
 count();
 </script>
 <script src="../common.js"></script>
