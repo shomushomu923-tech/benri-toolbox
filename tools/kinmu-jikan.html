@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>勤務時間計算（出勤・退勤・休憩から実働時間と給料）| べんりツール箱</title>
+<meta name="description" content="出勤時刻・退勤時刻・休憩時間を入れるだけで、実働時間と給料がわかる無料ツール。日付をまたぐ夜勤にも対応し、深夜手当（22時〜5時）と残業代（8時間超）も自動で計算。バイトのシフトや給料のチェックに便利です。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.form{display:grid;gap:10px;margin-top:8px}
+.form label{display:grid;gap:4px;font-weight:600}
+.form input{min-width:0;width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>勤務時間計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">出勤・退勤の時刻と休憩時間から、実際に働いた時間（実働時間）と給料を計算します。夜勤や残業にも対応しています。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="form">
+  <div class="row2">
+    <label><span>出勤時刻 <button type="button" class="i" data-tip="働きはじめた時刻です。タイムカードやシフト表の時刻を入れます。空欄のときは0:00として計算します。" aria-label="説明">i</button></span>
+      <input id="start" type="time"></label>
+    <label><span>退勤時刻 <button type="button" class="i" data-tip="仕事が終わった時刻です。出勤より前の時刻（例：22:00出勤→翌6:00退勤）を入れると、日付をまたいだ夜勤として自動で計算します。" aria-label="説明">i</button></span>
+      <input id="end" type="time"></label>
+  </div>
+  <label><span>休憩時間（分） <button type="button" class="i" data-tip="給料が出ない休憩の合計です。1時間なら60と入れます。法律では、6時間をこえて働くときは45分以上、8時間をこえるときは1時間以上の休憩が必要です。" aria-label="説明">i</button></span>
+    <input id="brk" type="number" inputmode="numeric" min="0" step="5" placeholder="例：60"></label>
+  <label><span>時給（円） <button type="button" class="i" data-tip="1時間あたりの給料です。給料を知りたくないときは空欄でもOK（時間だけ計算します）。" aria-label="説明">i</button></span>
+    <input id="pay" type="number" inputmode="numeric" min="0" placeholder="例：1100"></label>
+  <label><span>同じ勤務をした日数（日） <button type="button" class="i" data-tip="同じシフトを何日したかを入れると、合計の時間と給料も出ます。1日分だけ知りたいときは空欄でOKです。" aria-label="説明">i</button></span>
+    <input id="days" type="number" inputmode="numeric" min="0" placeholder="例：4"></label>
+</div>
+<div style="display:flex;gap:8px;margin-top:8px"><button id="clear" class="ghost">クリア</button></div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="o-work">0時間0分</div><div class="l">実働時間（1日） <button type="button" class="i" data-tip="退勤時刻−出勤時刻−休憩時間です。給料が出るのはこの時間です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-pay">0円</div><div class="l">給料（1日） <button type="button" class="i" data-tip="時給×実働時間に、残業代と深夜手当の上乗せを足した金額です。税金などを引く前の額面で、交通費はふくみません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-ot">0時間0分</div><div class="l">残業時間 <button type="button" class="i" data-tip="1日8時間をこえて働いた時間です。この時間は時給の1.25倍（0.25倍の上乗せ）で計算します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-night">0時間0分</div><div class="l">深夜の時間 <button type="button" class="i" data-tip="夜10時〜朝5時に働いた時間です。時給の0.25倍が上乗せされます。休憩は勤務のまん中でとったとして計算しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-tw">0時間0分</div><div class="l">合計の実働時間 <button type="button" class="i" data-tip="1日の実働時間×日数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-tp">0円</div><div class="l">合計の給料 <button type="button" class="i" data-tip="1日の給料×日数です。1か月分を出したいときは、その月のシフト日数を入れてください。" aria-label="説明">i</button></div></div>
+</div>
+<p id="detail" style="color:var(--sub);font-size:.9rem"></p>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、<mark class="t">出勤時刻</mark>・<mark class="t">退勤時刻</mark>・<mark class="t">休憩時間</mark>を入れるだけで、その日に実際に働いた<mark class="t">実働時間</mark>を計算します。時給も入れると、1日の給料の目安もすぐに出ます。<mark class="k">給料が出るのは、休憩をのぞいた実働時間だけです</mark>。たとえば<b>10:00</b>出勤、<b>19:00</b>退勤で休憩<b>60分</b>なら、実働は<b>8時間</b>です。</p>
+<p>退勤時刻が出勤時刻より前のときは、日付をまたいだ夜勤として計算します。<b>22:00</b>出勤、<b>6:00</b>退勤のような夜勤や、深夜までの飲食店バイトでも使えます。夜10時〜朝5時の時間は<mark class="t">深夜手当</mark>として時給の<b>0.25倍</b>が上乗せされます。また、1日<b>8時間</b>をこえた分は<mark class="t">残業代</mark>として<b>1.25倍</b>になります。<mark class="k">深夜に残業したときは、両方が重なって1.5倍です</mark>。これらは労働基準法で決まった最低の割増率で、会社によってはもっと高いこともあります。</p>
+<p>「同じ勤務をした日数」を入れると、合計の時間と給料も出ます。同じシフトを週に何回か入っている人は、1か月の日数を入れれば月給の目安になります。シフトの時間が日によってちがう人は、1日ずつ計算してたし合わせてください。<mark class="k">給料明細の金額とくらべて、少なすぎないかチェックするのにも役立ちます</mark>。</p>
+<p>ここで出る金額は税金を引く前の<mark class="t">額面</mark>で、交通費はふくみません。月給や年収をくわしく知りたいときは「時給⇔月給換算」、扶養が気になるときは「バイト年収計算・年収の壁」ツールも使ってみてください。入力した時刻や金額はブラウザの中だけで計算し、どこにも送信しません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>出勤時刻と退勤時刻を入れます。</li><li>休憩時間（分）と時給を入れます。</li><li>実働時間と給料が下に出ます。日数を入れると合計も出ます。</li></ol>
+  <div class="tips">💡 退勤が出勤より早い時刻なら、日付をまたぐ夜勤として計算します。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return v>0?v:0};
+const tm=id=>{const v=$(id).value;if(!v)return 0;const [h,m]=v.split(':').map(Number);return h*60+m};
+const hm=m=>`${Math.floor(m/60)}時間${Math.round(m%60)}分`;
+const yen=v=>Math.floor(v+1e-9).toLocaleString()+'円';
+const isNight=m=>{const t=m%1440;return t>=1320||t<300};
+function calc(){
+  const s=tm('start');let e=tm('end');if(e<s)e+=1440;
+  const span=e-s,brk=Math.min(Math.round(num('brk')),span);
+  // 休憩は勤務のまん中でとったとする
+  const bs=s+Math.floor((span-brk)/2),be=bs+brk;
+  let work=0,night=0,ot=0,otNight=0;
+  for(let m=s;m<e;m++){
+    if(m>=bs&&m<be)continue;
+    work++;const n=isNight(m),o=work>480;
+    if(n)night++;if(o)ot++;if(n&&o)otNight++;
+  }
+  const pay=num('pay'),d=num('days');
+  const daily=pay*(work+ot*0.25+night*0.25)/60;
+  $('o-work').textContent=hm(work);$('o-ot').textContent=hm(ot);$('o-night').textContent=hm(night);
+  $('o-pay').textContent=yen(daily);
+  $('o-tw').textContent=hm(work*d);$('o-tp').textContent=yen(daily*d);
+  $('detail').textContent=`拘束時間 ${hm(span)}／実働 ${(Math.round(work/60*100)/100).toLocaleString()}時間（小数）`
+    +(pay?`／内訳：基本 ${yen(pay*work/60)}・残業の上乗せ ${yen(pay*ot*0.25/60)}・深夜の上乗せ ${yen(pay*night*0.25/60)}`:'')
+    +(work>360&&brk<45?'　※6時間をこえる勤務は45分以上の休憩が必要です':work>480&&brk<60?'　※8時間をこえる勤務は1時間以上の休憩が必要です':'');
+}
+['start','end','brk','pay','days'].forEach(id=>$(id).addEventListener('input',calc));
+$('clear').onclick=()=>{['start','end','brk','pay','days'].forEach(id=>$(id).value='');calc()};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
