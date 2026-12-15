@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>文字数カウント（空白・改行なしも表示）| べんりツール箱</title>
+<title>文字数カウント（原稿用紙換算・空白なし・よく使う言葉）| べんりツール箱</title>
 <meta name="claude:search" content="文章を貼り付けると文字数、空白なし文字数、行数、原稿用紙換算、バイト数を表示する文字数カウンター。">
-<meta name="description" content="貼り付けるだけで文字数を数える無料ツール。空白・改行を除いた文字数、原稿用紙換算、行数も表示。レポートやES、X(Twitter)の投稿に。">
+<meta name="description" content="貼り付けるだけで文字数を数える無料ツール。空白・改行を除いた文字数、400字詰め原稿用紙で何枚何行か、文の数、よく使う言葉の回数も表示。レポートやES、X(Twitter)の投稿に。">
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
@@ -25,23 +25,43 @@
 <div class="stats">
   <div class="stat"><div class="n" id="all">0</div><div class="l">文字数（スペース込み）<button type="button" class="i" data-tip="スペースも1文字として数えます。改行は数えません（Wordの文字数と同じ数え方）。「〇〇字以内」の指定は、基本はこの数字で確認すればOKです。" aria-label="説明">i</button></div></div>
   <div class="stat"><div class="n" id="nospace">0</div><div class="l">空白・改行を除く<button type="button" class="i" data-tip="スペースや改行を数えない文字数です。「空白を含まない」と指定されたときに使います。" aria-label="説明">i</button></div></div>
-  <div class="stat"><div class="n" id="lines">0</div><div class="l">行数</div></div>
-  <div class="stat"><div class="n" id="genko">0</div><div class="l">原稿用紙換算<button type="button" class="i" data-tip="空白・改行を除いた文字数を400で割って切り上げた、だいたいの枚数です。段落の空きマスは含まないので、実際は少し増えることがあります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="nobr">0</div><div class="l">改行だけ除く<button type="button" class="i" data-tip="改行は数えず、スペースは数えた文字数です。左の「スペース込み」と同じ数え方ですが、全角スペースと半角スペースの数をここで確かめられます（下の小さい文字）。" aria-label="説明">i</button><div id="spc" style="font-size:.75rem"></div></div></div>
+  <div class="stat"><div class="n" id="lines">0</div><div class="l">行数<button type="button" class="i" data-tip="改行で区切られた行の数です。空っぽの行も1行と数えます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="paras">0</div><div class="l">段落数<button type="button" class="i" data-tip="文字が入っている行のまとまりの数です。空っぽの行は数えません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="sents">0</div><div class="l">文の数<button type="button" class="i" data-tip="「。」「！」「？」などで終わる文の数です。最後に「。」が無い文も1つと数えます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="avg">0</div><div class="l">1文の平均文字数<button type="button" class="i" data-tip="空白・改行を除いた文字数を、文の数で割った数です。読みやすい文は40〜60字くらいと言われます。80字をこえる文が多いときは、文を2つに分けると読みやすくなります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="genko">0</div><div class="l">原稿用紙（400字詰め）<button type="button" class="i" data-tip="20字×20行の原稿用紙に書いたときの枚数です。改行すると次の行に移り、行の残りのマスは空きになるので、そのぶんも数えています。くわしくは下の「原稿用紙換算」を見てください。" aria-label="説明">i</button></div></div>
   <div class="stat"><div class="n" id="bytes">0</div><div class="l">バイト数<button type="button" class="i" data-tip="コンピューター上のデータの大きさです。日本語は1文字3バイト、英数字は1バイト。システムの入力欄で「〇バイト以内」と言われたときに使います。" aria-label="説明">i</button></div></div>
   <div class="stat"><div class="n" id="x">280</div><div class="l">Xの残り<button type="button" class="i" data-tip="X（旧Twitter）は日本語などの全角を2、英数字を1として280まで投稿できます。マイナスになったら文字数オーバーです。" aria-label="説明">i</button></div></div>
 </div>
+<h2 class="sub">原稿用紙換算 <button type="button" class="i" data-tip="400字詰め（1行20マス×20行）の原稿用紙に書き写したとき、何枚何行になるかを計算します。" aria-label="説明">i</button></h2>
+<div class="opts">
+  <label><input type="checkbox" id="indent" checked> 段落の始めを1マスあける <button type="button" class="i" data-tip="作文やレポートの決まりで、段落の1文字目は1マス下げて書きます。チェックを入れると、その空きマスも数えます。すでに全角スペースや「「」で始まる行は、あけずに数えます。" aria-label="説明">i</button></label>
+</div>
+<div class="stats">
+  <div class="stat"><div class="n" id="gk-rows">0</div><div class="l">使う行数<button type="button" class="i" data-tip="原稿用紙で何行使うかの合計です。1行は20マスです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="gk-pg">0</div><div class="l">何枚目の何行目まで<button type="button" class="i" data-tip="例えば「2枚と5行」なら、3枚目の5行目で書き終わるという意味です。「〇枚以上」の指定では、最後の1枚が何行目まで埋まっているかも見られます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="gk-simple">0</div><div class="l">文字数だけで割った目安<button type="button" class="i" data-tip="空白・改行を除いた文字数を400で割って切り上げた枚数です。改行の空きマスを数えないので、上の枚数より少なめに出ます。" aria-label="説明">i</button></div></div>
+</div>
+<h2 class="sub">よく使う言葉 <button type="button" class="i" data-tip="文章に何回も出てくる言葉のランキングです。同じ言葉をくり返しすぎていないか、レポートやESの見直しに使えます。「は」「を」などの短い言葉や「こと」「する」などは除いています。" aria-label="説明">i</button></h2>
+<div class="opts">
+  <label><input type="checkbox" id="kanji"> 漢字・カタカナ・英字の言葉だけ <button type="button" class="i" data-tip="ひらがなだけの言葉（「ように」「ので」など）を除いて、内容をあらわす言葉だけを数えます。" aria-label="説明">i</button></label>
+</div>
+<div class="gtbl-w"><table class="gtbl"><thead><tr><th>言葉</th><th>回数</th></tr></thead><tbody id="freq"><tr><td class="emp" colspan="2">文章を入れると、2回以上出てくる言葉がここに出ます。</td></tr></tbody></table></div>
 <div class="ad">広告スペース</div>
 <section class="guide">
 <h2>使い方</h2>
-<p>大学のレポートや<mark class="t">エントリーシート（ES）</mark>の「〇〇字以内」を確認したいときに使えます。多くの指定は空白・改行を含めて数えるので、<mark class="k">迷ったら「文字数（すべて）」を基準にしてください</mark>。</p>
+<p>大学のレポートや<mark class="t">エントリーシート（ES）</mark>の「〇〇字以内」を確認したいときに使えます。上の枠に文章を貼り付けると、文字数・空白や改行を除いた数・行数・段落数・文の数が、入力したそばから表示されます。多くの指定はスペースを含めて数えるので、<mark class="k">迷ったら「文字数（スペース込み）」を基準にしてください</mark>。「目標の文字数」に<b>800</b>のように入れると、あと何文字書けばいいかがバーで見られます。</p>
 <h2><mark class="t">原稿用紙換算</mark>について</h2>
-<p>空白・改行を除いた文字数を<b>400字</b>で割り、切り上げた枚数の目安です。改行による空きマスは含めていません。</p>
+<p>「原稿用紙<b>3枚</b>以上」のような課題では、文字数を400で割るだけでは足りないことがあります。原稿用紙は1行<b>20マス</b>なので、改行するとその行の残りのマスは空いたままになるからです。このツールでは、行ごとに使うマスを数えて、<mark class="k">実際に書き写したときの「〇枚と〇行」を計算します</mark>。<mark class="t">段落</mark>の始めを1マスあけるかどうかは、チェックで切りかえられます。かぎかっこの行頭のルールや、句読点を行の最後のマスに入れるルール（<mark class="t">禁則処理</mark>）までは計算しないので、ぴったり何行かは書き写して確かめてください。</p>
+<h2>よく使う言葉と1文の長さ</h2>
+<p>同じ言葉を何度も使うと、文章が単調に見えます。「よく使う言葉」の表で<b>2回以上</b>出てくる言葉を確かめて、多すぎるものは言いかえるのがおすすめです。言葉の区切りはブラウザに入っている機能で自動で判定するので、ときどき区切り方がずれることがあります。また、<mark class="t">1文の平均文字数</mark>が長いと読みにくくなります。<mark class="k">平均が60字をこえていたら、長い文を2つに分けてみましょう</mark>。入力した文章は保存も送信もされず、このページの中だけで数えています。</p>
 </section>
 <div id="related"></div>
 </main>
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
-  <ol><li>下の枠に文章を入力するか、コピーした文章を貼り付けます。</li><li>入力したそばから、文字数などの数字が自動で変わります。</li><li>指定の文字数があるときは「目標の文字数」に入れると、あと何文字かがわかります。</li></ol>
+  <ol><li>下の枠に文章を入力するか、コピーした文章を貼り付けます。</li><li>入力したそばから、文字数などの数字が自動で変わります。</li><li>指定の文字数があるときは「目標の文字数」に入れます。下にスクロールすると、原稿用紙で何枚何行か、よく使う言葉のランキングも見られます。</li></ol>
   <div class="tips">💡 数字の横の ⓘ を押すと、それぞれの数え方の説明が出ます。入力した文章は保存も送信もされません。</div>
   <button class="close">閉じる</button>
 </dialog>
@@ -59,7 +79,26 @@ function count(){
   $('all').textContent=all.toLocaleString();
   $('nospace').textContent=nospace.toLocaleString();
   $('lines').textContent=lines.toLocaleString();
-  $('genko').textContent=Math.ceil(nospace/400)+'枚';
+  const nobrAll=chars.filter(c=>c!=='\n');
+  $('nobr').textContent=nobrAll.length.toLocaleString();
+  const zs=nobrAll.filter(c=>c==='\u3000').length, hs=nobrAll.filter(c=>c===' ').length;
+  $('spc').textContent=(zs||hs)?`全角スペース${zs}・半角${hs}`:'';
+  const ls=s.replace(/\r\n/g,'\n').split('\n');
+  const paras=ls.filter(l=>l.trim()!=='').length;
+  $('paras').textContent=paras.toLocaleString();
+  const sents=s.split(/[。．！？!?\n]+/).filter(x=>x.replace(/[\s」』）)]/g,'')!=='').length;
+  $('sents').textContent=sents.toLocaleString();
+  $('avg').textContent=sents?Math.round(nospace/sents)+'字':'0';
+  // 原稿用紙（20字×20行）
+  const body=ls.slice();while(body.length&&body[body.length-1].trim()==='')body.pop();
+  let rows=0;
+  for(const l of body){let n=[...l].length;if($('indent').checked&&n&&!/^[\s　「『（(]/.test(l))n++;rows+=Math.max(1,Math.ceil(n/20))}
+  const pg=Math.ceil(rows/20), full=Math.floor(rows/20), rest=rows%20;
+  $('genko').textContent=pg+'枚';
+  $('gk-rows').textContent=rows.toLocaleString()+'行';
+  $('gk-pg').textContent=rows?(full?full+'枚':'')+(rest?(full?'と':'')+rest+'行':''):'0';
+  $('gk-simple').textContent=Math.ceil(nospace/400)+'枚';
+  freq(s);
   $('bytes').textContent=new TextEncoder().encode(s).length.toLocaleString();
   $('x').textContent=280-w;
   const g=parseInt($('goal').value)||0;
@@ -67,7 +106,27 @@ function count(){
   if(g){$('goalfill').style.width=Math.min(100,all/g*100)+'%';$('goalfill').style.background=all>g?'#dc2626':'var(--accent)';
     $('goalmsg').textContent=all>g?`${(all-g).toLocaleString()}文字オーバーしています`:`あと${(g-all).toLocaleString()}文字（${Math.floor(all/g*100)}%）`}
 }
+const STOP=new Set(['こと','もの','ため','よう','これ','それ','あれ','どれ','ここ','そこ','する','した','して','します','しない','ある','あり','あっ','いる','いた','いて','います','なる','なっ','なり','ない','なく','です','でした','ます','ました','ません','れる','られる','せる','させる','という','とき','ので','から','まで','など','また','そして','しかし','でも','だけ','ほど','より','について','において','による','によって','として','the','and','of','to','a','in','is','it']);
+const seg=('Segmenter' in Intl)?new Intl.Segmenter('ja',{granularity:'word'}):null;
+function words(s){
+  if(seg)return [...seg.segment(s)].filter(x=>x.isWordLike).map(x=>x.segment);
+  return s.match(/[一-龠々〆ヵヶ]+|[ァ-ヴー]+|[a-zA-Z0-9]+|[ぁ-ん]+/g)||[];
+}
+function esc(x){return x.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function freq(s){
+  const only=$('kanji').checked, m=new Map();
+  for(let w of words(s)){
+    w=w.toLowerCase();
+    if([...w].length<2||STOP.has(w)||/^[0-9０-９]+$/.test(w))continue;
+    if(only&&/^[ぁ-んー]+$/.test(w))continue;
+    m.set(w,(m.get(w)||0)+1);
+  }
+  const top=[...m].filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,15);
+  $('freq').innerHTML=top.length?top.map(([w,n])=>`<tr><td>${esc(w)}</td><td>${n}回</td></tr>`).join(''):`<tr><td class="emp" colspan="2">${s.trim()?'2回以上出てくる言葉はありません。':'文章を入れると、2回以上出てくる言葉がここに出ます。'}</td></tr>`;
+}
 t.addEventListener('input',count);
+$('indent').addEventListener('change',count);
+$('kanji').addEventListener('change',count);
 $('goal').addEventListener('input',count);
 $('clear').onclick=()=>{t.value='';count();t.focus()};
 $('copy').onclick=()=>{navigator.clipboard.writeText(t.value);$('copy').textContent='コピーしました';setTimeout(()=>$('copy').textContent='文章をコピー',1500)};
