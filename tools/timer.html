@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ストップウォッチ・タイマー（ラップ・アラーム音つき） | べんりツール箱</title>
-<meta name="description" content="スマホでそのまま使える無料のストップウォッチとタイマー。ラップ計測、時・分・秒のカウントダウン、終了時のアラーム音とバイブ、勉強用のポモドーロ25分にも対応。登録・アプリのインストール不要で、ブラウザ内だけで動きます。">
+<title>ストップウォッチ・タイマー・ポモドーロ（勉強時間の記録つき） | べんりツール箱</title>
+<meta name="description" content="スマホでそのまま使える無料のストップウォッチとタイマー。ラップ計測、時・分・秒のカウントダウン、終了時のアラーム音とバイブ、25分集中＋5分休けいを自動でくり返すポモドーロタイマーと、今日の勉強時間の合計・1週間の記録にも対応。登録・アプリのインストール不要で、ブラウザ内だけで動きます。">
 <link rel="stylesheet" href="../style.css">
 <style>
 .tabs{display:flex;gap:6px;margin:0 0 12px}
@@ -31,6 +31,26 @@
 #laps li.best{color:#059669}#laps li.worst{color:#dc2626}
 .msg{color:#b45309;font-size:.95rem;min-height:1.4em;margin:0 0 8px}
 .pane[hidden]{display:none}
+.tabs button{padding:10px 4px;font-size:.9rem}
+.phase{text-align:center;font-weight:700;font-size:1.1rem;margin:0 0 6px}
+.phase.w{color:#dc2626}.phase.b{color:#059669}
+.disp.w{border-color:#fca5a5}.disp.b{border-color:#6ee7b7}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.grid2 label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}
+.grid2 label span{display:flex;align-items:center;gap:4px}
+.grid2 input{width:100%;font-size:1.15rem;text-align:center}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 12px}
+.three button{padding:10px 4px}
+.tomato{text-align:center;font-size:1.3rem;min-height:1.6em;margin:0 0 8px;word-break:break-all}
+.study{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.study .tot{font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums}
+.week{margin:8px 0 0;padding:0;list-style:none}
+.week li{display:grid;grid-template-columns:4.6em 1fr 5.4em;gap:6px;align-items:center;font-size:.9rem;padding:3px 0;font-variant-numeric:tabular-nums}
+.week .bar{height:12px;background:#dbeafe;border-radius:6px;overflow:hidden}
+.week .bar i{display:block;height:100%;background:var(--accent)}
+.week li.today{font-weight:700}
+.addrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}
+.addrow input{width:5em;text-align:center}
 </style>
 </head>
 <body>
@@ -42,6 +62,7 @@
 <div class="tabs" role="tablist">
   <button role="tab" id="t-sw" aria-selected="true">⏱ ストップウォッチ</button>
   <button role="tab" id="t-tm" aria-selected="false">⏳ タイマー</button>
+  <button role="tab" id="t-pm" aria-selected="false">🍅 ポモドーロ</button>
 </div>
 
 <section class="pane" id="p-sw">
@@ -84,6 +105,58 @@
   </div>
 </section>
 
+<section class="pane" id="p-pm" hidden>
+  <p class="note" style="margin:0 0 8px;color:var(--sub);font-size:.9rem">※入力しなかった項目は「0」として計算します。</p>
+  <p><button type="button" id="pm-std" class="ghost">🍅 よく使う設定を入れる（25分＋5分・4回ごとに15分）</button>
+    <button type="button" class="i" data-tip="ポモドーロ・テクニックの定番の時間（集中25分、休けい5分、4回集中したら長めの休けい15分）を下の欄に入れます。自分に合う時間に書きかえてもOKです。" aria-label="説明">i</button></p>
+  <div class="grid2">
+    <label><span>集中（分） <button type="button" class="i" data-tip="1回に集中して勉強する時間です。定番は25分。集中が続かない人は15分くらいから始めるのもおすすめです。0のままだとスタートできません。" aria-label="説明">i</button></span><input id="pm-w" type="number" inputmode="numeric" min="0" max="600" step="1" placeholder="0"></label>
+    <label><span>休けい（分） <button type="button" class="i" data-tip="集中のあとにとる短い休けいの時間です。定番は5分。0にすると休けいなしで次の集中が始まります。" aria-label="説明">i</button></span><input id="pm-b" type="number" inputmode="numeric" min="0" max="600" step="1" placeholder="0"></label>
+    <label><span>長い休けい（分） <button type="button" class="i" data-tip="何回か集中したあとにとる長めの休けいです。定番は15〜30分。0にすると、いつも短い休けいになります。" aria-label="説明">i</button></span><input id="pm-lb" type="number" inputmode="numeric" min="0" max="600" step="1" placeholder="0"></label>
+    <label><span>長い休けいは何回ごと <button type="button" class="i" data-tip="集中を何回したら長い休けいにするかです。定番は4回。0にすると長い休けいはとりません。" aria-label="説明">i</button></span><input id="pm-every" type="number" inputmode="numeric" min="0" max="99" step="1" placeholder="0"></label>
+    <label><span>集中する回数 <button type="button" class="i" data-tip="集中を何回したら終わりにするかです。例えば4回なら、4回目の集中が終わったところで止まります。0にすると、止めるまでずっとくり返します。" aria-label="説明">i</button></span><input id="pm-n" type="number" inputmode="numeric" min="0" max="99" step="1" placeholder="0"></label>
+    <label><span>切りかえの音 <button type="button" class="i" data-tip="集中と休けいが切りかわるときに「ピピピ」と鳴らします（対応しているスマホではバイブも）。図書館などではオフにしてください。切りかえは自動なので、ボタンを押さなくても次に進みます。" aria-label="説明">i</button></span><select id="pm-snd"><option value="1">鳴らす</option><option value="0">鳴らさない</option></select></label>
+  </div>
+  <p class="phase" id="pm-ph">待機中 <button type="button" class="i" data-tip="今が「集中」か「休けい」かを表示します。集中は赤、休けいは緑です。かっこの中は、今が何回目の集中かです。" aria-label="説明">i</button></p>
+  <div class="disp" id="pm">00:00</div>
+  <p class="tomato" id="pm-tom" aria-label="終わった集中の回数"></p>
+  <p class="msg" id="pm-msg"></p>
+  <div class="three">
+    <button id="pm-go">スタート</button>
+    <button id="pm-skip" class="ghost">次へ進む</button>
+    <button id="pm-rst" class="ghost">リセット</button>
+  </div>
+  <div class="opts">
+    <label><input type="checkbox" id="pm-wake"> 画面を消さない
+      <button type="button" class="i" data-tip="オンにすると、使っている間スマホの画面が自動で暗くならないようにします（対応しているブラウザだけ）。画面が消えると切りかえの音が鳴らないことがあるので、勉強中はオンがおすすめです。⏳タイマーの「画面を消さない」と同じ設定です。" aria-label="説明">i</button></label>
+    <label>次の切りかえ <b id="pm-end">―</b>
+      <button type="button" class="i" data-tip="今の集中（休けい）が終わって、次に切りかわる予定の時刻です。「次へ進む」を押すと、今のを途中で終わらせて次に進みます。" aria-label="説明">i</button></label>
+  </div>
+
+  <div class="study">
+    <p class="lbl">📚 今日の勉強時間 <button type="button" class="i" data-tip="今日ポモドーロで集中した時間の合計です。とちゅうで止めたり「次へ進む」を押したりした分も、集中した分だけ足します。休けいの時間は入りません。日付が変わると0から数えます。" aria-label="説明">i</button></p>
+    <div class="tot" id="st-tot">0分</div>
+    <p style="margin:2px 0 0;color:var(--sub);font-size:.9rem">🍅 終わった集中 <b id="st-n">0</b> 回 <button type="button" class="i" data-tip="今日、最後まで終わった集中の回数です。とちゅうで止めた回は数えません（時間は勉強時間に足します）。" aria-label="説明">i</button></p>
+    <p class="lbl" style="margin:12px 0 0">この1週間 <button type="button" class="i" data-tip="今日をふくむ7日間の、1日ごとの勉強時間です。一番多かった日を一番長い棒にしています。下の「7日間の合計」と「1日平均」で、ペースをふり返れます。" aria-label="説明">i</button></p>
+    <ul class="week" id="st-week"></ul>
+    <p style="margin:6px 0 0;font-size:.9rem">7日間の合計 <b id="st-7">0分</b>・1日平均 <b id="st-avg">0分</b></p>
+    <div class="addrow">
+      <label for="st-add">手で足す</label><input id="st-add" type="number" inputmode="numeric" min="0" max="1440" step="1" placeholder="0">分
+      <button type="button" id="st-addb" class="ghost">足す</button>
+      <button type="button" class="i" data-tip="タイマーを使わずに勉強した時間を、分で入れて今日の記録に足します。まちがえたときはマイナスの数（例 -10）を入れると減らせます。" aria-label="説明">i</button>
+    </div>
+    <div class="addrow">
+      <button type="button" id="st-sw" class="ghost">ストップウォッチの時間を足す</button>
+      <button type="button" class="i" data-tip="「⏱ ストップウォッチ」タブではかった時間を、今日の勉強時間に足します。足したあとストップウォッチは0にもどります（2回足してしまわないように）。" aria-label="説明">i</button>
+    </div>
+    <div class="addrow">
+      <button type="button" id="st-clr" class="ghost">今日の記録を消す</button>
+      <button type="button" class="i" data-tip="今日の勉強時間と回数を0にもどします。まちがえて押さないように、2回続けて押したときだけ消えます。昨日までの記録は消えません。" aria-label="説明">i</button>
+    </div>
+    <p style="margin:8px 0 0;color:var(--sub);font-size:.85rem">記録はこの端末のブラウザの中だけに保存します（30日分）。</p>
+  </div>
+</section>
+
 <div class="ad">広告スペース</div>
 <section class="guide">
 <h2>使い方</h2>
@@ -91,13 +164,16 @@
 <p>ストップウォッチは<b>スタート</b>で計測を始め、<b>ストップ</b>で止まります。動いている間に<b>ラップ</b>を押すと、1周ごとの時間を記録する<mark class="t">ラップタイム</mark>がとれます。ランニングや水泳の練習、プレゼンの時間はかり、面接の受け答えの練習などに便利です。一番速かった周は緑、おそかった周は赤で表示されるので、ペースの変化がひと目でわかります。<b>ラップをコピー</b>で記録をメモアプリやLINEに貼り付けられます。</p>
 <h2>タイマーの使い方</h2>
 <p>タイマーは、時間・分・秒を入れて<b>スタート</b>を押すと<mark class="t">カウントダウン</mark>が始まり、0になると音と画面の点めつで知らせます。カップめんの<b>3分</b>や、勉強の<b>25分</b>などはボタン1つで始められます。25分集中して5分休むくり返しは<mark class="t">ポモドーロ・テクニック</mark>と呼ばれ、集中力が続きやすい勉強法として知られています。</p>
+<h2>ポモドーロタイマーと勉強時間の記録</h2>
+<p><b>🍅 ポモドーロ</b>タブでは、<mark class="t">集中</mark>と<mark class="t">休けい</mark>を自動でくり返せます。<b>よく使う設定を入れる</b>を押すと、集中25分・休けい5分・4回ごとに15分の<mark class="t">長い休けい</mark>が入ります。スタートを押せば、あとは時間になるたびに音で知らせて<mark class="k">ボタンを押さなくても次に切りかわります</mark>。集中は赤、休けいは緑で表示し、終わった集中の回数はトマトの数で見られます。</p>
+<p>集中した時間は<mark class="t">今日の勉強時間</mark>として自動で足され、この1週間の記録が棒グラフで並びます。テスト前や資格の勉強で「今日はどれくらいやったか」をふり返るのに便利です。タイマーを使わずに勉強した分は<b>手で足す</b>、ストップウォッチではかった分は<b>ストップウォッチの時間を足す</b>で記録に入れられます。記録はこの端末の中だけに保存し、30日より前の分は自動で消えます。</p>
 <p>時間は時計の時刻をもとに計算しているので、ほかのアプリを開いていても<mark class="k">戻ってきたときの残り時間はずれません</mark>。ただし、スマホの画面を消したりブラウザを閉じたりすると、0になったときの音が鳴らないことがあります。確実に知りたいときは<b>画面を消さない</b>をオンにして、このページを開いたままにしてください。</p>
 </section>
 <div id="related"></div>
 </main>
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
-  <ol><li>上のボタンで「ストップウォッチ」か「タイマー」を選びます。</li><li>タイマーは時間・分・秒を入れます（「3分」などのボタンでもOK）。</li><li>「スタート」で開始、「ストップ」で止まります。ストップウォッチは「ラップ」で1周ごとの時間を記録できます。</li></ol>
+  <ol><li>上のボタンで「ストップウォッチ」「タイマー」「ポモドーロ」を選びます。</li><li>タイマーは時間・分・秒を、ポモドーロは集中・休けいの分を入れます（「よく使う設定を入れる」でもOK）。</li><li>「スタート」で開始。ポモドーロは集中と休けいが自動で切りかわり、集中した時間が「今日の勉強時間」に足されます。</li></ol>
   <div class="tips">💡 タイマーの音を確実に聞きたいときは「画面を消さない」をオンにして、このページを開いたままにしてください。</div>
   <button class="close">閉じる</button>
 </dialog>
@@ -109,14 +185,14 @@ function fmt(ms,cs){ms=Math.max(0,ms);const t=Math.floor(ms/1000),h=Math.floor(t
   const base=(h?h+':'+p2(m):p2(m))+':'+p2(s);return cs?[base,'.'+p2(Math.floor(ms%1000/10))]:base}
 function fmtTxt(ms){const a=fmt(ms,true);return a[0]+a[1]}
 /* タブ */
-function tab(w){const sw=w==='sw';$('t-sw').setAttribute('aria-selected',sw);$('t-tm').setAttribute('aria-selected',!sw);$('p-sw').hidden=!sw;$('p-tm').hidden=sw}
-$('t-sw').onclick=()=>tab('sw');$('t-tm').onclick=()=>tab('tm');
+function tab(w){['sw','tm','pm'].forEach(k=>{$('t-'+k).setAttribute('aria-selected',k===w);$('p-'+k).hidden=k!==w})}
+['sw','tm','pm'].forEach(k=>$('t-'+k).onclick=()=>tab(k));
 /* 画面を消さない */
 let lock=null;
 async function wake(on){try{if(on&&'wakeLock' in navigator){if(!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}}else if(lock){await lock.release();lock=null}}catch{}}
-function wantWake(){return $('wake').checked&&(swRun||tmRun)}
+function wantWake(){return $('wake').checked&&(swRun||tmRun||(typeof pm!=='undefined'&&pm.run))}
 $('wake').onchange=()=>{wake(wantWake());if($('wake').checked&&!('wakeLock' in navigator))$('tm-msg').textContent='このブラウザは「画面を消さない」に対応していません。'};
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake(wantWake());tick()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wake(wantWake());tick();if(typeof pmTick==='function')pmTick()}});
 /* ストップウォッチ */
 let swRun=false,swStart=0,swAcc=0,laps=[];
 const swNow=()=>swAcc+(swRun?performance.now()-swStart:0);
@@ -164,6 +240,79 @@ function tick(){if(swRun)swDraw();if(tmRun){if(tmNow()<=0)ring();tmDraw()}}
 function loop(){if(raf)return;const f=()=>{tick();raf=(swRun||tmRun)?requestAnimationFrame(f):0};raf=requestAnimationFrame(f)}
 setInterval(()=>{if(tmRun&&tmNow()<=0)tick()},500);
 swBtns();tmBtns();
+/* ポモドーロ */
+const pm={run:false,phase:'idle',end:0,left:0,dur:0,done:0,seg:0};
+const pmNum=id=>{const v=Math.floor(Number($(id).value));return isFinite(v)&&v>0?v:0};
+const pmCfg=()=>({w:pmNum('pm-w')*60000,b:pmNum('pm-b')*60000,lb:pmNum('pm-lb')*60000,every:pmNum('pm-every'),n:pmNum('pm-n')});
+/* 勉強時間の記録（この端末だけ） */
+const SK='benri-study-log';
+const dkey=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+function slog(){try{return JSON.parse(localStorage.getItem(SK))||{}}catch{return{}}}
+function ssave(o){const keys=Object.keys(o).sort();while(keys.length>30)delete o[keys.shift()];try{localStorage.setItem(SK,JSON.stringify(o))}catch{}}
+function sadd(ms,n){if(!ms&&!n)return;const o=slog(),k=dkey(new Date()),r=o[k]||{ms:0,n:0};r.ms=Math.max(0,r.ms+ms);r.n=Math.max(0,r.n+(n||0));o[k]=r;ssave(o);stDraw()}
+const hm=ms=>{const m=Math.floor(ms/60000),h=Math.floor(m/60);return h?h+'時間'+(m%60)+'分':m+'分'};
+/* 集中中の時間をこまめに記録へ足す（ページを閉じても、だいたいの時間が残るように） */
+function credit(upto){if(pm.phase!=='w'||!pm.seg)return;const t=Math.min(upto,pm.run?pm.end:upto);if(t>pm.seg){sadd(t-pm.seg,0);pm.seg=t}}
+function stDraw(){const o=slog(),now=new Date(),live=(pm.run&&pm.phase==='w'&&pm.seg)?Math.max(0,Math.min(Date.now(),pm.end)-pm.seg):0;
+  const days=[];for(let i=6;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i),k=dkey(d),r=o[k]||{ms:0,n:0};days.push({d,ms:r.ms+(i?0:live),n:r.n})}
+  const t=days[6];$('st-tot').textContent=hm(t.ms);$('st-n').textContent=t.n;
+  const mx=Math.max(1,...days.map(x=>x.ms)),sum=days.reduce((a,x)=>a+x.ms,0),W='日月火水木金土';
+  $('st-week').innerHTML=days.map((x,i)=>`<li class="${i===6?'today':''}"><span>${x.d.getMonth()+1}/${x.d.getDate()}(${W[x.d.getDay()]})</span><span class="bar"><i style="width:${Math.round(x.ms/mx*100)}%"></i></span><span>${hm(x.ms)}</span></li>`).join('');
+  $('st-7').textContent=hm(sum);$('st-avg').textContent=hm(sum/7)}
+/* 音 */
+function pmBeep(kind){if($('pm-snd').value!=='1'){if(navigator.vibrate)navigator.vibrate([200,100,200]);return}audio();if(!actx)return;const t=actx.currentTime,f=kind==='w'?880:660;
+  for(let i=0;i<3;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.25);g.gain.exponentialRampToValueAtTime(.35,t+i*.25+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.25+.18);o.connect(g).connect(actx.destination);o.start(t+i*.25);o.stop(t+i*.25+.2)}
+  if(navigator.vibrate)navigator.vibrate([300,150,300])}
+/* 次のフェーズ（集中が終わったら休けい、休けいが終わったら集中） */
+function nextPhase(c){if(pm.phase==='w'){const isLong=c.lb&&c.every&&pm.done%c.every===0;const d=isLong?c.lb:c.b;if(d)return{ph:isLong?'l':'b',d};}
+  return{ph:'w',d:c.w}}
+function pmFinish(c,at){/* 今のフェーズが時間どおり終わった */
+  if(pm.phase==='w'){credit(at);pm.done++;sadd(0,1);if(c.n&&pm.done>=c.n){pm.run=false;pm.phase='fin';pm.left=0;return false}}
+  const nx=nextPhase(c);pm.phase=nx.ph;pm.dur=nx.d;pm.end=at+nx.d;if(nx.ph==='w')pm.seg=at;return true}
+function pmTick(){if(!pm.run)return;const c=pmCfg(),now=Date.now();let moved=false,guard=0;
+  while(pm.run&&now>=pm.end&&guard++<500){if(!pmFinish(c,pm.end))break;moved=true}
+  if(moved||pm.phase==='fin')pmBeep(pm.phase);
+  if(pm.phase==='fin'){$('pm-msg').textContent='🎉 決めた回数の集中が終わりました。おつかれさまでした！';wake(wantWake())}
+  else if(moved)$('pm-msg').textContent=pm.phase==='w'?'📖 休けい終わり。集中しましょう！':'☕ 集中おつかれさま。休けいしましょう。';
+  if(pm.run&&pm.phase==='w'&&now-pm.seg>=10000)credit(now);
+  pmDraw()}
+function pmDraw(){const left=pm.run?pm.end-Date.now():pm.left,show=Math.ceil(Math.max(0,left)/1000)*1000;
+  $('pm').textContent=fmt(show,false);const c=pmCfg();
+  const lab={idle:'待機中',w:'📖 集中（'+(pm.done+1)+(c.n?'/'+c.n:'')+'回目）',b:'☕ 休けい',l:'🛋 長い休けい',fin:'🎉 終わり'}[pm.phase];
+  $('pm-ph').firstChild.textContent=lab+' ';$('pm-ph').className='phase '+(pm.phase==='w'?'w':pm.phase==='b'||pm.phase==='l'?'b':'');
+  $('pm').className='disp '+(pm.phase==='w'?'w':pm.phase==='b'||pm.phase==='l'?'b':'');
+  $('pm-tom').textContent=pm.done?'🍅'.repeat(Math.min(pm.done,40))+(pm.done>40?' ×'+pm.done:''):'';
+  if(pm.run){const d=new Date(pm.end);$('pm-end').textContent=p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())}else $('pm-end').textContent='―';
+  $('pm-go').textContent=pm.run?'一時停止':(pm.phase==='idle'||pm.phase==='fin'?'スタート':'再スタート');$('pm-go').classList.toggle('stop',pm.run);
+  if(pm.run&&document.visibilityState==='visible'&&!$('p-pm').hidden)document.title=(pm.phase==='w'?'📖 ':'☕ ')+fmt(show,false)+' | ポモドーロ';
+  else if(!tmRun&&!ringing&&document.title.includes('ポモドーロ'))document.title=TITLE;
+  stDraw()}
+$('pm-std').onclick=()=>{[['pm-w',25],['pm-b',5],['pm-lb',15],['pm-every',4]].forEach(([id,v])=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))});$('pm-msg').textContent='定番の設定を入れました。「スタート」を押してください。';if(!pm.run&&pm.phase==='idle'){pm.left=25*60000;pmDraw()}};
+$('pm-go').onclick=()=>{audio();const c=pmCfg(),now=Date.now();
+  if(pm.run){credit(now);pm.left=pm.end-now;pm.run=false;pm.seg=0;$('pm-msg').textContent='一時停止中です。';pmDraw();wake(wantWake());return}
+  if(pm.phase==='idle'||pm.phase==='fin'){if(!c.w){$('pm-msg').textContent='「集中（分）」が0です。1以上の数を入れるか、「よく使う設定を入れる」を押してください。';return}
+    pm.done=0;pm.phase='w';pm.dur=c.w;pm.left=c.w}
+  pm.end=now+pm.left;pm.run=true;if(pm.phase==='w')pm.seg=now;$('pm-msg').textContent='';pmDraw();wake(wantWake());pmLoop()};
+$('pm-skip').onclick=()=>{if(pm.phase==='idle'||pm.phase==='fin')return;const c=pmCfg(),now=Date.now();
+  if(!c.w){$('pm-msg').textContent='「集中（分）」が0です。';return}
+  credit(now);const was=pm.run;
+  if(pm.phase==='w'){const nx=nextPhase(c);pm.phase=nx.ph;pm.dur=nx.d}else{pm.phase='w';pm.dur=c.w}
+  pm.left=pm.dur;pm.end=now+pm.dur;pm.seg=(was&&pm.phase==='w')?now:0;
+  $('pm-msg').textContent=was?'次に進みました。':'次に進みました。「再スタート」で始まります。';pmDraw()};
+$('pm-rst').onclick=()=>{credit(Date.now());pm.run=false;pm.phase='idle';pm.done=0;pm.seg=0;pm.left=pmCfg().w;$('pm-msg').textContent='';pmDraw();wake(wantWake())};
+['pm-w','pm-b','pm-lb','pm-every','pm-n'].forEach(id=>$(id).addEventListener('input',()=>{if(pm.phase==='idle'){pm.left=pmCfg().w;pmDraw()}}));
+$('pm-wake').onchange=()=>{$('wake').checked=$('pm-wake').checked;$('wake').dispatchEvent(new Event('change',{bubbles:true}))};
+$('wake').addEventListener('change',()=>{$('pm-wake').checked=$('wake').checked});
+$('st-addb').onclick=()=>{const v=Math.trunc(Number($('st-add').value));if(!isFinite(v)||!v){$('pm-msg').textContent='足す分数を入れてください（減らすときは -10 のように）。';return}
+  sadd(Math.max(-1440,Math.min(1440,v))*60000,0);$('st-add').value='';$('st-add').dispatchEvent(new Event('input',{bubbles:true}));$('pm-msg').textContent=(v>0?v+'分を足しました。':(-v)+'分を減らしました。')};
+$('st-sw').onclick=()=>{const ms=swNow();if(ms<1000){$('pm-msg').textContent='ストップウォッチの時間が0です。先に「⏱ ストップウォッチ」タブではかってください。';return}
+  sadd(ms,0);swRun=false;swAcc=0;laps=[];drawLaps();swDraw();swBtns();$('pm-msg').textContent='ストップウォッチの '+hm(ms)+'（'+fmtTxt(ms)+'）を足しました。'};
+let clrArm=0;$('st-clr').onclick=()=>{const b=$('st-clr');if(Date.now()-clrArm>3000){clrArm=Date.now();b.textContent='もう一度押すと消えます';setTimeout(()=>{b.textContent='今日の記録を消す'},3000);return}
+  clrArm=0;const o=slog();delete o[dkey(new Date())];ssave(o);if(pm.seg)pm.seg=Math.max(pm.seg,Date.now());b.textContent='今日の記録を消す';$('pm-msg').textContent='今日の記録を消しました。';stDraw()};
+let pmRaf=0;function pmLoop(){if(pmRaf)return;const f=()=>{pmTick();pmRaf=pm.run?setTimeout(f,250):0};pmRaf=setTimeout(f,250)}
+addEventListener('pagehide',()=>credit(Date.now()));
+addEventListener('storage',e=>{if(e.key===SK)stDraw()});
+pmDraw();
 </script>
 <script src="../common.js"></script>
 </body>
