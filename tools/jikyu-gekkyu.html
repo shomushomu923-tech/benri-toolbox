@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>時給⇔月給換算（日給・年収もわかる）| べんりツール箱</title>
-<meta name="description" content="時給から月給・年収を、月給から時給を計算する無料ツール。1日の勤務時間と勤務日数（週・月どちらでもOK）を入れるだけ。バイトと正社員の比較や、求人の給料チェックに便利です。">
+<title>時給⇔月給換算（残業代・深夜手当・年収もわかる）| べんりツール箱</title>
+<meta name="description" content="時給から月給・年収を、月給から時給を計算する無料ツール。1日の勤務時間と勤務日数（週・月どちらでもOK）を入れるだけ。残業代・深夜手当・休日出勤の割増にも対応。バイトと正社員の比較や、求人の給料チェックに便利です。">
 <link rel="stylesheet" href="../style.css">
 <style>
 .form{display:grid;gap:10px;margin-top:8px}
@@ -31,16 +31,27 @@
     <span class="row2"><input id="days" type="number" inputmode="decimal" min="0" step="0.5" placeholder="例：5">
     <select id="unit"><option value="w">日／1週間</option><option value="m">日／1か月</option></select></span></label>
 </div>
+<div class="form" id="extra">
+  <h2 style="margin:.6em 0 0">残業・深夜・休日（1か月あたり） <button type="button" class="i" data-tip="ない人は空欄のままでOKです。法律で決まった最低の割増率（残業25%・深夜25%・休日35%）で計算します。会社の割増率がもっと高いときは、実際の給料は多くなります。" aria-label="説明">i</button></h2>
+  <label><span>残業時間（時間） <button type="button" class="i" data-tip="1日8時間・1週40時間をこえて働いた時間です。時給の1.25倍になります。1か月60時間をこえた分は1.5倍で計算します。" aria-label="説明">i</button></span>
+    <input id="ot" type="number" inputmode="decimal" min="0" step="0.25" placeholder="例：10"></label>
+  <label><span>深夜に働いた時間（時間） <button type="button" class="i" data-tip="夜10時〜朝5時に働いた時間です。ふつうの勤務でも残業でも、この時間は0.25倍ぶんが上乗せされます。たとえば深夜の残業は1.25＋0.25＝1.5倍です。上の勤務時間や残業時間にふくまれる深夜の時間をここにも入れてください。" aria-label="説明">i</button></span>
+    <input id="night" type="number" inputmode="decimal" min="0" step="0.25" placeholder="例：8"></label>
+  <label><span>休日出勤の時間（時間） <button type="button" class="i" data-tip="法律で決まった休日（週1日の休み）に働いた時間です。時給の1.35倍になります。上の勤務日数にはふくめずに入れてください。土曜など会社の休みでも、法定休日でない日は残業の扱いになることがあります。" aria-label="説明">i</button></span>
+    <input id="hol" type="number" inputmode="decimal" min="0" step="0.25" placeholder="例：0"></label>
+</div>
 <div style="display:flex;gap:8px;margin-top:8px"><button id="clear" class="ghost">クリア</button></div>
 
 <div class="stats" id="stats-h">
   <div class="stat"><div class="n" id="o-day">0円</div><div class="l">日給 <button type="button" class="i" data-tip="1日働いたときの給料です（時給×1日の勤務時間）。" aria-label="説明">i</button></div></div>
-  <div class="stat"><div class="n" id="o-mon">0円</div><div class="l">月給 <button type="button" class="i" data-tip="1か月働いたときの給料の目安です（日給×1か月の勤務日数）。税金や保険料を引く前の金額（額面）です。" aria-label="説明">i</button></div></div>
-  <div class="stat"><div class="n" id="o-year">0円</div><div class="l">年収 <button type="button" class="i" data-tip="月給×12か月の目安です。ボーナスや交通費はふくみません。扶養や年収の壁が気になる人は「年収の壁」ツールも見てください。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-mon">0円</div><div class="l">月給 <button type="button" class="i" data-tip="1か月働いたときの給料の目安です（日給×1か月の勤務日数＋残業・深夜・休日の手当）。税金や保険料を引く前の金額（額面）です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-extra">0円</div><div class="l">割増の手当（月） <button type="button" class="i" data-tip="残業代・深夜手当・休日出勤手当の1か月の合計です。上の月給にふくまれています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-year">0円</div><div class="l">年収 <button type="button" class="i" data-tip="月給×12か月の目安です。毎月同じだけ残業などをした場合の金額で、ボーナスや交通費はふくみません。扶養や年収の壁が気になる人は「年収の壁」ツールも見てください。" aria-label="説明">i</button></div></div>
 </div>
 <div class="stats" id="stats-m" style="display:none">
   <div class="stat"><div class="n" id="o-hour">0円</div><div class="l">時給 <button type="button" class="i" data-tip="月給を1か月の勤務時間（1日の勤務時間×1か月の勤務日数）で割った、1時間あたりの給料です。1円未満は切り捨てています。" aria-label="説明">i</button></div></div>
   <div class="stat"><div class="n" id="o-day2">0円</div><div class="l">日給 <button type="button" class="i" data-tip="月給を1か月の勤務日数で割った、1日あたりの給料です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-ot2">0円</div><div class="l">残業1時間の単価 <button type="button" class="i" data-tip="上の時給の1.25倍です。残業代がちゃんと出ているかの確認に使えます。深夜の残業なら1.5倍、休日出勤なら1.35倍です（基本給以外の手当がある場合は少し変わります）。" aria-label="説明">i</button></div></div>
   <div class="stat"><div class="n" id="o-year2">0円</div><div class="l">年収 <button type="button" class="i" data-tip="月給×12か月の目安です。ボーナスはふくみません。" aria-label="説明">i</button></div></div>
 </div>
 <p id="detail" style="color:var(--sub);font-size:.9rem"></p>
@@ -50,13 +61,14 @@
 <h2>使い方</h2>
 <p>このツールは、<mark class="t">時給</mark>と<mark class="t">月給</mark>をおたがいに換算する計算機です。「時給→月給・年収」を選んで時給・1日の勤務時間・勤務日数を入れると、日給、月給、年収の目安がすぐに出ます。「月給→時給」を選べば、正社員や契約社員の月給を時給になおすといくらになるかがわかります。<mark class="k">バイトと正社員の求人をくらべるときは、時給にそろえると比べやすくなります</mark>。</p>
 <p>勤務日数は「1週間あたり」と「1か月あたり」を切りかえられます。週の日数で入れたときは、1年を<b>52週</b>として1か月を平均<b>約4.33週</b>で計算します。たとえば時給<b>1,100円</b>で1日<b>5時間</b>、週<b>3日</b>働くと、月給はおよそ<b>71,500円</b>です。1日の勤務時間には休憩時間を入れず、実際に働いた時間を入れてください。</p>
-<p>ここで出る金額は、税金や社会保険料を引く前の<mark class="t">額面</mark>です。<mark class="k">実際に振り込まれる手取りは、額面より少なくなります</mark>。また、<mark class="t">残業代</mark>・深夜手当・交通費・ボーナスはふくんでいません。扶養や「年収の壁」が気になる人は、「バイト年収計算・年収の壁」ツールもあわせて使うと安心です。入力した数字はブラウザの中だけで計算し、どこにも送信しません。</p>
+<p>残業や夜勤がある人は、「残業・深夜・休日」に1か月の時間を入れてください。<mark class="t">残業代</mark>は時給の<b>1.25倍</b>（1か月<b>60時間</b>をこえた分は<b>1.5倍</b>）、夜10時〜朝5時の<mark class="t">深夜手当</mark>は<b>0.25倍</b>の上乗せ、法定休日の<mark class="t">休日出勤</mark>は<b>1.35倍</b>で計算します。これは労働基準法で決まった最低の割増率です。<mark class="k">深夜に残業したときは、残業時間と深夜の時間の両方に入れると1.5倍になります</mark>。月給→時給のモードでは、残業1時間あたりの単価もわかります。</p>
+<p>ここで出る金額は、税金や社会保険料を引く前の<mark class="t">額面</mark>です。<mark class="k">実際に振り込まれる手取りは、額面より少なくなります</mark>。また、交通費・ボーナスはふくんでいません。扶養や「年収の壁」が気になる人は、「バイト年収計算・年収の壁」ツールもあわせて使うと安心です。入力した数字はブラウザの中だけで計算し、どこにも送信しません。</p>
 </section>
 <div id="related"></div>
 </main>
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
-  <ol><li>「時給→月給」か「月給→時給」を選びます。</li><li>時給（または月給）、1日の勤務時間、勤務日数を入れます。</li><li>日給・月給・年収（または時給）が下に出ます。</li></ol>
+  <ol><li>「時給→月給」か「月給→時給」を選びます。</li><li>時給（または月給）、1日の勤務時間、勤務日数を入れます。残業や深夜勤務があれば、その時間も入れます。</li><li>日給・月給・年収（または時給）が下に出ます。</li></ol>
   <div class="tips">💡 勤務日数は「週〇日」でも「月〇日」でも入れられます。</div>
   <button class="close">閉じる</button>
 </dialog>
@@ -70,13 +82,17 @@ function calc(){
   const mode=$('mode').value,pay=num('pay'),h=num('hrs'),d=num('days');
   const dm=$('unit').value==='w'?d*WPM:d; // 1か月の勤務日数
   const mh=h*dm; // 1か月の勤務時間
+  $('extra').style.display=mode==='h'?'':'none';
   $('stats-h').style.display=mode==='h'?'':'none';$('stats-m').style.display=mode==='m'?'':'none';
   if(mode==='h'){
-    const day=pay*h,mon=day*dm;
-    $('o-day').textContent=yen(day);$('o-mon').textContent=yen(mon);$('o-year').textContent=yen(mon*12);
+    const ot=num('ot'),ng=num('night'),hol=num('hol');
+    const ex=pay*(Math.min(ot,60)*1.25+Math.max(ot-60,0)*1.5+ng*0.25+hol*1.35);
+    const day=pay*h,mon=day*dm+ex;
+    $('o-day').textContent=yen(day);$('o-extra').textContent=yen(ex);$('o-mon').textContent=yen(mon);$('o-year').textContent=yen(mon*12);
   }else{
     $('o-hour').textContent=mh?yen(pay/mh):'0円';
     $('o-day2').textContent=dm?yen(pay/dm):'0円';
+    $('o-ot2').textContent=mh?yen(pay/mh*1.25):'0円';
     $('o-year2').textContent=yen(pay*12);
   }
   $('detail').textContent=`1か月の勤務日数 約${(Math.round(dm*10)/10).toLocaleString()}日／1か月の勤務時間 約${(Math.round(mh*10)/10).toLocaleString()}時間`
@@ -87,9 +103,9 @@ $('mode').onchange=()=>{const m=$('mode').value==='m';
   $('pay').placeholder=m?'例：220000':'例：1100';
   $('pay-tip').dataset.tip=m?'1か月の給料（額面＝税金などを引く前の金額）です。残業代や交通費はのぞいて入れると正確です。':'求人やシフト表に書いてある1時間あたりの給料です。';
   calc()};
-['pay','hrs','days'].forEach(id=>$(id).addEventListener('input',calc));
+['pay','hrs','days','ot','night','hol'].forEach(id=>$(id).addEventListener('input',calc));
 $('unit').onchange=calc;
-$('clear').onclick=()=>{['pay','hrs','days'].forEach(id=>$(id).value='');calc()};
+$('clear').onclick=()=>{['pay','hrs','days','ot','night','hol'].forEach(id=>$(id).value='');calc()};
 calc();
 </script>
 <script src="../common.js"></script>
