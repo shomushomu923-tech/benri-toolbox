@@ -5,7 +5,7 @@
     ['moji-count.html','文字数カウント','レポート・ES・SNSの文字数をすぐ確認'],
     ['gpa.html','GPA・単位計算','成績と単位数からGPAと残り単位を計算'],
     ['warikan.html','割り勘計算・立て替え精算','傾斜割り勘OK、だれがだれにいくら払うかも'],
-    ['nissu.html','日数計算','〇日後・期間・締め切りまであと何日'],
+    ['nissu.html','日数計算','〇日後・期間・締め切りカウントダウン一覧'],
     ['shohizei.html','消費税計算','税込⇔税抜、10%と8%がまざってもOK'],
     ['nenrei.html','年齢・干支計算','満年齢・数え年・干支・和暦・入学年'],
     ['password.html','パスワード生成','安全なランダムパスワードをすぐ作成'],
@@ -87,11 +87,13 @@
   // 入力をこの端末に覚えておく（次に開いたとき続きから。外部には送らない）
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
   const OWN={'gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei'};
+  // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
+  const EXTRA={'nissu.html':'benri-nissu-dl'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
   if(isTool&&head){
     const KEY='bt-in:'+me,OFF='bt-memo-off';
     const off=()=>{try{return localStorage.getItem(OFF)==='1'}catch(e){return false}};
-    const wipe=()=>{try{localStorage.removeItem(KEY);if(OWN[me])localStorage.removeItem(OWN[me])}catch(e){}};
+    const wipe=()=>{try{localStorage.removeItem(KEY);if(OWN[me])localStorage.removeItem(OWN[me]);if(EXTRA[me])localStorage.removeItem(EXTRA[me])}catch(e){}};
     const fields=()=>[...main.querySelectorAll('input,select,textarea')].filter(el=>
       !el.closest('.memo,dialog,.guide,#related')&&!el.readOnly&&!el.disabled&&
       !/^(button|submit|file|password|hidden)$/.test(el.type)&&(el.id||(el.type==='radio'&&el.name)));

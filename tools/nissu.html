@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>日数計算（〇日後・期間・締め切りまで何日）| べんりツール箱</title>
-<meta name="description" content="〇日後・〇日前の日付、2つの日付の間の日数、締め切りまであと何日かを計算する無料ツール。土日を除いた平日だけの日数や、初日を含める数え方にも対応。">
+<title>日数計算・締め切りカウントダウン（〇日後・期間・あと何日）| べんりツール箱</title>
+<meta name="description" content="〇日後・〇日前の日付、2つの日付の間の日数、締め切りまであと何日かを計算する無料ツール。課題・試験・支払いの締め切りを複数登録して、近い順のカウントダウン一覧も作れます。土日を除いた平日だけの日数にも対応。">
 <link rel="stylesheet" href="../style.css">
 <style>
 .tabs{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap}
@@ -14,6 +14,30 @@
 .big{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:12px 0}
 .big .n{font-size:1.7rem;font-weight:700}
 .big .s{color:var(--sub);font-size:.9rem}
+.dl-add{display:grid;gap:8px}
+.dl-add .r2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.dl-add input[type=text]{flex:1 1 12em;min-width:0}
+.dl-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.dl-sum .n{font-size:1.3rem}
+.dl-filter{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.dl-filter button{padding:6px 10px;font-size:.85rem;background:var(--card);color:var(--text);border:1px solid var(--line)}
+.dl-filter button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dl-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.dl-item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid #9ca3af;border-radius:10px;padding:10px 12px}
+.dl-item .left{text-align:center;min-width:4.6em;font-weight:700;line-height:1.2}
+.dl-item .left b{display:block;font-size:1.35rem}
+.dl-item .left small{font-size:.75rem;font-weight:400;color:var(--sub)}
+.dl-item .nm{font-weight:600;word-break:break-all}
+.dl-item .dt{color:var(--sub);font-size:.85rem}
+.dl-item .tag{display:inline-block;font-size:.75rem;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin-right:4px;color:var(--sub)}
+.dl-item .ops{display:flex;flex-direction:column;gap:4px}
+.dl-item .ops button{padding:5px 9px;font-size:.8rem}
+.dl-item.soon{border-left-color:#dc2626}.dl-item.soon .left{color:#dc2626}
+.dl-item.week{border-left-color:#f59e0b}.dl-item.week .left{color:#b45309}
+.dl-item.later{border-left-color:var(--accent)}
+.dl-item.done,.dl-item.past{opacity:.55}
+.dl-item.done .nm{text-decoration:line-through}
+.dl-empty{color:var(--sub);text-align:center;padding:16px;border:1px dashed var(--line);border-radius:10px}
 </style>
 </head>
 <body>
@@ -26,6 +50,7 @@
   <button data-p="after" class="on">〇日後・〇日前</button>
   <button data-p="between">2つの日付の間</button>
   <button data-p="until">あと何日</button>
+  <button data-p="list">📋 締め切り一覧</button>
 </div>
 
 <section class="pane on" id="after">
@@ -56,18 +81,48 @@
   <div class="big"><div class="n" id="u-out">-</div><div class="s" id="u-sub"></div></div>
 </section>
 
+<section class="pane" id="list">
+  <div class="opts dl-add">
+    <label>やること・予定の名前 <button type="button" class="i" data-tip="「民法レポート提出」「英語の小テスト」「スマホ代の支払い」など、わかりやすい名前を入れます。空のままだと「（名前なし）」になります。" aria-label="説明">i</button></label>
+    <input type="text" class="dl-name" maxlength="40" placeholder="例: 民法レポート提出" enterkeyhint="done">
+    <div class="r2">
+      <label>締め切り日 <button type="button" class="i" data-tip="提出日・試験日・支払い期限など、その日を入れます。日付を押すとカレンダーが出ます。" aria-label="説明">i</button> <input type="date" class="dl-date"></label>
+      <label>種類 <button type="button" class="i" data-tip="課題・試験・支払い・予定から選びます。一覧で種類ごとにしぼりこめます。" aria-label="説明">i</button>
+        <select class="dl-cat"><option>課題</option><option>試験</option><option>支払い</option><option>予定</option></select></label>
+    </div>
+    <div class="r2"><button type="button" class="dl-addbtn">＋ 一覧に追加</button>
+      <button type="button" class="i" data-tip="入れた締め切りを下の一覧に追加します。一覧は締め切りが近い順に自動で並びます。" aria-label="説明">i</button>
+      <span class="dl-msg note" aria-live="polite"></span></div>
+  </div>
+
+  <div class="dl-sum">
+    <div class="stat"><div class="l">これから <button type="button" class="i" data-tip="今日以降で、まだ「済」にしていない締め切りの数です。" aria-label="説明">i</button></div><div class="n" id="dl-cnt">0件</div></div>
+    <div class="stat"><div class="l">7日以内 <button type="button" class="i" data-tip="今日から7日後までにある締め切りの数です。赤とオレンジの色がついたものです。" aria-label="説明">i</button></div><div class="n" id="dl-week">0件</div></div>
+    <div class="stat"><div class="l">いちばん近い <button type="button" class="i" data-tip="まだ「済」にしていない締め切りのうち、いちばん近いものまでの日数です。" aria-label="説明">i</button></div><div class="n" id="dl-next">-</div></div>
+  </div>
+
+  <div class="dl-filter" role="group" aria-label="種類でしぼりこむ">
+    <button type="button" data-c="" class="on">すべて</button><button type="button" data-c="課題">課題</button><button type="button" data-c="試験">試験</button><button type="button" data-c="支払い">支払い</button><button type="button" data-c="予定">予定</button>
+    <button type="button" class="i" data-tip="押した種類の締め切りだけを表示します。赤は3日以内、オレンジは7日以内、青はそれより先、灰色は過ぎたものと「済」にしたものです。" aria-label="説明">i</button>
+  </div>
+  <ul class="dl-list" id="dl-list"></ul>
+  <p class="note" style="margin-top:10px">※一覧はこのスマホ（パソコン）のブラウザの中だけに保存されます。上の「この端末に入力を覚えておく」をオフにすると、ページを閉じたときに消えます。 <button type="button" class="ghost" id="dl-clean" style="padding:4px 10px;font-size:.8rem">過ぎた・済のものをまとめて消す</button> <button type="button" class="i" data-tip="締め切り日が過ぎたものと「済」にしたものを、一覧からまとめて消します。" aria-label="説明">i</button></p>
+</section>
+
 <div class="ad">広告スペース</div>
 <section class="guide">
 <h2>使い方</h2>
 <p>上のボタンで計算したい内容を選びます。「〇日後・〇日前」は、基準の日から何日たつと何月何日になるかを出します。支払い期限が「30日後」、薬を飲み終わる日、契約の更新日などを調べるときに便利です。<mark class="k">「土日を数えない」にチェックを入れる</mark>と、仕事でよく使う<mark class="t">「〇営業日後」</mark>の目安がわかります。</p>
 <p>「2つの日付の間」は、開始日と終了日の間が何日あるかを、週数や月数のめやすと一緒に表示します。旅行や実習のように「〇日間」と数えるときは<mark class="k">「初日も数える」にチェックを入れてください</mark>。年齢や記念日から何日たったかを調べるのにも使えます。</p>
 <p>「あと何日」は、今日から締め切りやイベントの日まであと何日かを表示します。試験やレポートの提出日、誕生日やライブの日までのカウントダウンに使えます。<mark class="k">うるう年や月ごとの日数の違いも自動で計算されます</mark>。</p>
+<p>「📋 締め切り一覧」は、課題・試験・支払いなどの締め切りをいくつも登録して、<mark class="t">カウントダウン</mark>の一覧にできる機能です。名前と締め切り日、種類を入れて<b>＋ 一覧に追加</b>を押すと、<mark class="k">締め切りが近い順に自動で並び、3日以内は赤、7日以内はオレンジで表示</mark>されます。終わったものは<b>済</b>を押すと灰色になり、数から外れます。種類のボタンで「試験だけ」「支払いだけ」のようにしぼりこめるので、テスト期間やレポートが重なる時期の予定の整理に役立ちます。</p>
+<p>登録した一覧は、このスマホやパソコンのブラウザの中だけに保存され、インターネットには送られません。次にこのページを開いたときも、そのまま続きから使えます。<mark class="t">ブラウザ</mark>の履歴やサイトのデータを消すと一覧も消えるので、大事な締め切りは<b>📋 結果をコピー</b>でメモアプリにも残しておくと安心です。</p>
 </section>
 <div id="related"></div>
 </main>
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
-  <ol><li>上のボタンで「〇日後」「2つの日付の間」「あと何日」から選びます。</li><li>日付と日数を入れます（日付は押すとカレンダーが出ます）。</li><li>答えが下の大きな数字で表示されます。</li></ol>
+  <ol><li>上のボタンで「〇日後」「2つの日付の間」「あと何日」「締め切り一覧」から選びます。</li><li>日付と日数を入れます（日付は押すとカレンダーが出ます）。締め切り一覧では名前と日付を入れて「＋ 一覧に追加」を押します。</li><li>答えが大きな数字で表示されます。締め切り一覧は近い順に並び、色で急ぎかどうかがわかります。</li></ol>
   <div class="tips">💡 わからない項目は横の ⓘ を押すと説明が出ます。</div>
   <button class="close">閉じる</button>
 </dialog>
@@ -119,6 +174,71 @@ $('a-base').value=td;$('b-from').value=td;
 $('u-to').addEventListener('input',calcU);
 $('a-biz').addEventListener('change',calcA);$('b-inc').addEventListener('change',calcB);$('a-dir').addEventListener('change',calcA);
 calcA();calcB();calcU();
+
+// 締め切り一覧（このブラウザの中だけに保存。外部には送らない）
+const DLK='benri-nissu-dl';
+let dl=[];try{dl=JSON.parse(localStorage.getItem(DLK))||[]}catch(e){dl=[]}
+if(!Array.isArray(dl))dl=[];
+dl=dl.filter(x=>x&&typeof x.d==='string'&&parse(x.d)!==null).slice(0,200);
+let dlCat='';
+const dlq=c=>document.querySelector('#list '+c);
+function dlSave(){try{localStorage.setItem(DLK,JSON.stringify(dl))}catch(e){}}
+function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function left(x){return Math.round((parse(x.d)-today())/DAY)}
+function leftTxt(d){return d>0?`あと${d}日`:d===0?'今日まで':`${-d}日前に過ぎた`}
+function dlMsg(t){const m=dlq('.dl-msg');m.textContent=t;clearTimeout(dlMsg.t);dlMsg.t=setTimeout(()=>m.textContent='',2500)}
+function dlRender(){
+  const rk=x=>x.done?2:left(x)<0?1:0; // これから → 過ぎた → 済 の順
+  dl.sort((a,b)=>(rk(a)-rk(b))||(a.d<b.d?-1:a.d>b.d?1:a.id-b.id));
+  const act=dl.filter(x=>!x.done&&left(x)>=0);
+  $('dl-cnt').textContent=act.length+'件';
+  $('dl-week').textContent=act.filter(x=>left(x)<=7).length+'件';
+  $('dl-next').textContent=act.length?leftTxt(left(act[0])):'-';
+  const show=dl.filter(x=>!dlCat||x.c===dlCat);
+  const ul=$('dl-list');
+  if(!show.length){ul.innerHTML=`<li class="dl-empty">${dl.length?'この種類の締め切りはありません':'まだ登録がありません。上で名前と日付を入れて「＋ 一覧に追加」を押してください'}</li>`;return}
+  ul.innerHTML=show.map(x=>{const d=left(x);
+    const cls=x.done?'done':d<0?'past':d<=3?'soon':d<=7?'week':'later';
+    const big=x.done?'<b>済</b>':d<0?`<small>${-d}日前に</small><b>終了</b>`:d===0?'<b>今日</b><small>まで</small>':`<small>あと</small><b>${d}</b><small>日</small>`;
+    return `<li class="dl-item ${cls}"><div class="left">${big}</div><div><div class="nm">${esc(x.n)}</div><div class="dt"><span class="tag">${esc(x.c)}</span>${fmt(parse(x.d))}</div></div>
+      <div class="ops"><button type="button" class="${x.done?'ghost':''}" data-done="${x.id}">${x.done?'もどす':'済'}</button><button type="button" class="ghost" data-del="${x.id}" aria-label="${esc(x.n)}を消す">消す</button></div></li>`}).join('');
+}
+dlq('.dl-addbtn').addEventListener('click',()=>{
+  const n=dlq('.dl-name').value.trim()||'（名前なし）',d=dlq('.dl-date').value;
+  if(!d||parse(d)===null){dlMsg('締め切り日を入れてください');dlq('.dl-date').focus();return}
+  if(dl.length>=200){dlMsg('登録は200件までです。終わったものを消してください');return}
+  dl.push({id:Date.now()+Math.floor(Math.random()*1000),n:n.slice(0,40),d,c:dlq('.dl-cat').value,done:false});
+  dlSave();dlRender();dlq('.dl-name').value='';dlMsg('「'+n.slice(0,40)+'」を追加しました');
+});
+dlq('.dl-name').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();dlq('.dl-addbtn').click()}});
+$('dl-list').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.del){const x=dl.find(v=>String(v.id)===b.dataset.del);dl=dl.filter(v=>v!==x);}
+  else if(b.dataset.done){const x=dl.find(v=>String(v.id)===b.dataset.done);if(x)x.done=!x.done;}
+  else return;
+  dlSave();dlRender();
+});
+$('dl-clean').addEventListener('click',()=>{const n=dl.length;dl=dl.filter(x=>!x.done&&left(x)>=0);dlSave();dlRender();dlMsg(n-dl.length?`${n-dl.length}件を消しました`:'消すものはありませんでした')});
+document.querySelectorAll('.dl-filter button[data-c]').forEach(b=>b.addEventListener('click',()=>{
+  dlCat=b.dataset.c;document.querySelectorAll('.dl-filter button[data-c]').forEach(x=>x.classList.toggle('on',x===b));dlRender()}));
+dlq('.dl-date').value=td;
+// 「入力を消す」やオフにしたときの削除は common.js（EXTRA）が行う
+dlRender();
+// 日付が変わったら残り日数を更新
+setInterval(()=>{if(document.visibilityState==='visible')dlRender()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){dlRender();calcU()}});
+
+// 「結果をコピー」の文章（いま開いているタブの内容）
+window.btShare=()=>{
+  const on=document.querySelector('.pane.on');if(!on)return'';
+  if(on.id==='list'){
+    const act=dl.filter(x=>!x.done&&left(x)>=0&&(!dlCat||x.c===dlCat));
+    if(!act.length)return'';
+    return '締め切り一覧（'+fmt(today())+'時点）\n'+act.map(x=>`・${x.n}［${x.c}］${fmt(parse(x.d))} … ${leftTxt(left(x))}`).join('\n');
+  }
+  const n=on.querySelector('.big .n').textContent.trim(),s=on.querySelector('.big .s').textContent.trim();
+  return n&&n!=='-'?n+(s?'（'+s+'）':''):'';
+};
 </script>
 <script src="../common.js"></script>
 </body>
