@@ -163,6 +163,8 @@ document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=async()=>{
   try{await navigator.clipboard.writeText(t);b.textContent='コピーしました'}catch{b.textContent='コピーできませんでした'}
   setTimeout(()=>b.textContent='コピー',1500)});
 update();
+window.btShare=()=>{const v=id=>{const t=$(id).textContent.trim();return t&&t!=='—'?t:''};if(!v('o1'))return'';
+  return '日本の順（姓→名）：'+v('o1')+'\n英語の順（名→姓）：'+v('o2')+($('b3').hidden||!v('o3')?'':'\nのばす音を書く場合：'+v('o3'))};
 </script>
 <script src="../common.js"></script>
 </body>

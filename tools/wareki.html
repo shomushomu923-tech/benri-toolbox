@@ -114,6 +114,8 @@ $('filt').addEventListener('click',e=>{const b=e.target.closest('button[data-e]'
   $('filt').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));table();});
 $('sy').addEventListener('input',s2w);$('wy').addEventListener('input',w2s);$('we').addEventListener('change',w2s);
 s2w();w2s();table();
+window.btShare=()=>{const g=(o,s)=>{const t=$(o).textContent.trim();if(!t||t==='-')return'';const u=$(s).textContent.trim();return t+(u?'（'+u+'）':'')};
+  const a=g('sOut','sSub'),b=g('wOut','wSub'),r=[];if(a)r.push('西暦'+$('sy').value+'年 → '+a);if(b)r.push($('we').selectedOptions[0].textContent+$('wy').value+'年 → '+b);return r.join('\n')};
 </script>
 <script src="../common.js"></script>
 </body>

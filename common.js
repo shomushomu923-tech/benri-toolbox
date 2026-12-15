@@ -135,6 +135,59 @@
     bar.querySelector('.memo-clr').addEventListener('click',()=>{clearTimeout(timer);wipe();location.reload()});
   }
 
+  // 結果を「コピー」「LINEで送る」（押したときだけ。文章はブラウザの中で作り、サイトからはどこにも送らない）
+  // ツール側で window.btShare=()=>'文章' を決めればそれを使う。無ければ見えている .stat / .big の数字をまとめる
+  const NOSHARE=['password.html','qr.html','timer.html','zenkaku.html'];
+  const ad=main&&main.querySelector(':scope > .ad');
+  if(isTool&&ad&&!NOSHARE.includes(me)){
+    const vis=el=>!!(el&&el.getClientRects().length);
+    const txt=el=>{if(!el)return'';const c=el.cloneNode(true);c.querySelectorAll('button,.i').forEach(b=>b.remove());
+      return c.textContent.replace(/\s+/g,' ').trim()};
+    const empty=v=>!v||/^[—\-―–]+$/.test(v);
+    // 数字や文字をまだ何も入れていないときは送らない（0ばかりの結果になるため）
+    const touched=()=>[...main.querySelectorAll('input,textarea')].some(el=>!el.closest('.memo,.share,dialog,.guide,#related')&&
+      /^(number|text|textarea|date|time|search|)$/.test(el.type)&&String(el.value).trim()!=='');
+    const collect=()=>{
+      if(!touched())return'';
+      let body='';
+      if(typeof window.btShare==='function'){try{body=String(window.btShare()||'').trim()}catch(e){body=''}}
+      else{
+        const lines=[];
+        main.querySelectorAll('.stat,.big').forEach(s=>{
+          if(!vis(s)||s.closest('.guide,#related,dialog'))return;
+          const v=txt(s.querySelector('.n'));if(empty(v))return;
+          if(s.classList.contains('stat')){const l=txt(s.querySelector('.l'));lines.push(l?l+'：'+v:v)}
+          else{const sub=txt(s.querySelector('.s'));lines.push(v+(sub?'（'+sub+'）':''))}
+        });
+        body=lines.join('\n');
+      }
+      if(!body)return'';
+      const h1=main.querySelector('h1');
+      return '【'+(h1?h1.textContent.trim():document.title)+'】\n'+body+'\n\n'+location.origin+location.pathname;
+    };
+    const sb=document.createElement('div');sb.className='share';
+    sb.innerHTML='<span class="share-t">結果を送る <button type="button" class="i" data-tip="いま表示されている結果を文章にまとめます。「コピー」はスマホに文章を覚えさせるので、LINEやメモに長押しで貼りつけられます。「LINEで送る」はLINEアプリが開き、送る相手を選べます（押したときだけ。自動では送りません）。" aria-label="説明">i</button></span>'+
+      '<button type="button" class="ghost share-cp">📋 結果をコピー</button>'+
+      '<button type="button" class="share-line">LINEで送る</button>'+
+      '<span class="share-msg" aria-live="polite"></span>';
+    ad.before(sb);
+    const smsg=sb.querySelector('.share-msg');let st=0;
+    const say=t=>{smsg.textContent=t;clearTimeout(st);st=setTimeout(()=>smsg.textContent='',2500)};
+    const copyText=async t=>{
+      try{await navigator.clipboard.writeText(t);return true}catch(e){}
+      try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+        document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}
+    };
+    sb.querySelector('.share-cp').addEventListener('click',async()=>{
+      const t=collect();if(!t){say('まだ結果がありません。先に数字や文字を入れてください');return}
+      say(await copyText(t)?'コピーしました。LINEやメモに貼りつけられます':'コピーできませんでした。結果を長押ししてコピーしてください');
+    });
+    sb.querySelector('.share-line').addEventListener('click',()=>{
+      const t=collect();if(!t){say('まだ結果がありません。先に数字や文字を入れてください');return}
+      window.open('https://line.me/R/share?text='+encodeURIComponent(t),'_blank','noopener');
+    });
+  }
+
   // 関連ツール: <div id="related"></div>
   const rel=document.getElementById('related');
   if(rel){

@@ -67,3 +67,10 @@ button.fav.on{background:#fff8db;color:#b45309;border-color:#fcd34d}
 .memo button.memo-clr{padding:4px 10px;font-size:.85rem}
 .memo-msg{flex-basis:100%;font-size:.8rem;color:#047857}
 .memo-msg:empty{display:none}
+/* 結果をコピー・LINEで送る（common.js） */
+.share{display:flex;flex-wrap:wrap;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:16px 0 0}
+.share-t{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;font-weight:600;flex-basis:100%}
+.share button.share-cp,.share button.share-line{flex:1 1 9em;padding:10px 12px;font-weight:600}
+.share button.share-line{background:#06c755}
+.share-msg{flex-basis:100%;font-size:.85rem;color:#047857}
+.share-msg:empty{display:none}

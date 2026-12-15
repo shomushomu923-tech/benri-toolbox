@@ -137,6 +137,7 @@ $('copy').onclick=async()=>{const b=$('copy');if(!lastText){b.textContent='ま�
   setTimeout(()=>b.textContent='結果をコピー',1500)};
 $('names').addEventListener('input',upd);$('mode').addEventListener('change',()=>{upd();$('roll').textContent='―';show('','')});
 $('draw').onclick=draw;upd();
+window.btShare=()=>lastText;
 </script>
 <script src="../common.js"></script>
 </body>

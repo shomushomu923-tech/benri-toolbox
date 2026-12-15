@@ -149,6 +149,8 @@ $('cats').innerHTML=Object.keys(CATS).map(c=>`<button type="button">${c}</button
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setCat(b.textContent)});
 $('v').addEventListener('input',calc);$('u').addEventListener('change',calc);
 setCat('長さ');
+window.btShare=()=>{const r=[...document.querySelectorAll('#out .stat')].filter(s=>!s.classList.contains('from')).map(s=>s.querySelector('.n').textContent.trim()).filter(t=>t&&t!=='—');
+  return r.length?($('v').value||0)+' '+$('u').value+' は\n'+r.map(t=>'＝ '+t).join('\n'):''};
 </script>
 <script src="../common.js"></script>
 </body>

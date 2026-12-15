@@ -132,6 +132,7 @@ $('copy').onclick=async()=>{
   setTimeout(()=>$('copied').textContent='',2000);
 };
 render();
+window.btShare=()=>lastText.replace(/^【割り勘】/,'');
 </script>
 <script src="../common.js"></script>
 </body>
