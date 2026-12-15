@@ -1,4 +1,4 @@
-// べんりツール箱 共通スクリプト（ⓘ説明・使い方ダイアログ・関連ツール）
+// べんりツール箱 共通スクリプト（ⓘ説明・使い方ダイアログ・関連ツール・お気に入り）
 (function(){
   // ツール一覧（新しいツールを作ったらここに1行足す）
   const TOOLS=[
@@ -50,11 +50,44 @@
     d.addEventListener('click',e=>{if(e.target===d||e.target.closest('.close'))d.close()});
   });
 
+  // お気に入り・最近使ったツール（ログインなし。この端末のブラウザの中だけに保存し、外部には送らない）
+  const ls={get(k){try{return JSON.parse(localStorage.getItem(k))||[]}catch(e){return[]}},
+    set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+  const known=f=>TOOLS.some(t=>t[0]===f);
+  const me=location.pathname.split('/').pop();
+  const isTool=known(me)&&/\/tools\/[^/]*$/.test(location.pathname);
+  const card=(t,pre)=>`<a class="card" href="${pre}${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></a>`;
+  if(isTool){
+    ls.set('bt-recent',[me].concat(ls.get('bt-recent').filter(f=>f!==me)).slice(0,6));
+    const row=document.querySelector('.h1row');
+    if(row){
+      const fb=document.createElement('button');fb.type='button';fb.className='fav';
+      const draw=()=>{const on=ls.get('bt-fav').includes(me);fb.textContent=on?'★ お気に入り':'☆ お気に入り';
+        fb.classList.toggle('on',on);fb.setAttribute('aria-pressed',on)};
+      fb.addEventListener('click',()=>{let f=ls.get('bt-fav');
+        f=f.includes(me)?f.filter(x=>x!==me):f.concat(me);ls.set('bt-fav',f);draw()});
+      draw();
+      const hb=row.querySelector('.howto');
+      const wrap=document.createElement('div');wrap.className='h1btns';
+      row.appendChild(wrap);wrap.appendChild(fb);if(hb)wrap.appendChild(hb);
+    }
+  }
+  const home=document.getElementById('home-favs');
+  if(home){
+    const pick=k=>ls.get(k).filter(known).map(f=>TOOLS.find(t=>t[0]===f));
+    const fav=pick('bt-fav'),rec=pick('bt-recent').filter(t=>!fav.includes(t)).slice(0,4);
+    let h='';
+    if(fav.length)h+='<h2>★ お気に入り</h2><div class="grid">'+fav.map(t=>card(t,'tools/')).join('')+'</div>';
+    else h+='<p class="note">💡 ツールのページで「☆ お気に入り」を押すと、ここにすぐ開けるように並びます（この端末だけに保存・登録不要）。</p>';
+    if(rec.length)h+='<h2>🕘 最近使ったツール</h2><div class="grid">'+rec.map(t=>card(t,'tools/')).join('')+'</div>';
+    if(fav.length||rec.length)h+='<h2>すべてのツール</h2>';
+    home.innerHTML=h;
+  }
+
   // 関連ツール: <div id="related"></div>
   const rel=document.getElementById('related');
   if(rel){
-    const me=location.pathname.split('/').pop();
     rel.innerHTML='<h2>ほかの便利ツール</h2><div class="grid">'+TOOLS.filter(t=>t[0]!==me)
-      .map(t=>`<a class="card" href="${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></a>`).join('')+'</div>';
+      .map(t=>card(t,'')).join('')+'</div>';
   }
 })();
