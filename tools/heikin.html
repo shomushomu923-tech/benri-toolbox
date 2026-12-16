@@ -3,13 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>平均点・合計・最大最小 計算（偏差値・中央値も） | べんりツール箱</title>
-<meta name="description" content="テストの点数や数字を貼り付けるだけで、合計・平均点・中央値・最大値・最小値・標準偏差をすぐ計算する無料ツール。自分の点数を入れると偏差値と順位、満点を入れると得点率もわかります。登録不要・入力はブラウザ内だけで処理します。">
+<title>平均点の計算・目標平均点まであと何点（偏差値・中央値も） | べんりツール箱</title>
+<meta name="description" content="テストの点数や数字を貼り付けるだけで、合計・平均点・中央値・最大値・最小値・標準偏差をすぐ計算する無料ツール。目標の平均点に届くには次のテストで何点取ればいいかも逆算できます。自分の点数を入れると偏差値と順位、満点を入れると得点率もわかります。登録不要・入力はブラウザ内だけで処理します。">
 <link rel="stylesheet" href="../style.css">
 <style>
 #nums{min-height:150px}
 .lbl{display:flex;align-items:center;gap:6px;font-weight:700;margin:0 0 6px}
 #sorted{font-size:.9rem;color:var(--sub);word-break:break-all;line-height:1.6}
+.pane{display:none}.pane.on{display:block}
+.tabs{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#past{min-height:110px}
+.verdict{border-radius:12px;padding:12px 14px;margin:10px 0;font-weight:700;line-height:1.6;background:var(--card);border:1px solid var(--line)}
+.verdict.ok{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
+.verdict.ng{background:#fef2f2;border-color:#fca5a5;color:#991b1b}
+.verdict.go{background:#eff6ff;border-color:#93c5fd;color:#1e3a8a}
+.qt{width:100%;border-collapse:collapse;font-size:.95rem;margin:6px 0 4px}
+.qt th,.qt td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+.qt th{background:var(--card)}
+.qt tr.hit td{background:#ecfdf5;font-weight:700}
 .stat .n small{font-size:.8rem;color:var(--sub);font-weight:400}
 </style>
 </head>
@@ -17,8 +30,14 @@
 <header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
 <main>
 <div class="h1row"><h1>平均点・合計・最大最小の計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
-<p class="lead">数字を貼り付けるだけで、合計・平均・中央値・最大最小がすぐにわかります。偏差値も出せます。</p>
+<p class="lead">数字を貼り付けるだけで、合計・平均・中央値・最大最小がすぐにわかります。偏差値も出せます。目標の平均点まで、次のテストで何点必要かも計算できます。</p>
 
+<div class="tabs">
+  <button type="button" data-p="sum" class="on">📊 点数をまとめる</button>
+  <button type="button" data-p="goal">🎯 目標まであと何点</button>
+</div>
+
+<section class="pane on" id="sum">
 <p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
 <p class="lbl">数字の一覧 <button type="button" class="i" data-tip="点数や金額などの数字を入れます。改行・スペース・カンマ・読点（、）で区切ればいくつでもOK。エクセルやメモからそのまま貼り付けられます。「80点」のような文字まじりでも数字だけを読み取ります。0点の人は「0」と入れてください（空の行は数えません）。" aria-label="説明">i</button></p>
 <textarea id="nums" inputmode="decimal" placeholder="例&#10;72&#10;85&#10;64&#10;90"></textarea>
@@ -49,6 +68,36 @@
 </div>
 <p class="lbl">小さい順に並べた一覧 <button type="button" class="i" data-tip="読み取った数字を小さい順に並べたものです。正しく読み取れているか確かめるのに使ってください。" aria-label="説明">i</button></p>
 <p id="sorted">—</p>
+</section>
+
+<section class="pane" id="goal">
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<p class="lbl">これまでのテストの点数 <button type="button" class="i" data-tip="もう受けたテストの自分の点数を、1回ずつ入れます。改行・スペース・カンマで区切ればいくつでもOK。「中間 72点」のような文字まじりでも数字だけを読み取ります。まだ1回も受けていなければ空欄のままで大丈夫です。" aria-label="説明">i</button></p>
+<textarea id="past" inputmode="decimal" placeholder="例&#10;72&#10;65"></textarea>
+<div class="opts" style="margin-top:10px">
+  <label>目標の平均点
+    <input id="g-target" type="number" inputmode="decimal" step="any" placeholder="例 75">
+    <button type="button" class="i" data-tip="最後に全部のテストを平均したとき、何点になってほしいかを入れます。単位の条件（例: 平均60点以上で合格）や、成績のA・Sのライン（例: 80点）など。" aria-label="説明">i</button></label>
+  <label>残りのテスト回数
+    <input id="g-left" type="number" inputmode="numeric" min="0" step="1" placeholder="例 1">
+    <button type="button" class="i" data-tip="これから受けるテストが何回あるかを入れます。次の1回だけなら「1」。2回以上なら、毎回同じ点数を取るとして1回あたりの必要な点数を出します。" aria-label="説明">i</button></label>
+  <label>満点
+    <input id="g-full" type="number" inputmode="decimal" min="0" step="any" placeholder="例 100">
+    <button type="button" class="i" data-tip="テスト1回の満点です。入れると「満点を取っても届かない」かどうかを判定し、下の早見表も満点に合わせて作ります。空欄（0）なら判定はせず、早見表は100点満点で作ります。" aria-label="説明">i</button></label>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="g-need">—</div><div class="l">次に必要な点数（1回あたり） <button type="button" class="i" data-tip="残りのテストで毎回この点数を取れば、目標の平均点にちょうど届きます。小数が出たときは、届くように切り上げた点数も表示します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="g-now">—</div><div class="l">今の平均点 <button type="button" class="i" data-tip="これまでのテストの点数を平均した数字です（小数第1位まで）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="g-cnt">—</div><div class="l">受けた回数・合計 <button type="button" class="i" data-tip="これまでに受けたテストの回数と、その点数の合計です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="g-total">—</div><div class="l">残りで必要な合計点 <button type="button" class="i" data-tip="目標の平均点 × 全部の回数 から、今までの合計を引いた点数です。残りのテストでこれだけ取れば目標に届きます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="g-max">—</div><div class="l">全部満点なら平均 <button type="button" class="i" data-tip="残りのテストを全部満点にしたときの、最後の平均点です。ここが目標より低いと、目標には届きません。「満点」を入れたときだけ表示します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="g-min">—</div><div class="l">全部0点なら平均 <button type="button" class="i" data-tip="残りのテストを全部0点にしたときの、最後の平均点です。ここが目標以上なら、もう目標は達成できています。" aria-label="説明">i</button></div></div>
+</div>
+<div class="verdict" id="g-msg">これまでの点数・目標の平均点・残りの回数を入れると、ここに判定が出ます。</div>
+<p class="lbl">点数ごとの最後の平均（早見表） <button type="button" class="i" data-tip="残りのテストで毎回その点数を取ったとき、最後の平均点が何点になるかの表です。緑の行から上の点数なら目標に届きます。" aria-label="説明">i</button></p>
+<table class="qt"><thead><tr><th>毎回の点数</th><th>最後の平均</th><th>目標</th></tr></thead><tbody id="g-tbl"><tr><td colspan="3">—</td></tr></tbody></table>
+</section>
 
 <div class="ad">広告スペース</div>
 <section class="guide">
@@ -56,12 +105,13 @@
 <p>テストの点数や毎月の出費などの数字を、上の欄に貼り付けるだけで<mark class="t">合計</mark>・<mark class="t">平均</mark>・<mark class="t">中央値</mark>・<mark class="t">最大値</mark>・<mark class="t">最小値</mark>をまとめて計算します。数字は改行・スペース・カンマ・読点（、）のどれで区切ってもかまいません。エクセルやGoogleスプレッドシートの列をコピーして、そのまま貼り付けることもできます。<mark class="k">「国語 80点」のように文字がまじっていても、数字の部分だけを読み取ります</mark>。ただし「1,000」のようなカンマ入りの数字は「1」と「000」に分かれてしまうので、カンマを消してから入れてください。</p>
 <p>平均はすべてを足して個数で割った数字ですが、1人だけ極端に高い・低い点数があると大きく動いてしまいます。そんなときは<mark class="t">中央値</mark>（小さい順に並べてちょうど真ん中の数字）もあわせて見ると、クラスの「ふつう」がつかみやすくなります。たとえば <b>50・60・70・80・100</b> の平均は<b>72</b>、中央値は<b>70</b>です。<mark class="t">標準偏差</mark>は点数のばらつきの大きさで、数字が大きいほど得意な人と苦手な人の差が大きいことを表します。</p>
 <p>「自分の点数」を入れると、一覧の中での<mark class="t">偏差値</mark>と順位も出します。偏差値は <b>50＋10×（自分の点数−平均）÷標準偏差</b> で計算し、<mark class="k">平均点ちょうどなら50、60なら上位およそ16％</mark>が目安です。「満点」を入れると、平均点が満点の何％か（得点率）もわかります。ゼミの成績まとめ、サークルの集金額の確認、バイトのシフト時間の合計など、テスト以外の場面でも使えます。入力した数字はこのページの中だけで計算され、外に送られることはありません。</p>
+<p>「<b>🎯 目標まであと何点</b>」タブでは、これまでの自分の点数と<mark class="t">目標の平均点</mark>、残りのテスト回数を入れると、次のテストで何点取ればいいかを逆算します。計算は <b>目標の平均点×全部の回数−今までの合計</b> を残りの回数で割るだけです。たとえば <b>72点・65点</b> のあと、3回目で平均 <b>75点</b> にしたいなら、75×3−137＝<b>88点</b>が必要です。<mark class="k">満点を入れておくと「満点でも届かない」「もう達成済み」も教えてくれます</mark>。点数ごとの早見表もあるので、「80点ならどうなる？」もひと目でわかります。単位を落とさないための最低ラインや、成績Aをねらうときの目標づくりに使ってください。</p>
 </section>
 <div id="related"></div>
 </main>
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
-  <ol><li>数字を1行に1つずつ（またはカンマ区切りで）入れるか、貼り付けます。</li><li>偏差値を知りたいときは「自分の点数」、得点率を知りたいときは「満点」も入れます。</li><li>合計・平均・中央値・最大最小などが下に出ます。</li></ol>
+  <ol><li>数字を1行に1つずつ（またはカンマ区切りで）入れるか、貼り付けます。</li><li>偏差値を知りたいときは「自分の点数」、得点率を知りたいときは「満点」も入れます。合計・平均・中央値などが下に出ます。</li><li>「🎯 目標まであと何点」タブで、自分の点数・目標の平均点・残りの回数を入れると、次に必要な点数がわかります。</li></ol>
   <div class="tips">💡 エクセルの列をそのままコピー＆貼り付けしてもOKです。</div>
   <button class="close">閉じる</button>
 </dialog>
@@ -102,6 +152,49 @@ function calc(){
 }
 ['nums','me','full','dp'].forEach(i=>$(i).addEventListener('input',calc));
 calc();
+
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));
+});
+const r1=x=>{const r=Math.round(x*10)/10;return r.toLocaleString('ja-JP',{maximumFractionDigits:1})};
+function goal(){
+  const a=parse($('past').value),n=a.length,sum=a.reduce((p,c)=>p+c,0);
+  const T=parseFloat($('g-target').value)||0,k=Math.max(0,Math.floor(parseFloat($('g-left').value)||0)),F=parseFloat($('g-full').value)||0;
+  const sumR=Math.round(sum*1e10)/1e10;
+  $('g-now').textContent=n?r1(sum/n)+'点':'—';
+  $('g-cnt').innerHTML=n+'回<small>（合計 '+sumR.toLocaleString('ja-JP')+'点）</small>';
+  const msg=$('g-msg'),tb=$('g-tbl');msg.className='verdict';
+  if(k<1){
+    ['g-need','g-total','g-max','g-min'].forEach(i=>$(i).textContent='—');
+    msg.textContent='「残りのテスト回数」を1以上にすると、次に必要な点数を計算します。';
+    tb.innerHTML='<tr><td colspan="3">—</td></tr>';return;
+  }
+  const all=n+k,needTot=T*all-sum,need=needTot/k;
+  const needUp=Math.ceil(need-1e-9);
+  $('g-total').textContent=needTot<=0?'0点':r1(needTot)+'点';
+  $('g-need').innerHTML=need<=0?'0点<small>（達成ずみ）</small>':(Number.isInteger(Math.round(need*1e9)/1e9)?r1(need)+'点':r1(need)+'点<small>（'+needUp+'点以上）</small>');
+  $('g-max').textContent=F>0?r1((sum+F*k)/all)+'点':'—';
+  $('g-min').textContent=r1(sum/all)+'点';
+  if(need<=0){msg.classList.add('ok');msg.textContent='🎉 残りが0点でも平均'+r1(sum/all)+'点で、目標の'+r1(T)+'点に届いています。'}
+  else if(F>0&&need>F){msg.classList.add('ng');msg.textContent='😢 残り'+k+'回'+(k>1?'を全部':'を')+'満点（'+r1(F)+'点）にしても平均'+r1((sum+F*k)/all)+'点で、目標の'+r1(T)+'点には届きません。目標を下げるか、回数がふえないか確かめてみてください。'}
+  else{msg.classList.add('go');msg.textContent='💪 残り'+k+'回'+(k>1?'とも毎回':'で')+(Number.isInteger(Math.round(need*1e9)/1e9)?r1(need):needUp)+'点以上取れば、最後の平均が目標の'+r1(T)+'点に届きます。'}
+  const top=F>0?F:100,step=top/10,rows=[];
+  for(let i=10;i>=0;i--){
+    const sc=Math.round(step*i*100)/100,av=(sum+sc*k)/all,hit=av>=T-1e-9;
+    rows.push('<tr'+(hit?' class="hit"':'')+'><td>'+sc.toLocaleString('ja-JP')+'点</td><td>'+r1(av)+'点</td><td>'+(hit?'◎ 届く':'×')+'</td></tr>');
+  }
+  tb.innerHTML=rows.join('');
+}
+['past','g-target','g-left','g-full'].forEach(i=>$(i).addEventListener('input',goal));
+goal();
+window.btShare=()=>{
+  if($('goal').classList.contains('on')){
+    return ['今の平均点：'+$('g-now').textContent,'次に必要な点数（1回あたり）：'+$('g-need').textContent,$('g-msg').textContent].join('\n');
+  }
+  const L=[];document.querySelectorAll('#sum .stat').forEach(s=>{const v=s.querySelector('.n').textContent.trim();if(v&&v!=='—'){const c=s.querySelector('.l').cloneNode(true);c.querySelectorAll('button').forEach(b=>b.remove());L.push(c.textContent.trim()+'：'+v)}});
+  return L.join('\n');
+};
 </script>
 <script src="../common.js"></script>
 </body>
