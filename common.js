@@ -57,6 +57,7 @@
     ['hi.html','比・縮尺・リサイズの計算','A:B＝C:xのx、比をかんたんに・比で分ける、地図の縮尺、画像・紙の拡大縮小','other univ','ひ 比 比例式 ひれいしき 比をかんたんに 簡単な比 比で分ける 縮尺 しゅくしゃく 地図 リサイズ りさいず 縦横比 アスペクト比 拡大 縮小 コピー 倍率'],
     ['pace.html','ランニング・ウォーキングのペース計算','距離とタイムから1kmあたりのペースと時速、目標タイムのペース、マラソンの予想タイム','other','ぺーす ペース ランニング らんにんぐ ジョギング ウォーキング マラソン まらそん フルマラソン ハーフマラソン キロ何分 時速 じそく 分速 予想タイム ラップ 通過タイム 走る はしる 歩く'],
     ['osake.html','お酒のアルコール量と分解時間','ビール・チューハイ・日本酒の純アルコール量（g）と、体重から分解にかかる時間のめやす','other','おさけ お酒 アルコール あるこーる 純アルコール じゅんあるこーる 分解 ぶんかい 何時間で抜ける ビール チューハイ 日本酒 ワイン 焼酎 ハイボール 飲み会 二日酔い 飲酒運転 翌日'],
+    ['hajiki.html','速さ・時間・距離の計算（はじき）','速さ・距離・かかる時間を途中の式つきで、時速・分速・秒速の換算、到着時刻','other univ','はじき みはじ 速さ はやさ 時速 じそく 分速 ふんそく 秒速 びょうそく 距離 きょり 道のり 時間 かかる時間 到着時刻 単位の換算 km/h 算数 宿題'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -158,6 +159,7 @@
   'hi.html':['#64748b',`<rect x="7" y="18" width="16" height="22" rx="2" fill="#fff"/><rect x="25" y="8" width="16" height="32" rx="2" fill="#cbd5e1"/><path d="M28 13h10M28 18h10" stroke="#64748b" stroke-width="2" stroke-linecap="round"/><text x="24" y="33" font-size="12" font-weight="800" fill="#64748b" text-anchor="middle" font-family="Arial">:</text><path d="M10 14l6-6m0 0h-4.5m4.5 0v4.5" ${S}/>`],
   'pace.html':['#ec4899',`<circle cx="27" cy="27" r="13" fill="#fff"/><path d="M23 10h8M27 10v4M37 15l2.5-2.5" ${S}/><path d="M27 27v-7M27 27l5 3" stroke="#ec4899" stroke-width="2.6" stroke-linecap="round"/><path d="M5 21h7M3 28h8M6 35h6" ${S}/><circle cx="27" cy="27" r="2" fill="#fbcfe8"/>`],
   'osake.html':['#ec4899',`<path d="M9 13h18v25a3 3 0 01-3 3H12a3 3 0 01-3-3z" fill="#fff"/><path d="M9 18h18" stroke="#fbcfe8" stroke-width="3"/><path d="M27 19h3a4 4 0 014 4v5a4 4 0 01-4 4h-3" ${S}/><path d="M10 13c0-3 3-5 6-4 2-3 7-3 8 1 3 0 4 2 3 3" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="37" cy="37" r="8" fill="#fde68a" stroke="#fff" stroke-width="2.2"/><path d="M37 33v4l2.5 2" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>`],
+  'hajiki.html':['#64748b',`<circle cx="24" cy="24" r="16" fill="#fff"/><path d="M8 24h32M24 24v16" stroke="#64748b" stroke-width="2.4"/><path d="M8 24a16 16 0 0132 0z" fill="#cbd5e1"/><path d="M8 24h32M24 24v16" stroke="#64748b" stroke-width="2.4"/><circle cx="24" cy="24" r="16" ${S}/><path d="M18 31h3M27 31h3" stroke="#64748b" stroke-width="2.6" stroke-linecap="round"/><path d="M21 17h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -253,8 +255,9 @@
           ['就活 しゅうかつ 転職 応募 西暦 和暦 平成 令和',1,'履歴書の学歴の年を自動で計算できます']],
         'hi.html':[['比 比例式 ひれいしき 比の計算 比をかんたん 簡単な比 比を簡単 最大公約数 比で分け 縮尺 しゅくしゃく 地図 実際の距離 25000 地形図 リサイズ 縦横比 アスペクト比 拡大 縮小 コピー 倍率 a4 a3 b5 画像のサイズ px ピクセル',3,'比例式のx、かんたんな比、地図の縮尺、画像や紙の拡大・縮小を計算できます'],
           ['算数 数学 宿題 :',1,'比や比例式の計算を、式つきで出せます']],
-        'pace.html':[['ペース ぺーす キロ km キロ何分 キロを 1kmあたり 1キロ 時速 分速 ランニング ジョギング ウォーキング マラソン フルマラソン ハーフ ハーフマラソン 10km 5km 予想タイム 目標タイム サブ4 サブ3 ラップ 通過タイム 走る 走った 歩く 歩いた 何分で 速さ',3,'距離とタイムから1kmあたりのペースと時速、目標タイムに必要なペースやマラソンの予想タイムがわかります']],
+        'pace.html':[['ペース ぺーす キロ km キロ何分 キロを 1kmあたり 1キロ ランニング ジョギング ウォーキング マラソン フルマラソン ハーフ ハーフマラソン 10km 5km 予想タイム 目標タイム サブ4 サブ3 ラップ 通過タイム 走る 走った 歩く 歩いた 何分で',3,'距離とタイムから1kmあたりのペースと時速、目標タイムに必要なペースやマラソンの予想タイムがわかります']],
         'osake.html':[['お酒 酒 アルコール 純アルコール アルコール量 何グラム 分解 抜ける 抜けるまで 何時間 アルコールが残 翌日 次の日 朝 運転 飲酒運転 二日酔い ビール チューハイ ストロング ハイボール 日本酒 ワイン 焼酎 ウイスキー 梅酒 飲み会 飲みすぎ 適量',3,'飲んだお酒の純アルコール量と、体重から分解にかかる時間のめやすがわかります（運転はしないで）']],
+        'hajiki.html':[['はじき みはじ 速さ 時速 分速 秒速 距離 道のり きょり 何時間かかる 何分かかる かかる時間 到着 着く時間 何時に着く km/h 単位の換算 算数 宿題 新幹線 車で 自転車で 歩いて',3,'速さ・距離・かかる時間を途中の式つきで計算し、時速・分速・秒速もなおせます']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
         'chokin.html':[['貯金 ちょきん 貯める 貯めたい ためる 積立 積み立て つみたて 目標額 毎月いくら いつ貯まる 貯まる 留学費 nisa 利息 複利 へそくり',3,'毎月いくら貯めればいつ目標に届くか、期限から毎月の金額を逆算できます']],
         'bunkatsu.html':[['分割 分割払い 分割手数料 リボ リボ払い リボルビング 手数料 実質年率 クレジットカード クレカ カード払い 何回払い 回払い 毎月の支払い ローン 金利',3,'カードの分割払い・リボ払いで、毎月の支払額と手数料の合計を出せます']],
@@ -324,6 +327,14 @@
           const c={'ドル':'USD','ユーロ':'EUR','ウォン':'KRW','元':'CNY','バーツ':'THB','ポンド':'GBP'}[m[2]];const v=N(m[1]);
           return [['tab','mode-a',''],['cur',c,''],['amt',v,v.toLocaleString()+m[2]]]},
         'wareki.html':t=>{const n=one(t,/((?:18|19|20)\d\d)\s*年/);return n?[['sy',n,n+'年']]:[]},
+        'hajiki.html':t=>{const r=[],vm=t.match(/(時速|分速|秒速)\s*(\d+(?:\.\d+)?)\s*(km|m|きろ|めーとる)?/),U={'時速':'kmh','分速':'mpm','秒速':'mps'};
+          const u=vm?t.replace(vm[0],''):t,dm=u.match(/(\d+(?:\.\d+)?)\s*(km|きろ(?:めーとる)?|m|めーとる)(?![a-z\/])/),hm=u.match(/(\d+(?:\.\d+)?)\s*時間\s*(?:(\d+)\s*分)?/),mm=hm?null:u.match(/(\d+(?:\.\d+)?)\s*分(?!速)/);
+          const du=dm?(/^(km|きろ)/.test(dm[2])?'km':'m'):null,dl=dm?dm[1]+(du==='km'?'km':'m'):'',tl=hm?hm[0]:mm?mm[0]:'',H=hm?+hm[1]:0,M=hm?(hm[2]?+hm[2]:0):mm?+mm[1]:0;
+          if(vm&&(hm||mm)&&!dm)r.push(['tab','t-2',''],['vu2',U[vm[1]],''],['v2',+vm[2],vm[0]],['h2',H,''],['m2',M,tl]);
+          else if(vm&&dm)r.push(['tab','t-3',''],['du3',du,''],['d3',+dm[1],dl],['vu3',U[vm[1]],''],['v3',+vm[2],vm[0]]);
+          else if(vm)r.push(['tab','t-4',''],['vu4',U[vm[1]],''],['v4',+vm[2],vm[0]]);
+          else if(dm&&(hm||mm))r.push(['du1',du,''],['d1',+dm[1],dl],['h1',H,''],['m1',M,tl]);
+          return r},
         'pace.html':t=>{const r=[],d=/ふる(?:まらそん)?/.test(t)?42.195:/はーふ/.test(t)?21.0975:one(t,/(\d+(?:\.\d+)?)\s*(?:km|きろ(?:めーとる)?)(?!\s*(?:\d|あたり))/),
           pm=t.match(/(?:きろ|1\s*km\s*あたり|km\s*あたり|1\s*きろ\s*あたり)\s*(\d+)\s*分\s*(?:(\d+)\s*秒)?/),u=pm?t.replace(pm[0],''):t,
           hm=u.match(/(\d+)\s*時間\s*(?:(\d+)\s*分)?/),mm=hm?null:one(u,/(\d+)\s*分/),sec=hm?(+hm[1])*3600+(hm[2]?+hm[2]*60:0):mm?mm*60:0,dl=d===42.195?'フル':d===21.0975?'ハーフ':d+'km';

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>速さ・時間・距離の計算（はじき）｜時速・分速・秒速の換算、到着時刻も式つき | べんりツール箱</title>
+<meta name="description" content="距離と時間から速さ、速さと時間から距離、距離と速さからかかる時間を計算する無料ツール（はじき・みはじ）。時速・分速・秒速（km/h・m/分・m/秒）の換算、計算式と途中の式、分数の時間、出発時刻から到着時刻、徒歩・自転車・車・新幹線でかかる時間のめやすも。算数の宿題の答え合わせや移動時間の計算に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:8px 6px;font-size:.9rem;line-height:1.35;min-height:52px}
+.tabs button small{font-weight:500;font-size:.74rem;color:var(--sub)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs button.on small{color:#dbeafe}
+.opts>div,.pane>div{min-width:0}
+.tm{display:flex;align-items:center;gap:5px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.tm select{width:auto;flex:none}
+.t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.vu{max-width:22em}
+.res{background:var(--card);border:2px solid #cbd5e1;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.7rem;font-weight:800;color:#334155;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.fx{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-top:8px;font-size:.9rem;line-height:1.8;overflow-x:auto}
+.fx div{word-break:keep-all;overflow-wrap:anywhere}
+.hj{display:flex;gap:12px;align-items:center;margin-top:8px}
+.hj svg{flex:none}
+.hj p{margin:0;font-size:.85rem;line-height:1.6;color:var(--sub)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.15rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.click{cursor:pointer}
+.tw tr.me td{background:#f1f5f9;font-weight:700}
+.tw td small{color:var(--sub)}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>速さ・時間・距離の計算（はじき）</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">距離と時間から速さ、速さと時間から距離、距離と速さからかかる時間を計算します。時速・分速・秒速の換算、途中の式、到着時刻も出ます。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" id="t-1" data-t="1" class="on">速さを出す<br><small>距離 ÷ 時間</small></button>
+  <button type="button" id="t-2" data-t="2">距離を出す<br><small>速さ × 時間</small></button>
+  <button type="button" id="t-3" data-t="3">時間を出す<br><small>距離 ÷ 速さ</small></button>
+  <button type="button" id="t-4" data-t="4">単位の換算<br><small>時速・分速・秒速</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div class="pane" data-p="1">
+    <div><div class="lbl"><label for="d1">距離（道のり）</label> <button type="button" class="i" data-tip="進んだ長さです。単位はkm（キロメートル）かm（メートル）を右で選びます。1km＝1000mです。" aria-label="説明">i</button></div>
+      <div class="tm vu"><input id="d1" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 12"><select id="du1" aria-label="距離の単位"><option value="km">km</option><option value="m">m</option></select></div></div>
+    <div><div class="lbl">かかった時間 <button type="button" class="i" data-tip="その距離を進むのにかかった時間です。1時間30分なら「1」「30」と入れます。分だけ（90分）や秒だけでもかまいません。" aria-label="説明">i</button></div>
+      <div class="t3"><div class="tm"><input id="h1" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="時間"><span>時間</span></div><div class="tm"><input id="m1" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 90" aria-label="分"><span>分</span></div><div class="tm"><input id="s1" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="秒"><span>秒</span></div></div></div>
+  </div>
+  <div class="pane" data-p="2" hidden>
+    <div><div class="lbl"><label for="v2">速さ</label> <button type="button" class="i" data-tip="時速は1時間に進む距離（km/h）、分速は1分に進む距離（m/分）、秒速は1秒に進む距離（m/秒）です。右で選びます。" aria-label="説明">i</button></div>
+      <div class="tm vu"><input id="v2" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 60"><select id="vu2" aria-label="速さの単位"><option value="kmh">時速（km/h）</option><option value="mpm">分速（m/分）</option><option value="mps">秒速（m/秒）</option></select></div></div>
+    <div><div class="lbl">進む時間 <button type="button" class="i" data-tip="その速さで進む時間です。2時間15分なら「2」「15」と入れます。" aria-label="説明">i</button></div>
+      <div class="t3"><div class="tm"><input id="h2" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 2" aria-label="時間"><span>時間</span></div><div class="tm"><input id="m2" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="分"><span>分</span></div><div class="tm"><input id="s2" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="秒"><span>秒</span></div></div></div>
+  </div>
+  <div class="pane" data-p="3" hidden>
+    <div><div class="lbl"><label for="d3">距離（道のり）</label> <button type="button" class="i" data-tip="これから進む長さです。単位はkmかmを右で選びます。" aria-label="説明">i</button></div>
+      <div class="tm vu"><input id="d3" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 120"><select id="du3" aria-label="距離の単位"><option value="km">km</option><option value="m">m</option></select></div></div>
+    <div><div class="lbl"><label for="v3">速さ</label> <button type="button" class="i" data-tip="進む速さです。時速・分速・秒速を右で選びます。歩く速さは分速80mくらい、自転車は時速15kmくらいです。" aria-label="説明">i</button></div>
+      <div class="tm vu"><input id="v3" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 40"><select id="vu3" aria-label="速さの単位"><option value="kmh">時速（km/h）</option><option value="mpm">分速（m/分）</option><option value="mps">秒速（m/秒）</option></select></div></div>
+  </div>
+  <div class="pane" data-p="4" hidden>
+    <div><div class="lbl"><label for="v4">速さ</label> <button type="button" class="i" data-tip="換算したい速さです。単位を選ぶと、ほかの単位（時速・分速・秒速）になおします。" aria-label="説明">i</button></div>
+      <div class="tm vu"><input id="v4" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 72"><select id="vu4" aria-label="速さの単位"><option value="kmh">時速（km/h）</option><option value="mpm">分速（m/分）</option><option value="mps">秒速（m/秒）</option></select></div></div>
+  </div>
+  <div id="depw"><div class="lbl"><label for="dep">出発の時刻（あれば）</label> <button type="button" class="i" data-tip="入れると、出発の時刻にかかる時間を足した到着の時刻を出します。空欄なら到着の時刻は出しません。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:14em"><input id="dep" type="time"><button type="button" class="ghost" id="now" style="padding:6px 10px;font-size:.85rem;flex:none">今</button></div></div>
+</div>
+
+<div class="res" id="res"><div class="lb"><span id="r-lb">速さ</span> <button type="button" class="i" id="r-i" data-tip="計算の答えです。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+  <div class="fx" id="fx" hidden></div>
+  <div class="hj"><svg id="hjz" width="96" height="84" viewBox="0 0 96 84" aria-hidden="true"></svg><p id="hjp"></p></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-kmh">—</div><div class="l">時速 <button type="button" class="i" data-tip="1時間に進む距離です（km/h）。分速×60÷1000、秒速×3.6でも出せます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-mpm">—</div><div class="l">分速 <button type="button" class="i" data-tip="1分に進む距離です（m/分）。時速×1000÷60で出せます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-mps">—</div><div class="l">秒速 <button type="button" class="i" data-tip="1秒に進む距離です（m/秒）。時速÷3.6、分速÷60で出せます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-d">—</div><div class="l">距離 <button type="button" class="i" data-tip="計算に使った（または出した）距離を、kmとmで表したものです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-t">—</div><div class="l">時間 <button type="button" class="i" data-tip="計算に使った（または出した）時間を、〇時間〇分〇秒と、分・時間だけで表したものです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-arr">—</div><div class="l">到着の時刻 <button type="button" class="i" data-tip="出発の時刻にかかる時間を足した時刻です。出発の時刻を入れると出ます。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub" id="h-me">この距離にかかる時間のめやす <button type="button" class="i" data-tip="同じ距離を、乗りものや歩く速さのめやすで進んだときにかかる時間です。信号や混雑、休けいは入っていません。行を押すと、その速さで「時間を出す」を計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>進み方（速さのめやす）</th><th>時速</th><th id="th-t">かかる時間</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、<mark class="t">速さ</mark>・<mark class="t">時間</mark>・<mark class="t">距離</mark>のうち2つがわかっているときに、残りの1つを計算します。上のタブで「速さを出す」「距離を出す」「時間を出す」を選び、わかっている数字を入れてください。距離はkmかm、速さは時速・分速・秒速から単位を選べます。答えといっしょに<b>途中の式</b>も出るので、算数の宿題の答え合わせにも使えます。</p>
+<p>速さの計算は、「はじき」（「みはじ」とも言います）の図でおぼえると便利です。上に「き（距離）」、下に「は（速さ）」と「じ（時間）」を書き、求めたいものをかくすと式がわかります。<b>速さ＝距離÷時間</b>、<b>距離＝速さ×時間</b>、<b>時間＝距離÷速さ</b>です。<mark class="k">いちばん大事なのは、計算の前に単位をそろえること</mark>で、時速ならkmと時間、分速ならmと分、秒速ならmと秒を使います。たとえば「40分」を時間になおすと40÷60＝2/3時間で、小数にすると割り切れません。このツールは分数でも表示します。</p>
+<p>時速・分速・秒速の<mark class="t">単位の換算</mark>は、<b>時速÷60×1000＝分速</b>、<b>分速÷60＝秒速</b>、<b>秒速×3.6＝時速</b>で計算できます。時速36kmは分速600m、秒速10mです。「単位の換算」のタブで、どの単位からでもまとめてなおせます。</p>
+<p>毎日の移動の計算にも使えます。出発の時刻を入れると到着の時刻が出て、下の表では同じ距離を徒歩・自転車・車・新幹線などで進んだときのめやすの時間もくらべられます。不動産の「駅から徒歩〇分」は<mark class="t">分速80m</mark>で計算されているので、実際に歩くと<mark class="k">信号や坂道で表示より時間がかかることが多い</mark>です。ランニングのペース（1kmあたりの時間）は「ランニング・ウォーキングのペース計算」が便利です。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のタブで、出したいもの（速さ・距離・時間）を選びます。</li><li>わかっている2つの数字と、単位を入れます。</li><li>答えと途中の式、時速・分速・秒速がまとめて出ます。</li></ol>
+  <div class="tips">💡 出発の時刻を入れると、到着の時刻もわかります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($(id).value);return isFinite(x)&&x>0?x:0};
+const touched=ids=>ids.some(id=>$(id).value.trim()!=='');
+const f=(n,d=3)=>{if(!isFinite(n))return'—';const r=Math.round(n*10**d)/10**d;return r.toLocaleString('ja-JP',{maximumFractionDigits:d})};
+const gcd=(a,b)=>{while(b){[a,b]=[b,a%b]}return a};
+const UN={kmh:['時速','km/h',1000/3600],mpm:['分速','m/分',1/60],mps:['秒速','m/秒',1]}; // m/秒にする倍率
+const ME=[['🚶 ゆっくり歩く',4],['🚶 歩く（不動産の徒歩: 分速80m）',4.8],['🏃 ジョギング',8],['🚲 自転車',15],['🛵 原付（上限30km/h）',30],['🚗 車（一般道のめやす）',40],['🚗 車（高速道路のめやす）',80],['🚆 在来線の特急',100],['🚄 新幹線（のぞみのめやす）',250],['✈️ 飛行機（巡航のめやす）',850]];
+let tab='1';
+function hms(sec){if(!isFinite(sec))return'—';const t=Math.round(sec*1000)/1000;let s=Math.round(t);const h=Math.floor(s/3600);s-=h*3600;const m=Math.floor(s/60);s-=m*60;
+  if(Math.abs(t-Math.round(t))>0.0005&&t<60)return f(t,2)+'秒';
+  return (h?h+'時間':'')+(m?m+'分':'')+(s||(!h&&!m)?s+'秒':'')}
+// 時間（秒）を「〇時間」の分数でも出す（2/3時間など）
+function hourFrac(sec){const S=Math.round(sec);if(Math.abs(sec-S)>1e-6||!S)return'';const g=gcd(S,3600),n=S/g,d=3600/g;if(d===1)return'';
+  let dd=d;while(dd%2===0)dd/=2;while(dd%5===0)dd/=5;if(dd===1)return''; // 小数で割り切れるときは小数で十分
+  const w=Math.floor(n/d),r=n%d;return w?`${w}と${r}/${d}時間`:`${n}/${d}時間`}
+function tsec(p){return num('h'+p)*3600+num('m'+p)*60+num('s'+p)}
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);$('depw').hidden=t==='4';calc()}
+function hjDraw(hide){ // はじきの図。求めるところを色つきに
+  const c=(k)=>k===hide?'#2563eb':'#e2e8f0',tc=(k)=>k===hide?'#fff':'#334155';
+  $('hjz').innerHTML=`<circle cx="48" cy="42" r="40" fill="#fff" stroke="#94a3b8" stroke-width="2"/><path d="M8 42h80M48 42v40" stroke="#94a3b8" stroke-width="2"/>`+
+   `<path d="M8 42a40 40 0 0180 0z" fill="${c('d')}"/><path d="M8 42h40v40a40 40 0 01-40-40z" fill="${c('v')}"/><path d="M48 42h40a40 40 0 01-40 40z" fill="${c('t')}"/>`+
+   `<circle cx="48" cy="42" r="40" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M8 42h80M48 42v40" stroke="#94a3b8" stroke-width="2"/>`+
+   `<text x="48" y="32" text-anchor="middle" font-size="16" font-weight="800" fill="${tc('d')}">き</text><text x="30" y="66" text-anchor="middle" font-size="16" font-weight="800" fill="${tc('v')}">は</text><text x="66" y="66" text-anchor="middle" font-size="16" font-weight="800" fill="${tc('t')}">じ</text>`;
+  $('hjp').innerHTML={v:'求めるのは「は（速さ）」。<br>き÷じ＝<b>距離÷時間</b>',d:'求めるのは「き（距離）」。<br>は×じ＝<b>速さ×時間</b>',t:'求めるのは「じ（時間）」。<br>き÷は＝<b>距離÷速さ</b>',x:'き＝距離、は＝速さ、じ＝時間。<br>単位をそろえてから計算します。'}[hide]}
+function stats(mps,dm,sec){
+  $('s-kmh').textContent=mps?f(mps*3.6)+'km/h':'—';$('s-mpm').textContent=mps?f(mps*60)+'m/分':'—';$('s-mps').textContent=mps?f(mps)+'m/秒':'—';
+  $('s-d').innerHTML=dm&&tab!=='4'?f(dm/1000)+'km<br><small style="font-size:.8rem;color:var(--sub)">'+f(dm,1)+'m</small>':'—';
+  $('s-t').innerHTML=sec&&tab!=='4'?hms(sec)+'<br><small style="font-size:.8rem;color:var(--sub)">'+f(sec/60,2)+'分・'+f(sec/3600)+'時間</small>':'—';
+  const dep=$('dep').value;if(dep&&sec&&tab!=='4'){const [a,b]=dep.split(':').map(Number),tot=a*3600+b*60+Math.round(sec),day=Math.floor(tot/86400),r=tot%86400;
+    $('s-arr').textContent=(day===0?'':day===1?'翌日 ':day+'日後 ')+Math.floor(r/3600)+':'+String(Math.floor(r%3600/60)).padStart(2,'0')+(r%60?'（+'+r%60+'秒）':'')}
+  else $('s-arr').textContent=tab==='4'?'—':dep?'—':'出発の時刻を入れると出ます';
+  // めやすの表
+  $('th-t').textContent=dm?`${f(dm/1000)}kmにかかる時間`:'かかる時間';
+  $('tb').innerHTML=dm?ME.map(([nm,k])=>{const me=mps&&Math.abs(mps*3.6-k)<1e-9;return `<tr class="click${me?' me':''}" data-k="${k}"><td>${nm}</td><td>${k}km/h</td><td>${hms(dm/(k/3.6))}</td></tr>`}).join(''):
+    '<tr><td colspan="3" style="text-align:center;color:var(--sub)">距離がわかると、ここにめやすの時間が出ます</td></tr>';
+}
+function clear(t,h){$('r-big').textContent='—';$('r-sub').textContent=t||'';$('fx').hidden=true;hjDraw(h);stats(0,0,0)}
+function calc(){
+  $('msg').textContent='';const L={1:'速さ',2:'距離（道のり）',3:'かかる時間',4:'速さの換算'};$('r-lb').textContent=L[tab];
+  $('r-i').dataset.tip={1:'距離÷時間で出した速さです。時速・分速・秒速の3つで表します。',2:'速さ×時間で出した距離です。',3:'距離÷速さで出した、かかる時間です。',4:'入れた速さを、時速・分速・秒速になおしたものです。'}[tab];
+  if(tab==='1'){const du=$('du1').value,d=num('d1'),dm=d*(du==='km'?1000:1),sec=tsec('1');
+    if(!touched(['d1','h1','m1','s1']))return clear('距離と時間を入れると、ここに速さが出ます。','v');
+    if(!d){$('msg').textContent='距離が0なので計算できません。距離を入れてください。';return clear('','v')}
+    if(!sec){$('msg').textContent='時間が0なので、速さは計算できません（0でわることになります）。時間を入れてください。';return clear('','v')}
+    const mps=dm/sec,hf=hourFrac(sec);
+    $('r-big').innerHTML=`時速 ${f(mps*3.6)}km <small>（分速 ${f(mps*60)}m・秒速 ${f(mps)}m）</small>`;
+    $('r-sub').innerHTML=`${f(d)}${du}を${hms(sec)}で進む速さです。`;
+    $('fx').innerHTML=`<div>時速：${f(dm/1000)}km ÷ ${hf?hf+'（'+f(sec/3600)+'時間）':f(sec/3600)+'時間'} ＝ <b>${f(mps*3.6)}km/h</b></div><div>分速：${f(dm,1)}m ÷ ${f(sec/60)}分 ＝ <b>${f(mps*60)}m/分</b></div><div>秒速：${f(dm,1)}m ÷ ${f(sec)}秒 ＝ <b>${f(mps)}m/秒</b></div>`;$('fx').hidden=false;
+    hjDraw('v');stats(mps,dm,sec)}
+  else if(tab==='2'){const u=$('vu2').value,v=num('v2'),mps=v*UN[u][2],sec=tsec('2');
+    if(!touched(['v2','h2','m2','s2']))return clear('速さと時間を入れると、ここに距離が出ます。','d');
+    if(!v){$('msg').textContent='速さが0なので、進む距離は0です。速さを入れてください。';return clear('','d')}
+    if(!sec){$('msg').textContent='時間が0なので、進む距離は0です。時間を入れてください。';return clear('','d')}
+    const dm=mps*sec,hf=hourFrac(sec);
+    $('r-big').innerHTML=dm>=1000?`${f(dm/1000)}km <small>（${f(dm,1)}m）</small>`:`${f(dm,1)}m <small>（${f(dm/1000)}km）</small>`;
+    $('r-sub').innerHTML=`${UN[u][0]}${f(v)}${UN[u][1].replace(/\/.*/,'')}で${hms(sec)}進んだ距離です。`;
+    const tline=u==='kmh'?(hf?hf+'（'+f(sec/3600)+'時間）':f(sec/3600)+'時間'):u==='mpm'?f(sec/60)+'分':f(sec)+'秒';
+    $('fx').innerHTML=`<div>${UN[u][0]}${f(v)}${UN[u][1].replace(/\/.*/,'')} × ${tline} ＝ <b>${u==='kmh'?f(dm/1000)+'km':f(dm,1)+'m'}</b></div><div>時間の単位を速さに合わせてからかけます。</div>`;$('fx').hidden=false;
+    hjDraw('d');stats(mps,dm,sec)}
+  else if(tab==='3'){const du=$('du3').value,d=num('d3'),dm=d*(du==='km'?1000:1),u=$('vu3').value,v=num('v3'),mps=v*UN[u][2];
+    if(!touched(['d3','v3']))return clear('距離と速さを入れると、ここにかかる時間が出ます。','t');
+    if(!d){$('msg').textContent='距離が0なので、かかる時間は0です。距離を入れてください。';return clear('','t')}
+    if(!v){$('msg').textContent='速さが0なので計算できません（0でわることになります）。速さを入れてください。';return clear('','t')}
+    const sec=dm/mps,hf=hourFrac(sec);
+    $('r-big').innerHTML=`${hms(sec)}`;
+    $('r-sub').innerHTML=`${f(d)}${du}を${UN[u][0]}${f(v)}${UN[u][1].replace(/\/.*/,'')}で進むのにかかる時間です。${sec>=86400?'<br>1日（24時間）以上かかります。':''}`;
+    const dl=u==='kmh'?f(dm/1000)+'km':f(dm,1)+'m',ans=u==='kmh'?f(sec/3600)+'時間'+(hf?'（'+hf+'）':''):u==='mpm'?f(sec/60)+'分':f(sec)+'秒';
+    $('fx').innerHTML=`<div>${dl} ÷ ${UN[u][0]}${f(v)}${UN[u][1].replace(/\/.*/,'')} ＝ <b>${ans}</b></div><div>＝ ${hms(sec)}</div>${du==='m'&&u==='kmh'||du==='km'&&u!=='kmh'?'<div>距離の単位を速さに合わせてからわります。</div>':''}`;$('fx').hidden=false;
+    hjDraw('t');stats(mps,dm,sec)}
+  else{const u=$('vu4').value,v=num('v4'),mps=v*UN[u][2];
+    if(!touched(['v4']))return clear('速さを入れると、時速・分速・秒速になおします。','x');
+    if(!v){$('msg').textContent='速さが0です。速さを入れてください。';return clear('','x')}
+    $('r-big').innerHTML=`時速 ${f(mps*3.6)}km <small>＝ 分速 ${f(mps*60)}m ＝ 秒速 ${f(mps)}m</small>`;
+    $('r-sub').innerHTML=`1kmを進むのに <b>${hms(1000/mps)}</b> かかる速さです。`;
+    const fx={kmh:`<div>分速：${f(v)}km/h × 1000 ÷ 60 ＝ <b>${f(mps*60)}m/分</b></div><div>秒速：${f(v)}km/h ÷ 3.6 ＝ <b>${f(mps)}m/秒</b></div>`,
+      mpm:`<div>時速：${f(v)}m/分 × 60 ÷ 1000 ＝ <b>${f(mps*3.6)}km/h</b></div><div>秒速：${f(v)}m/分 ÷ 60 ＝ <b>${f(mps)}m/秒</b></div>`,
+      mps:`<div>時速：${f(v)}m/秒 × 3.6 ＝ <b>${f(mps*3.6)}km/h</b></div><div>分速：${f(v)}m/秒 × 60 ＝ <b>${f(mps*60)}m/分</b></div>`}[u];
+    $('fx').innerHTML=fx;$('fx').hidden=false;hjDraw('x');stats(mps,1000,1000/mps)}
+}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('.opts'))calc()});
+$('now').addEventListener('click',()=>{const d=new Date();$('dep').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');$('dep').dispatchEvent(new Event('input',{bubbles:true}))});
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-k]');if(!r)return;
+  // 今の距離を「時間を出す」に入れて、その速さで計算
+  const dm=tab==='1'?num('d1')*($('du1').value==='km'?1000:1):tab==='2'?num('v2')*UN[$('vu2').value][2]*tsec('2'):tab==='3'?num('d3')*($('du3').value==='km'?1000:1):1000;
+  const set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}));$(id).dispatchEvent(new Event('change',{bubbles:true}))};
+  set('du3','km');set('d3',Math.round(dm/1000*1e6)/1e6);set('vu3','kmh');set('v3',r.dataset.k);show('3');$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+setTimeout(()=>{const P={1:['d1','h1','m1','s1'],2:['v2','h2','m2','s2'],3:['d3','v3'],4:['v4']};
+  if(!touched(P[1])&&!document.querySelector('.tabs button.on:not(#t-1)')){for(const t of ['2','3','4'])if(touched(P[t])){show(t);break}}},0);
+window.btShare=()=>{if($('r-big').textContent==='—')return'';const fx=$('fx').hidden?'':'\n'+[...$('fx').children].map(d=>d.textContent).join('\n');
+  return `${$('r-lb').textContent}：${$('r-big').textContent}${fx}`};
+show('1');
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
