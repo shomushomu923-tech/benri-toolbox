@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ローン返済シミュレーション｜毎月の返済額・総額・利息を計算（元利均等・元金均等・ボーナス払い） | べんりツール箱</title>
+<meta name="description" content="借りる金額・金利（年利）・返済期間から、毎月の返済額、返済総額、利息の合計を計算する無料のローン返済シミュレーション。車・バイクのマイカーローン、家電やパソコンのショッピングローン、教育ローンなどに。元利均等と元金均等の比較、ボーナス払い、頭金、手数料、1年ごとの返済表、期間ごとの早見表つき。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.86rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tm{display:flex;align-items:center;gap:6px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.88rem;line-height:1.35;cursor:pointer;color:var(--text)!important}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff!important;border-color:var(--accent)}
+.seg label:has(input:focus-visible){outline:3px solid #a5b4fc}
+.sec{font-size:.92rem;font-weight:800;margin:4px 0 0;display:flex;align-items:center;gap:6px}
+.res{background:var(--card);border:2px solid #c7d2fe;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.7rem;font-weight:800;color:#1d4ed8;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.split{display:flex;height:18px;border-radius:8px;overflow:hidden;background:#f1f5f9;margin:10px 0 4px}
+.split i{display:block;height:100%}
+.split .p{background:#3b82f6}.split .r{background:#f59e0b}.split .f{background:#a855f7}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--sub)}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.2rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmp div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:.86rem;line-height:1.6}
+.cmp div.on{border:2px solid #3b82f6}
+.cmp div>b:first-child{display:block;font-size:.92rem}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.84rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.me td{background:#eff6ff;font-weight:700}
+.tw tr.click{cursor:pointer}
+.tw tr.tot td{background:#f8fafc;font-weight:800}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>ローン返済シミュレーション</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">借りる金額・金利・返済期間から、毎月の返済額と返済総額、利息の合計を計算します。車やバイク、家電、教育ローンなどに。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div class="row2">
+    <div><div class="lbl"><label for="price">値段（借りたい金額）</label> <button type="button" class="i" data-tip="買いたいものの値段、または借りたい金額です。車なら諸費用もふくめた支払いの合計を入れます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="price" type="number" inputmode="numeric" min="0" placeholder="例: 2000000"><span>円</span></div></div>
+    <div><div class="lbl"><label for="down">頭金</label> <button type="button" class="i" data-tip="最初に現金で払う金額です。値段から頭金を引いた残りを借ります。頭金がなければ空欄のままで大丈夫です。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="down" type="number" inputmode="numeric" min="0" placeholder="例: 300000"><span>円</span></div></div>
+  </div>
+  <div class="quick" id="qp"><span style="font-size:.82rem;color:var(--sub);align-self:center">値段:</span><button type="button" data-v="100000">10万</button><button type="button" data-v="300000">30万</button><button type="button" data-v="500000">50万</button><button type="button" data-v="1000000">100万</button><button type="button" data-v="2000000">200万</button><button type="button" data-v="3000000">300万</button></div>
+  <div class="row2">
+    <div><div class="lbl"><label for="rate">金利（年利）</label> <button type="button" class="i" data-tip="1年あたりの利息の割合（実質年率）です。ローンの申しこみページや契約書に書いてあります。0%（空欄）なら利息なしで計算します。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="rate" type="number" inputmode="decimal" min="0" max="30" step="0.01" placeholder="例: 2.5"><span>%</span></div></div>
+    <div><div class="lbl"><label for="yrs">返済期間</label> <button type="button" class="i" data-tip="何年何か月で返すかです。「年」と「か月」を足した長さになります（例: 2年6か月＝30回）。最長50年まで計算します。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="yrs" type="number" inputmode="numeric" min="0" max="50" placeholder="5"><span>年</span><input id="mos" type="number" inputmode="numeric" min="0" max="11" placeholder="0"><span>か月</span></div></div>
+  </div>
+  <div class="quick" id="qr"><span style="font-size:.82rem;color:var(--sub);align-self:center">金利:</span><button type="button" data-v="1">1%</button><button type="button" data-v="2">2%</button><button type="button" data-v="3">3%</button><button type="button" data-v="5">5%</button><button type="button" data-v="8">8%</button><button type="button" data-v="12">12%</button><button type="button" data-v="15">15%</button></div>
+  <div><div class="lbl">返済方法 <button type="button" class="i" data-tip="「元利均等」は毎月の返済額が同じになる方法で、車や家電のローンのほとんどがこちらです。「元金均等」は元金を同じ額ずつ返す方法で、はじめの返済額は多いですが、利息の合計は少なくなります。" aria-label="説明">i</button></div>
+    <div class="seg" role="radiogroup" aria-label="返済方法"><label><input type="radio" name="how" value="eq" id="how-eq">元利均等<br>（毎月同じ額）</label><label><input type="radio" name="how" value="pr" id="how-pr">元金均等<br>（だんだん減る）</label></div></div>
+  <div class="sec">ボーナス払い・手数料（なければ空欄） <button type="button" class="i" data-tip="使わない項目は空欄のままで大丈夫です。" aria-label="説明">i</button></div>
+  <div class="row2">
+    <div><div class="lbl"><label for="bonus">ボーナス払いにする金額</label> <button type="button" class="i" data-tip="借りる金額のうち、ボーナス月（年2回、6か月ごと）に返す分です。たとえば200万円のうち60万円をボーナス払いにすると、残りの140万円を毎月返します。ボーナスが減ったときに困らないよう、借りる金額の半分までにしておくのがふつうです。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="bonus" type="number" inputmode="numeric" min="0" placeholder="例: 600000"><span>円</span></div></div>
+    <div><div class="lbl"><label for="fee">はじめの手数料・保証料</label> <button type="button" class="i" data-tip="契約のときに別に払う事務手数料や保証料です。返済総額に足して、実際にかかるお金の合計を出します（金利に入っているときは空欄に）。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="fee" type="number" inputmode="numeric" min="0" placeholder="例: 5500"><span>円</span></div></div>
+  </div>
+</div>
+
+<div class="res"><div class="lb" id="r-lb">毎月の返済額 <button type="button" class="i" data-tip="毎月返すお金です（1円未満は切り上げ、最後の回で調整）。元金均等のときは1回目の金額で、そのあと少しずつ減っていきます。ボーナス月はこれにボーナス払いの分が足されます。" aria-label="説明">i</button></div>
+  <div class="big" id="rb">—</div><div class="sub" id="rs"></div>
+  <div class="split" aria-hidden="true"><i class="p" id="sp-p" style="width:0"></i><i class="r" id="sp-r" style="width:0"></i><i class="f" id="sp-f" style="width:0"></i></div>
+  <div class="lg"><span><i style="background:#3b82f6"></i>借りたお金（元金）</span><span><i style="background:#f59e0b"></i>利息</span><span><i style="background:#a855f7"></i>手数料</span></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-loan">0円</div><div class="l">借りる金額 <button type="button" class="i" data-tip="値段−頭金です。この金額に利息がつきます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-tot">0円</div><div class="l">返済総額 <button type="button" class="i" data-tip="毎月の返済とボーナス払いを全部足した金額です（借りた元金＋利息）。手数料は入っていません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-int">0円</div><div class="l">利息の合計 <button type="button" class="i" data-tip="返済総額−借りる金額です。これがローンを使うために余分にかかるお金です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-all">0円</div><div class="l">支払いの合計 <button type="button" class="i" data-tip="頭金＋返済総額＋はじめの手数料です。買い物全体で最後までに払うお金の合計です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-n">0回</div><div class="l">返済の回数 <button type="button" class="i" data-tip="毎月の返済の回数です。ボーナス払いがあるときは、ボーナス月の回数もかっこの中に出します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-bon">—</div><div class="l">ボーナス月の返済額 <button type="button" class="i" data-tip="ボーナス月（6か月ごと）に払う金額で、毎月の返済額にボーナス払いの分を足した金額です。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">元利均等と元金均等のくらべ <button type="button" class="i" data-tip="同じ金額・金利・期間で、2つの返済方法の利息の合計と、はじめと最後の毎月の返済額をくらべます。今えらんでいる方法に青い枠が付きます。" aria-label="説明">i</button></h2>
+<div class="cmp" id="cmp"><div>—</div><div>—</div></div>
+
+<h2 class="sub">1年ごとの返済表 <button type="button" class="i" data-tip="1年（12か月）ごとに、払ったお金・そのうちの元金と利息・年の終わりの残り（残高）をまとめた表です。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>年</th><th>払う金額</th><th>うち元金</th><th>うち利息</th><th>残り</th></tr></thead><tbody id="tb"><tr><td colspan="5" style="text-align:center;color:var(--sub)">金額と期間を入れると出ます</td></tr></tbody></table></div>
+
+<h2 class="sub">返済期間ごとの早見表 <button type="button" class="i" data-tip="同じ金額・金利・返済方法で、返済期間を変えたときの毎月の返済額（元金均等は1回目）と利息の合計です。期間が長いほど毎月は楽になりますが、利息は増えます。行を押すと、その期間で計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>返済期間</th><th>毎月の返済額</th><th>利息の合計</th><th>返済総額</th></tr></thead><tbody id="tq"><tr><td colspan="4" style="text-align:center;color:var(--sub)">金額を入れると出ます</td></tr></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、お金を借りて分けて返すときに、<b>毎月いくら返すのか</b>、<b>全部でいくら払うのか</b>を計算する<mark class="t">ローン</mark>のシミュレーションです。<b>値段（借りたい金額）</b>・<b>金利（年利）</b>・<b>返済期間</b>を入れると、毎月の返済額、返済総額、<mark class="t">利息</mark>の合計がすぐに出ます。車やバイクのマイカーローン、パソコンや家電のショッピングローン、資格の講座や留学の教育ローンなど、毎月決まった額を返すローンに使えます。<mark class="t">頭金</mark>を入れると、値段から引いた残りを借りる金額として計算します。</p>
+<p>返済方法は2つあります。<mark class="t">元利均等</mark>は毎月の返済額が同じになる方法で、家計の予定が立てやすく、多くのローンがこちらです。<mark class="t">元金均等</mark>は借りたお金（元金）を毎月同じ額ずつ返し、そこに残りの元金に応じた利息を足す方法で、はじめは返済額が多く、だんだん減っていきます。<mark class="k">同じ金額・金利・期間なら、元金均等のほうが利息の合計は少なくなります</mark>。下の「くらべ」で差を確かめられます。</p>
+<p>大事なのは、毎月の返済額だけで決めないことです。<mark class="k">返済期間を長くすると毎月は楽になりますが、利息の合計は大きくふえます</mark>。早見表で期間ごとの利息をくらべて、無理なく返せるいちばん短い期間を選びましょう。<mark class="t">ボーナス払い</mark>を使うと毎月の返済額は下がりますが、ボーナスが減ったときに返せなくなる心配があるので、使いすぎに注意が必要です。</p>
+<p>計算は、元利均等・元金均等の一般的な式で、利息は1円未満を切り捨て、毎月の返済額は1円未満を切り上げて最後の回で調整しています。ボーナス払いの分は、年2回・6か月ごとに年利の半分の利率で計算しています。<b>実際の返済額は、金融機関の計算方法や手数料、返済日によって少しちがう</b>ので、契約の前に必ず返済予定表で確かめてください。クレジットカードの分割払い・リボ払いは「分割払い・リボ払いの手数料計算」、奨学金は「奨学金の返済シミュレーション」が便利です。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>値段（借りたい金額）と、あれば頭金を入れます。</li><li>金利（年利）と返済期間（年・か月）を入れ、返済方法をえらびます。</li><li>毎月の返済額・返済総額・利息の合計と、1年ごとの返済表が出ます。</li></ol>
+  <div class="tips">💡 早見表の行を押すと、その返済期間で計算しなおします。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($(id).value);return isFinite(x)&&x>0?x:0};
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const has=()=>['price','down','rate','yrs','mos','bonus','fee'].some(id=>$(id).value.trim()!=='');
+const how=()=>$('how-pr').checked?'pr':'eq';
+// 1つの返済の流れ（P円を、1回あたりの利率rで、cnt回で返す）。利息は1円未満切り捨て、元利均等の返済額は1円未満切り上げ、最後の回で調整
+function sched(P,r,cnt,m){
+  const out=[];if(P<=0||cnt<=0)return out;let bal=P;
+  const pmt=r>0?Math.ceil(P*r/(1-Math.pow(1+r,-cnt))):Math.ceil(P/cnt);
+  const pp=Math.floor(P/cnt);
+  for(let k=1;k<=cnt&&bal>0;k++){
+    const it=Math.floor(bal*r);let pr=m==='pr'?pp:pmt-it;
+    if(k===cnt||pr>=bal)pr=bal;
+    if(pr<0)pr=0;
+    bal-=pr;out.push({pay:pr+it,int:it,prin:pr,bal});
+  }
+  return out;
+}
+// 毎月の分とボーナスの分を合わせた、月ごとの返済
+function plan(loan,rate,n,m,bonus){
+  const bc=Math.floor(n/6),bon=bc>0?Math.min(bonus,loan):0;
+  const ms=sched(loan-bon,rate/100/12,n,m),bs=sched(bon,rate/100/2,bc,m);
+  const months=[];
+  for(let i=0;i<n;i++){const a=ms[i]||{pay:0,int:0,prin:0,bal:0};let x={pay:a.pay,int:a.int,prin:a.prin,mbal:a.bal,bonus:0};
+    const bi=(i+1)%6===0?(i+1)/6-1:-1;if(bi>=0&&bs[bi]){x.pay+=bs[bi].pay;x.int+=bs[bi].int;x.prin+=bs[bi].prin;x.bonus=bs[bi].pay}
+    months.push(x)}
+  // 残高（毎月分＋ボーナス分）
+  let bb=bon;months.forEach((x,i)=>{const bi=(i+1)%6===0?(i+1)/6-1:-1;if(bi>=0&&bs[bi])bb=bs[bi].bal;x.bal=x.mbal+bb});
+  const tot=months.reduce((s,x)=>s+x.pay,0),int=months.reduce((s,x)=>s+x.int,0);
+  return {months,ms,bs,bc,bon,tot,int,first:ms[0]?ms[0].pay:0,last:ms.length?ms[ms.length-1].pay:0,bonusPay:bs[0]?bs[0].pay:0};
+}
+function calc(){
+  const price=num('price'),down=num('down'),rate=Math.min(num('rate'),100),yrs=Math.floor(num('yrs')),mos=Math.floor(num('mos')),bonus=num('bonus'),fee=num('fee'),m=how();
+  const loan=Math.max(0,price-down),n=Math.min(600,yrs*12+mos);
+  const msg=[];
+  $('s-loan').textContent=yen(loan);
+  if(!has()){reset('');return}
+  if(down>price&&price){reset('頭金が値段より大きくなっています。');return}
+  if(!loan){reset('値段（借りたい金額）を入れてください。');return}
+  if(!n){reset('返済期間（年・か月）を入れてください。');quick(loan,rate,m,bonus,0);return}
+  const P=plan(loan,rate,n,m,bonus);
+  if(bonus>0&&P.bc===0)msg.push('返済期間が6か月より短いので、ボーナス払いは入れずに計算しました。');
+  else if(bonus>loan)msg.push('ボーナス払いの金額が借りる金額より大きいので、借りる金額までにしました。');
+  else if(P.bon>loan/2)msg.push('⚠ ボーナス払いが借りる金額の半分をこえています。ボーナスが減ると返せなくなるおそれがあります。');
+  if(rate>15)msg.push('⚠ 金利が15%をこえています。利息がとても多くなるので、ほかの借り方もくらべてみましょう。');
+  if(yrs>35)msg.push('返済期間がとても長い設定です。');
+  // 結果
+  $('r-lb').firstChild.textContent=m==='pr'?'毎月の返済額（1回目） ':'毎月の返済額 ';
+  $('rb').innerHTML=yen(P.first)+(m==='pr'&&n>1?` <small>→ 最後は ${yen(P.last)}</small>`:'');
+  let sub=`${n}回（${yrs?yrs+'年':''}${mos?mos+'か月':''}）で、利息は全部で <b>${yen(P.int)}</b> です。`;
+  if(P.bon>0)sub+=`<br>ボーナス月（6か月ごと・${P.bc}回）は <b>${yen(P.first+P.bonusPay)}</b>${m==='pr'?'（1回目）':''}です。`;
+  if(rate===0)sub+='<br>金利0%なので、利息はかかりません。';
+  $('rs').innerHTML=sub;
+  const all=P.tot+fee;
+  $('sp-p').style.width=(loan/all*100)+'%';$('sp-r').style.width=(P.int/all*100)+'%';$('sp-f').style.width=(fee/all*100)+'%';
+  $('s-tot').textContent=yen(P.tot);$('s-int').textContent=yen(P.int);$('s-all').textContent=yen(down+P.tot+fee);
+  $('s-n').textContent=n+'回'+(P.bc&&P.bon?`（＋ボーナス${P.bc}回）`:'');
+  $('s-bon').textContent=P.bon?yen(P.first+P.bonusPay):'—';
+  $('msg').textContent=msg.join(' ');
+  // くらべ
+  const A=plan(loan,rate,n,'eq',bonus),B=plan(loan,rate,n,'pr',bonus);
+  $('cmp').innerHTML=[[A,'元利均等','eq'],[B,'元金均等','pr']].map(([X,nm,k])=>`<div class="${k===m?'on':''}"><b>${nm}</b>毎月 ${k==='eq'?yen(X.first):yen(X.first)+' → '+yen(X.last)}<br>利息 <b>${yen(X.int)}</b><br>総額 ${yen(X.tot)}</div>`).join('');
+  const d=A.int-B.int;
+  if(d>0)$('cmp').insertAdjacentHTML('beforeend',`<p style="grid-column:1/-1;margin:2px 0 0;font-size:.86rem">元金均等のほうが利息が <b>${yen(d)}</b> 少なくなります（そのかわり、はじめの返済額が ${yen(B.first-A.first)} 多くなります）。</p>`);
+  // 1年ごと
+  let rows='',ty=0,tp=0,ti=0;
+  for(let y=0;y*12<n;y++){const g=P.months.slice(y*12,y*12+12);const a=g.reduce((s,x)=>s+x.pay,0),pr=g.reduce((s,x)=>s+x.prin,0),it=g.reduce((s,x)=>s+x.int,0);
+    ty+=a;tp+=pr;ti+=it;rows+=`<tr><td>${y+1}年目${g.length<12?`（${g.length}か月）`:''}</td><td>${yen(a)}</td><td>${yen(pr)}</td><td>${yen(it)}</td><td>${yen(g[g.length-1].bal)}</td></tr>`}
+  $('tb').innerHTML=rows+`<tr class="tot"><td>合計</td><td>${yen(ty)}</td><td>${yen(tp)}</td><td>${yen(ti)}</td><td>—</td></tr>`;
+  quick(loan,rate,m,bonus,n);
+  window.btShare=()=>`【ローン返済シミュレーション】\n借りる金額 ${yen(loan)}・年利${rate}%・${n}回（${m==='pr'?'元金均等':'元利均等'}）\n毎月の返済額 ${yen(P.first)}${m==='pr'?'（1回目）':''}${P.bon?`\nボーナス月 ${yen(P.first+P.bonusPay)}`:''}\n返済総額 ${yen(P.tot)}（利息 ${yen(P.int)}）`;
+}
+function quick(loan,rate,m,bonus,n){
+  const Y=[1,2,3,4,5,6,7,8,10,15,20,25,30,35];
+  const h=Y.map(y=>{const P=plan(loan,rate,y*12,m,bonus);return `<tr class="click${y*12===n?' me':''}" data-y="${y}"><td>${y}年（${y*12}回）</td><td>${yen(P.first)}</td><td>${yen(P.int)}</td><td>${yen(P.tot)}</td></tr>`}).join('');
+  if($('tq').innerHTML!==h)$('tq').innerHTML=h;
+}
+function reset(t){
+  $('rb').textContent='—';$('rs').textContent='';['sp-p','sp-r','sp-f'].forEach(k=>$(k).style.width=0);
+  ['s-tot','s-int','s-all'].forEach(k=>$(k).textContent='0円');$('s-n').textContent='0回';$('s-bon').textContent='—';
+  $('cmp').innerHTML='<div>—</div><div>—</div>';
+  $('tb').innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--sub)">金額と期間を入れると出ます</td></tr>';
+  $('tq').innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--sub)">金額を入れると出ます</td></tr>';
+  $('msg').textContent=t;window.btShare=null;
+}
+const set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}))};
+$('qp').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('price',b.dataset.v)});
+$('qr').addEventListener('click',e=>{const b=e.target.closest('button');if(b)set('rate',b.dataset.v)});
+$('tq').addEventListener('click',e=>{const tr=e.target.closest('tr[data-y]');if(!tr)return;set('yrs',tr.dataset.y);set('mos','');
+  const r=$('rb').getBoundingClientRect();if(r.top<0)scrollTo({top:scrollY+r.top-120,behavior:'smooth'})});
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+// 入力欄は input で計算ずみ。change でもう一度計算すると、表を押した瞬間に行が作りなおされて押せなくなるので、ラジオだけにする
+document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('.opts')&&e.target.type==='radio')calc()});
+if(!$('how-pr').checked)$('how-eq').checked=true;
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

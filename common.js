@@ -48,6 +48,7 @@
     ['gaika.html','外貨の換算・旅行の予算','ドル・ユーロ・ウォンを円に、手数料こみの金額、旅行の予算とチップ','money','がいか 外貨 為替 かわせ レート 両替 りょうがえ ドル ユーロ ウォン 台湾ドル 円 海外旅行 旅行 予算 チップ 留学 手数料'],
     ['anki.html','暗記カード（単語帳）','表と裏を登録してめくって覚える、まだのカードだけシャッフル出題','univ','あんき 暗記 暗記カード 単語帳 たんごちょう フラッシュカード 英単語 用語 覚える おぼえる 小テスト 資格 一問一答'],
     ['tanka.html','どっちが安い？単価比較','100gあたり・1個あたりの値段をくらべる、まとめ買い・割引・ポイントも','money','たんか 単価 単価比較 どっちが安い 100gあたり 1個あたり グラム単価 まとめ買い 大容量 コスパ 割安 スーパー 買い物 かいもの'],
+    ['loan.html','ローン返済シミュレーション','毎月の返済額・返済総額・利息を計算、元利均等と元金均等、ボーナス払い','money','ろーん ローン 返済 へんさい マイカーローン 自動車ローン カーローン 車 バイク ショッピングローン 教育ローン 金利 利息 毎月の返済額 元利均等 元金均等 ボーナス払い'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -140,6 +141,7 @@
   'gaika.html':['#10b981',`<circle cx="18" cy="19" r="10" fill="#fff"/><path d="M14.5 14.5c1-1.5 6-2 6 1s-6 2-6 5 5 2.5 6.5 1M18 11.5v15" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/><circle cx="31" cy="30" r="10" fill="#fde68a" stroke="#fff" stroke-width="2.4"/><path d="M27 25l4 5 4-5M31 30v6M28 31h6M28 34h6" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 8c5 1 8 5 8 9M41 17l2-4M41 17l-4-1M15 40c-5-1-8-5-8-9M7 31l-2 4M7 31l4 1" ${S}/>`],
   'anki.html':['#3b82f6',`<rect x="13" y="7" width="26" height="19" rx="3" fill="#bfdbfe" stroke="#fff" stroke-width="2.4" transform="rotate(10 26 16)"/><rect x="7" y="15" width="30" height="22" rx="3.5" fill="#fff"/><circle cx="12" cy="20" r="2" fill="#3b82f6"/><path d="M5 20h7" ${S}/><text x="24" y="32" font-size="13" font-weight="800" fill="#3b82f6" text-anchor="middle" font-family="Arial">A</text><path d="M32 39l4 3 6-8" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`],
   'tanka.html':['#10b981',`<path d="M24 8v30M14 38h20" ${S}/><path d="M9 14h30" ${S}/><path d="M9 14l-5 11h10zM39 14l-5 11h10z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="21" r="2.6" fill="#fde68a"/><circle cx="39" cy="21" r="2.6" fill="#a7f3d0"/><path d="M30 33l3 3 6-7" fill="none" stroke="#fde68a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`],
+  'loan.html':['#10b981',`<path d="M7 30l3-8c.6-1.6 1.8-2.5 3.5-2.5h13c1.7 0 2.9.9 3.5 2.5l3 8v6H7z" fill="#fff"/><circle cx="13" cy="36" r="3.4" fill="#10b981" stroke="#fff" stroke-width="2.4"/><circle cx="27" cy="36" r="3.4" fill="#10b981" stroke="#fff" stroke-width="2.4"/><path d="M13 22.5l-1.6 5h17.2l-1.6-5z" fill="#a7f3d0"/><circle cx="37" cy="14" r="8" fill="#fde68a" stroke="#fff" stroke-width="2.4"/><path d="M34 11l3 3.5 3-3.5M37 14.5v4.5M34.5 15.5h5" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -221,6 +223,8 @@
           ['資格 試験 テスト 英検 toeic 宅建 簿記',1,'試験に出る用語や単語を、めくるカードで覚えられます']],
         'tanka.html':[['単価 たんか 単価比較 どっちが安い どちらが安い どれが安い 安いのは 100gあたり 100グラムあたり 1個あたり 1枚あたり 1本あたり 1mlあたり グラム単価 まとめ買い 大容量 詰め替え つめかえ コスパ 割安 お得 業務スーパー 特売 箱買い セット 何個入り',3,'値段と内容量から100gあたり・1個あたりの値段を出して、どれがいちばん安いかくらべられます'],
           ['スーパー 買い物 ドラッグストア 通販 円 g ml',1,'量がちがう商品の値段を、同じ量あたりでくらべられます']],
+        'loan.html':[['ローン ろーん マイカーローン 自動車ローン カーローン オートローン ショッピングローン 教育ローン 学資ローン 借入 借り入れ 借りる 返済額 毎月の返済 返済総額 元利均等 元金均等 ボーナス払い 頭金 年利 金利 利息 何年で返す 車を買う 車の購入 バイクを買う',3,'借りる金額・金利・期間から、毎月の返済額と利息の合計を計算できます'],
+          ['車 バイク 年 % 万円',1,'ローンで買うときの毎月の返済額と総額がわかります']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
         'chokin.html':[['貯金 ちょきん 貯める 貯めたい ためる 積立 積み立て つみたて 目標額 毎月いくら いつ貯まる 貯まる 留学費 nisa 利息 複利 へそくり',3,'毎月いくら貯めればいつ目標に届くか、期限から毎月の金額を逆算できます']],
         'bunkatsu.html':[['分割 分割払い 分割手数料 リボ リボ払い リボルビング 手数料 実質年率 クレジットカード クレカ カード払い 何回払い 回払い 毎月の支払い ローン 金利',3,'カードの分割払い・リボ払いで、毎月の支払額と手数料の合計を出せます']],
@@ -255,6 +259,8 @@
       const FILL={
         'warikan.html':t=>{const r=[],y=yens(t).find(x=>!x.off),p=one(t,/(\d+)\s*人/);
           if(y||p)r.push(['tab','t-collect','']);if(y)r.push(['total',y.v,y.v.toLocaleString()+'円']);if(p)r.push(['g0n',p,p+'人']);return r},
+        'loan.html':t=>{const r=[],y=yens(t).find(x=>!x.off),pc=one(t,/(\d+(?:\.\d+)?)\s*(?:%|％)/),yr=one(t,/(\d+)\s*年(?:で|ろーん|返済|間|払い|かけ)/);
+          if(y)r.push(['price',y.v,y.v.toLocaleString()+'円']);if(pc!=null&&pc<=30)r.push(['rate',pc,'年利'+pc+'%']);if(yr&&yr<=50)r.push(['yrs',yr,yr+'年']);return r},
         'waribiki.html':t=>{const r=[],y=yens(t).find(x=>!x.off),off=yens(t).find(x=>x.off),pc=one(t,/(\d+(?:\.\d+)?)\s*(?:%|％|ぱーせんと)/),wr=one(t,/(\d+(?:\.\d+)?)\s*割(?!り勘)/);
           if(y)r.push(['p',y.v,y.v.toLocaleString()+'円']);
           if(pc!=null&&pc<100)r.push(['kind','pct',''],['d1',pc,pc+'%オフ']);
