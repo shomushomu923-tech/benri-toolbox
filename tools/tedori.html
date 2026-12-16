@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>手取り計算【2026年】月給・年収から手取りはいくら？税金・社会保険料の内訳 | べんりツール箱</title>
+<meta name="description" content="額面の月給や年収から、所得税・住民税・健康保険・厚生年金・雇用保険・子ども・子育て支援金を引いた手取りのめやすを計算する無料ツール。2026年（令和8年）の基礎控除104万円・給与所得控除と、協会けんぽの都道府県別の保険料率に対応。新社会人の1年目（住民税なし）、ボーナス、学生バイトの社会保険なしも計算できます。登録不要・入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.opts .u{color:var(--sub);font-size:.9rem}
+.opts input[type=number]{width:8em}
+.iu{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.opts select{max-width:100%}
+.ttl{display:flex;align-items:center;gap:6px;font-size:.95rem;width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.seg label{position:relative;flex:1 1 0;min-width:0;display:flex;justify-content:center;align-items:center;text-align:center;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:7px 4px;font-weight:700;font-size:.85rem;min-height:44px;line-height:1.3;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+.seg.sm label{font-weight:600}
+.seg.sm label:has(input:checked){background:#eef2ff;color:var(--accent)}
+.big{background:var(--card);border:2px solid #10b981;border-radius:14px;padding:12px 16px;margin:14px 0 10px;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px}
+.big .l{display:flex;align-items:center;gap:4px;font-size:.85rem;color:var(--sub)}
+.big .n{white-space:nowrap;font-size:clamp(1.2rem,6vw,1.7rem);font-weight:800;color:#047857;line-height:1.25;font-variant-numeric:tabular-nums}
+.big .n small{font-size:.8rem;font-weight:600;color:var(--sub)}
+.stat .n{font-size:1.25rem}
+.stat .n small{font-size:.75rem;font-weight:400;color:var(--sub)}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.box h2{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:1rem}
+.mbar{display:flex;height:24px;border-radius:6px;overflow:hidden;background:#f1f5f9}
+.mbar i{display:block;height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.78rem;color:var(--sub);margin-top:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.tw{overflow-x:auto}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tw th{color:var(--sub);font-weight:700;font-size:.78rem}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal}
+.tw td:first-child{display:flex;align-items:center;gap:4px}
+.tw td:first-child i{display:inline-block;width:10px;height:10px;border-radius:2px;flex:none}
+.tw tr.sum td{font-weight:800;border-bottom:0}
+.tw tr.net td{color:#047857;font-weight:800;background:#ecfdf5}
+.tw td.z{color:#9ca3af}
+.note2{font-size:.8rem;color:var(--sub);line-height:1.6;margin:6px 0 0}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>手取り計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">額面の月給や年収から、税金と社会保険料を引いた「手取り」のめやすを計算します（2026年のルール）。入力内容は送信されません。</p>
+
+<div class="opts">
+  <div class="ttl">何から計算する？ <button type="button" class="i" data-tip="「月給から」＝毎月の給料（額面）から計算します。「年収から」＝1年分の給料の合計（額面）から計算します。求人票の「月給」「年収」に合わせて選んでください。" aria-label="説明">i</button></div>
+  <div class="seg">
+    <label><input type="radio" name="mode" value="m" checked>💴 月給から</label>
+    <label><input type="radio" name="mode" value="y">📅 年収から</label>
+  </div>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="opts">
+  <label id="f-m">月給（額面） <button type="button" class="i" data-tip="1か月の給料の総額です（基本給＋残業代・手当など。通勤手当はのぞく）。給与明細の「総支給額」から交通費を引いた金額です。例：22万円なら 220000。" aria-label="説明">i</button>
+    <span class="iu"><input id="m" type="number" inputmode="numeric" min="0" placeholder="例 220000"> <span class="u">円</span></span></label>
+  <label id="f-y" hidden>年収（額面） <button type="button" class="i" data-tip="1年間の給料の合計です（ボーナスもふくむ。通勤手当はのぞく）。源泉徴収票の「支払金額」がこれにあたります。例：350万円なら 3500000。" aria-label="説明">i</button>
+    <span class="iu"><input id="y" type="number" inputmode="numeric" min="0" placeholder="例 3500000"> <span class="u">円</span></span></label>
+  <label><span id="l-b">ボーナス（1年の合計）</span> <button type="button" class="i" data-tip="夏と冬のボーナス（賞与）を足した金額です。「年収から」のときは、年収のうちボーナスの分を入れます（毎月の給料は、残りを12で割って計算）。ない人は空欄でOKです。" aria-label="説明">i</button>
+    <span class="iu"><input id="b" type="number" inputmode="numeric" min="0" placeholder="例 0"> <span class="u">円</span></span></label>
+  <label>通勤手当（1か月） <button type="button" class="i" data-tip="会社からもらう交通費です。税金はかかりません（月15万円まで）が、社会保険料と雇用保険料の計算には入ります。手取りにもそのまま足します。" aria-label="説明">i</button>
+    <span class="iu"><input id="c" type="number" inputmode="numeric" min="0" placeholder="例 10000"> <span class="u">円</span></span></label>
+  <label>年齢 <button type="button" class="i" data-tip="40〜64歳は介護保険料がかかります。70歳以上は厚生年金の保険料がかかりません。" aria-label="説明">i</button>
+    <select id="age"><option value="0">39歳以下</option><option value="40">40〜64歳</option><option value="65">65〜69歳</option><option value="70">70歳以上</option></select></label>
+  <label>働く都道府県 <button type="button" class="i" data-tip="健康保険料の率は、協会けんぽ（中小企業の多くが入る健康保険）では都道府県ごとにちがいます。会社の健康保険組合に入っている人は、率がもっと低いこともあります。" aria-label="説明">i</button>
+    <select id="pref"></select></label>
+  <div><div class="ttl">社会保険 <button type="button" class="i" data-tip="正社員や、週20時間以上などの条件を満たすパート・アルバイトは「健康保険・厚生年金・雇用保険」に入ります。週20時間未満のバイト（親の扶養に入っている学生など）は、ふつう全部なしです。" aria-label="説明">i</button></div>
+    <div class="seg sm" style="margin-top:6px">
+      <label><input type="radio" name="si" value="all" checked>入っている<br>（会社員）</label>
+      <label><input type="radio" name="si" value="koyo">雇用保険<br>だけ</label>
+      <label><input type="radio" name="si" value="none">入っていない<br>（バイト）</label>
+    </div></div>
+  <div><div class="ttl">住民税 <button type="button" class="i" data-tip="住民税は「前の年の収入」で決まり、6月から引かれます。新社会人の1年目（4月〜翌5月）は、学生時代の収入が少なければほとんど引かれません。2年目からは、ここで計算した金額がめやすです。" aria-label="説明">i</button></div>
+    <div class="seg sm" style="margin-top:6px">
+      <label><input type="radio" name="jt" value="2" checked>2年目から<br>（ふつう）</label>
+      <label><input type="radio" name="jt" value="1">1年目<br>（新社会人）</label>
+    </div></div>
+  <label>扶養している家族 <button type="button" class="i" data-tip="自分が養っている16歳以上の家族（年収136万円以下の親や子どもなど）の人数です。1人ごとに所得税・住民税が少し安くなります。配偶者の控除や、ほかの控除（生命保険料・iDeCoなど）はこの計算に入っていません。空欄は0人です。" aria-label="説明">i</button>
+    <span class="iu"><input id="dep" type="number" inputmode="numeric" min="0" max="9" placeholder="例 0"> <span class="u">人</span></span></label>
+</div>
+
+<div class="big">
+  <div><div class="n" id="o-m">—</div><div class="l">毎月の手取り <button type="button" class="i" data-tip="ボーナスのない月に、口座に振りこまれる金額のめやすです（通勤手当をふくむ）。所得税は1年分を12で割った金額で計算しています。" aria-label="説明">i</button></div></div>
+  <div><div class="n" id="o-y">—</div><div class="l">1年の手取り <button type="button" class="i" data-tip="1年間に受け取る金額の合計のめやすです（ボーナス・通勤手当をふくむ）。" aria-label="説明">i</button></div></div>
+</div>
+<div class="stats" style="margin-top:0">
+  <div class="stat"><div class="n" id="o-r">—</div><div class="l">手取りの割合 <button type="button" class="i" data-tip="額面（通勤手当をふくむ）のうち、手元に残るのが何%かです。会社員はだいたい75〜85%になります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-d">—</div><div class="l">引かれる額（1年） <button type="button" class="i" data-tip="1年間に給料から引かれる税金と社会保険料の合計です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-bn">—</div><div class="l">ボーナスの手取り <button type="button" class="i" data-tip="ボーナス（1年の合計）から、社会保険料と所得税を引いたあとのめやすです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-g">—</div><div class="l">額面（1年） <button type="button" class="i" data-tip="1年の給料・ボーナスの合計に、通勤手当を足した金額です。" aria-label="説明">i</button></div></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="box" id="bx" hidden>
+  <h2>引かれるお金の内訳 <button type="button" class="i" data-tip="給料から引かれるお金の内訳です。「毎月」はボーナスのない月、「1年」はボーナス分もふくめた合計です。" aria-label="説明">i</button></h2>
+  <div class="mbar" id="bar"></div>
+  <div class="lg" id="lg"></div>
+  <div class="tw" style="margin-top:10px"><table><thead><tr><th>項目</th><th>毎月</th><th>1年</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <p class="note2" id="nt"></p>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p><mark class="t">手取り</mark>とは、給料の<mark class="t">額面</mark>（総支給額）から、税金と社会保険料を引いて、実際に口座に振りこまれる金額のことです。求人票の「月給22万円」は額面なので、そのまま使えるわけではありません。このツールでは、月給か年収を入れるだけで、<mark class="k">どの項目でいくら引かれて、手元にいくら残るか</mark>のめやすを計算します。</p>
+<p>引かれるお金は大きく2つです。1つめは<mark class="t">社会保険料</mark>で、<mark class="t">健康保険</mark>・<mark class="t">厚生年金</mark>・<mark class="t">雇用保険</mark>（40〜64歳は<mark class="t">介護保険</mark>も）があります。2026年4月分からは<mark class="t">子ども・子育て支援金</mark>も健康保険料といっしょに集められています。健康保険と厚生年金は、交通費もふくめた月の給料を区切りのよい<mark class="t">標準報酬月額</mark>にあてはめて計算し、会社と半分ずつ払います。2つめは税金で、国に払う<mark class="t">所得税</mark>と、住んでいる市区町村に払う<mark class="t">住民税</mark>です。</p>
+<p>所得税は、2026年（令和8年）分から<mark class="t">基礎控除</mark>が最大<b>104万円</b>、<mark class="t">給与所得控除</mark>の最低額が<b>74万円</b>になり、給料だけの人は年収<b>178万円</b>まではかかりません。住民税は<mark class="k">前の年の収入で決まり、6月から引かれる</mark>ので、新社会人の1年目はほとんど引かれず、2年目の6月から手取りが減ったと感じやすくなります。「住民税」で<b>1年目</b>を選ぶと、住民税なしで計算します。</p>
+<p>健康保険料率は、中小企業の多くが入る協会けんぽの令和8年度（2026年3月分から）の都道府県別の率、雇用保険料は令和8年度の働く人の負担<b>0.5%</b>で計算しています。<mark class="k">結果はあくまでめやすで、実際の金額は会社の健康保険組合や、配偶者・生命保険料・iDeCoなどの控除、毎月の所得税の決め方（源泉徴収税額表）によって少しちがいます</mark>。正確な金額は給与明細や勤め先で確認してください。入力した内容はこのページの中だけで計算され、外部に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「月給から」か「年収から」を選んで、額面の金額を入れます。</li><li>ボーナス・通勤手当・年齢・都道府県を合わせます。</li><li>毎月と1年の手取り、引かれるお金の内訳が下に出ます。</li></ol>
+  <div class="tips">💡 新社会人の1年目は住民税がほとんどないので、「住民税：1年目」を選ぶと実際に近くなります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rv=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value;
+const num=id=>{const v=parseFloat($(id).value);return v>0?v:0};
+const yen=n=>Math.round(n).toLocaleString()+'円';
+// 協会けんぽ 令和8年度（2026年3月分から）の健康保険料率（%・会社と本人の合計）
+const PREF=[['全国平均',9.90],['北海道',10.28],['青森県',9.85],['岩手県',9.51],['宮城県',10.10],['秋田県',10.01],['山形県',9.75],['福島県',9.50],['茨城県',9.52],['栃木県',9.82],['群馬県',9.68],['埼玉県',9.67],['千葉県',9.73],['東京都',9.85],['神奈川県',9.92],['新潟県',9.21],['富山県',9.59],['石川県',9.70],['福井県',9.71],['山梨県',9.55],['長野県',9.63],['岐阜県',9.80],['静岡県',9.61],['愛知県',9.93],['三重県',9.77],['滋賀県',9.88],['京都府',9.89],['大阪府',10.13],['兵庫県',10.12],['奈良県',9.91],['和歌山県',10.06],['鳥取県',9.86],['島根県',9.94],['岡山県',10.05],['広島県',9.78],['山口県',10.15],['徳島県',10.24],['香川県',10.02],['愛媛県',9.98],['高知県',10.05],['福岡県',10.11],['佐賀県',10.55],['長崎県',10.06],['熊本県',10.08],['大分県',10.08],['宮崎県',9.77],['鹿児島県',10.13],['沖縄県',9.44]];
+$('pref').innerHTML=PREF.map((p,i)=>`<option value="${i}">${p[0]}（${p[1].toFixed(2)}%）</option>`).join('');
+const KAIGO=1.62,KODOMO=0.23,NENKIN=18.3,KOYO=0.5;
+// 健康保険の標準報酬月額（1〜50等級）: [この金額未満なら, 標準報酬月額]
+const HB=[63000,73000,83000,93000,101000,107000,114000,122000,130000,138000,146000,155000,165000,175000,185000,195000,210000,230000,250000,270000,290000,310000,330000,350000,370000,395000,425000,455000,485000,515000,545000,575000,605000,635000,665000,695000,730000,770000,810000,855000,905000,955000,1005000,1055000,1115000,1175000,1235000,1295000,1355000];
+const HS=[58000,68000,78000,88000,98000,104000,110000,118000,126000,134000,142000,150000,160000,170000,180000,190000,200000,220000,240000,260000,280000,300000,320000,340000,360000,380000,410000,440000,470000,500000,530000,560000,590000,620000,650000,680000,710000,750000,790000,830000,880000,930000,980000,1030000,1090000,1150000,1210000,1270000,1330000,1390000];
+const std=pay=>{let i=0;while(i<HB.length&&pay>=HB[i])i++;return HS[i]};
+const nstd=pay=>Math.min(650000,Math.max(88000,std(pay))); // 厚生年金は 8万8千円〜65万円
+const r50=x=>x-Math.floor(x)>0.5?Math.ceil(x):Math.floor(x); // 50銭以下切り捨て・50銭をこえたら切り上げ
+const half=(base,rate)=>r50(base*rate/100/2);
+// 所得税（令和8年分）
+const kyuyoT=g=>g<=2200000?Math.min(g,740000):g<=3600000?g*.3+80000:g<=6600000?g*.2+440000:g<=8500000?g*.1+1100000:1950000;
+const kisoT=s=>s<=4890000?1040000:s<=6550000?670000:s<=23500000?620000:s<=24000000?480000:s<=24500000?320000:s<=25000000?160000:0;
+function itax(k){k=Math.floor(k/1000)*1000;if(k<=0)return 0;
+  const T=[[1949000,.05,0],[3299000,.1,97500],[6949000,.2,427500],[8999000,.23,636000],[17999000,.33,1536000],[39999000,.4,2796000],[Infinity,.45,4796000]];
+  const r=T.find(t=>k<=t[0]);return Math.floor(Math.max(0,k*r[1]-r[2])*1.021/100)*100}
+// 住民税（めやす。基礎控除43万円・給与所得控除の最低65万円・税率10%・均等割5千円（森林環境税をふくむ））
+const kyuyoR=g=>g<=1900000?Math.min(g,650000):g<=3600000?g*.3+80000:g<=6600000?g*.2+440000:g<=8500000?g*.1+1100000:1950000;
+function rtax(g,si,dep){
+  const inc=Math.max(0,g-kyuyoR(g));
+  const lim=dep?350000*(dep+1)+310000:450000;
+  if(inc<=lim)return {inc,v:0};
+  const kisoR=inc<=24000000?430000:inc<=24500000?290000:inc<=25000000?150000:0;
+  const k=Math.floor(Math.max(0,inc-kisoR-si-330000*dep)/1000)*1000;
+  const diff=50000*(1+dep);
+  const adj=k<=2000000?Math.min(diff,k)*.05:Math.max((diff-(k-2000000))*.05,2500);
+  const sho=Math.max(0,Math.floor((k*.1-(inc>25000000?0:adj))/100)*100);
+  return {inc,v:sho+5000}}
+let last=null;
+function calc(){
+  const mode=rv('mode')||'m',siM=rv('si')||'all',jt=rv('jt')||'2';
+  $('f-m').hidden=mode!=='m';$('f-y').hidden=mode!=='y';
+  $('l-b').textContent=mode==='y'?'そのうちボーナス':'ボーナス（1年の合計）';
+  const age=+$('age').value,rate=PREF[+$('pref').value||0][1],dep=Math.min(9,Math.floor(num('dep')));
+  let bonus=num('b'),monthly;
+  if(mode==='m')monthly=num('m');
+  else{const y=num('y');bonus=Math.min(bonus,y);monthly=(y-bonus)/12}
+  const comm=num('c');
+  const ids=['o-m','o-y','o-r','o-d','o-bn','o-g'];
+  if(!monthly&&!bonus){ids.forEach(i=>$(i).textContent='—');$('bx').hidden=true;last=null;
+    $('msg').textContent=mode==='m'?'月給（額面）を入れると、手取りのめやすが出ます。':'年収（額面）を入れると、手取りのめやすが出ます。';return}
+  const SI=siM==='all',KY=siM!=='none';
+  // 毎月の社会保険料
+  const pay=monthly+comm,hs=std(pay),ns=nstd(pay);
+  const m={ken:SI?half(hs,rate):0,kai:SI&&age===40?half(hs,KAIGO):0,kod:SI?half(hs,KODOMO):0,nen:SI&&age<70?half(ns,NENKIN):0,koy:KY?r50(pay*KOYO/100):0};
+  // ボーナス（1回で払われるとして計算。厚生年金は1回150万円まで）
+  const sb=Math.floor(bonus/1000)*1000;
+  const bo={ken:SI?half(Math.min(sb,5730000),rate):0,kai:SI&&age===40?half(Math.min(sb,5730000),KAIGO):0,kod:SI?half(Math.min(sb,5730000),KODOMO):0,nen:SI&&age<70?half(Math.min(sb,1500000),NENKIN):0,koy:KY?r50(bonus*KOYO/100):0};
+  const K=['ken','kai','kod','nen','koy'];
+  const siY=K.reduce((s,k)=>s+m[k]*12+bo[k],0),siB=K.reduce((s,k)=>s+bo[k],0);
+  // 税金（1年）
+  const gross=monthly*12+bonus;
+  const incT=Math.max(0,gross-kyuyoT(gross));
+  const itY=itax(incT-kisoT(incT)-siY-380000*dep);
+  const rt=rtax(gross,siY,dep),rtY=jt==='1'?0:rt.v;
+  // 毎月の所得税は年額の12分の1（ボーナス分は比例して分ける）として表示
+  const itB=gross?Math.round(itY*bonus/gross):0,itM=Math.round((itY-itB)/12);
+  const rtM=Math.round(rtY/12);
+  const dedM=K.reduce((s,k)=>s+m[k],0)+itM+rtM;
+  const netM=monthly+comm-dedM,netB=bonus-siB-itB;
+  const netY=monthly*12+bonus+comm*12-siY-itY-rtY; // 1年の分は1年の金額から出す（毎月の端数のずれをなくす）
+  const allG=gross+comm*12;
+  $('o-m').innerHTML=Math.round(netM).toLocaleString()+'<small>円</small>';
+  $('o-y').innerHTML=Math.round(netY).toLocaleString()+'<small>円</small>';
+  $('o-r').textContent=allG?(netY/allG*100).toFixed(1)+'%':'—';
+  $('o-d').textContent=yen(allG-netY);
+  $('o-bn').textContent=bonus?yen(netB):'—';
+  $('o-g').textContent=yen(allG);
+  $('msg').textContent=`額面${(allG/10000).toLocaleString(undefined,{maximumFractionDigits:1})}万円のうち、手元に残るのは約${(netY/10000).toLocaleString(undefined,{maximumFractionDigits:1})}万円（${(netY/allG*100).toFixed(0)}%）です。`;
+  const ROWS=[['健康保険','ken','#60a5fa'],['介護保険','kai','#a78bfa'],['子ども・子育て支援金','kod','#f9a8d4'],['厚生年金','nen','#818cf8'],['雇用保険','koy','#5eead4']];
+  const data=ROWS.map(r=>[r[0],m[r[1]],m[r[1]]*12+bo[r[1]],r[2]]).concat([['所得税',itM,itY,'#fbbf24'],['住民税',rtM,rtY,'#fb923c']]);
+  let h='';data.forEach(d=>{h+=`<tr><td><i style="background:${d[3]}"></i>${d[0]}</td><td class="${d[1]?'':'z'}">${yen(d[1])}</td><td class="${d[2]?'':'z'}">${yen(d[2])}</td></tr>`});
+  h+=`<tr class="sum"><td>引かれる合計</td><td>${yen(dedM)}</td><td>${yen(allG-netY)}</td></tr>`;
+  h+=`<tr class="net"><td>手取り</td><td>${yen(netM)}</td><td>${yen(netY)}</td></tr>`;
+  $('tb').innerHTML=h;
+  const tot=allG||1;
+  $('bar').innerHTML=`<i style="width:${netY/tot*100}%;background:#10b981"></i>`+data.map(d=>d[2]?`<i style="width:${d[2]/tot*100}%;background:${d[3]}"></i>`:'').join('');
+  $('lg').innerHTML='<span><i style="background:#10b981"></i>手取り</span>'+data.filter(d=>d[2]).map(d=>`<span><i style="background:${d[3]}"></i>${d[0]}</span>`).join('');
+  let nt=[];
+  if(SI)nt.push(`標準報酬月額 ${hs.toLocaleString()}円（月給＋通勤手当 ${Math.round(pay).toLocaleString()}円）${ns!==hs?'・厚生年金は'+ns.toLocaleString()+'円':''}で計算。`);
+  if(jt==='1')nt.push(`2年目からは住民税が1年で約${yen(rt.v)}（月に約${yen(rt.v/12)}）引かれるようになります。`);
+  if(itY===0&&gross>0&&gross<=1780000)nt.push('年収178万円以下なので、所得税はかかりません。');
+  if(!SI&&gross+comm*12>=1300000)nt.push('⚠ 年収（交通費こみ）130万円以上は、親の健康保険の扶養から外れて、自分で国民健康保険・国民年金を払うことがあります（19〜22歳は150万円）。この計算には入っていません。');
+  $('nt').textContent=nt.filter(Boolean).join(' ');
+  $('bx').hidden=false;
+  last={mode,netM,netY,allG,data,dedM};
+}
+window.btShare=()=>{if(!last)return'';return `手取りのめやす（2026年のルール）\n額面 ${yen(last.allG)}／年\n毎月の手取り ${yen(last.netM)}\n1年の手取り ${yen(last.netY)}\n`+
+  last.data.filter(d=>d[2]).map(d=>`${d[0]} ${yen(d[2])}／年`).join('\n')};
+// トップの相談検索から年収が来たときは「年収から」にする
+if(/[?&]f\.y=/.test(location.search)){const r=document.querySelector('input[name=mode][value=y]');if(r)r.checked=true}
+document.querySelector('main').addEventListener('input',e=>{if(!e.target.closest('.memo'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(!e.target.closest('.memo'))calc()});
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
