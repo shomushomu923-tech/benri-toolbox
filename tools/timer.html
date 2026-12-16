@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ストップウォッチ・タイマー・ポモドーロ（勉強時間の記録つき） | べんりツール箱</title>
-<meta name="description" content="スマホでそのまま使える無料のストップウォッチとタイマー。ラップ計測、時・分・秒のカウントダウン、終了時のアラーム音とバイブ、25分集中＋5分休けいを自動でくり返すポモドーロタイマーと、今日の勉強時間の合計・1週間の記録にも対応。登録・アプリのインストール不要で、ブラウザ内だけで動きます。">
+<meta name="description" content="スマホでそのまま使える無料のストップウォッチとタイマー。ラップ計測、時・分・秒のカウントダウン、終了時のアラーム音とバイブ、残り時間を砂時計やオイル時計の絵で見られる表示、25分集中＋5分休けいを自動でくり返すポモドーロタイマーと、今日の勉強時間の合計・1週間の記録にも対応。登録・アプリのインストール不要で、ブラウザ内だけで動きます。">
 <link rel="stylesheet" href="../style.css">
 <style>
 .tabs{display:flex;gap:6px;margin:0 0 12px}
@@ -51,6 +51,17 @@
 .week li.today{font-weight:700}
 .addrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 0}
 .addrow input{width:5em;text-align:center}
+.look{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.look label{position:relative;display:block}
+.look input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.look span{display:block;text-align:center;padding:10px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.9rem}
+.look input:checked+span{border-color:var(--accent);background:#eff6ff;color:var(--accent)}
+.look input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.viz{text-align:center;margin:0 0 10px}
+.viz[hidden]{display:none}
+.viz canvas{width:220px;height:320px;max-width:62vw;max-height:calc(62vw*320/220);display:block;margin:0 auto}
+.viz p{margin:4px 0 0;font-size:.9rem;color:var(--sub);display:flex;justify-content:center;align-items:center;gap:6px}
+.vizon #tm{font-size:clamp(2rem,10vw,3rem);padding:8px}
 </style>
 </head>
 <body>
@@ -87,6 +98,16 @@
   <div class="pre">
     <span class="lbl" style="margin:0">すぐ使う <button type="button" class="i" data-tip="よく使う時間をワンタッチで入れます。押すとすぐにタイマーが始まります。25分は、25分集中して5分休む勉強法「ポモドーロ・テクニック」用です。" aria-label="説明">i</button></span>
     <button class="ghost" data-p="60">1分</button><button class="ghost" data-p="180">3分</button><button class="ghost" data-p="300">5分</button><button class="ghost" data-p="600">10分</button><button class="ghost" data-p="1500">25分</button><button class="ghost" data-p="3600">60分</button>
+  </div>
+  <p class="lbl">見た目 <button type="button" class="i" data-tip="残り時間の見せ方を選べます。「数字」は数字だけ、「砂時計」は砂が落ちていく絵、「オイル時計」は青いしずくが坂をころがり落ちていく絵で表示します。どれを選んでも、はかる時間とアラームは同じです。選んだ見た目は次に開いたときも覚えています。" aria-label="説明">i</button></p>
+  <div class="look" role="radiogroup" aria-label="見た目">
+    <label><input type="radio" name="look" value="num" checked><span>🔢 数字</span></label>
+    <label><input type="radio" name="look" value="sand"><span>⏳ 砂時計</span></label>
+    <label><input type="radio" name="look" value="oil"><span>💧 オイル時計</span></label>
+  </div>
+  <div class="viz" id="viz" hidden>
+    <canvas id="vz" width="220" height="320" role="img" aria-label="残り時間の絵"></canvas>
+    <p><span id="vz-cap">―</span> <button type="button" class="i" data-tip="設定した時間が長いほど、砂（オイル）の量を多くしています。1分なら少しだけ、25分なら7割くらい、2時間以上ならいっぱいです。上に残っている量が残り時間、下にたまった量が過ぎた時間です。" aria-label="説明">i</button></p>
   </div>
   <p class="lbl">残り時間 <button type="button" class="i" data-tip="終わるまでの残りの時間です。0になるとアラーム音が鳴り、画面が光ります（対応しているスマホではバイブもします）。止めるには「ストップ」を押してください。" aria-label="説明">i</button></p>
   <div class="disp" id="tm">00:00</div>
@@ -164,6 +185,8 @@
 <p>ストップウォッチは<b>スタート</b>で計測を始め、<b>ストップ</b>で止まります。動いている間に<b>ラップ</b>を押すと、1周ごとの時間を記録する<mark class="t">ラップタイム</mark>がとれます。ランニングや水泳の練習、プレゼンの時間はかり、面接の受け答えの練習などに便利です。一番速かった周は緑、おそかった周は赤で表示されるので、ペースの変化がひと目でわかります。<b>ラップをコピー</b>で記録をメモアプリやLINEに貼り付けられます。</p>
 <h2>タイマーの使い方</h2>
 <p>タイマーは、時間・分・秒を入れて<b>スタート</b>を押すと<mark class="t">カウントダウン</mark>が始まり、0になると音と画面の点めつで知らせます。カップめんの<b>3分</b>や、勉強の<b>25分</b>などはボタン1つで始められます。25分集中して5分休むくり返しは<mark class="t">ポモドーロ・テクニック</mark>と呼ばれ、集中力が続きやすい勉強法として知られています。</p>
+<h2>砂時計・オイル時計の見た目</h2>
+<p>タイマーの<b>見た目</b>で<b>⏳ 砂時計</b>か<b>💧 オイル時計</b>を選ぶと、残り時間を絵で見られます。<mark class="t">砂時計</mark>は上の砂がくびれから少しずつ落ち、<mark class="t">オイル時計</mark>は青いしずくが坂をころがって下にたまっていきます。<mark class="k">設定した時間が長いほど、砂やオイルの量が多くなります</mark>。1分なら少しだけ、25分なら7割くらい、2時間以上ならいっぱいです。数字を見なくても「あとどれくらいか」がひと目でわかるので、小さな子どもの片づけタイムや、勉強中に机に置いておく使い方にも向いています。</p>
 <h2>ポモドーロタイマーと勉強時間の記録</h2>
 <p><b>🍅 ポモドーロ</b>タブでは、<mark class="t">集中</mark>と<mark class="t">休けい</mark>を自動でくり返せます。<b>よく使う設定を入れる</b>を押すと、集中25分・休けい5分・4回ごとに15分の<mark class="t">長い休けい</mark>が入ります。スタートを押せば、あとは時間になるたびに音で知らせて<mark class="k">ボタンを押さなくても次に切りかわります</mark>。集中は赤、休けいは緑で表示し、終わった集中の回数はトマトの数で見られます。</p>
 <p>集中した時間は<mark class="t">今日の勉強時間</mark>として自動で足され、この1週間の記録が棒グラフで並びます。テスト前や資格の勉強で「今日はどれくらいやったか」をふり返るのに便利です。タイマーを使わずに勉強した分は<b>手で足す</b>、ストップウォッチではかった分は<b>ストップウォッチの時間を足す</b>で記録に入れられます。記録はこの端末の中だけに保存し、30日より前の分は自動で消えます。</p>
@@ -173,7 +196,7 @@
 </main>
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
-  <ol><li>上のボタンで「ストップウォッチ」「タイマー」「ポモドーロ」を選びます。</li><li>タイマーは時間・分・秒を、ポモドーロは集中・休けいの分を入れます（「よく使う設定を入れる」でもOK）。</li><li>「スタート」で開始。ポモドーロは集中と休けいが自動で切りかわり、集中した時間が「今日の勉強時間」に足されます。</li></ol>
+  <ol><li>上のボタンで「ストップウォッチ」「タイマー」「ポモドーロ」を選びます。</li><li>タイマーは時間・分・秒を、ポモドーロは集中・休けいの分を入れます（「よく使う設定を入れる」でもOK）。タイマーは「見た目」で砂時計やオイル時計も選べます。</li><li>「スタート」で開始。ポモドーロは集中と休けいが自動で切りかわり、集中した時間が「今日の勉強時間」に足されます。</li></ol>
   <div class="tips">💡 タイマーの音を確実に聞きたいときは「画面を消さない」をオンにして、このページを開いたままにしてください。</div>
   <button class="close">閉じる</button>
 </dialog>
@@ -212,7 +235,7 @@ let tmRun=false,tmEnd=0,tmLeft=0,tmSet=0,ringing=false,beepIv=null,actx=null;
 const num=id=>{const v=Math.floor(Number($(id).value));return isFinite(v)&&v>0?v:0};
 const inputMs=()=>(num('h')*3600+num('m')*60+num('s'))*1000;
 function tmNow(){return tmRun?tmEnd-Date.now():tmLeft}
-function tmDraw(){const left=tmNow(),show=ringing?0:Math.ceil(Math.max(0,left)/1000)*1000;$('tm').textContent=fmt(show,false);
+function tmDraw(){const left=tmNow(),show=ringing?0:Math.ceil(Math.max(0,left)/1000)*1000;$('tm').textContent=fmt(show,false);vzDraw();
   document.title=tmRun?'⏳ '+fmt(show,false)+' | タイマー':ringing?'⏰ 時間です！':TITLE}
 const TITLE=document.title;
 function tmBtns(){$('tm-go').textContent=ringing?'ストップ':tmRun?'一時停止':(tmLeft&&tmLeft<tmSet?'再スタート':'スタート');$('tm-go').classList.toggle('stop',tmRun||ringing)}
@@ -240,6 +263,87 @@ function tick(){if(swRun)swDraw();if(tmRun){if(tmNow()<=0)ring();tmDraw()}}
 function loop(){if(raf)return;const f=()=>{tick();raf=(swRun||tmRun)?requestAnimationFrame(f):0};raf=requestAnimationFrame(f)}
 setInterval(()=>{if(tmRun&&tmNow()<=0)tick()},500);
 swBtns();tmBtns();
+/* 見た目（砂時計・オイル時計）。設定した時間が長いほど砂・オイルを多く入れる */
+const VW=220,VH=320,CX=110,vz=$('vz'),vc=vz.getContext('2d');
+let look='num';
+(function(){const d=Math.min(3,window.devicePixelRatio||1);vz.width=VW*d;vz.height=VH*d;vc.setTransform(d,0,0,d,0,0)})();
+/* 時間 → 量（0〜0.95）。1分で約3割、25分で約7割、2時間でいっぱい */
+const vAmt=T=>T>0?Math.min(.95,.18+.77*Math.log10(1+T/60000)/Math.log10(121)):0;
+function vLen(ms){const t=Math.round(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;
+  return (h?h+'時間':'')+(m?m+'分':'')+(s&&!h?s+'秒':'')||'0秒'}
+/* 砂時計の形：s=0がくびれ、1が端。くびれからの面積表を作っておく */
+const G0=18,G1=VH-18,MID=VH/2,GL=MID-G0,GM=84,GN=5,GT=200;
+const ghw=s=>GN+(GM-GN)*Math.pow(Math.sin(Math.min(1,s/.8)*Math.PI/2),1.3);
+const gcum=[0];for(let i=1;i<=GT;i++)gcum[i]=gcum[i-1]+2*ghw((i-.5)/GT)*GL/GT;
+const GCAP=gcum[GT];
+function gS(a){a=Math.max(0,Math.min(GCAP,a));let i=0;while(i<GT&&gcum[i+1]<a)i++;const seg=gcum[i+1]-gcum[i]||1;return(i+(a-gcum[i])/seg)/GT}
+function glassPath(){vc.beginPath();for(let y=G0;y<=G1;y+=2)vc.lineTo(CX-ghw(Math.abs(y-MID)/GL),y);for(let y=G1;y>=G0;y-=2)vc.lineTo(CX+ghw(Math.abs(y-MID)/GL),y);vc.closePath()}
+function drawSand(f,r,run,el){
+  const c=vc;
+  // 木のわく
+  c.fillStyle='#a16207';[[CX-GM-14,VH-8],[CX+GM+8,VH-8]].forEach(([x])=>{c.fillRect(x,8,6,VH-16)});
+  c.fillStyle='#854d0e';c.beginPath();c.roundRect(CX-GM-20,2,(GM+20)*2,14,5);c.roundRect(CX-GM-20,VH-16,(GM+20)*2,14,5);c.fill();
+  // ガラスの中
+  glassPath();c.fillStyle='#f8fafc';c.fill();
+  c.save();glassPath();c.clip();
+  const sg=c.createLinearGradient(0,0,VW,0);sg.addColorStop(0,'#d69e4a');sg.addColorStop(.5,'#f2c879');sg.addColorStop(1,'#d69e4a');c.fillStyle=sg;
+  const A=f*GCAP,top=A*r,bot=A-top;
+  if(top>.5){const ys=MID-gS(top)*GL,dip=run?Math.min(12,(MID-ys)*.35):0;
+    c.beginPath();c.moveTo(0,ys);c.lineTo(CX-34,ys);c.quadraticCurveTo(CX,ys+dip*2,CX+34,ys);c.lineTo(VW,ys);c.lineTo(VW,MID+1);c.lineTo(0,MID+1);c.fill()}
+  let yb=G1;
+  if(bot>.5){yb=MID+(1-gS(GCAP-bot))*GL;const mh=Math.min(14,(G1-yb)*.7);yb+=mh*.4;
+    c.beginPath();c.moveTo(0,G1);c.lineTo(0,yb);c.lineTo(CX-56,yb);c.quadraticCurveTo(CX,yb-mh*2,CX+56,yb);c.lineTo(VW,yb);c.lineTo(VW,G1);c.fill();yb-=mh}
+  if(run&&top>.5){c.fillRect(CX-1.2,MID-2,2.4,yb-MID+2);c.fillStyle='#b7791f';
+    for(let i=0;i<6;i++){const y=MID+((el/4+i*(yb-MID)/6)%(yb-MID));c.fillRect(CX-1.5+(i%2),y,2,2)}}
+  c.restore();
+  // ガラスのふち・光
+  glassPath();c.strokeStyle='#94a3b8';c.lineWidth=2.5;c.stroke();
+  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=3;c.beginPath();c.moveTo(CX-GM+14,G0+12);c.lineTo(CX-GM+14,G0+60);c.moveTo(CX-GM+14,G1-60);c.lineTo(CX-GM+14,G1-30);c.stroke()}
+/* オイル時計：上の部屋のオイルが穴からしずくになり、坂をころがって下にたまる */
+const O0=10,O1=VH-10,PL=112,OCAP=PL-4-O0-4;
+const ohw=y=>84-14*Math.sin(Math.PI*(y-O0)/(O1-O0));
+function oilPath(){vc.beginPath();for(let y=O0;y<=O1;y+=2)vc.lineTo(CX-ohw(y),y);for(let y=O1;y>=O0;y-=2)vc.lineTo(CX+ohw(y),y);vc.closePath()}
+const RAMPS=[[CX-48,148,CX+12,156],[CX+34,178,CX-14,186],[CX-48,208,CX+12,216]];
+function rampY(rp,x){return rp[1]+(rp[3]-rp[1])*(x-rp[0])/(rp[2]-rp[0])}
+function mkPath(x,list){const pts=[[x,PL+4,1]];let cx=x;list.forEach(rp=>{pts.push([cx,rampY(rp,cx)-5,1]);pts.push([rp[2],rp[3]-5,0]);cx=rp[2]});pts.push([cx,O1+10,1]);
+  const segs=[];let t=0;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1,fall]=pts[i],d=Math.hypot(x1-x0,y1-y0),dur=d/(fall?.075:.032);segs.push({x0,y0,x1,y1,t0:t,dur});t+=dur}
+  return{segs,T:t}}
+const OPA=mkPath(CX-30,RAMPS),OPB=mkPath(CX+56,[]),OP=[[OPA,1500,0],[OPB,2600,700]];
+function posAt(p,a){for(const s of p.segs)if(a<s.t0+s.dur){const k=(a-s.t0)/s.dur;return[s.x0+(s.x1-s.x0)*k,s.y0+(s.y1-s.y0)*k]}return null}
+function drop(x,y,rad){const c=vc;c.fillStyle='#0ea5e9';c.beginPath();c.ellipse(x,y,rad,rad*1.15,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(x-rad*.35,y-rad*.4,rad*.3,0,7);c.fill()}
+function drawOil(f,r,run,el,T){
+  const c=vc;oilPath();c.fillStyle='#f0f9ff';c.fill();
+  c.save();oilPath();c.clip();
+  const lg=c.createLinearGradient(0,0,0,VH);lg.addColorStop(0,'#38bdf8');lg.addColorStop(1,'#0284c7');
+  // 坂
+  c.strokeStyle='#cbd5e1';c.lineWidth=3;c.lineCap='round';RAMPS.forEach(rp=>{c.beginPath();c.moveTo(rp[0],rp[1]+2);c.lineTo(rp[2],rp[3]+2);c.stroke()});
+  // 風車（しずくが落ちている間まわる）
+  const wx=CX+28,wy=PL+22,wr=13,ang=el/700;
+  for(let i=0;i<8;i++){c.fillStyle=i%2?'#fff':'#0ea5e9';c.beginPath();c.moveTo(wx,wy);c.arc(wx,wy,wr,ang+i*Math.PI/4,ang+(i+1)*Math.PI/4);c.fill()}
+  c.strokeStyle='#bae6fd';c.lineWidth=1;c.beginPath();c.arc(wx,wy,wr,0,7);c.stroke();
+  // しずく
+  const drip=f>0&&T>0&&el>0;
+  if(drip)OP.forEach(([p,P,off])=>{const last=T-p.T;if(last<=0)return;
+    for(let k=Math.max(0,Math.floor((el-off-p.T)/P));k*P+off<=el;k++){const sp=k*P+off;if(sp>last)break;const q=posAt(p,el-sp);if(q)drop(q[0],q[1],5.2)}
+    if(run&&el-off<last&&el>=off){const g=((el-off)%P)/P;drop(p.segs[0].x0,PL+4+g*3,1.5+g*3.2)}});
+  // 下にたまったオイル
+  const hb=f*(1-r)*OCAP;if(hb>.3){c.fillStyle=lg;c.fillRect(0,O1-hb,VW,hb+2);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(0,O1-hb,VW,2)}
+  // 上の部屋のオイル
+  const ht=f*r*OCAP;if(ht>.3){c.fillStyle=lg;c.fillRect(0,PL-ht,VW,ht);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(0,PL-ht,VW,2)}
+  // 仕切り（穴2つ）
+  c.fillStyle='#e2e8f0';const holes=[CX-30,CX+56];let x=0;holes.forEach(h=>{c.fillRect(x,PL,h-3-x,4);x=h+3});c.fillRect(x,PL,VW-x,4);
+  c.restore();
+  oilPath();c.strokeStyle='#7dd3fc';c.lineWidth=3;c.lineJoin='round';c.stroke();
+  c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.beginPath();c.moveTo(CX-66,40);c.lineTo(CX-62,80);c.stroke()}
+function vzDraw(){if(look==='num')return;
+  const T=tmSet,left=ringing?0:Math.max(0,Math.min(T,tmNow())),r=T>0?left/T:1,el=T>0?T-left:0,f=vAmt(T),run=tmRun&&left>0;
+  vc.clearRect(0,0,VW,VH);(look==='sand'?drawSand:drawOil)(f,r,run,el,T);
+  const w=look==='sand'?'砂':'オイル';
+  $('vz-cap').textContent=T>0?w+'の量：'+vLen(T)+'ぶん（'+(f<.35?'少なめ':f<.6?'ふつう':f<.85?'多め':'いっぱい')+'）':'時間を入れると'+w+'が入ります'}
+function setLook(v,save){look=['sand','oil'].includes(v)?v:'num';if(save)try{localStorage.setItem('benri-timer-look',look)}catch{}document.querySelectorAll('input[name=look]').forEach(el=>el.checked=el.value===look);$('viz').hidden=look==='num';$('p-tm').classList.toggle('vizon',look!=='num');tmDraw()}
+document.querySelectorAll('input[name=look]').forEach(el=>el.addEventListener('change',()=>{if(el.checked)setLook(el.value,1)}));
+let vSaved='num';try{vSaved=localStorage.getItem('benri-timer-look')||'num'}catch{}
+setLook(vSaved);
 /* ポモドーロ */
 const pm={run:false,phase:'idle',end:0,left:0,dur:0,done:0,seg:0};
 const pmNum=id=>{const v=Math.floor(Number($(id).value));return isFinite(v)&&v>0?v:0};
