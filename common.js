@@ -23,6 +23,7 @@
     ['timer.html','ストップウォッチ・タイマー','ラップ計測、アラーム音つきタイマー、ポモドーロと今日の勉強時間','date univ','たいまー すとっぷうぉっち ポモドーロ 勉強時間 べんきょう'],
     ['wareki.html','西暦⇔和暦 変換・早見表','令和・平成・昭和を変換、干支と年齢の一覧も','date','われき 和暦 西暦 せいれき 令和 平成 昭和'],
     ['waribiki.html','割引計算','〇%オフ・〇割引・2点目半額、税込の値段も','money','わりびき 割引 オフ off セール 半額'],
+    ['chokin.html','貯金シミュレーション','毎月いくら貯めればいつ届く？期限からの逆算・利息・グラフも','money','ちょきん 貯金 貯める ためる 積立 つみたて 目標 nisa 利息'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
   // ツール箱AIの中つぎ（Cloudflare Workers）のURL。空のあいだは「準備中」で、何も送らない（worker/README.md）
@@ -84,6 +85,7 @@
   'timer.html':['#f97316',`<circle cx="24" cy="27" r="14" fill="#fff"/><path d="M20 7h8M24 7v6M35 14l3-3" ${S}/><path d="M24 27V19" stroke="#f97316" stroke-width="2.8" stroke-linecap="round"/><path d="M24 27a8 8 0 018-8" fill="none" stroke="#fdba74" stroke-width="3"/>`],
   'wareki.html':['#f97316',`<rect x="9" y="10" width="30" height="30" rx="4" fill="#fff"/><rect x="9" y="10" width="30" height="8" rx="4" fill="#ef4444"/><text x="24" y="35" font-size="15" font-weight="800" fill="#1f2328" text-anchor="middle" font-family="sans-serif">令和</text>`],
   'waribiki.html':['#10b981',`<path d="M8 10h15l17 17-13 13L10 23z" fill="#fff" stroke-linejoin="round"/><circle cx="15" cy="16" r="2.5" fill="#10b981"/><text x="27" y="31" font-size="10" font-weight="800" fill="#ef4444" text-anchor="middle" font-family="Arial" transform="rotate(45 27 28)">OFF</text>`],
+  'chokin.html':['#10b981',`<ellipse cx="23" cy="28" rx="15" ry="11" fill="#fff"/><path d="M13 20l-2-7 7 4" fill="#fff"/><rect x="14" y="36" width="5" height="6" rx="1.5" fill="#fff"/><rect x="27" y="36" width="5" height="6" rx="1.5" fill="#fff"/><rect x="36" y="25" width="6" height="7" rx="2.5" fill="#fff"/><circle cx="37.5" cy="28.5" r=".9" fill="#10b981"/><circle cx="39.8" cy="28.5" r=".9" fill="#10b981"/><circle cx="31" cy="24" r="1.6" fill="#10b981"/><path d="M19 19h8" stroke="#10b981" stroke-width="2.4" stroke-linecap="round"/><circle cx="23" cy="9" r="5.5" fill="#fde68a" stroke="#fff" stroke-width="1.6"/><text x="23" y="12" font-size="7" font-weight="800" fill="#b45309" text-anchor="middle" font-family="Arial">¥</text>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
   const icon=f=>{const d=ICONS[f];return d?`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="${d[0]}"/>${d[1]}</svg>`:''};
@@ -157,6 +159,7 @@
         'bmi.html':[['bmi 体重 身長 ダイエット 痩せ やせ 太り 肥満 適正体重 標準体重 健康診断 kg cm 何キロ',3,'身長と体重からBMIと適正体重、目標まであと何kgかがわかります']],
         'tani-henkan.html':[['単位 インチ inch センチ ポンド フィート マイル ヤード 華氏 摂氏 ℉ 坪 畳 平米 ㎡ オンス リットル 合 何センチ 換算',2.5,'cm・インチ・kg・ポンド・℃・℉・坪・畳などを一度に変換できます']],
         'chusen.html':[['抽選 くじ くじ引き ランダム 順番 グループ分け チーム分け 班分け 席替え 当選 当たり だれが 誰が 決める ルーレット',3,'名前を入れて、当選者・順番・グループをくじ引きで決められます']],
+        'chokin.html':[['貯金 ちょきん 貯める 貯めたい ためる 積立 積み立て つみたて 目標額 毎月いくら いつ貯まる 貯まる 留学費 nisa 利息 複利 へそくり',3,'毎月いくら貯めればいつ目標に届くか、期限から毎月の金額を逆算できます']],
         'ai.html':[['ai えーあい チャット 相談 質問 わからない どれを使え どのツール おすすめ 教えて',2,'やりたいことを文で書くと、AIが合うツールと計算のめやすを答えます']],
         'timer.html':[['タイマー ストップウォッチ ポモドーロ 集中 勉強時間 計測 測る はかる ラップ アラーム 分後に 分計',3,'タイマーやストップウォッチで時間を計れます。勉強時間の記録も'],
           ['勉強 休憩',1,'集中と休けいをくり返すポモドーロで勉強できます']],
@@ -183,6 +186,9 @@
           if(d&&d<=7)r.push(['unit','w',''],['days',d,'週'+d+'日']);return r},
         'nenshu-kabe.html':t=>{const r=[],p=one(t,/時給\s*(\d[\d,]*)/)||one(t,/(\d[\d,]*)\s*円?の時給/),h=one(t,/週\s*(\d+(?:\.\d+)?)\s*時間/);
           if(p||h)r.push(['tab','t-est',''],['mode','hour','']);if(p)r.push(['wage',p,'時給'+p.toLocaleString()+'円']);if(h)r.push(['hours',h,'週'+h+'時間']);return r},
+        'chokin.html':t=>{const r=[],y=yens(t).filter(x=>!x.off),m=one(t,/(?:毎月|月に?|ひと月)\s*(\d[\d,]*(?:\.\d+)?)\s*(万)?/);
+          const mv=m!=null?Math.round(m*(/(?:毎月|月に?|ひと月)\s*\d[\d,]*(?:\.\d+)?\s*万/.test(t)?10000:1)):null;
+          const g=y.find(x=>x.v!==mv);if(g)r.push(['goal',g.v,'目標'+g.v.toLocaleString()+'円']);if(mv)r.push(['month',mv,'毎月'+mv.toLocaleString()+'円']);return r},
         'nissu.html':t=>{const m=t.match(/(\d+)\s*日\s*(後|ご|たったら|前|まえ)/);if(!m)return[];const b=/前|まえ/.test(m[2]);
           return [['a-dir',b?-1:1,''],['a-n',N(m[1]),m[1]+'日'+(b?'前':'後')]]},
         'moji-count.html':t=>{const n=one(t,/(\d[\d,]*)\s*(?:字|文字)/);return n?[['goal',n,'目標'+n.toLocaleString()+'字']]:[]},

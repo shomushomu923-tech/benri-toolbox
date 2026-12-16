@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>貯金シミュレーション｜毎月いくら貯めればいつ目標額に届く？ | べんりツール箱</title>
+<meta name="description" content="目標金額・今の貯金・毎月の積立額を入れるだけで、いつ目標に届くか（何年何か月・何年何月ごろ）を計算する無料の貯金シミュレーター。期限から毎月いくら貯めればいいかの逆算、ボーナス月の上乗せ、年利・複利（利息の税金20.315%あり・なし）、1年ごとの残高グラフと表つき。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tabs{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap}
+.tabs button{flex:1;background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:10px 6px}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.opts input[type=number]{width:8em}
+.opts .u{color:var(--sub);font-size:.9rem}
+.stat .l{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.stat .n{font-size:1.3rem;word-break:keep-all}
+.stat .n small{font-size:.8rem;font-weight:400;color:var(--sub)}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 0}
+#msg.ok{color:#047857}#msg.ng{color:#b45309}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.chart h2,.yt h2{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:1rem}
+.chart svg{width:100%;height:auto;display:block}
+.lg{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--sub);margin-top:4px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.yt{overflow-x:auto}
+.yt table{width:100%;border-collapse:collapse;font-size:.8rem;background:var(--card)}
+.yt th,.yt td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right;white-space:nowrap}
+.yt th:first-child,.yt td:first-child{text-align:left}
+.yt tr.hit td{background:#ecfdf5;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>貯金シミュレーション</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">目標の金額と毎月の積立額から「いつ届くか」を、期限から「毎月いくら貯めればいいか」を計算します。入力内容は送信されません。</p>
+
+<div class="tabs">
+  <button type="button" data-p="when" class="on">📅 いつ届く？</button>
+  <button type="button" data-p="how">💰 毎月いくら？</button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="opts">
+  <label>目標の金額 <button type="button" class="i" data-tip="貯めたい金額の合計です。例：旅行代30万円なら 300000 と入れます。" aria-label="説明">i</button>
+    <input id="goal" type="number" inputmode="numeric" min="0" placeholder="例: 300000"> <span class="u">円</span></label>
+  <label>今ある貯金 <button type="button" class="i" data-tip="いま、すでに貯めてある金額です。0円からはじめるときは空欄のままで大丈夫です。" aria-label="説明">i</button>
+    <input id="now" type="number" inputmode="numeric" min="0" placeholder="例: 20000"> <span class="u">円</span></label>
+  <label id="l-month">毎月の積立額 <button type="button" class="i" data-tip="毎月、貯金にまわす金額です。来月から毎月この金額を足していきます。" aria-label="説明">i</button>
+    <input id="month" type="number" inputmode="numeric" min="0" placeholder="例: 20000"> <span class="u">円</span></label>
+  <label id="l-term" hidden>期限 <button type="button" class="i" data-tip="いつまでに目標の金額を貯めたいかです。「12か月」「3年」のように入れます。来月から数えます。" aria-label="説明">i</button>
+    <input id="term" type="number" inputmode="numeric" min="0" placeholder="例: 12">
+    <select id="tu"><option value="m">か月</option><option value="y">年</option></select> <span class="u">で貯める</span></label>
+  <label>ボーナス月に追加 <button type="button" class="i" data-tip="6月と12月のように、年2回だけ多めに入れる金額です。はじめてから6か月目・12か月目…に足して計算します。ない人は空欄のままでOK。" aria-label="説明">i</button>
+    <input id="bonus" type="number" inputmode="numeric" min="0" placeholder="例: 50000"> <span class="u">円（年2回）</span></label>
+  <label>年利 <button type="button" class="i" data-tip="1年でお金が何%増えるかです。普通預金ならほぼ0%（0.2%前後）、定期預金は0.3〜1%前後が多いです。投資の利回りは決まっていないので、あくまで仮の数字として入れてください。毎月の複利で計算します。" aria-label="説明">i</button>
+    <input id="rate" type="number" inputmode="decimal" min="0" step="0.01" placeholder="例: 0.2"> <span class="u">%</span></label>
+  <label>利息の税金 <button type="button" class="i" data-tip="銀行の利息には20.315%の税金がかかり、自動で引かれます。NISAの口座なら税金はかかりません。年利が0%なら関係ありません。" aria-label="説明">i</button>
+    <select id="tax"><option value="1">引く（20.315%・預金など）</option><option value="0">引かない（NISAなど）</option></select></label>
+</div>
+
+<div class="stats" id="st-when">
+  <div class="stat"><div class="n" id="o-time">—</div><div class="l">目標に届くまで <button type="button" class="i" data-tip="今の貯金と毎月の積立で、目標の金額に届くまでにかかる期間です。来月を1か月目として数えます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-date">—</div><div class="l">届く時期 <button type="button" class="i" data-tip="今日から数えて、目標に届く年と月のめやすです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-put">—</div><div class="l">積み立てた合計 <button type="button" class="i" data-tip="届くまでに自分で入れるお金（毎月の積立＋ボーナス月の追加）の合計です。今ある貯金はふくみません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-int">—</div><div class="l">増えた利息 <button type="button" class="i" data-tip="年利で増えた分の合計です（税金を引く設定なら、引いたあとの金額）。" aria-label="説明">i</button></div></div>
+</div>
+<div class="stats" id="st-how" hidden>
+  <div class="stat"><div class="n" id="o-need">—</div><div class="l">毎月の積立額 <button type="button" class="i" data-tip="期限までに目標に届くために、毎月貯める必要がある金額です。100円単位で切り上げています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-day">—</div><div class="l">1日あたり <button type="button" class="i" data-tip="毎月の積立額を30日で割った、1日あたりのめやすです。「1日〇円がまん」と考えると続けやすくなります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-put2">—</div><div class="l">積み立てる合計 <button type="button" class="i" data-tip="期限までに自分で入れるお金（毎月の積立＋ボーナス月の追加）の合計です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-end">—</div><div class="l">期限のときの残高 <button type="button" class="i" data-tip="この積立額で続けたとき、期限の月に貯まっている金額です。切り上げの分だけ目標より少し多くなります。" aria-label="説明">i</button></div></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="chart" id="chart" hidden>
+  <h2>残高の増え方 <button type="button" class="i" data-tip="1年ごと（短いときは1か月ごと）の貯金の残高です。濃い緑は自分で入れたお金、うすい黄色は利息、点線は目標の金額です。" aria-label="説明">i</button></h2>
+  <svg id="svg" viewBox="0 0 340 180" role="img" aria-label="残高のグラフ"></svg>
+  <div class="lg"><span><i style="background:#10b981"></i>入れたお金（今の貯金ふくむ）</span><span><i style="background:#fcd34d"></i>利息</span><span><i style="background:none;border-top:2px dashed #ef4444;height:0;border-radius:0"></i>目標</span></div>
+</div>
+<div class="yt" id="yt" hidden>
+  <h2>一覧 <button type="button" class="i" data-tip="区切りごとの、入れたお金の合計・利息の合計・残高です。緑の行で目標に届きます。" aria-label="説明">i</button></h2>
+  <table><thead><tr><th id="th0">年目</th><th>入れたお金</th><th>利息</th><th>残高</th></tr></thead><tbody id="tb"></tbody></table>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>旅行・留学・引っ越し・パソコン代など、目標の金額に向けて貯金するときの計画づくりに使えるツールです。「<b>📅 いつ届く？</b>」では、目標の金額・今ある貯金・毎月の<mark class="t">積立額</mark>を入れると、<mark class="k">目標に届くまでの期間と、届く年月のめやす</mark>がすぐに出ます。たとえば目標30万円・今の貯金2万円・毎月2万円なら、14か月目に届きます。</p>
+<p>「<b>💰 毎月いくら？</b>」は逆算のモードです。「12か月で30万円」のように期限を決めると、<mark class="k">毎月いくら貯めればいいか</mark>を100円単位で計算し、1日あたりの金額も出します。バイト代やおこづかいから無理なく出せる金額かどうか、確かめてみてください。夏と冬にまとめて入れられる人は「ボーナス月に追加」に金額を入れると、6か月目・12か月目…に足して計算します。</p>
+<p><mark class="t">年利</mark>を入れると、毎月の<mark class="t">複利</mark>（利息にもまた利息がつくこと）で増える分も計算します。銀行の利息には<b>20.315%</b>の<mark class="t">税金</mark>がかかるので、ふつうは「引く」のままにしてください。<mark class="t">NISA</mark>の口座で運用する場合は「引かない」を選びます。ただし、投資の利回りは毎年変わり、<mark class="k">元本（入れたお金）より減ることもあります</mark>。ここでの計算は一定の利回りが続いたと仮定しためやすです。下のグラフと一覧で、入れたお金と利息がどう増えていくかも見られます。入力した金額はこのページの中だけで計算し、どこにも送りません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「いつ届く？」か「毎月いくら？」を選びます。</li><li>目標の金額と今の貯金、毎月の積立額（または期限）を入れます。</li><li>届く時期や毎月の金額、グラフと一覧が下に出ます。</li></ol>
+  <div class="tips">💡 年利やボーナスは空欄でもOK。預金の利息は税金20.315%を引いて計算します。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const v=id=>Math.max(0,parseFloat($(id).value)||0);
+const yen=n=>Math.round(n).toLocaleString()+'円';
+const ym=m=>{const y=Math.floor(m/12),r=m%12;return (y?y+'年':'')+(r||!y?r+'か月':'')};
+let mode='when',share='';
+// 月ごとに足していく（1か月目=来月。利息→積立→ボーナスの順。最長100年）
+function sim(goal,now,mon,bonus,rate,tax,limit){
+  const r=rate/100/12,keep=tax?1-0.20315:1;
+  let bal=now,put=0,int=0,hit=goal>0&&now>=goal?0:-1;const rows=[{m:0,put:0,int:0,bal:now}];
+  for(let m=1;m<=limit;m++){
+    const it=bal*r*keep;bal+=it;int+=it;
+    bal+=mon;put+=mon;if(m%6===0){bal+=bonus;put+=bonus}
+    rows.push({m,put,int,bal});
+    if(hit<0&&goal>0&&bal>=goal-1e-6){hit=m;if(limit===1200)break}
+  }
+  return {hit,rows};
+}
+function draw(rows,goal,hitM,now){
+  const last=rows[rows.length-1].m,yearly=last>24,step=yearly?12:1;
+  let pts=rows.filter(x=>x.m%step===0);if(pts[pts.length-1].m!==last)pts.push(rows[rows.length-1]);
+  if(pts.length>41){const k=Math.ceil(pts.length/40);pts=pts.filter((x,i)=>i%k===0||i===pts.length-1)}
+  $('th0').textContent=yearly?'年目':'か月目';
+  $('tb').innerHTML=pts.map(x=>`<tr class="${hitM>=0&&x.m>=hitM&&(x===pts.find(y=>y.m>=hitM))?'hit':''}"><td>${yearly?(x.m%12?ym(x.m):x.m/12+'年'):x.m+'か月'}</td><td>${yen(now+x.put)}</td><td>${yen(x.int)}</td><td>${yen(x.bal)}</td></tr>`).join('');
+  const W=340,H=180,L=46,B=20,T=10,top=Math.max(goal,...pts.map(x=>x.bal))*1.08||1,n=pts.length,bw=Math.max(2,(W-L-6)/n*0.7);
+  const y=val=>T+(H-T-B)*(1-val/top);
+  const lab=val=>val>=1e8?(val/1e8).toFixed(1)+'億':val>=1e4?Math.round(val/1e4)+'万':Math.round(val);
+  let s='';
+  for(let i=0;i<=4;i++){const val=top/4*i,yy=y(val);s+=`<line x1="${L}" x2="${W}" y1="${yy}" y2="${yy}" stroke="#e5e7eb"/><text x="${L-4}" y="${yy+3}" font-size="9" text-anchor="end" fill="#6b7280">${lab(val)}</text>`}
+  pts.forEach((x,i)=>{const cx=L+(W-L-6)/n*(i+0.5),base=Math.min(now+x.put,x.bal);
+    s+=`<rect x="${cx-bw/2}" y="${y(base)}" width="${bw}" height="${y(0)-y(base)}" fill="#10b981" rx="1"/>`;
+    if(x.bal>base)s+=`<rect x="${cx-bw/2}" y="${y(x.bal)}" width="${bw}" height="${y(base)-y(x.bal)}" fill="#fcd34d"/>`;
+    const part=pts[n-1].m%step!==0;if((n<=14&&!(part&&i===n-2))||i%Math.ceil(n/7)===0&&!(part&&i===n-2)||i===n-1)s+=`<text x="${cx}" y="${H-6}" font-size="9" text-anchor="middle" fill="#6b7280">${yearly?(x.m%12?ym(x.m):x.m/12+'年'):x.m+'月目'}</text>`});
+  if(goal>0)s+=`<line x1="${L}" x2="${W}" y1="${y(goal)}" y2="${y(goal)}" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5 3"/><text x="${W-2}" y="${y(goal)-3}" font-size="9" text-anchor="end" fill="#ef4444">目標 ${lab(goal)}</text>`;
+  $('svg').innerHTML=s;$('chart').hidden=false;$('yt').hidden=false;
+}
+function calc(){
+  const goal=v('goal'),now=v('now'),mon=v('month'),bonus=v('bonus'),rate=v('rate'),tax=$('tax').value==='1';
+  const msg=$('msg');msg.className='';msg.textContent='';share='';
+  const hide=()=>{$('chart').hidden=true;$('yt').hidden=true};
+  const ids=mode==='when'?['o-time','o-date','o-put','o-int']:['o-need','o-day','o-put2','o-end'];
+  ids.forEach(i=>$(i).textContent='—');
+  if(!goal){hide();msg.textContent='目標の金額を入れてください。';return}
+  if(now>=goal){hide();msg.className='ok';msg.textContent=`🎉 今ある貯金（${yen(now)}）で、もう目標の${yen(goal)}に届いています。`;share=msg.textContent;return}
+  if(mode==='when'){
+    const r=sim(goal,now,mon,bonus,rate,tax,1200);
+    if(r.hit<0){hide();msg.className='ng';msg.textContent=mon||bonus||rate?'100年たっても届きません。毎月の積立額をふやしてみてください。':'毎月の積立額を入れてください（0円のままだと増えません）。';return}
+    const x=r.rows[r.hit],d=new Date();d.setDate(1);d.setMonth(d.getMonth()+r.hit);
+    $('o-time').textContent=ym(r.hit);$('o-date').innerHTML=`${d.getFullYear()}年${d.getMonth()+1}月<small>ごろ</small>`;
+    $('o-put').textContent=yen(x.put);$('o-int').textContent=yen(x.int);
+    msg.className='ok';msg.textContent=`毎月${yen(mon)}${bonus?'＋ボーナス月'+yen(bonus):''}で、${ym(r.hit)}後（${d.getFullYear()}年${d.getMonth()+1}月ごろ）に${yen(goal)}に届きます。そのときの残高は${yen(x.bal)}です。`;
+    share=`目標 ${yen(goal)}（今の貯金 ${yen(now)}）\n毎月 ${yen(mon)}${bonus?'・ボーナス月 '+yen(bonus):''}${rate?'・年利 '+rate+'%':''}\n→ ${ym(r.hit)}後（${d.getFullYear()}年${d.getMonth()+1}月ごろ）に届く\n積み立てた合計 ${yen(x.put)}／利息 ${yen(x.int)}`;
+    draw(r.rows.slice(0,r.hit+1),goal,r.hit,now);
+  }else{
+    const n=Math.round(v('term')*($('tu').value==='y'?12:1));
+    if(!n){hide();msg.textContent='期限（何か月・何年で貯めるか）を入れてください。';return}
+    if(n>1200){hide();msg.className='ng';msg.textContent='期限は100年までにしてください。';return}
+    const end=m=>sim(goal,now,m,bonus,rate,tax,n).rows[n].bal;
+    let need=0;
+    if(end(0)<goal){let lo=0,hi=goal;for(let i=0;i<60;i++){const mid=(lo+hi)/2;if(end(mid)>=goal)hi=mid;else lo=mid}need=Math.ceil(hi/100)*100}
+    const r=sim(goal,now,need,bonus,rate,tax,n),x=r.rows[n];
+    $('o-need').textContent=yen(need);$('o-day').textContent=yen(Math.ceil(need/30));$('o-put2').textContent=yen(x.put);$('o-end').textContent=yen(x.bal);
+    msg.className='ok';
+    msg.textContent=need?`${ym(n)}で${yen(goal)}貯めるには、毎月${yen(need)}${bonus?'（＋ボーナス月'+yen(bonus)+'）':''}の積立が必要です。1日あたり約${yen(Math.ceil(need/30))}です。`:`今の貯金${bonus?'とボーナス月の追加':''}${rate?'と利息':''}だけで、${ym(n)}後には目標に届きます。毎月の積立は0円でも大丈夫です。`;
+    share=`目標 ${yen(goal)}を${ym(n)}で（今の貯金 ${yen(now)}${bonus?'・ボーナス月 '+yen(bonus):''}${rate?'・年利 '+rate+'%':''}）\n→ 毎月 ${yen(need)}（1日あたり約${yen(Math.ceil(need/30))}）\n積み立てる合計 ${yen(x.put)}／期限の残高 ${yen(x.bal)}`;
+    draw(r.rows,goal,r.hit,now);
+  }
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  mode=b.dataset.p;$('l-month').hidden=mode!=='when';$('l-term').hidden=mode==='when';
+  $('st-when').hidden=mode!=='when';$('st-how').hidden=mode==='when';calc()});
+document.querySelector('.opts').addEventListener('input',calc);
+document.querySelector('.opts').addEventListener('change',calc);
+window.btShare=()=>share;
+calc();
+})();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
