@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>定期券は得？ICと比較｜何日以上通うなら定期が安い？損益分岐の日数 | べんりツール箱</title>
+<meta name="description" content="片道の運賃と1か月に通う日数から、定期券とICカードの毎回払いのどちらが安いかを計算する無料ツール。1か月・3か月・6か月定期の1か月あたりの金額、何日以上通うなら定期が得か（損益分岐）、週何日なら得か、1年でいくら差が出るかもわかります。通学定期・通勤定期、週3のバイトやゼミの日数の見直しに。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tm{display:flex;align-items:center;gap:6px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+.sec{font-size:.92rem;font-weight:800;margin:4px 0 0;display:flex;align-items:center;gap:6px}
+@media(max-width:480px){.row3{grid-template-columns:1fr}.row3 .tm input{max-width:10em}}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.6rem;font-weight:800;color:#047857;line-height:1.35}
+.res .big.ic{color:#1d4ed8}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.bars{display:grid;gap:8px;margin:12px 0 2px}
+.br{display:grid;grid-template-columns:6.5em minmax(0,1fr) 6em;gap:8px;align-items:center;font-size:.85rem}
+.br .nm{font-weight:700}
+.br .tr{background:#f1f5f9;border-radius:6px;height:16px;overflow:hidden}
+.br .tr i{display:block;height:100%;border-radius:6px;background:#94a3b8}
+.br.best .tr i{background:#10b981}.br.best .nm,.br.best .v{color:#047857;font-weight:800}
+.br .v{text-align:right;font-variant-numeric:tabular-nums}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.25rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.me td{background:#ecfdf5;font-weight:700}
+.tw td.win{color:#047857;font-weight:700}
+.tw tr.click{cursor:pointer}
+.tw td:last-child{font-size:.8rem;line-height:1.4}
+.tw th{white-space:normal}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>定期券は得？比較</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">片道の運賃と通う日数から、定期券とICカードの毎回払いのどちらが安いか、何日以上通えば定期が得かを計算します。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。定期代が空欄（0円）のものは、くらべません。</p>
+
+<div class="opts">
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="fare">片道の運賃</label> <button type="button" class="i" data-tip="家から学校（会社）まで、ICカードで1回乗ったときの運賃です。乗りかえがあるときは合計を入れます。駅の運賃表や乗りかえ案内アプリで確かめられます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="fare" type="number" inputmode="numeric" min="0" placeholder="例: 220"><span>円</span></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="days">1か月に通う日数</label> <button type="button" class="i" data-tip="1か月に何日、往復するかです。週5日ならだいたい20〜22日、週3日なら12〜13日です。下のボタンで週の日数からも入れられます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="days" type="number" inputmode="numeric" min="0" max="31" placeholder="例: 20"><span>日</span></div>
+    </div>
+  </div>
+  <div class="quick" id="wk"><span style="font-size:.82rem;color:var(--sub);align-self:center">週の日数から:</span><button type="button" data-d="4">週1</button><button type="button" data-d="9">週2</button><button type="button" data-d="13">週3</button><button type="button" data-d="17">週4</button><button type="button" data-d="21">週5</button><button type="button" data-d="26">週6</button></div>
+  <div>
+    <div class="lbl"><label for="extra">定期の区間をほかにも使う回数（片道・1か月）</label> <button type="button" class="i" data-tip="休みの日の買い物やバイトなど、通学・通勤のほかに同じ区間（またはその間の駅）を乗る回数です。片道1回で1と数えます。定期ならこの分の運賃がかからないので、定期が得になりやすくなります。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:12em"><input id="extra" type="number" inputmode="numeric" min="0" placeholder="例: 4"><span>回</span></div>
+  </div>
+  <div class="sec">定期代 <button type="button" class="i" data-tip="鉄道会社やバス会社のサイト、乗りかえ案内アプリの「定期代」で調べた金額を入れます。学生なら通学定期、社会人なら通勤定期の金額です。わかるものだけでかまいません。" aria-label="説明">i</button></div>
+  <div class="row3">
+    <div><div class="lbl"><label for="p1">1か月定期</label> <button type="button" class="i" data-tip="1か月の定期券の値段です。" aria-label="説明">i</button></div><div class="tm"><input id="p1" type="number" inputmode="numeric" min="0" placeholder="例: 7500"><span>円</span></div></div>
+    <div><div class="lbl"><label for="p3">3か月定期</label> <button type="button" class="i" data-tip="3か月の定期券の値段です。1か月あたりにすると、ふつうは1か月定期より安くなります。" aria-label="説明">i</button></div><div class="tm"><input id="p3" type="number" inputmode="numeric" min="0" placeholder="例: 21380"><span>円</span></div></div>
+    <div><div class="lbl"><label for="p6">6か月定期</label> <button type="button" class="i" data-tip="6か月の定期券の値段です。いちばん割安なことが多いですが、途中で使わなくなる月があると損になることもあります。" aria-label="説明">i</button></div><div class="tm"><input id="p6" type="number" inputmode="numeric" min="0" placeholder="例: 40500"><span>円</span></div></div>
+  </div>
+</div>
+
+<div class="res"><div class="lb">いちばん安いのは <button type="button" class="i" data-tip="ICカードの毎回払いと、入れた定期券（3か月・6か月は1か月あたりにした金額）をくらべて、1か月あたりがいちばん安いものです。" aria-label="説明">i</button></div>
+  <div class="big" id="rb">—</div><div class="sub" id="rs"></div>
+  <div class="bars" id="bars"></div></div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-ic">0円</div><div class="l">ICで払うと（1か月） <button type="button" class="i" data-tip="片道の運賃×2（往復）×通う日数＋ほかに使う回数×片道の運賃です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-be">—</div><div class="l">定期が得になる日数 <button type="button" class="i" data-tip="1か月にこの日数以上通うなら、いちばん割安な定期券のほうがICより安くなります（損益分岐の日数）。ほかに使う回数も入れて計算しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-wk">—</div><div class="l">週になおすと <button type="button" class="i" data-tip="得になる日数を、1か月を約4.3週として週の日数になおしためやすです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-yr">0円</div><div class="l">1年（12か月）の差 <button type="button" class="i" data-tip="いちばん安い方法と、ICの毎回払いの1か月の差を12倍した金額です。長い休みで通わない月があると、実際の差は小さくなります。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">通う日数ごとのくらべ <button type="button" class="i" data-tip="1か月に通う日数を変えたときの、ICの金額と定期（1か月あたり）の金額です。緑の文字が安いほうです。行を押すと、その日数で計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>通う日数</th><th>ICで払う</th><th id="th-t">定期（1か月あたり）</th><th>差</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、電車やバスの<mark class="t">定期券</mark>を買ったほうが得か、<mark class="t">ICカード</mark>で毎回払ったほうが得かをくらべます。<b>片道の運賃</b>と<b>1か月に通う日数</b>を入れ、鉄道会社のサイトや乗りかえ案内アプリで調べた<b>定期代</b>を入れると、1か月あたりでいちばん安い方法と、その差がすぐにわかります。週の日数のボタンを押すと、週3日なら13日のように、1か月の日数のめやすが入ります。大学の授業が週3日になったとき、バイトに行く日だけ電車を使うとき、在宅勤務がふえたときの見直しに使えます。</p>
+<p>大事なのは<mark class="t">損益分岐</mark>の日数です。これは「この日数より多く通うなら定期のほうが安い」という境目の日数で、<b>定期代 ÷（片道の運賃×2）</b>で出せます。たとえば片道220円で1か月定期が7,500円なら、7,500÷440＝17.04…なので<b>18日以上</b>通えば定期が得です。<mark class="k">通学定期は通勤定期よりかなり安いので、学生は境目の日数が少なくなり、週3〜4日でも定期が得になることがよくあります</mark>。</p>
+<p><mark class="t">3か月定期</mark>や<mark class="t">6か月定期</mark>は、1か月あたりにすると1か月定期より安くなるのがふつうです。ただし、<mark class="k">夏休みや春休みのように通わない月がある期間に長い定期を買うと、かえって損になる</mark>ことがあります。休みの月はICで払い、授業が続く期間だけ定期を買う、という使い分けも考えてみましょう。また、定期の区間内なら休みの日に途中の駅で乗り降りしても運賃がかからないので、ほかに使う回数が多い人ほど定期が得になります。</p>
+<p>運賃や定期代は、鉄道会社や区間、きっぷかICかによって変わります。このツールは入れた金額だけで計算するので、<b>実際の金額は鉄道会社の案内で確かめて</b>ください。会社から通勤手当が出る場合や、IC乗車のポイントがある場合は、その分も考えに入れると正確になります。交通費をまとめて出すときは「時間の計算」でかかる時間を、旅行の交通費の割り勘は「割り勘計算」を使うと便利です。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>片道の運賃と、1か月に通う日数を入れます。</li><li>鉄道会社のサイトなどで調べた定期代（1か月・3か月・6か月）を入れます。</li><li>いちばん安い方法と、何日以上通えば定期が得かが出ます。</li></ol>
+  <div class="tips">💡 週の日数のボタンで、1か月の日数のめやすを入れられます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($(id).value);return isFinite(x)&&x>0?x:0};
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const has=()=>['fare','days','extra','p1','p3','p6'].some(id=>$(id).value.trim()!=='');
+function plans(){return [['p1','1か月定期',1],['p3','3か月定期',3],['p6','6か月定期',6]].map(x=>({id:x[0],nm:x[1],mo:x[2],price:num(x[0]),per:num(x[0])/x[2]})).filter(p=>p.price>0)}
+function calc(){
+  $('msg').textContent='';
+  const fare=num('fare'),days=Math.round(num('days')),extra=Math.round(num('extra'));
+  const ic=fare*2*days+fare*extra,ps=plans();
+  const best=ps.slice().sort((a,b)=>a.per-b.per)[0];
+  $('th-t').textContent=best?best.nm+(best.mo>1?'（1か月分）':''):'定期（1か月分）';
+  $('s-ic').textContent=yen(ic);
+  // 日数の表
+  const ds=[];for(let d=4;d<=24;d+=2)ds.push(d);if(days&&!ds.includes(days))ds.push(days);ds.sort((a,b)=>a-b);
+  $('tb').innerHTML=fare?ds.map(d=>{const c=fare*2*d+fare*extra,t=best?best.per:0,diff=best?c-t:0;
+    return `<tr class="click${d===days?' me':''}" data-d="${d}"><td>${d}日${d===days?' ◀':''}</td><td class="${best&&c<t?'win':''}">${yen(c)}</td><td class="${best&&t<c?'win':''}">${best?yen(t):'—'}</td><td>${best?(diff>0?'定期が安い<br>'+yen(diff):diff<0?'ICが安い<br>'+yen(-diff):'同じ'):'—'}</td></tr>`}).join(''):
+    '<tr><td colspan="4" style="text-align:center;color:var(--sub)">片道の運賃を入れると表が出ます</td></tr>';
+  if(!has()){$('rb').textContent='—';$('rs').textContent='片道の運賃・通う日数・定期代を入れると、ここに答えが出ます。';$('bars').innerHTML='';
+    $('s-be').textContent='—';$('s-wk').textContent='—';$('s-yr').textContent='0円';return}
+  if(!fare){$('rb').textContent='—';$('rs').textContent='';$('bars').innerHTML='';$('msg').textContent='片道の運賃が0円なので、くらべられません。運賃を入れてください。';$('s-be').textContent='—';$('s-wk').textContent='—';$('s-yr').textContent='0円';return}
+  if(days>31)$('msg').textContent='1か月に通う日数が31日をこえています。日数を見直してください。';
+  // 損益分岐
+  if(best){const need=(best.per-fare*extra)/(fare*2),be=Math.max(0,Math.floor(need+1e-9)+1);
+    // need日ちょうどなら同じ金額。それより多ければ定期が得
+    $('s-be').textContent=need<=0?'0日から':be+'日以上';
+    $('s-wk').textContent=need<=0?'—':'週'+(Math.round(be/4.3*10)/10).toLocaleString('ja-JP')+'日くらい';
+  }else{$('s-be').textContent='—';$('s-wk').textContent='—'}
+  // 1か月あたりのくらべ
+  const items=[{nm:'ICで毎回',per:ic,ic:true}].concat(ps.map(p=>({nm:p.nm,per:p.per,p})));
+  const min=Math.min(...items.map(x=>x.per)),max=Math.max(...items.map(x=>x.per),1);
+  $('bars').innerHTML=items.map(x=>`<div class="br${x.per===min&&ps.length?' best':''}"><span class="nm">${x.nm}</span><span class="tr"><i style="width:${Math.max(2,x.per/max*100)}%"></i></span><span class="v">${yen(x.per)}${x.p&&x.p.mo>1?'<br><small>/1か月</small>':''}</span></div>`).join('');
+  if(!ps.length){$('rb').className='big ic';$('rb').textContent='定期代を入れてください';
+    $('rs').innerHTML=`ICで払うと1か月 <b>${yen(ic)}</b> です（${yen(fare)}×2×${days}日`+(extra?`＋${yen(fare)}×${extra}回`:'')+`）。<br>定期代を入れると、どちらが得かくらべます。`;$('s-yr').textContent='0円';return}
+  const diff=ic-best.per;
+  if(diff>0){$('rb').className='big';$('rb').innerHTML=`${best.nm}が得 <small>1か月 ${yen(diff)} 安い</small>`;
+    $('rs').innerHTML=`ICで払うと1か月 <b>${yen(ic)}</b>、${best.nm}は${best.mo>1?'1か月あたり':''} <b>${yen(best.per)}</b> です。`+
+      (best.mo>1?`<br>${best.nm}（${yen(best.price)}）は、${best.mo}か月ずっと通うときに得になります。途中で通わない月があるなら1か月定期やICとくらべてください。`:'');
+    $('s-yr').textContent='定期が '+yen(diff*12)+' 安い'}
+  else if(diff<0){$('rb').className='big ic';$('rb').innerHTML=`ICの毎回払いが得 <small>1か月 ${yen(-diff)} 安い</small>`;
+    $('rs').innerHTML=`ICで払うと1か月 <b>${yen(ic)}</b>、いちばん安い定期（${best.nm}）は${best.mo>1?'1か月あたり':''} <b>${yen(best.per)}</b> です。<br>あと <b>${Math.max(1,Math.floor((best.per-fare*extra)/(fare*2)+1e-9)+1-days)}日</b> 多く通うと、定期のほうが得になります。`;
+    $('s-yr').textContent='ICが '+yen(-diff*12)+' 安い'}
+  else{$('rb').className='big';$('rb').innerHTML='どちらも同じ金額';$('rs').innerHTML=`1か月 <b>${yen(ic)}</b> で同じです。定期なら、ほかの日も区間内に乗りほうだいです。`;$('s-yr').textContent='0円'}
+}
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+$('wk').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('days').value=b.dataset.d;$('days').dispatchEvent(new Event('input',{bubbles:true}))});
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-d]');if(!r)return;$('days').value=r.dataset.d;$('days').dispatchEvent(new Event('input',{bubbles:true}));$('rb').scrollIntoView({behavior:'smooth',block:'center'})});
+window.btShare=()=>{if($('rb').textContent==='—')return'';
+  return $('rb').innerText.replace(/\s+/g,' ')+'\nICで払うと1か月 '+$('s-ic').textContent+'\n定期が得になる日数：'+$('s-be').textContent+'（1か月）'};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
