@@ -132,7 +132,14 @@ function draw(rows,goal,hitM,now){
   pts.forEach((x,i)=>{const cx=L+(W-L-6)/n*(i+0.5),base=Math.min(now+x.put,x.bal);
     s+=`<rect x="${cx-bw/2}" y="${y(base)}" width="${bw}" height="${y(0)-y(base)}" fill="#10b981" rx="1"/>`;
     if(x.bal>base)s+=`<rect x="${cx-bw/2}" y="${y(x.bal)}" width="${bw}" height="${y(base)-y(x.bal)}" fill="#fcd34d"/>`;
-    const part=pts[n-1].m%step!==0;if((n<=14&&!(part&&i===n-2))||i%Math.ceil(n/7)===0&&!(part&&i===n-2)||i===n-1)s+=`<text x="${cx}" y="${H-6}" font-size="9" text-anchor="middle" fill="#6b7280">${yearly?(x.m%12?ym(x.m):x.m/12+'年'):x.m+'月目'}</text>`});
+  });
+  // 日付ラベル: 最後は必ず出し、ほかは間引いて、重なるものは書かない
+  const tw=t=>[...t].reduce((a,c)=>a+(/[ -~]/.test(c)?5.2:9),0);
+  const labs=pts.map((x,i)=>({i,cx:L+(W-L-6)/n*(i+0.5),t:yearly?(x.m%12?ym(x.m):x.m/12+'年'):x.m+'月目'})).map(a=>({...a,cx:Math.min(a.cx,W-tw(a.t)/2)}));
+  const every=n<=14?1:Math.ceil(n/7),keep=[labs[n-1]];
+  const hit=(a,b)=>Math.abs(a.cx-b.cx)<(tw(a.t)+tw(b.t))/2+4;
+  labs.slice(0,-1).filter(a=>a.i%every===0).reverse().forEach(a=>{if(!keep.some(b=>hit(a,b)))keep.push(a)});
+  keep.forEach(a=>{s+=`<text x="${a.cx}" y="${H-6}" font-size="9" text-anchor="middle" fill="#6b7280">${a.t}</text>`});
   if(goal>0)s+=`<line x1="${L}" x2="${W}" y1="${y(goal)}" y2="${y(goal)}" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="5 3"/><text x="${W-2}" y="${y(goal)-3}" font-size="9" text-anchor="end" fill="#ef4444">目標 ${lab(goal)}</text>`;
   $('svg').innerHTML=s;$('chart').hidden=false;$('yt').hidden=false;
 }
