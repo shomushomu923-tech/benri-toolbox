@@ -36,6 +36,7 @@
     ['percent.html','パーセント・割合の計算','〇は〇の何%？〇%増し・減、増減率・前年比、割・分・厘も','other univ','ぱーせんと パーセント 割合 わりあい 何% 何パーセント 百分率 歩合 ぶあい 割 分 厘 増減率 ぞうげんりつ 前年比 ぜんねんひ 何割 値上げ率 計算式'],
     ['youbi.html','曜日・カレンダー計算','〇年〇月〇日は何曜日？第〇曜日の一覧、祝日・連休つきカレンダー','date','ようび 曜日 何曜日 なんようび カレンダー かれんだー 祝日 しゅくじつ 休日 振替休日 連休 れんきゅう 第2水曜日 第何曜日 誕生日 万年カレンダー'],
     ['kiso-taisha.html','基礎代謝・消費カロリー計算','基礎代謝と1日の消費カロリー、目標体重までの1日の目安カロリーも','other','きそたいしゃ 基礎代謝 代謝 たいしゃ 消費カロリー しょうひかろりー カロリー かろりー kcal ダイエット 痩せる やせる 減量 摂取カロリー 運動 メッツ'],
+    ['seikatsuhi.html','一人暮らしの生活費シミュレーション','家賃・食費・光熱費などの1か月の予算と、手取りに対する割合・毎月の残り','money univ','せいかつひ 生活費 一人暮らし ひとりぐらし 家計 かけい 予算 よさん 家賃 やちん 食費 しょくひ 光熱費 仕送り しおくり 新生活 家計簿 節約 せつやく'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -116,6 +117,7 @@
   'percent.html':['#64748b',`<circle cx="24" cy="24" r="16" fill="#fff"/><path d="M24 24V8a16 16 0 0114.9 21.8z" fill="#fde68a" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="15" cy="20" r="3" fill="none" stroke="#64748b" stroke-width="2.2"/><circle cx="23" cy="32" r="3" fill="none" stroke="#64748b" stroke-width="2.2"/><path d="M25 17l-12 18" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/>`],
   'youbi.html':['#f97316',`<rect x="8" y="11" width="32" height="29" rx="4" fill="#fff"/><rect x="8" y="11" width="32" height="8" rx="4" fill="#fdba74"/><path d="M16 8v6M32 8v6" ${S}/><g fill="#fdba74"><rect x="13" y="23" width="5" height="4" rx="1"/><rect x="21.5" y="23" width="5" height="4" rx="1"/><rect x="13" y="31" width="5" height="4" rx="1"/><rect x="21.5" y="31" width="5" height="4" rx="1"/></g><rect x="30" y="23" width="5" height="4" rx="1" fill="#ef4444"/><circle cx="32.5" cy="33" r="3.2" fill="#ef4444"/>`],
   'kiso-taisha.html':['#ec4899',`<path d="M24 6c2 7 11 11 11 22a11 11 0 01-22 0c0-6 3-9 5-12 1 4 3 5 4 5 0-6-1-10 2-15z" fill="#fff"/><path d="M24 26c1 3 5 5 5 9a5 5 0 01-10 0c0-3 2-5 3-7 .5 1.5 1.5 2 2 2z" fill="#fde68a"/>`],
+  'seikatsuhi.html':['#10b981',`<path d="M8 22L24 9l16 13" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 20v19h24V20" fill="#fff"/><circle cx="24" cy="30" r="7" fill="#a7f3d0"/><path d="M24 30V23a7 7 0 016.6 9.3z" fill="#fde68a"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -204,6 +206,7 @@
         'seikei.html':[['改行 かいぎょう 改行を消 改行削除 空白 スペース 空白を消 置換 置き換え 置きかえ 一括 pdf pdfからコピー コピペ 貼り付け 整形 整える 句読点 、。 ，． 表記ゆれ 1行に',3,'改行や空白をまとめて消したり、PDFからコピーした文をつなぎ直したり、文字を置きかえたりできます']],
         'youbi.html':[['曜日 何曜日 なんようび 何曜 カレンダー 祝日 休日 振替休日 祝日一覧 連休 3連休 ゴールデンウィーク gw シルバーウィーク 第1 第2 第3 第4 第5 第何 毎月第 定休日 ゴミの日 万年カレンダー',3,'日付から曜日がわかり、第〇曜日の一覧や祝日・連休つきのカレンダーも見られます']],
         'kiso-taisha.html':[['基礎代謝 代謝 消費カロリー カロリー kcal キロカロリー 摂取カロリー 1日の 何キロカロリー ダイエット 減量 痩せたい やせたい 痩せる 太りたい 増量 目標体重 運動 消費 ジョギング ウォーキング メッツ',3,'基礎代謝と1日の消費カロリー、目標体重までに1日何kcal食べればいいかがわかります']],
+        'seikatsuhi.html':[['生活費 一人暮らし ひとり暮らし 家計 家計簿 予算 やりくり 仕送り 食費 光熱費 水道光熱費 通信費 固定費 節約 毎月いくら 月いくら 赤字 新生活 上京 生活できる',3,'家賃・食費・光熱費などの1か月の予算と、手取りに対する割合・毎月の残りがわかります']],
         'ai.html':[['ai えーあい チャット 相談 質問 わからない どれを使え どのツール おすすめ 教えて',2,'やりたいことを文で書くと、AIが合うツールと計算のめやすを答えます']],
         'timer.html':[['タイマー ストップウォッチ ポモドーロ 集中 勉強時間 計測 測る はかる ラップ アラーム 分後に 分計 砂時計 オイル時計',3,'タイマーやストップウォッチで時間を計れます。勉強時間の記録も'],
           ['勉強 休憩',1,'集中と休けいをくり返すポモドーロで勉強できます']],

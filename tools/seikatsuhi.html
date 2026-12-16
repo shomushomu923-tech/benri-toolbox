@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一人暮らしの生活費シミュレーション｜1か月の予算と手取りに対する割合 | べんりツール箱</title>
+<meta name="description" content="家賃・食費・水道光熱費・通信費などを入れるだけで、一人暮らしの1か月の生活費の合計、手取り（仕送り・バイト代・奨学金）に対する割合、毎月の残りと1年でたまる金額がわかる無料のシミュレーション。家賃は手取りの何割か、赤字になる項目の見直しのヒント、手取りから予算を作るボタンつき。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);margin:0 0 2px}
+.sec-t{display:flex;align-items:center;gap:6px;font-weight:700;font-size:1rem;margin:0}
+.items{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) 9.5em;gap:8px;align-items:center}
+.it .nm{display:block;font-size:.93rem;font-weight:600;min-width:0;line-height:1.5}
+.it .nm .i{margin-left:2px;vertical-align:-3px}
+.uw{position:relative}.uw .u{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--sub);font-size:.85rem;pointer-events:none}
+.uw input,.opts .uw input[type=number]{width:100%;padding-right:2em;text-align:right;min-width:0}
+.it .pc{grid-column:1/-1;height:6px;border-radius:999px;background:#f3f4f6;overflow:hidden;margin-top:-4px}
+.it .pc i{display:block;height:100%;background:#6ee7b7}
+.it .pc.ov i{background:#fca5a5}
+.tot{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);padding-top:8px;font-weight:700}
+.qbtn{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.qbtn button:not(.i){background:#ecfdf5;color:#047857;border:1px solid #a7f3d0;padding:6px 12px;font-size:.86rem;font-weight:700;border-radius:999px}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.9rem;font-weight:800;color:#047857;line-height:1.3}
+.res .big small{font-size:.9rem;color:var(--sub);font-weight:600}
+.res.minus{border-color:#fecaca}.res.minus .big{color:#b91c1c}
+.res .sub{font-size:.9rem;line-height:1.7;margin-top:2px}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stat .n{font-size:1.25rem}
+.stat .n small{font-size:.8rem;color:var(--sub);font-weight:600}
+.sbar{display:flex;height:26px;border-radius:8px;overflow:hidden;background:#f3f4f6;margin:10px 0 6px}
+.sbar span{display:block;height:100%;min-width:0}
+.blg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--sub)}
+.blg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309;font-size:.9rem;white-space:pre-line}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.88rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.78rem}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hint{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.hint li{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 10px;font-size:.9rem;line-height:1.6}
+.hint li.ok{background:#ecfdf5;border-color:#a7f3d0}
+.hint:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>一人暮らしの生活費シミュレーション</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">1か月の収入と、家賃・食費・光熱費などの予算を入れると、生活費の合計、収入に対する割合、毎月の残りがわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="opts">
+  <p class="sec-t">💴 1か月の収入（手取り） <button type="button" class="i" data-tip="1か月に自由に使えるお金です。給料なら、税金や社会保険料を引かれたあとの「手取り」を入れます。学生なら、仕送り・バイト代・奨学金などを分けて入れられます。" aria-label="説明">i</button></p>
+  <div class="items" id="inc"></div>
+  <div class="tot"><span>収入の合計</span><span id="inc-t">0円</span></div>
+</div>
+
+<div class="opts">
+  <p class="sec-t">🧾 1か月の支出（予算） <button type="button" class="i" data-tip="1か月にかかるお金や、使う予定のお金です。年に1回のもの（保険料・更新料など）は12でわって入れます。下の線は、収入の何%かを表しています。" aria-label="説明">i</button></p>
+  <div class="qbtn"><button type="button" id="tmpl">手取りから予算を作る</button><button type="button" id="clr" class="ghost" style="background:#fff;color:var(--sub);border-color:var(--line)">空にする</button>
+    <button type="button" class="i" data-tip="「手取りから予算を作る」を押すと、収入の合計をもとに、家賃30%・食費15%・貯金15%などの配分の例で支出の欄をうめます（100円未満は切り捨て、5%ほどは残りになります。入れたあとに自由に直せます）。すでに入れた支出は上書きします。" aria-label="説明">i</button></div>
+  <div class="items" id="exp"></div>
+  <div class="tot"><span>支出の合計</span><span id="exp-t">0円</span></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="res" id="res"><div class="lb"><span id="r-lb">毎月の残り</span> <button type="button" class="i" data-tip="収入の合計から支出の合計を引いたお金です。マイナスのときは、毎月足りない（赤字）ということです。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div></div>
+<div class="stats">
+  <div class="stat"><div class="l">生活費の合計 <button type="button" class="i" data-tip="支出のうち、「貯金（先取り）」をのぞいた、1か月の生活にかかるお金の合計です。" aria-label="説明">i</button></div><div class="n" id="s-live">—</div></div>
+  <div class="stat"><div class="l">家賃の割合 <button type="button" class="i" data-tip="収入の合計に対する、家賃（管理費・共益費こみ）の割合です。「家賃は手取りの3分の1（約33%）まで」がよく言われるめやすです。" aria-label="説明">i</button></div><div class="n" id="s-rent">—</div></div>
+  <div class="stat"><div class="l">1日あたりの生活費 <button type="button" class="i" data-tip="生活費の合計を30日でわった、1日あたりの金額です。" aria-label="説明">i</button></div><div class="n" id="s-day">—</div></div>
+  <div class="stat"><div class="l">1年でたまるお金 <button type="button" class="i" data-tip="「貯金（先取り）」と毎月の残りを足して12か月分にした金額です。赤字のときは、1年で足りなくなる金額です。" aria-label="説明">i</button></div><div class="n" id="s-year">—</div></div>
+</div>
+<div class="sbar" id="sbar" hidden></div>
+<div class="blg" id="blg"></div>
+
+<h2 class="sub">項目ごとの内訳 <button type="button" class="i" data-tip="支出の項目ごとの金額と、収入に対する割合、1年に直した金額です。多い順に並べています。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>項目</th><th>1か月</th><th>収入の%</th><th>1年</th></tr></thead><tbody id="tb"><tr><td colspan="4">収入と支出を入れると表示します</td></tr></tbody></table></div>
+
+<h2 class="sub">見直しのヒント <button type="button" class="i" data-tip="入れた金額から、気をつけたいところや、見直すと効果が大きいところを出します。" aria-label="説明">i</button></h2>
+<ul class="hint" id="tips"><li class="ok">収入と支出を入れると、ここにヒントが出ます。</li></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、一人暮らしの<b>1か月の生活費</b>をシミュレーションします。まず<b>収入</b>の欄に、仕送り・バイト代・給料（手取り）・奨学金など、1か月に使えるお金を入れます。次に<b>支出</b>の欄に、家賃・食費・水道光熱費・通信費などの予算を入れると、合計と<mark class="t">収支</mark>（毎月の残り）、収入に対する割合がすぐに出ます。どこから決めればいいかわからないときは、<b>手取りから予算を作る</b>を押すと、配分の例で支出の欄をうめられます。</p>
+<p>いちばん大きな支出になりやすいのが<mark class="t">家賃</mark>です。<mark class="k">「家賃は手取りの3分の1まで」</mark>がよく言われるめやすで、それより高いと、食費や貯金にまわすお金が少なくなります。家賃は一度決めると、引っ越すまで毎月かかり続けるので、部屋探しの前にこのツールで無理のない金額を確かめておくと安心です。管理費・共益費も家賃にふくめて入れましょう。</p>
+<p>年に1回や数か月に1回かかるお金も忘れずに入れましょう。たとえば火災保険・更新料・帰省の交通費・家電の買いかえなどは、<mark class="k">1年分を12でわって毎月の支出に入れておく</mark>と、急な出費で赤字になりにくくなります。貯金をしたいときは「貯金（先取り）」の欄に毎月の額を入れると、使う前に取り分けた形で計算できます。</p>
+<p><mark class="t">固定費</mark>（家賃・通信費・サブスク・保険など毎月同じ額のもの）は、一度見直すとその後ずっと節約になります。スマホを格安プランにする、使っていないサブスクをやめるだけで、年に数万円変わることもあります。引っ越しの初期費用や家電の電気代、給料の手取り額は、関連ツールでくわしく計算できます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>1か月の収入（仕送り・バイト代・給料の手取りなど）を入れます。</li><li>家賃・食費・光熱費などの支出を入れます（「手取りから予算を作る」も使えます）。</li><li>毎月の残り、家賃の割合、項目ごとの内訳と見直しのヒントが出ます。</li></ol>
+  <div class="tips">💡 年に1回の出費は、12でわって毎月の支出に入れるのがコツです。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const yen=v=>Math.round(v).toLocaleString('ja-JP')+'円';
+// [id, 名前, 説明]
+const INC=[['i-pay','給料・バイト代（手取り）','働いてもらうお金のうち、税金などを引かれたあとに振り込まれる額です。月によって変わるなら、平均かやや少なめで入れると安心です。'],
+  ['i-home','仕送り','家族から毎月もらうお金です。'],
+  ['i-sch','奨学金','毎月受け取る奨学金の額です。貸与型（返す奨学金）は、あとで返すお金なので使いすぎに注意しましょう。'],
+  ['i-oth','そのほかの収入','手当・副業など、ほかに毎月入るお金です。']];
+// [id, 名前, 説明, 色, 固定費か, 例の配分%]
+const EXP=[['e-rent','家賃（管理費こみ）','毎月の家賃と、管理費・共益費の合計です。駐車場・駐輪場代もここに入れられます。','#10b981',1,30],
+  ['e-food','食費','自炊の食材・外食・コンビニ・飲み物などの合計です。','#f59e0b',0,15],
+  ['e-util','水道光熱費','電気・ガス・水道の合計です。季節で変わるので、1年の平均で入れます。エアコンを使う夏と冬は高くなりやすいです。','#f97316',0,5],
+  ['e-tel','通信費（スマホ・ネット）','スマホ代とインターネット（光回線・Wi-Fi）代の合計です。','#3b82f6',1,4],
+  ['e-sub','サブスク','動画・音楽・アプリなど、毎月はらう定額サービスの合計です。','#6366f1',1,1],
+  ['e-daily','日用品','洗剤・ティッシュ・トイレットペーパー・シャンプーなどの消耗品です。','#14b8a6',0,2],
+  ['e-trans','交通費','電車・バスの運賃や定期代、ガソリン代などです（会社から出る分はのぞきます）。','#0ea5e9',0,3],
+  ['e-social','交際費','友だちとの食事・飲み会・プレゼントなどです。','#ec4899',0,5],
+  ['e-hobby','趣味・娯楽','趣味・遊び・ゲーム・本など、楽しみに使うお金です。','#a855f7',0,5],
+  ['e-cloth','服・美容','服・くつ・美容院・化粧品などです。','#f472b6',0,4],
+  ['e-ins','保険・医療','保険料・病院・薬代などです。年払いの保険は12でわって入れます。','#64748b',1,1],
+  ['e-study','勉強・書籍','教科書・参考書・資格の勉強代・習いごとなどです。','#2563eb',0,2],
+  ['e-misc','そのほか・予備費','上にない出費や、急な出費のための予備のお金です。','#94a3b8',0,3],
+  ['e-save','貯金（先取り）','毎月、使う前に取り分けておく貯金の額です。生活費の合計にはふくめず、「1年でたまるお金」に足します。','#22c55e',0,15]];
+const row=(r,u)=>`<div class="it"><label class="nm" for="${r[0]}"><span>${r[1]}</span> <button type="button" class="i" data-tip="${r[2]}" aria-label="説明">i</button></label><div class="uw"><input id="${r[0]}" type="number" inputmode="numeric" min="0" placeholder="0"><span class="u">円</span></div>${u?`<div class="pc" id="pc-${r[0]}"><i></i></div>`:''}</div>`;
+$('inc').innerHTML=INC.map(r=>row(r,0)).join('');
+$('exp').innerHTML=EXP.map(r=>row(r,1)).join('');
+const v=id=>{const x=parseFloat($(id).value);return isFinite(x)&&x>0?x:0};
+const has=id=>$(id).value.trim()!=='';
+let last=null;
+function calc(){
+  const inc=INC.reduce((s,r)=>s+v(r[0]),0);
+  const ex=EXP.map(r=>({r,v:v(r[0])}));
+  const total=ex.reduce((s,e)=>s+e.v,0),save=v('e-save'),live=total-save,left=inc-total;
+  $('inc-t').textContent=yen(inc);$('exp-t').textContent=yen(total);
+  ex.forEach(e=>{const pc=$('pc-'+e.r[0]);const p=inc?e.v/inc*100:0;pc.firstChild.style.width=Math.min(100,p)+'%';pc.classList.toggle('ov',e.r[0]==='e-rent'&&p>100/3)});
+  const touched=[...INC,...EXP].some(r=>has(r[0]));
+  const msg=[];last=null;
+  if(!touched){$('r-big').textContent='—';$('r-sub').textContent='収入と支出を入れると、ここに出ます。';$('res').className='res';
+    ['s-live','s-rent','s-day','s-year'].forEach(i=>$(i).textContent='—');$('sbar').hidden=true;$('blg').innerHTML='';
+    $('tb').innerHTML='<tr><td colspan="4">収入と支出を入れると表示します</td></tr>';$('tips').innerHTML='<li class="ok">収入と支出を入れると、ここにヒントが出ます。</li>';$('msg').textContent='';return}
+  if(!inc)msg.push('収入が0円です。収入の欄に、1か月に使えるお金を入れてください。');
+  [...INC,...EXP].forEach(r=>{if(parseFloat($(r[0]).value)<0)msg.push(r[1]+'がマイナスになっています（0円として計算）。')});
+  $('res').className='res'+(left<0?' minus':'');
+  $('r-lb').textContent=left<0?'毎月の不足（赤字）':'毎月の残り';
+  $('r-big').innerHTML=(left<0?'−':'')+yen(Math.abs(left))+'<small> /月</small>';
+  $('r-sub').innerHTML=`収入 <b>${yen(inc)}</b> − 支出 <b>${yen(total)}</b>`+(inc?`（収入の<b>${(total/inc*100).toFixed(1)}%</b>を使う）`:'');
+  $('s-live').innerHTML=yen(live)+'<small>/月</small>';
+  const rent=v('e-rent'),rp=inc?rent/inc*100:0;
+  $('s-rent').innerHTML=inc?rp.toFixed(1)+'%<small>'+(rp>100/3?' ⚠':'')+'</small>':'—';
+  $('s-day').innerHTML=yen(live/30)+'<small>/日</small>';
+  const yr=(save+left)*12;$('s-year').innerHTML=(yr<0?'−':'')+yen(Math.abs(yr))+(yr<0?'<small> 不足</small>':'');
+  // 割合バー（収入を100%として。支出が収入より多いときは支出を100%）
+  const base=Math.max(inc,total);
+  const segs=ex.filter(e=>e.v>0).map(e=>[e.r[1],e.v,e.r[3]]);if(left>0)segs.push(['残り',left,'#e5e7eb']);
+  $('sbar').hidden=!base;
+  $('sbar').innerHTML=segs.map(s=>`<span style="width:${s[1]/base*100}%;background:${s[2]}" title="${s[0]}"></span>`).join('');
+  $('blg').innerHTML=segs.map(s=>`<span><i style="background:${s[2]}"></i>${s[0].replace(/（.*）/,'')}</span>`).join('');
+  // 表
+  const rows=ex.filter(e=>e.v>0).sort((a,b)=>b.v-a.v);
+  $('tb').innerHTML=rows.length?rows.map(e=>`<tr><td><i style="background:${e.r[3]}"></i>${e.r[1]}</td><td>${yen(e.v)}</td><td>${inc?(e.v/inc*100).toFixed(1)+'%':'—'}</td><td>${yen(e.v*12)}</td></tr>`).join('')+
+    `<tr><td><b>合計</b></td><td><b>${yen(total)}</b></td><td><b>${inc?(total/inc*100).toFixed(1)+'%':'—'}</b></td><td><b>${yen(total*12)}</b></td></tr>`:'<tr><td colspan="4">支出を入れると表示します</td></tr>';
+  // ヒント
+  const T=[];
+  if(left<0)T.push(`毎月 <b>${yen(-left)}</b> 足りません。1年で <b>${yen(-left*12)}</b> の不足になります。まずは下の大きい項目から見直しましょう。`);
+  if(left<0&&save)T.push(left+save>=0?`ただし貯金（先取り）の ${yen(save)} をふくめた計算です。貯金をのぞくと毎月 <b>${yen(left+save)}</b> 残るので、貯金の額を少しへらせばやりくりできます。`:`貯金（先取り）の ${yen(save)} をのぞいても、毎月 <b>${yen(-(left+save))}</b> 足りません。生活費そのものを見直しましょう。`);
+  if(inc&&rp>100/3)T.push(`家賃が収入の <b>${rp.toFixed(1)}%</b> です。めやすの3分の1（${yen(inc/3)}）より <b>${yen(rent-inc/3)}</b> 高くなっています。`);
+  const fixed=ex.filter(e=>e.r[4]).reduce((s,e)=>s+e.v,0);
+  if(inc&&fixed)T.push(`毎月同じ額がかかる固定費（家賃・通信費・サブスク・保険）は <b>${yen(fixed)}</b>（収入の${(fixed/inc*100).toFixed(1)}%）。固定費は一度見直すとずっと節約になります。`);
+  if(v('e-tel')>8000)T.push(`通信費が ${yen(v('e-tel'))} です。格安プランやネットとのセット割にすると、月数千円へることがあります。`);
+  if(v('e-sub')>3000)T.push(`サブスクが ${yen(v('e-sub'))} です。最近使っていないものがないか見てみましょう（1年で ${yen(v('e-sub')*12)}）。`);
+  if(inc&&!save&&left>0)T.push(`毎月 <b>${yen(left)}</b> 残る計算です。その一部を「貯金（先取り）」に入れておくと、使いすぎをふせげます。`);
+  if(inc&&!v('e-misc')&&touched)T.push('急な出費（病気・冠婚葬祭・家電の故障など）にそなえて、「そのほか・予備費」も少し入れておくと安心です。');
+  if(!T.length||(left>=0&&rp<=100/3&&inc))T.unshift(left>=0&&inc?`収入の中でやりくりできています${save?`。貯金は1年で <b>${yen(yr)}</b> たまる計算です`:''}。`:'');
+  $('tips').innerHTML=T.filter(Boolean).map((t,i)=>`<li class="${/やりくりできて/.test(t)?'ok':''}">${t}</li>`).join('');
+  $('msg').textContent=msg.join('\n');
+  last={inc,total,live,left,rp,yr};
+}
+$('tmpl').addEventListener('click',()=>{
+  const inc=INC.reduce((s,r)=>s+v(r[0]),0);
+  if(!inc){$('msg').textContent='先に収入の欄を入れてください。収入の合計をもとに予算を作ります。';return}
+  EXP.forEach(r=>{$(r[0]).value=Math.floor(inc*r[5]/100/100)*100;$(r[0]).dispatchEvent(new Event('input',{bubbles:true}))});
+  calc();
+});
+$('clr').addEventListener('click',()=>{EXP.forEach(r=>{$(r[0]).value='';$(r[0]).dispatchEvent(new Event('input',{bubbles:true}))});calc()});
+document.querySelector('main').addEventListener('input',calc);
+window.btShare=()=>{if(!last)return'';const L=last;
+  return `収入 ${yen(L.inc)}／支出 ${yen(L.total)}\n${L.left<0?'毎月の不足':'毎月の残り'}：${yen(Math.abs(L.left))}\n生活費の合計：${yen(L.live)}・家賃の割合：${L.inc?L.rp.toFixed(1)+'%':'—'}\n1年でたまるお金：${L.yr<0?'−':''}${yen(Math.abs(L.yr))}`};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
