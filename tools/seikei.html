@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文字の整形｜改行・空白の削除、文字の置換、PDFからコピーした文のつなぎ直し | べんりツール箱</title>
+<meta name="description" content="文章の改行や空白をまとめて消す・PDFからコピーした文の途中の改行をつなぎ直す・文字を一括置換する・「，．」と「、。」をそろえる無料の文字整形ツール。レポートやエントリーシート（ES）の清書に。登録不要・入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+textarea#in{min-height:180px}
+textarea#out{min-height:180px;background:#fafafa}
+.pre{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.pre .t{flex-basis:100%;display:flex;align-items:center;gap:6px;font-size:.92rem;font-weight:700}
+.pre button[data-p]{background:#f5f3ff;color:#5b21b6;border:1px solid #ddd6fe;border-radius:999px;padding:7px 12px;font-size:.88rem;font-weight:700;min-height:40px}
+.pre button[data-p].on{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.opts h3{display:flex;align-items:center;gap:6px;font-size:.92rem;margin:4px 0 0;color:var(--sub)}
+.opts label.ck{gap:6px}
+.opts label.sub{margin-left:1.6em;font-size:.88rem}
+.opts select{max-width:100%;min-width:0}
+.rep{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center}
+.rep input{width:100%;min-width:0}
+.rep span{color:var(--sub)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.btns button{flex:1 1 8em;min-height:44px;font-weight:700}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.2em 0 .5em}
+.stat .n{font-size:1.3rem}
+.stat .n small{font-size:.8rem;font-weight:400;color:var(--sub)}
+#msg{font-size:.88rem;color:#047857;min-height:1.4em;margin:4px 0}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>文字の整形</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">改行や空白をまとめて消したり、PDFからコピーした文の途中の改行をつなぎ直したり、文字を一括で置きかえたりできます。入力内容は送信されません。</p>
+
+<h2 class="sub" style="margin-top:.6em">整える前の文章 <button type="button" class="i" data-tip="整えたい文章をここに貼りつけます。下で選んだ整え方が、すぐに「整えた文章」に反映されます。この欄の文章はそのまま残ります。" aria-label="説明">i</button></h2>
+<textarea id="in" placeholder="ここに文章を貼りつけ（例: PDFからコピーした、途中で改行が入った文章）"></textarea>
+
+<div class="pre" id="pre"><span class="t">かんたん設定 <button type="button" class="i" data-tip="よく使う整え方をまとめて選ぶボタンです。押したあと、下のチェックで細かく変えられます。" aria-label="説明">i</button></span>
+  <button type="button" data-p="pdf">📄 PDFの文をつなぐ</button>
+  <button type="button" data-p="report">📝 レポート・ES用</button>
+  <button type="button" data-p="one">➖ 1行にする</button>
+  <button type="button" data-p="nosp">🧹 空白を全部消す</button>
+  <button type="button" data-p="reset">↺ 何もしない</button>
+</div>
+
+<div class="opts">
+  <h3>改行</h3>
+  <label class="ck"><input type="checkbox" id="o-join"> 文の途中の改行をつなぐ <button type="button" class="i" data-tip="PDFやWebページからコピーすると、行の終わりごとに改行が入ってしまいます。その改行を消して、文をつなぎ直します。空行（段落の区切り）は残します。英語は単語の間に半角スペースを入れてつなぎます。" aria-label="説明">i</button></label>
+  <label class="ck sub"><input type="checkbox" id="o-keep"> 「。」で終わる行の改行は残す <button type="button" class="i" data-tip="「。」「！」「？」「」」で終わる行は、段落の終わりとみなして改行を残します。1文ごとに改行されている文章では外してください。" aria-label="説明">i</button></label>
+  <label class="ck"><input type="checkbox" id="o-nobr"> 改行をすべて消す（1行にする） <button type="button" class="i" data-tip="段落の区切りもふくめて、改行をすべて消します（英語は単語の間に半角スペースを入れてつなぎます）。文字数の決まったフォームに貼りつけるときに便利です。" aria-label="説明">i</button></label>
+  <label>空行 <button type="button" class="i" data-tip="何も書いていない行（空行）の扱いです。「2行以上を1行に」は、続いた空行を1つにまとめます。" aria-label="説明">i</button>
+    <select id="o-blank"><option value="">そのまま</option><option value="one">2行以上の空行を1行に</option><option value="del">空行を消す</option></select></label>
+
+  <h3>空白（スペース）</h3>
+  <label class="ck"><input type="checkbox" id="o-trim"> 行の最初と最後の空白を消す <button type="button" class="i" data-tip="各行の先頭と末尾にある、半角・全角のスペースやタブを消します。" aria-label="説明">i</button></label>
+  <label>行の中の空白 <button type="button" class="i" data-tip="「日本語の間の空白を消す」は、「レ ポ ー ト」のように日本語の文字の間に入った空白だけを消し、英単語の間の空白は残します。" aria-label="説明">i</button>
+    <select id="o-sp"><option value="">そのまま</option><option value="z2h">全角スペースを半角に</option><option value="h2z">半角スペースを全角に</option><option value="multi">続いた空白を1つに</option><option value="ja">日本語の間の空白を消す</option><option value="all">空白をすべて消す</option></select></label>
+
+  <h3>文字</h3>
+  <label>句読点 <button type="button" class="i" data-tip="「、。」と「，．」（論文や理系のレポートで使う形）をそろえます。全角の「，．」だけを変えるので、英数字の「1,000」「3.14」はそのままです。" aria-label="説明">i</button>
+    <select id="o-pc"><option value="">そのまま</option><option value="maru">「，．」→「、。」にそろえる</option><option value="comma">「、。」→「，．」にそろえる</option><option value="kc">「、」→「，」だけ（。は残す）</option></select></label>
+  <label class="ck"><input type="checkbox" id="o-han"> 全角の英数字を半角に <button type="button" class="i" data-tip="ＡＢＣ１２３ → ABC123 のように、全角のアルファベットと数字だけを半角にします。カタカナや記号はそのままです。" aria-label="説明">i</button></label>
+  <label class="ck"><input type="checkbox" id="o-ind"> 段落の最初を1マスあける <button type="button" class="i" data-tip="各段落（改行のあとの行）の最初に全角スペースを1つ入れます。すでにあいている段落や、「」で始まる会話の行には入れません。作文やレポートの形式です。" aria-label="説明">i</button></label>
+
+  <h3>置きかえ（5組まで） <button type="button" class="i" data-tip="左の文字を、右の文字にすべて置きかえます。右を空欄にすると、左の文字を消します。上の組から順に置きかえます。例：「です。」→「である。」" aria-label="説明">i</button></h3>
+  <div class="rep"><input id="f1" type="text" placeholder="例: です。"><span>→</span><input id="t1" type="text" placeholder="例: である。"></div>
+  <div class="rep"><input id="f2" type="text" placeholder="さがす文字"><span>→</span><input id="t2" type="text" placeholder="置きかえる文字"></div>
+  <div class="rep"><input id="f3" type="text" placeholder="さがす文字"><span>→</span><input id="t3" type="text" placeholder="置きかえる文字"></div>
+  <div class="rep"><input id="f4" type="text" placeholder="さがす文字"><span>→</span><input id="t4" type="text" placeholder="置きかえる文字"></div>
+  <div class="rep"><input id="f5" type="text" placeholder="さがす文字"><span>→</span><input id="t5" type="text" placeholder="置きかえる文字"></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="o-len">—</div><div class="l">文字数（前→後） <button type="button" class="i" data-tip="改行をのぞいた文字数です（空白はふくみます）。左が整える前、右が整えたあとです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-ln">—</div><div class="l">行数（前→後） <button type="button" class="i" data-tip="改行で区切られた行の数です（空行もふくみます）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-br">—</div><div class="l">消した改行 <button type="button" class="i" data-tip="整えたことで減った改行の数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-rep">—</div><div class="l">置きかえた数 <button type="button" class="i" data-tip="置きかえ（5組）で、文字を置きかえた（消した）回数の合計です。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">整えた文章 <button type="button" class="i" data-tip="整えたあとの文章です。「コピー」でスマホに覚えさせて、レポートやフォームに貼りつけられます。ここで直接は書きかえられません。" aria-label="説明">i</button></h2>
+<textarea id="out" readonly placeholder="ここに整えた文章が出ます"></textarea>
+<div class="btns"><button type="button" id="cp">📋 コピー</button><button type="button" class="ghost" id="back">⬆ 上の欄で続ける</button></div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、コピーした文章の<mark class="t">改行</mark>や<mark class="t">空白</mark>をまとめて整えます。上の欄に文章を貼りつけ、<b>かんたん設定</b>のボタンかチェックで整え方を選ぶと、下の「整えた文章」にすぐ結果が出ます。あとは<b>📋 コピー</b>を押して、レポートやエントリーシート（ES）、メールに貼りつけてください。もとの文章は上の欄にそのまま残るので、何度でもやり直せます。</p>
+<p>PDFの資料や論文から文章をコピーすると、1行ごとに改行が入ってしまい、そのままでは読みにくくなります。<b>📄 PDFの文をつなぐ</b>を押すと、文の途中の改行を消して、段落ごとの文章に<mark class="k">つなぎ直します</mark>。空行や「。」で終わる行は段落の区切りとして残すので、段落の形はくずれません。英語の文は単語の間に半角スペースを入れてつなぎ、行末で「-」で分かれた単語も1語にもどします。</p>
+<p><mark class="t">置きかえ</mark>では、さがす文字と置きかえる文字を5組まで決めて、文章全体をまとめて直せます。たとえば「です。」→「である。」とすれば<b>だ・である調</b>への書きかえの下準備に、「ﾃﾞｰﾀ」のような表記ゆれを1つにそろえるのにも使えます。右を空欄にすると、その文字を消します。<mark class="k">置きかえは文の意味を変えてしまうことがあるので、最後に自分で読み直して</mark>から提出してください。</p>
+<p>ほかにも、<mark class="t">句読点</mark>の「、。」と「，．」をそろえる、全角の英数字を半角にする、段落の最初を1マスあける、日本語の間に入ったよけいな空白だけを消す、といった整え方ができます。文字数と行数は前後でくらべて表示するので、字数制限のあるフォームの準備にも便利です。文字数をくわしく数えたいときは「文字数カウント」も使ってください。入力した文章はこのページの中だけで処理され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上の欄に整えたい文章を貼りつけます。</li><li>「かんたん設定」のボタンか、チェックで整え方を選びます。</li><li>下の「整えた文章」をコピーして使います。</li></ol>
+  <div class="tips">💡 PDFからコピーした文は「📄 PDFの文をつなぐ」でつながります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const CK=['o-join','o-keep','o-nobr','o-trim','o-han','o-ind'],SEL=['o-blank','o-sp','o-pc'];
+const PRE={
+  pdf:{'o-join':1,'o-keep':1,'o-trim':1,'o-blank':'one','o-sp':'ja'},
+  report:{'o-join':1,'o-keep':1,'o-trim':1,'o-blank':'del','o-sp':'ja','o-han':1,'o-ind':1},
+  one:{'o-nobr':1,'o-trim':1,'o-sp':'multi'},
+  nosp:{'o-trim':1,'o-sp':'all'},
+  reset:{}
+};
+const SP='[ \\t\\u3000]';
+const JA='[\\u3000-\\u30ff\\u3400-\\u9fff\\uf900-\\ufaff\\uff01-\\uff60\\u2010-\\u2027]';
+const ascEnd=/[A-Za-z0-9,.;:!?)\]'"]$/,ascStart=/^[A-Za-z0-9(\["']/;
+const ENDS=/[。．！？!?」』）)]$/;
+function join(text,keep){
+  const L=text.split('\n'),out=[];let cur=null;
+  const flush=()=>{if(cur!==null){out.push(cur);cur=null}};
+  L.forEach(raw=>{
+    const line=raw.replace(/[ \t　]+$/,'');
+    if(!line.trim()){flush();out.push('');return}
+    // 箇条書き・番号・字下げで始まる行は新しい行にする
+    const head=/^([　\t]|\s{2,}|[・●○■□◆◇※＊*\-–—]\s?|[①-⑳]|\(?\d{1,2}[).．、]|（\d{1,2}）)/.test(raw);
+    if(cur===null||head||(keep&&ENDS.test(cur))){flush();cur=line;return}
+    const nx=line.replace(/^[ \t　]+/,'');
+    if(/[A-Za-z]-$/.test(cur)&&/^[a-z]/.test(nx))cur=cur.slice(0,-1)+nx;
+    else if(ascEnd.test(cur)&&ascStart.test(nx))cur+=' '+nx;
+    else cur+=nx;
+  });
+  flush();return out.join('\n');
+}
+function run(){
+  let t=$('in').value.replace(/\r\n?/g,'\n');const before=t;let rep=0;
+  if($('o-join').checked||$('o-nobr').checked)t=join(t,$('o-keep').checked&&!$('o-nobr').checked);
+  if($('o-trim').checked)t=t.split('\n').map(s=>s.replace(new RegExp('^'+SP+'+|'+SP+'+$','g'),'')).join('\n');
+  const b=$('o-blank').value;
+  if(b==='one')t=t.replace(/\n(?:[ \t　]*\n){2,}/g,'\n\n');
+  else if(b==='del')t=t.split('\n').filter(s=>s.trim()).join('\n');
+  const sp=$('o-sp').value;
+  if(sp==='z2h')t=t.replace(/　/g,' ');
+  else if(sp==='h2z')t=t.replace(/ /g,'　');
+  else if(sp==='multi')t=t.replace(/[ \t　]{2,}/g,m=>m[0]==='　'?'　':' ');
+  else if(sp==='ja'){const r1=new RegExp('('+JA+')'+SP+'+(?='+JA+')','g');
+    t=t.split('\n').map(s=>{const ind=(s.match(/^[　]+/)||[''])[0];return ind+s.slice(ind.length).replace(r1,'$1')}).join('\n');}
+  else if(sp==='all')t=t.replace(/[ \t　]+/g,'');
+  const pc=$('o-pc').value;
+  if(pc==='maru')t=t.replace(/，/g,'、').replace(/．/g,'。');
+  else if(pc==='comma')t=t.replace(/、/g,'，').replace(/。/g,'．');
+  else if(pc==='kc')t=t.replace(/、/g,'，');
+  if($('o-han').checked)t=t.replace(/[Ａ-Ｚａ-ｚ０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+  if($('o-nobr').checked){const L=t.split('\n').map(x=>x.trim()).filter(Boolean);t=L.reduce((a,x)=>!a?x:a+(ascEnd.test(a)&&ascStart.test(x)?' ':'')+x,'')}
+  if($('o-ind').checked)t=t.split('\n').map(s=>!s.trim()||/^[　 「『（(・●○■□◆◇※＊*\-①-⑳]/.test(s)?s:'　'+s).join('\n');
+  for(let i=1;i<=5;i++){const f=$('f'+i).value;if(!f)continue;const parts=t.split(f);rep+=parts.length-1;t=parts.join($('t'+i).value)}
+  $('out').value=t;
+  const len=s=>[...s.replace(/\n/g,'')].length,lines=s=>s?s.split('\n').length:0,brs=s=>(s.match(/\n/g)||[]).length;
+  if(!before){['o-len','o-ln','o-br','o-rep'].forEach(i=>$(i).textContent='—');return}
+  $('o-len').innerHTML=len(before).toLocaleString()+'<small> → </small>'+len(t).toLocaleString();
+  $('o-ln').innerHTML=lines(before).toLocaleString()+'<small> → </small>'+lines(t).toLocaleString();
+  $('o-br').textContent=Math.max(0,brs(before)-brs(t)).toLocaleString()+'個';
+  $('o-rep').textContent=rep.toLocaleString()+'か所';
+  markPre();
+}
+function markPre(){$('pre').querySelectorAll('button[data-p]').forEach(b=>{const p=PRE[b.dataset.p];
+  b.classList.toggle('on',b.dataset.p!=='reset'&&CK.every(id=>$(id).checked===!!p[id])&&SEL.every(id=>$(id).value===(p[id]||'')))})}
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;const p=PRE[b.dataset.p];
+  CK.forEach(id=>{$(id).checked=!!p[id];$(id).dispatchEvent(new Event('change',{bubbles:true}))});
+  SEL.forEach(id=>{$(id).value=p[id]||'';$(id).dispatchEvent(new Event('change',{bubbles:true}))});
+  run();markPre();say(b.textContent.replace(/^\S+\s/,'')+'の設定にしました');});
+// 1行にするときは段落の1マスあけは使わない。「。」の行を残すのは、つなぐときだけ
+$('o-nobr').addEventListener('change',()=>{if($('o-nobr').checked&&$('o-ind').checked){$('o-ind').checked=false}});
+$('o-keep').addEventListener('change',()=>{if($('o-keep').checked&&!$('o-join').checked){$('o-join').checked=true}});
+let st=0;const say=t=>{$('msg').textContent=t;clearTimeout(st);st=setTimeout(()=>$('msg').textContent='',2500)};
+$('cp').addEventListener('click',async()=>{const t=$('out').value;if(!t){say('まだ文章がありません。上の欄に貼りつけてください');return}
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{$('out').select();ok=document.execCommand('copy')}catch(e2){}}
+  say(ok?'コピーしました。貼りつけて使えます':'コピーできませんでした。下の欄を長押ししてコピーしてください')});
+$('back').addEventListener('click',()=>{if(!$('out').value)return;$('in').value=$('out').value;$('in').dispatchEvent(new Event('input',{bubbles:true}));
+  $('pre').querySelector('[data-p=reset]').click();for(let i=1;i<=5;i++){$('f'+i).value='';$('t'+i).value='';$('f'+i).dispatchEvent(new Event('input',{bubbles:true}));$('t'+i).dispatchEvent(new Event('input',{bubbles:true}))}
+  run();$('in').scrollIntoView({behavior:'smooth',block:'start'});say('上の欄に入れました。続けて整えられます')});
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts')||e.target.id==='in')run()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('.opts'))run()});
+run();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
