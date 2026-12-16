@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>曜日・カレンダー計算｜〇年〇月〇日は何曜日？第〇曜日の日付一覧・祝日つきカレンダー | べんりツール箱</title>
+<meta name="description" content="日付を入れるだけで何曜日かがわかる無料の曜日計算ツール。祝日・振替休日・和暦・その月の第何曜日か・年の何日目も表示。「毎月第2水曜日」のような第〇曜日の日付一覧、祝日と連休がわかる月カレンダーも。誕生日や記念日の曜日、ゴミの日、定例会の予定決めに。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:10px 4px;font-size:.88rem;line-height:1.35;min-height:52px}
+.tabs button.on{background:#f97316;color:#fff;border-color:#f97316}
+.tabs small{font-weight:600;font-size:.74rem}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);margin:0 0 2px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opts input,.opts select,.opts input[type=number]{width:100%;min-width:0}
+.qbtn{display:flex;flex-wrap:wrap;gap:6px}
+.qbtn button{background:#fff7ed;color:#c2410c;border:1px solid #fed7aa;padding:6px 12px;font-size:.88rem;font-weight:700;border-radius:999px}
+.res{background:var(--card);border:2px solid #fed7aa;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.7rem;font-weight:800;line-height:1.35;word-break:break-all}
+.res .big .wd{display:inline-block;margin-left:.2em;padding:0 .35em;border-radius:8px;background:#f3f4f6}
+.res .big .sun,.res .big .hol{background:#fee2e2;color:#b91c1c}.res .big .sat{background:#dbeafe;color:#1d4ed8}
+.res .hn{display:inline-block;margin-top:4px;background:#fee2e2;color:#b91c1c;border-radius:999px;padding:2px 10px;font-weight:700;font-size:.9rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:10px 0 0;font-size:.93rem}
+.kv dt{display:flex;align-items:center;gap:4px;color:var(--sub);white-space:nowrap}
+.kv dd{margin:0;font-weight:700}
+#msg1,#msg2,#msg3{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309;font-size:.9rem}
+#msg1:empty,#msg2:empty,#msg3:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.88rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:8px;text-align:left;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.78rem}
+.tw tr:last-child td{border-bottom:0}
+.tw td.sun,.tw td.hol{color:#b91c1c;font-weight:700}.tw td.sat{color:#1d4ed8;font-weight:700}
+.tw tr.past td{color:#9ca3af}
+.tw tr.today td{background:#fff7ed}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 8px;background:#fee2e2;color:#b91c1c;margin-left:4px}
+.tag.g{background:#f3f4f6;color:var(--sub)}
+/* 月カレンダー */
+.calnav{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;margin:4px 0 8px}
+.calnav button{background:#fff;color:#c2410c;border:1px solid #fed7aa;font-weight:700;min-width:44px;min-height:44px;padding:6px 10px}
+.calnav .ttl{text-align:center;font-weight:800;font-size:1.15rem}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px}
+.cal .h{text-align:center;font-size:.75rem;font-weight:700;color:var(--sub);padding:2px 0}
+.cal .h.sun{color:#b91c1c}.cal .h.sat{color:#1d4ed8}
+.cal button.d{background:#fff;color:var(--text);border:1px solid #f1f5f9;border-radius:8px;padding:4px 2px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;font-size:1rem;font-weight:700;line-height:1.2}
+.cal button.d small{font-size:.58rem;font-weight:600;line-height:1.15;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-all}
+.cal button.d.sun,.cal button.d.hol{color:#b91c1c}.cal button.d.hol{background:#fef2f2;border-color:#fecaca}
+.cal button.d.sat{color:#1d4ed8}
+.cal button.d.today{outline:2.5px solid #f97316;outline-offset:-2px}
+.cal .e{min-height:54px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--sub);margin:6px 2px 0}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.legend .l1::before{background:#fef2f2;border:1px solid #fecaca}.legend .l2::before{border:2.5px solid #f97316}
+.seg{display:flex;gap:6px}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;font-weight:700;font-size:.9rem;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#fff7ed;color:#c2410c;border-color:#f97316}
+.cnt{font-size:.92rem;margin:8px 2px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>曜日・カレンダー計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">〇年〇月〇日が何曜日か、毎月の第〇〇曜日がいつか、祝日つきの月カレンダーをすぐ出します。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" data-t="1" class="on">何曜日？<br><small>日付から曜日</small></button>
+  <button type="button" data-t="2">第〇曜日<br><small>日付の一覧</small></button>
+  <button type="button" data-t="3">カレンダー<br><small>祝日・連休</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します（日付・年・月が空欄なら、今日・今年・今月で計算します）。</p>
+
+<!-- 1. 何曜日？ -->
+<section class="pane" data-p="1">
+<div class="opts">
+  <div><div class="lbl">日付 <button type="button" class="i" data-tip="曜日を知りたい日付です。カレンダーから選ぶか、数字で入れます。空欄のときは今日の日付で計算します。" aria-label="説明">i</button></div>
+    <input id="d1" type="date" min="0001-01-01" max="9999-12-31"></div>
+  <div class="qbtn"><button type="button" data-q="0">今日</button><button type="button" data-q="1">明日</button><button type="button" data-q="7">1週間後</button><button type="button" data-q="-1">昨日</button></div>
+</div>
+<div class="res"><div class="lb">この日は <button type="button" class="i" data-tip="入れた日付の曜日です。日曜日と祝日は赤、土曜日は青で表示します。祝日の名前も出ます。" aria-label="説明">i</button></div>
+  <div class="big" id="r1">—</div><div id="r1h"></div>
+  <dl class="kv" id="kv1" hidden>
+    <dt>和暦 <button type="button" class="i" data-tip="令和・平成・昭和などの元号で書いた年です。元号が変わる年は、変わった日から新しい元号になります。" aria-label="説明">i</button></dt><dd id="k-wa"></dd>
+    <dt>その月の <button type="button" class="i" data-tip="その月の中で、その曜日が何回目かです。「第2水曜日」のように、毎月の予定や定休日・ゴミの日の言い方に使います。最後の回なら「最終」も付けます。" aria-label="説明">i</button></dt><dd id="k-nth"></dd>
+    <dt>年の何日目 <button type="button" class="i" data-tip="1月1日を1日目として数えた、その年の何日目かです。うるう年は1年が366日あります。" aria-label="説明">i</button></dt><dd id="k-doy"></dd>
+    <dt>今日から <button type="button" class="i" data-tip="今日からその日まで、何日あるか（何日前か）です。今日を0日として数えます。" aria-label="説明">i</button></dt><dd id="k-diff"></dd>
+  </dl>
+</div>
+<p id="msg1" aria-live="polite"></p>
+<h2 class="sub">同じ月日の曜日（前後の年） <button type="button" class="i" data-tip="入れた日付と同じ月・日が、ほかの年では何曜日になるかの一覧です。誕生日や記念日が来年何曜日かを調べるのに便利です。2月29日はうるう年だけにあります。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>年</th><th>日付</th><th>曜日</th></tr></thead><tbody id="t1"></tbody></table></div>
+</section>
+
+<!-- 2. 第〇曜日の一覧 -->
+<section class="pane" data-p="2" hidden>
+<div class="opts">
+  <div class="g3">
+    <div><div class="lbl">年 <button type="button" class="i" data-tip="一覧を出したい年（西暦）です。空欄のときは今年です。" aria-label="説明">i</button></div><input id="y2" type="number" inputmode="numeric" placeholder="例: 2027"></div>
+    <div><div class="lbl">何番目 <button type="button" class="i" data-tip="その月の何回目の曜日かです。「第2水曜日」なら第2。「最終」はその月の最後の回、「毎週」はその月のすべての回です。" aria-label="説明">i</button></div>
+      <select id="n2"><option value="1">第1</option><option value="2">第2</option><option value="3">第3</option><option value="4">第4</option><option value="5">第5</option><option value="L">最終</option><option value="A">毎週</option></select></div>
+    <div><div class="lbl">曜日 <button type="button" class="i" data-tip="調べたい曜日です。" aria-label="説明">i</button></div>
+      <select id="w2"><option value="1">月曜日</option><option value="2">火曜日</option><option value="3">水曜日</option><option value="4">木曜日</option><option value="5">金曜日</option><option value="6">土曜日</option><option value="0">日曜日</option></select></div>
+  </div>
+  <div id="m2w"><div class="lbl">月 <button type="button" class="i" data-tip="「毎週」のときに、どの月の日付を出すかです。空欄のときは今月です（ほかの年なら1月）。" aria-label="説明">i</button></div><input id="m2" type="number" inputmode="numeric" min="1" max="12" placeholder="例: 4"></div>
+</div>
+<p id="msg2" aria-live="polite"></p>
+<div class="res"><div class="lb"><span id="r2l">一覧</span> <button type="button" class="i" data-tip="選んだ年の、毎月の第〇〇曜日の日付です（「毎週」のときは選んだ月のすべての日付）。祝日と重なる日には印が付きます。もう過ぎた日はうすい色です。" aria-label="説明">i</button></div>
+  <div class="cnt" id="c2"></div>
+  <div class="tw"><table><thead><tr><th>月</th><th>日付</th><th>メモ</th></tr></thead><tbody id="t2"></tbody></table></div>
+</div>
+</section>
+
+<!-- 3. 月カレンダー -->
+<section class="pane" data-p="3" hidden>
+<div class="opts">
+  <div class="g2">
+    <div><div class="lbl">年 <button type="button" class="i" data-tip="カレンダーを出したい年（西暦）です。空欄のときは今年です。" aria-label="説明">i</button></div><input id="y3" type="number" inputmode="numeric" placeholder="例: 2027"></div>
+    <div><div class="lbl">月 <button type="button" class="i" data-tip="カレンダーを出したい月（1〜12）です。空欄のときは今月です。" aria-label="説明">i</button></div><input id="m3" type="number" inputmode="numeric" min="1" max="12" placeholder="例: 5"></div>
+  </div>
+  <div><div class="lbl">週の始まり <button type="button" class="i" data-tip="カレンダーの左はしを日曜日にするか、月曜日にするかです。手帳やスマホのカレンダーに合わせて選べます。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="ws" value="0" checked>日曜はじまり</label><label><input type="radio" name="ws" value="1">月曜はじまり</label></div></div>
+</div>
+<p id="msg3" aria-live="polite"></p>
+<div class="calnav"><button type="button" id="prev" aria-label="前の月">◀</button><div class="ttl" id="ttl"></div><button type="button" id="next" aria-label="次の月">▶</button></div>
+<div class="cal" id="cal"></div>
+<div class="legend"><span class="l1">祝日・休日</span><span class="l2">今日</span><span>日付を押すと「何曜日？」でくわしく見られます</span></div>
+<div class="qbtn" style="margin-top:8px"><button type="button" id="thism">今月にもどる</button></div>
+<div class="cnt" id="c3"></div>
+<h2 class="sub"><span id="hy">この年</span>の祝日・休日 <button type="button" class="i" data-tip="その年の国民の祝日と、振替休日（祝日が日曜日のときの次の休み）、国民の休日（祝日にはさまれた日）の一覧です。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>日付</th><th>曜日</th><th>名前</th></tr></thead><tbody id="t3"></tbody></table></div>
+<h2 class="sub">3連休以上 <button type="button" class="i" data-tip="土曜日・日曜日と祝日・休日がつながって、3日以上続けて休みになる期間です（学校や会社ごとの休みは入っていません）。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>期間</th><th>日数</th></tr></thead><tbody id="t3r"></tbody></table></div>
+</section>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、日付と曜日にかかわる計算を3つのタブでまとめて行えます。<b>何曜日？</b>では、日付を選ぶだけでその日の曜日・祝日・和暦・年の何日目かがわかります。誕生日や記念日が来年は何曜日になるかも、下の一覧ですぐ確かめられます。<b>第〇曜日</b>では「毎月第2水曜日」のような決まった曜日の日付を1年分まとめて出せます。<b>カレンダー</b>では、祝日と連休がひと目でわかる月のカレンダーを表示します。</p>
+<p>「第2水曜日」は、その月の<b>2回目</b>の水曜日のことです。<mark class="k">「2週目の水曜日」とは限らない</mark>ので注意しましょう。たとえば1日が木曜日の月では、1週目に水曜日がないため、第2水曜日は3週目にあたります。また、第5〇曜日はある月とない月があり、ない月は「なし」と表示します。ゴミの日や定例会、病院・お店の定休日を手帳に書きうつすときに便利です。</p>
+<p>カレンダーの祝日は、<mark class="t">国民の祝日</mark>に加えて、祝日が日曜日と重なったときの<mark class="t">振替休日</mark>（次の平日が休み）と、祝日と祝日にはさまれた<mark class="t">国民の休日</mark>（例: 2026年9月22日）も自動で入れています。<mark class="k">春分の日と秋分の日は、前の年の2月に国立天文台の計算をもとに正式に決まる</mark>ため、2028年より先は計算による予定として表示します。対応している祝日は1989年（平成元年）から2099年までです。</p>
+<p>曜日の計算は、いまのカレンダー（グレゴリオ暦）で行います。日本がこのカレンダーを使い始めたのは明治6年（1873年）なので、それより前の日付の曜日は、当時の日本の暦の日付とは合いません。会社や学校ごとの休み（年末年始・お盆など）は入っていないので、予定を決めるときは、それぞれの休みも確かめてください。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のタブで「何曜日？」「第〇曜日」「カレンダー」を選びます。</li><li>日付や年・月を入れます（空欄なら今日・今月）。</li><li>曜日・祝日・日付の一覧やカレンダーが出ます。</li></ol>
+  <div class="tips">💡 カレンダーの日付を押すと、その日の曜日や和暦をくわしく見られます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const WD=['日','月','火','水','木','金','土'];
+const DAY=86400000;
+const U=(y,m,d)=>{const t=new Date(Date.UTC(2000,m-1,d));t.setUTCFullYear(y);return t};// 0〜99年も正しく
+const wdOf=(y,m,d)=>U(y,m,d).getUTCDay();
+const dim=(y,m)=>{const t=U(y,m+1,0);return t.getUTCDate()};
+const now=new Date(),TY=now.getFullYear(),TM=now.getMonth()+1,TD=now.getDate();
+const today=U(TY,TM,TD);
+const num=id=>{const v=$(id).value.trim();if(v==='')return null;const x=Math.floor(+v);return isFinite(x)?x:0};
+// その月の第n w曜日（日）
+const nth=(y,m,n,w)=>1+((w-wdOf(y,m,1)+7)%7)+(n-1)*7;
+// 春分・秋分（1980〜2099年の計算式）
+const shun=y=>Math.floor(20.8431+0.242194*(y-1980)-Math.floor((y-1980)/4));
+const shuu=y=>Math.floor(23.2488+0.242194*(y-1980)-Math.floor((y-1980)/4));
+// 祝日（1989〜2099年）: { m*100+d : 名前 }
+const HC={};
+function hol(y){
+  if(HC[y])return HC[y];
+  const B={},H={};
+  if(y<1989||y>2099)return HC[y]=H;
+  const a=(m,d,n)=>{B[m*100+d]=n};
+  a(1,1,'元日');a(1,y<2000?15:nth(y,1,2,1),'成人の日');a(2,11,'建国記念の日');
+  if(y>=2020)a(2,23,'天皇誕生日');
+  a(3,shun(y),'春分の日');
+  a(4,29,y>=2007?'昭和の日':'みどりの日');
+  a(5,3,'憲法記念日');if(y>=2007)a(5,4,'みどりの日');a(5,5,'こどもの日');
+  if(y===2020)a(7,23,'海の日');else if(y===2021)a(7,22,'海の日');else if(y>=2003)a(7,nth(y,7,3,1),'海の日');else if(y>=1996)a(7,20,'海の日');
+  if(y===2020)a(8,10,'山の日');else if(y===2021)a(8,8,'山の日');else if(y>=2016)a(8,11,'山の日');
+  a(9,y>=2003?nth(y,9,3,1):15,'敬老の日');
+  a(9,shuu(y),'秋分の日');
+  if(y===2020)a(7,24,'スポーツの日');else if(y===2021)a(7,23,'スポーツの日');
+  else if(y>=2020)a(10,nth(y,10,2,1),'スポーツの日');else if(y>=2000)a(10,nth(y,10,2,1),'体育の日');else a(10,10,'体育の日');
+  a(11,3,'文化の日');a(11,23,'勤労感謝の日');
+  if(y<=2018)a(12,23,'天皇誕生日');
+  if(y===1989)a(2,24,'昭和天皇の大喪の礼');
+  if(y===1990)a(11,12,'即位礼正殿の儀');
+  if(y===1993)a(6,9,'皇太子徳仁親王の結婚の儀');
+  if(y===2019){a(5,1,'天皇の即位の日');a(10,22,'即位礼正殿の儀')}
+  Object.assign(H,B);
+  const key=t=>(t.getUTCMonth()+1)*100+t.getUTCDate();
+  // 振替休日（祝日が日曜日→次の祝日でない日。2006年までは次の日が祝日でなければ月曜日）
+  Object.keys(B).map(Number).sort((p,q)=>p-q).forEach(k=>{
+    const m=Math.floor(k/100),d=k%100;if(wdOf(y,m,d)!==0)return;
+    let t=new Date(U(y,m,d).getTime()+DAY);
+    if(y>=2007){while(B[key(t)])t=new Date(t.getTime()+DAY)}else if(B[key(t)])return;
+    if(t.getUTCFullYear()===y)H[key(t)]='振替休日';
+  });
+  // 国民の休日（前の日と次の日が祝日の、祝日でない日）
+  for(let t=U(y,1,2);t.getUTCFullYear()===y;t=new Date(t.getTime()+DAY)){
+    const k=key(t);if(H[k]||t.getUTCDay()===0)continue;
+    const p=new Date(t.getTime()-DAY),n=new Date(t.getTime()+DAY);
+    if(B[key(p)]&&n.getUTCFullYear()===y&&B[key(n)])H[k]='国民の休日';
+  }
+  return HC[y]=H;
+}
+const holName=(y,m,d)=>hol(y)[m*100+d]||'';
+const isOff=(y,m,d)=>{const w=wdOf(y,m,d);return w===0||w===6||!!holName(y,m,d)};
+const cls=(y,m,d)=>holName(y,m,d)?'hol':['sun','','','','','','sat'][wdOf(y,m,d)];
+// 和暦（1873年＝明治6年から）
+function wareki(y,m,d){const v=y*10000+m*100+d;
+  const E=[[20190501,'令和',2019],[19890108,'平成',1989],[19261225,'昭和',1926],[19120730,'大正',1912],[18730101,'明治',1868]];
+  for(const e of E)if(v>=e[0]){const n=y-e[2]+1;return e[1]+(n===1?'元':n)+'年'+m+'月'+d+'日'}
+  return '—（1872年までは旧暦のため対応していません）'}
+const fmt=(y,m,d)=>`${y}年${m}月${d}日`;
+const holNote=y=>y<1989||y>2099?'※祝日は1989〜2099年だけに対応しています。この年の祝日は表示しません。':y>=2028?'※'+y+'年の春分の日・秋分の日は計算による予定です（前の年の2月に正式発表）。':'';
+const oldNote=y=>y<1873?'※1872年までの日本は旧暦だったので、この曜日は今のカレンダー（グレゴリオ暦）で数えた場合のものです。':'';
+
+let tab='1';
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);calc()}
+
+// 1. 何曜日？
+function getD1(){const v=$('d1').value;const m=v.match(/^(\d{4,})-(\d\d)-(\d\d)$/);
+  if(!m)return [TY,TM,TD,true];return [+m[1],+m[2],+m[3],false]}
+function calc1(){
+  const [y,m,d,auto]=getD1();const w=wdOf(y,m,d),hn=holName(y,m,d),c=cls(y,m,d);
+  $('r1').innerHTML=`${fmt(y,m,d)}<span class="wd ${c}">${WD[w]}曜日</span>`;
+  $('r1h').innerHTML=hn?`<span class="hn">🎌 ${hn}</span>`:(w===0||w===6?'<span class="hn" style="background:#f3f4f6;color:var(--sub)">週末</span>':'');
+  $('kv1').hidden=false;
+  $('k-wa').textContent=wareki(y,m,d);
+  const n=Math.floor((d-1)/7)+1,last=d+7>dim(y,m);
+  $('k-nth').textContent=`第${n}${WD[w]}曜日`+(last?`（最終${WD[w]}曜日）`:'');
+  const doy=Math.round((U(y,m,d)-U(y,1,1))/DAY)+1,ylen=Math.round((U(y+1,1,1)-U(y,1,1))/DAY);
+  $('k-doy').textContent=`${doy}日目（全${ylen}日・残り${ylen-doy}日）`;
+  const diff=Math.round((U(y,m,d)-today)/DAY);
+  $('k-diff').textContent=diff===0?'今日です':diff>0?`${diff.toLocaleString()}日後`:`${(-diff).toLocaleString()}日前`;
+  $('msg1').textContent=[auto?'日付が空欄なので、今日の日付で計算しています。':'',oldNote(y),holNote(y)].filter(Boolean).join('\n');
+  // 同じ月日（前後）
+  let h='';
+  for(let yy=Math.max(1,y-3);yy<=Math.min(9999,y+10);yy++){
+    if(m===2&&d===29&&dim(yy,2)<29){continue}
+    const c2=cls(yy,m,d),hn2=holName(yy,m,d);
+    h+=`<tr${yy===y?' class="today"':''}><td>${yy}年${yy===TY?' <span class="tag g">今年</span>':''}</td><td>${m}月${d}日</td><td class="${c2}">${WD[wdOf(yy,m,d)]}曜日${hn2?' <span class="tag">'+hn2+'</span>':''}</td></tr>`;
+  }
+  $('t1').innerHTML=h;
+}
+document.querySelector('.pane[data-p="1"] .qbtn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const t=new Date(today.getTime()+(+b.dataset.q)*DAY);
+  $('d1').value=t.toISOString().slice(0,10);$('d1').dispatchEvent(new Event('input',{bubbles:true}));});
+
+// 2. 第〇曜日
+function yr(id,msg){let y=num(id);if(y===null)return TY;if(y<1||y>9999){msg.push('年は1〜9999の数字で入れてください。今年で計算しています。');return TY}return y}
+function calc2(){
+  const msg=[];const y=yr('y2',msg),n=$('n2').value,w=+$('w2').value;
+  $('m2w').hidden=n!=='A';
+  let h='',cnt=0;
+  const row=(m,d,first)=>{const t=U(y,m,d),hn=holName(y,m,d),past=t<today,isT=+t===+today;cnt++;
+    return `<tr class="${isT?'today':past?'past':''}"><td>${first?m+'月':''}</td><td class="${cls(y,m,d)}">${m}月${d}日（${WD[w]}）</td><td>${hn?'<span class="tag">'+hn+'</span>':''}${isT?'<span class="tag g">今日</span>':''}</td></tr>`};
+  if(n==='A'){
+    let m=num('m2');if(m===null)m=y===TY?TM:1;if(m<1||m>12){msg.push('月は1〜12で入れてください。1月で計算しています。');m=1}
+    for(let d=nth(y,m,1,w),first=true;d<=dim(y,m);d+=7,first=false)h+=row(m,d,first);
+    $('r2l').textContent=`${y}年${m}月の毎週${WD[w]}曜日`;
+    $('c2').innerHTML=`${y}年${m}月の${WD[w]}曜日は <b>${cnt}回</b> あります。`;
+  }else{
+    let none=0,hc=0;
+    for(let m=1;m<=12;m++){
+      let d=n==='L'?nth(y,m,1,w)+Math.floor((dim(y,m)-nth(y,m,1,w))/7)*7:nth(y,m,+n,w);
+      if(d>dim(y,m)){none++;h+=`<tr class="past"><td>${m}月</td><td>なし</td><td><span class="tag g">第5${WD[w]}曜日がない月</span></td></tr>`;continue}
+      if(holName(y,m,d))hc++;h+=row(m,d,true);
+    }
+    const lb=(n==='L'?'最終':'第'+n)+WD[w]+'曜日';
+    $('r2l').textContent=`${y}年の毎月${lb}`;
+    $('c2').innerHTML=`${y}年の${lb}は <b>${cnt}回</b>`+(none?`（${none}か月はなし）`:'')+(hc?`。うち <b>${hc}回</b> は祝日・休日と重なります。`:'。');
+  }
+  $('t2').innerHTML=h;
+  msg.push(oldNote(y),holNote(y));$('msg2').textContent=msg.filter(Boolean).join('\n');
+}
+
+// 3. カレンダー
+function ym3(msg){const y=yr('y3',msg);let m=num('m3');if(m===null)m=(num('y3')===null||y===TY)?TM:1;if(m<1||m>12){msg.push('月は1〜12で入れてください。1月で表示しています。');m=1}return [y,m]}
+function calc3(){
+  const msg=[];const [y,m]=ym3(msg);const ws=+(document.querySelector('input[name=ws]:checked')||{value:0}).value;
+  $('ttl').textContent=`${y}年${m}月`;
+  let h='';for(let i=0;i<7;i++){const w=(i+ws)%7;h+=`<div class="h ${w===0?'sun':w===6?'sat':''}">${WD[w]}</div>`}
+  const lead=(wdOf(y,m,1)-ws+7)%7;for(let i=0;i<lead;i++)h+='<div class="e"></div>';
+  let off=0;const H=[];
+  for(let d=1;d<=dim(y,m);d++){const hn=holName(y,m,d),c=cls(y,m,d),isT=y===TY&&m===TM&&d===TD;if(isOff(y,m,d))off++;if(hn)H.push(d+'日 '+hn);
+    h+=`<button type="button" class="d ${c}${isT?' today':''}" data-d="${d}" aria-label="${m}月${d}日 ${WD[wdOf(y,m,d)]}曜日${hn?' '+hn:''}">${d}${hn?'<small>'+hn+'</small>':''}</button>`}
+  $('cal').innerHTML=h;
+  $('c3').innerHTML=`${m}月は <b>${dim(y,m)}日</b>、土日と祝日・休日は <b>${off}日</b>、平日は <b>${dim(y,m)-off}日</b> です。`+(H.length?`<br>祝日・休日: ${H.join('、')}`:'');
+  // 年の祝日一覧と連休
+  $('hy').textContent=y+'年';
+  const Y=hol(y),ks=Object.keys(Y).map(Number).sort((p,q)=>p-q);
+  $('t3').innerHTML=ks.length?ks.map(k=>{const mm=Math.floor(k/100),dd=k%100;const past=U(y,mm,dd)<today;
+    return `<tr class="${past?'past':''}${mm===m?' today':''}"><td>${mm}月${dd}日</td><td class="hol">${WD[wdOf(y,mm,dd)]}</td><td>${Y[k]}</td></tr>`}).join(''):'<tr><td colspan="3">この年の祝日には対応していません（1989〜2099年）</td></tr>';
+  let r='',s=null,len=0;
+  for(let t=U(y,1,1);;t=new Date(t.getTime()+DAY)){
+    const inY=t.getUTCFullYear()===y,o=inY&&isOff(y,t.getUTCMonth()+1,t.getUTCDate());
+    if(o){if(!s)s=t;len++}
+    else{if(s&&len>=3&&ks.length){const e=new Date(t.getTime()-DAY);
+      r+=`<tr><td>${s.getUTCMonth()+1}/${s.getUTCDate()}（${WD[s.getUTCDay()]}）〜 ${e.getUTCMonth()+1}/${e.getUTCDate()}（${WD[e.getUTCDay()]}）</td><td><b>${len}連休</b></td></tr>`}s=null;len=0}
+    if(!inY)break;
+  }
+  $('t3r').innerHTML=r||'<tr><td colspan="2">3連休以上はありません</td></tr>';
+  msg.push(oldNote(y),holNote(y));$('msg3').textContent=msg.filter(Boolean).join('\n');
+}
+function setYM(y,m){$('y3').value=y;$('m3').value=m;['y3','m3'].forEach(i=>$(i).dispatchEvent(new Event('input',{bubbles:true})))}
+$('prev').addEventListener('click',()=>{const msg=[];let [y,m]=ym3(msg);m--;if(m<1){m=12;y--}if(y>=1)setYM(y,m)});
+$('next').addEventListener('click',()=>{const msg=[];let [y,m]=ym3(msg);m++;if(m>12){m=1;y++}if(y<=9999)setYM(y,m)});
+$('thism').addEventListener('click',()=>setYM(TY,TM));
+$('cal').addEventListener('click',e=>{const b=e.target.closest('button.d');if(!b)return;const msg=[];const [y,m]=ym3(msg);
+  $('d1').value=String(y).padStart(4,'0')+'-'+String(m).padStart(2,'0')+'-'+String(b.dataset.d).padStart(2,'0');
+  $('d1').dispatchEvent(new Event('input',{bubbles:true}));show('1');scrollTo({top:$('r1').getBoundingClientRect().top+scrollY-120,behavior:'smooth'})});
+
+function calc(){if(tab==='1')calc1();else if(tab==='2')calc2();else calc3()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+['input','change'].forEach(ev=>document.querySelector('main').addEventListener(ev,e=>{if(e.target.closest('.pane'))calc()}));
+window.btShare=()=>{
+  if(tab==='1'){const [y,m,d]=getD1();const hn=holName(y,m,d);return `${fmt(y,m,d)}は${WD[wdOf(y,m,d)]}曜日${hn?'（'+hn+'）':''}\n和暦：${$('k-wa').textContent}\nその月の：${$('k-nth').textContent}`}
+  if(tab==='2'){return $('r2l').textContent+'\n'+[...$('t2').querySelectorAll('tr')].map(tr=>tr.children[1].textContent+(tr.children[2].textContent&&tr.children[1].textContent!=='なし'?' '+tr.children[2].textContent:'')).join('\n')}
+  return $('ttl').textContent+'\n'+$('c3').innerText};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
