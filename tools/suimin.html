@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>睡眠サイクル計算｜すっきり起きられる時間・寝る時間（90分周期） | べんりツール箱</title>
+<meta name="description" content="睡眠の90分サイクルから、すっきり起きられる時刻と、何時に寝ればいいかを計算する無料ツール。起きたい時刻から寝る時刻を逆算、寝る時刻から起きる時刻、今すぐ寝た場合の起きる時刻がわかります。寝つくまでの時間・サイクルの長さ・年代も選べます。登録不要・入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.seg{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.seg label{position:relative;flex:1 1 0;min-width:0;display:flex;justify-content:center;align-items:center;gap:0;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-weight:700;font-size:.85rem;min-height:48px;cursor:pointer;text-align:center;line-height:1.3}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+.seg.sm label{flex:1 1 0;font-size:.85rem;min-height:38px;padding:6px 12px;border-radius:999px}
+.seg.sm label:has(input:checked){background:#eef2ff;color:var(--accent)}
+.opts .u{color:var(--sub);font-size:.9rem}
+.opts input[type=time]{min-width:8em;font-size:1.05rem}
+.qb{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.qb button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.85rem;min-height:36px;font-weight:600}
+.ttl{display:flex;align-items:center;gap:6px;font-size:.95rem;width:100%}
+.stat .n{font-size:1.4rem}
+.stat .n small{font-size:.78rem;font-weight:400;color:var(--sub)}
+.stat.best .n{color:#4338ca}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#4338ca}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.tl h2,.box h2{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:1rem}
+.bar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:#f1f5f9}
+.bar i{display:flex;align-items:center;justify-content:center;height:100%;font-style:normal;font-size:.72rem;color:#fff;font-weight:700;min-width:0;overflow:hidden;white-space:nowrap}
+.bar .lat{background:#cbd5e1;color:#334155}
+.bar .c1{background:#6366f1}.bar .c2{background:#818cf8}
+.bar .nap{background:#f59e0b}
+.ends{display:flex;justify-content:space-between;font-size:.82rem;color:var(--sub);margin-top:4px}
+.lg{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--sub);margin-top:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.box{margin:0 0 14px}
+.list{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:4px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.it .tm{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2}
+.it .tm small{font-size:.75rem;font-weight:600;color:var(--sub);margin-left:3px}
+.it .ds{font-size:.85rem;color:var(--sub);line-height:1.45}
+.it .ds b{color:var(--text)}
+.bd{font-size:.75rem;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.bd.g{background:#e0e7ff;color:#3730a3}.bd.o{background:#ecfdf5;color:#047857}.bd.s{background:#f1f5f9;color:#64748b}.bd.n{background:#fef3c7;color:#92400e}
+.it.best{border:2px solid #6366f1;background:#f5f7ff}
+.it .ag{grid-column:1/-1;font-size:.78rem;color:#047857;margin-top:-2px}
+.it .ag.ng{color:#b45309}
+@media(max-width:380px){.it{grid-template-columns:auto 1fr}.it .bd{grid-column:1/-1;justify-self:start}}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>睡眠サイクル計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">眠りの「90分サイクル」から、すっきり起きやすい時刻と、何時に寝ればいいかを計算します。入力内容は送信されません。</p>
+
+<div class="opts">
+  <div class="ttl">計算のしかた <button type="button" class="i" data-tip="「起きる時刻から」＝明日○時に起きたいとき、何時に寝ればいいか。「寝る時刻から」＝○時に寝るとき、何時に起きるとよいか。「今すぐ寝る」＝いまの時刻から、起きるとよい時刻を出します。" aria-label="説明">i</button></div>
+  <div class="seg" id="mode">
+    <label><input type="radio" name="mode" value="wake" checked>⏰ 起きる<br>時刻から</label>
+    <label><input type="radio" name="mode" value="bed">🛏 寝る<br>時刻から</label>
+    <label><input type="radio" name="mode" value="now">💤 今すぐ<br>寝る</label>
+  </div>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="opts">
+  <div id="f-wake"><label>起きたい時刻 <button type="button" class="i" data-tip="アラームをかけたい時刻（起きなければいけない時刻）です。この時刻にちょうど眠りが浅くなるように、寝る時刻を逆算します。" aria-label="説明">i</button>
+    <input id="wake" type="time"></label>
+    <div class="qb" style="margin-top:6px" data-for="wake"><button type="button" data-v="06:00">6:00</button><button type="button" data-v="06:30">6:30</button><button type="button" data-v="07:00">7:00</button><button type="button" data-v="07:30">7:30</button><button type="button" data-v="08:00">8:00</button></div></div>
+  <div id="f-bed" hidden><label>布団に入る時刻 <button type="button" class="i" data-tip="布団（ベッド）に入って目をとじる時刻です。この時刻から「寝つくまでの時間」がたってから眠りが始まるとして計算します。" aria-label="説明">i</button>
+    <input id="bed" type="time"></label>
+    <div class="qb" style="margin-top:6px" data-for="bed"><button type="button" data-v="22:00">22:00</button><button type="button" data-v="23:00">23:00</button><button type="button" data-v="00:00">0:00</button><button type="button" data-v="01:00">1:00</button></div></div>
+  <div id="f-now" hidden class="ttl">いまの時刻 <b id="nowt" style="font-size:1.2rem">—</b> <button type="button" class="i" data-tip="このスマホ（パソコン）の時計の時刻です。開いたままにしておくと、自動で新しい時刻に合わせて計算しなおします。" aria-label="説明">i</button></div>
+  <div><label>寝つくまでの時間 <button type="button" class="i" data-tip="布団に入ってから眠りにつくまでの時間です。ふつうは10〜20分くらいといわれます。空欄は0分（すぐ眠れる）として計算します。" aria-label="説明">i</button>
+    <input id="lat" type="number" inputmode="numeric" min="0" max="180" placeholder="例 15"> <span class="u">分</span></label>
+    <div class="qb" style="margin-top:6px" data-for="lat"><button type="button" data-v="0">0分</button><button type="button" data-v="10">10分</button><button type="button" data-v="15">15分</button><button type="button" data-v="20">20分</button><button type="button" data-v="30">30分</button></div></div>
+  <div><div class="ttl">1サイクルの長さ <button type="button" class="i" data-tip="浅い眠りと深い眠りが1回ずつ入れかわるまでの時間です。平均は約90分ですが、人によって70〜110分くらいの差があります。90分で起きにくいときは、ほかの長さもためしてみてください。" aria-label="説明">i</button></div>
+    <div class="seg sm" style="margin-top:6px">
+      <label><input type="radio" name="cyc" value="80">80分</label>
+      <label><input type="radio" name="cyc" value="90" checked>90分</label>
+      <label><input type="radio" name="cyc" value="100">100分</label>
+      <label><input type="radio" name="cyc" value="110">110分</label>
+    </div></div>
+  <label>年代（任意） <button type="button" class="i" data-tip="選ぶと、その年代にすすめられている睡眠時間に合う時刻に印がつきます（厚生労働省「健康づくりのための睡眠ガイド2023」のめやす）。選ばなくても計算できます。" aria-label="説明">i</button>
+    <select id="age"><option value="">選ばない</option><option value="e">小学生（9〜12時間）</option><option value="j">中学生・高校生（8〜10時間）</option><option value="a">大人（6時間以上）</option><option value="s">高齢の人（布団の中は8時間以内）</option></select></label>
+</div>
+
+<div class="stats">
+  <div class="stat best"><div class="n" id="o1">—</div><div class="l" id="l1">おすすめの寝る時刻 <button type="button" class="i" data-tip="下の候補の中で、いちばんおすすめの時刻です。年代を選んでいなければ、5サイクル（90分なら7時間30分）を選びます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o2">—</div><div class="l">眠る時間 <button type="button" class="i" data-tip="おすすめの時刻にしたとき、実際に眠っている時間です（寝つくまでの時間はふくみません）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o3">—</div><div class="l">サイクルの数 <button type="button" class="i" data-tip="眠っているあいだに、浅い眠りと深い眠りの波が何回くり返すかです。区切りのところで起きると、すっきりしやすいといわれます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o4">—</div><div class="l">布団の中にいる時間 <button type="button" class="i" data-tip="布団に入ってから起きるまでの時間です。眠る時間に、寝つくまでの時間を足したものです。" aria-label="説明">i</button></div></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="tl" id="tlbox" hidden>
+  <h2>おすすめの眠りの流れ <button type="button" class="i" data-tip="おすすめの時刻にしたときの眠りの流れです。灰色が寝つくまで、むらさきの1つ1つが1サイクルです。サイクルの区切りで眠りが浅くなります。" aria-label="説明">i</button></h2>
+  <div class="bar" id="bar"></div>
+  <div class="ends"><span id="e1"></span><span id="e2"></span></div>
+  <div class="lg"><span><i style="background:#cbd5e1"></i>寝つくまで</span><span><i style="background:#6366f1"></i>1サイクル（浅い眠り→深い眠り→浅い眠り）</span></div>
+</div>
+
+<div class="box">
+  <h2 id="lh">寝る時刻の候補 <button type="button" class="i" data-tip="サイクルの区切りで起きられる時刻の一覧です。◎は5〜6サイクル（ふつうの長さで7時間30分〜9時間）、○は4サイクル（6時間）、△は短めです。" aria-label="説明">i</button></h2>
+  <div class="list" id="list"><p class="note">時刻を入れると、ここに候補が出ます。</p></div>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、<mark class="t">睡眠サイクル</mark>をもとに、すっきり起きやすい時刻を計算します。眠っているあいだは、浅い眠りの<mark class="t">レム睡眠</mark>と深い眠りの<mark class="t">ノンレム睡眠</mark>が交互にあらわれ、その波1回分がおよそ<b>90分</b>といわれています。深く眠っている途中でアラームが鳴るとぼんやりしやすく、<mark class="k">眠りが浅くなるサイクルの区切りで起きると、目覚めが楽になりやすい</mark>と考えられています。</p>
+<p>使い方はかんたんです。明日の朝に起きる時刻が決まっているときは「<b>⏰ 起きる<br>時刻から</b>」を選んで、起きたい時刻を入れます。すると、<b>6サイクル（9時間）</b>から<b>1サイクル（1時間30分）</b>まで、何時に布団に入ればいいかの候補が並びます。寝る時刻が先に決まっているときは「<b>🛏 寝る<br>時刻から</b>」、いますぐ寝るなら「<b>💤 今すぐ<br>寝る</b>」を選ぶと、起きるとよい時刻とアラームをかける時刻がわかります。<mark class="t">寝つくまでの時間</mark>を入れると、その分だけずらして計算します。</p>
+<p>サイクルの長さには個人差があり、人によって70〜110分くらいちがうといわれます。<b>90分</b>で合わないと感じたら、<b>80分</b>や<b>100分</b>も試してみてください。どのくらい眠ればよいかは年代でも変わり、<mark class="t">健康づくりのための睡眠ガイド2023</mark>（厚生労働省）では、大人は<b>6時間以上</b>、中学生・高校生は<b>8〜10時間</b>、小学生は<b>9〜12時間</b>がめやすとされています。年代を選ぶと、そのめやすに合う候補に印がつきます。</p>
+<p>テスト前の夜ふかしや、バイトのあとで短くしか眠れない日にも、区切りのよい時刻を選ぶと朝が少し楽になるかもしれません。ただし、<mark class="k">このツールの時刻は平均をもとにしためやすで、ぐっすり眠れることを約束するものではありません</mark>。毎日同じ時刻に起きる、寝る前にスマホの画面を長く見ない、昼寝は短め（<b>20分</b>ほど）にする、といった習慣もあわせて大切にしてください。眠れない日が続くときは、医師に相談しましょう。入力した時刻はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「起きる時刻から」「寝る時刻から」「今すぐ寝る」を選びます。</li><li>時刻と、寝つくまでの時間（分）を入れます。</li><li>候補の一覧から、◎の時刻を目安に寝る・アラームをかけます。</li></ol>
+  <div class="tips">💡 眠りは約90分の波。区切りで起きると、すっきりしやすいといわれます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rv=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value;
+const pad=n=>String(n).padStart(2,'0');
+const toMin=v=>{if(!v)return null;const m=v.match(/^(\d{1,2}):(\d{2})/);return m?(+m[1])*60+(+m[2]):null};
+const hm=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+pad(m%60)};
+const dur=m=>{const h=Math.floor(m/60),r=m%60;return h?(h+'時間'+(r?r+'分':'')):r+'分'};
+const AGE={e:[9*60,12*60,'小学生のめやす9〜12時間'],j:[8*60,10*60,'中高生のめやす8〜10時間'],a:[6*60,99*60,'大人のめやす6時間以上'],s:[0,8*60,'布団の中8時間以内']};
+let last=null;
+function fit(age,sleep,inbed){if(!age)return null;const a=AGE[age];const v=age==='s'?inbed:sleep;return v>=a[0]&&v<=a[1]}
+function nowMin(){const d=new Date();return d.getHours()*60+d.getMinutes()}
+function calc(){
+  const mode=rv('mode')||'wake',C=+(rv('cyc')||90),age=$('age').value;
+  let lat=parseInt($('lat').value,10);if(!(lat>0))lat=0;lat=Math.min(lat,180);
+  $('f-wake').hidden=mode!=='wake';$('f-bed').hidden=mode!=='bed';$('f-now').hidden=mode!=='now';
+  const wakeMode=mode==='wake';
+  $('l1').firstChild.textContent=wakeMode?'おすすめの寝る時刻 ':'おすすめの起きる時刻 ';
+  $('lh').firstChild.textContent=wakeMode?'布団に入る時刻の候補 ':'起きる時刻（アラーム）の候補 ';
+  let base;
+  if(mode==='now'){base=nowMin();$('nowt').textContent=hm(base)}
+  else base=toMin($(wakeMode?'wake':'bed').value);
+  if(base==null){
+    ['o1','o2','o3','o4'].forEach(i=>$(i).textContent='—');$('tlbox').hidden=true;last=null;
+    $('msg').textContent=wakeMode?'起きたい時刻を入れると、寝る時刻の候補が出ます。':'布団に入る時刻を入れると、起きる時刻の候補が出ます。';
+    $('list').innerHTML='<p class="note">時刻を入れると、ここに候補が出ます。</p>';return}
+  const rows=[];
+  for(let n=6;n>=1;n--){
+    const sleep=n*C,inbed=sleep+lat;
+    const t=wakeMode?base-inbed:base+inbed;          // 起きる時刻から→布団に入る時刻 / 寝る時刻から→起きる時刻
+    rows.push({n,sleep,inbed,t,ok:fit(age,sleep,inbed)});
+  }
+  if(!wakeMode)rows.reverse();
+  // おすすめ: 年代のめやすに合う中で 5→6→4 の順、なければ年代ごとに近いもの
+  const pref=[5,6,4,3];let best=null;
+  if(age){best=pref.map(n=>rows.find(r=>r.n===n)).find(r=>r&&r.ok)||null;
+    if(!best)best=rows.find(r=>r.n===(age==='e'||age==='j'?6:age==='s'?4:5))}
+  if(!best)best=rows.find(r=>r.n===5);
+  const rate=n=>n>=5?['g','◎ おすすめ']:n===4?['o','○ まあまあ']:n>=2?['s','△ 短め']:['n','仮眠向き'];
+  let h='';
+  rows.forEach(r=>{const [c,l]=rate(r.n);
+    const ag=age?`<div class="ag${r.ok?'':' ng'}">${r.ok?'✓ '+AGE[age][2]+'に合う':'— '+AGE[age][2]+'からはずれる'}</div>`:'';
+    h+=`<div class="it${r===best?' best':''}"><div class="tm">${hm(r.t)}</div>`+
+      `<div class="ds"><b>${r.n}サイクル</b>・眠る時間 ${dur(r.sleep)}${lat?`<br>布団の中 ${dur(r.inbed)}`:''}</div><span class="bd ${c}">${r===best?'★ ':''}${l}</span>${ag}</div>`});
+  if(!wakeMode){const nap=base+lat+20;
+    h=`<div class="it"><div class="tm">${hm(nap)}</div><div class="ds"><b>20分の仮眠</b>・深く眠る前に起きる</div><span class="bd n">昼寝向き</span></div>`+h}
+  $('list').innerHTML=h;
+  $('o1').textContent=hm(best.t);
+  $('o2').textContent=dur(best.sleep);
+  $('o3').textContent=best.n+'回';
+  $('o4').textContent=dur(best.inbed);
+  $('msg').textContent=wakeMode?`${hm(base)}に起きるなら、${hm(best.t)}ごろに布団に入るのがおすすめです。`
+    :`${mode==='now'?'今から寝る':hm(base)+'に布団に入る'}なら、アラームは${hm(best.t)}がおすすめです。`;
+  // 流れのバー
+  const startBed=wakeMode?best.t:base,tot=best.inbed;
+  let b='';if(lat)b+=`<i class="lat" style="width:${lat/tot*100}%">${lat>=20?'寝つく':''}</i>`;
+  for(let k=1;k<=best.n;k++)b+=`<i class="${k%2?'c1':'c2'}" style="width:${C/tot*100}%">${k}</i>`;
+  $('bar').innerHTML=b;$('e1').textContent='🛏 '+hm(startBed);$('e2').textContent='⏰ '+hm(startBed+tot);$('tlbox').hidden=false;
+  last={mode,base,best,rows,lat,C};
+}
+window.btShare=()=>{if(!last)return'';const w=last.mode==='wake';
+  return (w?`起きる時刻 ${hm(last.base)}\nおすすめの寝る時刻 ${hm(last.best.t)}`:`布団に入る時刻 ${hm(last.base)}\nおすすめの起きる時刻 ${hm(last.best.t)}`)+
+    `（${last.best.n}サイクル・眠る時間${dur(last.best.sleep)}）\n候補: `+last.rows.filter(r=>r.n>=4).map(r=>hm(r.t)+'('+dur(r.sleep)+')').join(' / ')+
+    `\n※1サイクル${last.C}分・寝つくまで${last.lat}分で計算`};
+document.querySelectorAll('.qb[data-for]').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  const el=$(q.dataset.for);el.value=b.dataset.v;el.dispatchEvent(new Event('input',{bubbles:true}))}));
+document.querySelector('main').addEventListener('input',e=>{if(!e.target.closest('.memo'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(!e.target.closest('.memo'))calc()});
+setInterval(()=>{if(rv('mode')==='now')calc()},20000);
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
