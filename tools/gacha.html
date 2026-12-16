@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ガチャ確率計算｜〇%を〇回引いて当たる確率・何回で当たる？天井にも対応 | べんりツール箱</title>
+<meta name="description" content="当たる確率（〇%）と引く回数から、1回以上当たる確率・1回も当たらない確率・平均で何回当たるかを計算する無料ツール。50%・90%・99%で当てるには何回引けばいいか、かかる金額、天井（〇回で確定）にも対応。ガチャ・くじ・抽選・ドロップ率の計算に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tm{display:flex;align-items:center;gap:6px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}
+.tabs label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.9rem;line-height:1.35;cursor:pointer;color:var(--text)!important}
+.tabs input{position:absolute;opacity:0;pointer-events:none}
+.tabs label:has(input:checked){background:var(--accent);color:#fff!important;border-color:var(--accent)}
+.tabs label:has(input:focus-visible){outline:3px solid #a5b4fc}
+.res{background:var(--card);border:2px solid #fbcfe8;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.7rem;font-weight:800;color:#be185d;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.meter{height:14px;border-radius:7px;background:#e2e8f0;overflow:hidden;margin:8px 0 2px}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,#f472b6,#db2777);border-radius:7px}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.2rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.chart svg{display:block;width:100%;height:auto}
+.chart .cap{font-size:.78rem;color:var(--sub);margin:2px 4px 0}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.me td{background:#fdf2f8;font-weight:700}
+.tw tr.click{cursor:pointer}
+.tw td.bar{width:40%;text-align:left}
+.tw td.bar i{display:block;height:10px;border-radius:5px;background:#f472b6;min-width:2px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>ガチャ・くじの確率計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">当たる確率と引く回数から、1回以上当たる確率や、〇%で当てるのに必要な回数を計算します。入力内容は送信されません。</p>
+
+<div class="tabs" role="radiogroup" aria-label="計算のしかた">
+  <label><input type="radio" name="mode" value="a" id="mode-a">🎰 〇回引いたら<br>当たる確率は？</label>
+  <label><input type="radio" name="mode" value="b" id="mode-b">🎯 〇%で当てるには<br>何回引く？</label>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div>
+    <div class="lbl"><label for="p">当たる確率（1回あたり）</label> <button type="button" class="i" data-tip="1回引いたときに、ほしいものが当たる確率です。ゲームの「提供割合」「排出率」などに書いてある数字を入れます。0.5%なら「0.5」です。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:12em"><input id="p" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="例: 0.7"><span>%</span></div>
+    <div class="quick" data-for="p"><button type="button" data-v="0.5">0.5%</button><button type="button" data-v="0.7">0.7%</button><button type="button" data-v="1">1%</button><button type="button" data-v="3">3%</button><button type="button" data-v="5">5%</button><button type="button" data-v="10">10%</button></div>
+  </div>
+  <div id="f-a">
+    <div class="lbl"><label for="n">引く回数</label> <button type="button" class="i" data-tip="これから何回引くかです。10連なら10回、10連を3回なら30回です。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:12em"><input id="n" type="number" inputmode="numeric" min="0" placeholder="例: 100"><span>回</span></div>
+    <div class="quick" data-for="n"><button type="button" data-v="10">10回</button><button type="button" data-v="30">30回</button><button type="button" data-v="50">50回</button><button type="button" data-v="100">100回</button><button type="button" data-v="200">200回</button><button type="button" data-v="300">300回</button></div>
+  </div>
+  <div id="f-b" hidden>
+    <div class="lbl"><label for="q">目標の確率（このくらいの確率で当てたい）</label> <button type="button" class="i" data-tip="「90%の確率で1回は当てたい」なら90です。100%にするには、天井がない限り無限に引く必要があります。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:12em"><input id="q" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="例: 90"><span>%</span></div>
+    <div class="quick" data-for="q"><button type="button" data-v="50">50%</button><button type="button" data-v="80">80%</button><button type="button" data-v="90">90%</button><button type="button" data-v="95">95%</button><button type="button" data-v="99">99%</button></div>
+  </div>
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="price">1回の値段</label> <button type="button" class="i" data-tip="1回引くのにかかるお金です（わからなければ空欄でOK）。ゲーム内の石やコインなら、1回分を円になおした金額を入れます。くじなら1枚の値段です。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="price" type="number" inputmode="numeric" min="0" placeholder="例: 300"><span>円</span></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="c">天井の回数</label> <button type="button" class="i" data-tip="「200回引くと必ずもらえる」のような救済のしくみがあれば、その回数を入れます。ないときは空欄（0＝天井なし）。当たると天井までの回数がリセットされる形で計算します。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="c" type="number" inputmode="numeric" min="0" placeholder="例: 200"><span>回</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="res"><div class="lb" id="r-lb">1回以上当たる確率 <button type="button" class="i" data-tip="入れた回数のうち、少なくとも1回は当たる確率です。1から「1回も当たらない確率」を引いて出します。" aria-label="説明">i</button></div>
+  <div class="big" id="rb">—</div>
+  <div class="meter" id="meter" hidden><i style="width:0"></i></div>
+  <div class="sub" id="rs"></div></div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats" id="st-a">
+  <div class="stat"><div class="n" id="s-miss">—</div><div class="l">1回も当たらない確率 <button type="button" class="i" data-tip="入れた回数を全部はずす確率です。（1−当たる確率）を回数の分だけかけて出します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-avg">—</div><div class="l">平均で当たる回数 <button type="button" class="i" data-tip="回数×当たる確率です。たくさんの人が同じ回数を引いたときの平均で、あなたが必ずこの回数当たるわけではありません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-2">—</div><div class="l">2回以上当たる確率 <button type="button" class="i" data-tip="同じものを2つ以上ほしいときのめやすです。天井は入れずに計算しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-cost">—</div><div class="l">かかる金額 <button type="button" class="i" data-tip="引く回数×1回の値段です。1回の値段が空欄のときは出しません。" aria-label="説明">i</button></div></div>
+</div>
+<div class="stats" id="st-b" hidden>
+  <div class="stat"><div class="n" id="s-need">—</div><div class="l">必要な回数 <button type="button" class="i" data-tip="目標の確率以上で1回は当たるのに必要な、いちばん少ない回数です。天井があれば、天井の回数より多くはなりません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-ncost">—</div><div class="l">かかる金額 <button type="button" class="i" data-tip="必要な回数×1回の値段です。1回の値段が空欄のときは出しません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-mean">—</div><div class="l">はじめて当たるまでの平均 <button type="button" class="i" data-tip="1÷当たる確率です。1%なら平均100回ですが、100回引いても当たる確率は約63%しかありません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-half">—</div><div class="l">半分の人が当たる回数 <button type="button" class="i" data-tip="当たる確率が50%をこえる回数です。引いた人の半分はこれより早く、半分はこれより遅く当たります。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">回数と当たる確率のグラフ <button type="button" class="i" data-tip="横が引いた回数、たてが1回以上当たる確率です。回数をふやすほど上がりますが、だんだん上がり方がゆるやかになります。ピンクの点が今の計算です。" aria-label="説明">i</button></h2>
+<div class="chart"><svg id="cv" viewBox="0 0 340 190" role="img" aria-label="回数と当たる確率のグラフ"></svg><p class="cap" id="cvcap"></p></div>
+
+<div id="t-a">
+<h2 class="sub">当たる回数ごとの確率 <button type="button" class="i" data-tip="入れた回数を引いたとき、ちょうど0回・1回・2回…当たる確率です（二項分布）。天井は入れずに計算しています。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>当たる回数</th><th>確率</th><th></th></tr></thead><tbody id="tb-a"></tbody></table></div>
+</div>
+<div id="t-b" hidden>
+<h2 class="sub">目標の確率ごとの回数 <button type="button" class="i" data-tip="その確率で1回以上当てるのに必要な回数と金額です。行を押すと、その確率で計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>目標の確率</th><th>必要な回数</th><th>かかる金額</th></tr></thead><tbody id="tb-b"></tbody></table></div>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、ゲームのガチャやくじ引き、アイテムのドロップのように「1回ごとに〇%で当たる」ものを何回かくり返したとき、当たる確率がどのくらいかを計算します。<b>当たる確率</b>（ゲームの<mark class="t">提供割合</mark>や<mark class="t">排出率</mark>の数字）を入れ、上のボタンで「〇回引いたら当たる確率は？」か「〇%で当てるには何回引く？」を選びます。1回の値段を入れると、かかる金額も出ます。</p>
+<p>計算のもとになるのは「1回も当たらない確率」です。1%で当たるなら、はずれる確率は99%なので、100回続けてはずれる確率は0.99を100回かけた約36.6%です。だから<mark class="k">1%を100回引いても、1回以上当たる確率は約63.4%しかなく、100%にはなりません</mark>。90%で当てたいなら230回、99%なら459回が必要です。このように確率を何回もかけ合わせる考え方を<mark class="t">独立試行</mark>といい、前の結果が次の結果に影響しないことが前提です。</p>
+<p>「〇回はずれたから、そろそろ当たるはず」と思いがちですが、1回ごとの確率は前の結果と関係なく同じです。これを<mark class="t">ギャンブラーの誤謬</mark>といいます。<mark class="k">はずれが続いても次の1回の当たる確率は上がらない</mark>ので、「あと少し」と追いかけすぎないことが大切です。一方、<mark class="t">天井</mark>（〇回引けば必ずもらえるしくみ）があるゲームでは、最大でいくらかかるかが決まっています。天井の回数を入れると、確率と回数に反映します。</p>
+<p><mark class="t">期待値</mark>（平均で当たる回数）は「回数×確率」で、1%を100回なら1回です。ただしこれは多くの人の平均で、0回の人も3回の人もいます。下の表で、ちょうど何回当たるかの確率（<mark class="t">二項分布</mark>）を確かめられます。課金する前に<b>かかる金額</b>を見て、使いすぎていないか確認しましょう。メンバーの中から公平にだれかを選びたいときは「ランダム抽選・くじ引き」、割合の計算は「パーセント・割合の計算」が便利です。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のボタンで「〇回引いたら？」か「何回引く？」を選びます。</li><li>当たる確率（%）と、引く回数か目標の確率を入れます。</li><li>当たる確率や必要な回数、かかる金額が出ます。</li></ol>
+  <div class="tips">💡 天井（〇回で確定）があれば入れると、最大の回数と金額がわかります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($(id).value);return isFinite(x)&&x>0?x:0};
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const cnt=n=>Math.round(n).toLocaleString('ja-JP')+'回';
+function pct(x){ // 0〜1 を見やすい%に
+  if(x<=0)return '0%';if(x>=1)return '100%';
+  const v=x*100;
+  if(v<0.01)return '0.01%未満';if(v>99.99)return '99.99%以上';
+  const d=v<1||v>99?2:1;return (Math.round(v*10**d)/10**d).toLocaleString('ja-JP',{maximumFractionDigits:d})+'%'}
+// 目標に届かない側は切り捨てて見せる（89.98%を「90%」と見せない）
+const pctDown=x=>x>=1?'100%':(Math.floor(x*10000)/100).toLocaleString('ja-JP',{maximumFractionDigits:2})+'%';
+const mode=()=>$('mode-b').checked?'b':'a';
+// 1回以上当たる確率（天井: c回目で必ず当たる。当たるとリセット＝1回以上ならc回以内に必ず当たる）
+const atLeast=(p,n,c)=>c&&n>=c?1:p>=1?(n>0?1:0):1-Math.exp(n*Math.log1p(-p));
+// 目標の確率qに必要な回数
+function need(p,q,c){
+  if(q<=0)return 0;
+  if(p>=1)return 1;
+  if(q>=1)return c||Infinity;
+  const n=Math.max(1,Math.ceil(Math.log1p(-q)/Math.log1p(-p)-1e-9));
+  return c?Math.min(n,c):n}
+// ちょうどk回当たる確率（二項分布、対数で計算して大きな回数でもあふれないように）
+function binom(p,n,K){
+  const r=[];if(p>=1){for(let k=0;k<=K;k++)r.push(k===Math.min(n,K)&&n<=K?1:0);return r}
+  let lg=n*Math.log1p(-p);const lp=Math.log(p)-Math.log1p(-p);
+  for(let k=0;k<=K;k++){r.push(k<=n?Math.exp(lg):0);if(k<n)lg+=Math.log(n-k)-Math.log(k+1)+lp}
+  return r}
+function chart(p,c,xMax,xs,ys){
+  const W=340,H=190,L=34,R=10,T=10,B=26,w=W-L-R,h=H-T-B;
+  const X=v=>L+v/xMax*w,Y=v=>T+(1-v)*h;
+  let s='';
+  [0,.25,.5,.75,1].forEach(v=>{s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e8f0"/><text x="${L-4}" y="${Y(v)+3}" font-size="9" text-anchor="end" fill="#64748b">${v*100}%</text>`});
+  const step=Math.pow(10,Math.floor(Math.log10(xMax/4))),nice=[1,2,5,10].map(m=>m*step).find(t=>xMax/t<=5)||step*10;
+  for(let v=0;v<=xMax+1e-9;v+=nice)s+=`<text x="${X(v)}" y="${H-10}" font-size="9" text-anchor="middle" fill="#64748b">${Math.round(v).toLocaleString()}</text>`;
+  s+=`<text x="${W-R}" y="${H-1}" font-size="9" text-anchor="end" fill="#64748b">回</text>`;
+  let d='';const N=120;
+  for(let i=0;i<=N;i++){const x=xMax*i/N;d+=(i?'L':'M')+X(x).toFixed(1)+' '+Y(atLeast(p,x,c)).toFixed(1)}
+  s+=`<path d="${d}" fill="none" stroke="#db2777" stroke-width="2.4" stroke-linejoin="round"/>`;
+  if(c&&c<=xMax)s+=`<line x1="${X(c)}" x2="${X(c)}" y1="${T}" y2="${T+h}" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="${X(c)-3}" y="${T+h-4}" font-size="9" text-anchor="end" fill="#64748b">天井</text>`;
+  xs.forEach((x,i)=>{s+=`<line x1="${X(x)}" x2="${X(x)}" y1="${Y(ys[i])}" y2="${T+h}" stroke="#f9a8d4" stroke-dasharray="3 3"/><circle cx="${X(x)}" cy="${Y(ys[i])}" r="5" fill="#ec4899" stroke="#fff" stroke-width="2"/>`});
+  $('cv').innerHTML=s}
+function clear(t){
+  $('rb').textContent='—';$('rs').textContent=t||'';$('meter').hidden=true;
+  ['s-miss','s-avg','s-2','s-cost','s-need','s-ncost','s-mean','s-half'].forEach(i=>$(i).textContent='—');
+  $('cv').innerHTML='<text x="170" y="95" font-size="12" text-anchor="middle" fill="#94a3b8">当たる確率を入れるとグラフが出ます</text>';$('cvcap').textContent='';
+  $('tb-a').innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--sub)">当たる確率と回数を入れると表が出ます</td></tr>';
+  $('tb-b').innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--sub)">当たる確率を入れると表が出ます</td></tr>'}
+function calc(){
+  const m=mode();
+  $('f-a').hidden=m!=='a';$('f-b').hidden=m!=='b';$('st-a').hidden=m!=='a';$('st-b').hidden=m!=='b';$('t-a').hidden=m!=='a';$('t-b').hidden=m!=='b';
+  $('r-lb').firstChild.textContent=m==='a'?'1回以上当たる確率 ':'必要な回数 ';
+  $('msg').textContent='';
+  let pp=num('p');const price=num('price'),c=Math.floor(num('c'));
+  if(pp>100){$('msg').textContent='当たる確率は100%までです。100%として計算しました。';pp=100}
+  const p=pp/100;
+  if(!p){clear($('p').value.trim()===''?'当たる確率を入れると、ここに答えが出ます。':'当たる確率が0%なので、何回引いても当たりません。');return}
+  if(m==='a'){
+    const n=Math.floor(num('n'));
+    if(!n){clear('引く回数を入れると、ここに答えが出ます。');
+      $('s-mean').textContent=cnt(1/p);drawA(p,c,0);return}
+    const P=atLeast(p,n,c),miss=1-P;
+    $('rb').innerHTML=pct(P)+` <small>${cnt(n)}引いたとき</small>`;
+    $('meter').hidden=false;$('meter').firstChild.style.width=(P*100)+'%';
+    let s=`${pp}%を${cnt(n)}引くと、${pct(P)}の確率で1回以上当たります。`;
+    if(c&&n>=c)s+=`<br>天井（${cnt(c)}）があるので必ず1回は当たり、少なくとも <b>${Math.floor(n/c)}回</b> は当たります。`;
+    else{const k=[.5,.9,.99].map(q=>need(p,q,c));
+      s+=`<br>50%で当てるには <b>${cnt(k[0])}</b>、90%なら <b>${cnt(k[1])}</b>、99%なら <b>${cnt(k[2])}</b> 必要です。`;
+      if(c)s+=`<br>天井の${cnt(c)}まで、あと${cnt(c-n)}です。`}
+    $('rs').innerHTML=s;
+    $('s-miss').textContent=pct(miss);
+    $('s-avg').textContent=(Math.round(n*p*100)/100).toLocaleString('ja-JP')+'回';
+    const b=binom(p,n,1);$('s-2').textContent=pct(Math.max(0,1-b[0]-b[1]));
+    $('s-cost').textContent=price?yen(n*price):'—';
+    // 当たる回数ごと
+    const K=Math.min(n,Math.max(5,Math.ceil(n*p+2*Math.sqrt(n*p*(1-p)))),12),pr=binom(p,n,K);
+    let rows=pr.map((v,k)=>[k+'回',v]);const rest=Math.max(0,1-pr.reduce((a,v)=>a+v,0));
+    if(K<n)rows.push([(K+1)+'回以上',rest]);
+    const mx=Math.max(...rows.map(r=>r[1]),1e-9),mk=rows.reduce((bi,r,i)=>r[1]>rows[bi][1]?i:bi,0);
+    $('tb-a').innerHTML=rows.map((r,i)=>`<tr class="${i===mk?'me':''}"><td>${r[0]}${i===mk?' ◀ いちばん多い':''}</td><td>${pct(r[1])}</td><td class="bar"><i style="width:${r[1]/mx*100}%"></i></td></tr>`).join('');
+    if(c&&n>=c)$('msg').textContent='表とグラフの「2回以上当たる確率」は、天井を入れずに計算しています。';
+    drawA(p,c,n)}
+  else{
+    const qq=num('q');let q=qq/100;
+    $('s-mean').textContent=cnt(1/p);$('s-half').textContent=cnt(need(p,.5,c));
+    tableB(p,c,price);
+    if(!q){clear(String($('q').value).trim()===''?'目標の確率を入れると、ここに答えが出ます。':'目標の確率が0%なので、引かなくても達成です。');
+      $('s-mean').textContent=cnt(1/p);$('s-half').textContent=cnt(need(p,.5,c));tableB(p,c,price);drawA(p,c,0);return}
+    if(q>1){$('msg').textContent='目標の確率は100%までです。100%として計算しました。';q=1}
+    const n=need(p,q,c);
+    if(!isFinite(n)){$('rb').innerHTML='100%にはなりません';$('meter').hidden=true;
+      $('rs').innerHTML='天井がないと、何回引いても「必ず当たる」にはなりません。99%なら <b>'+cnt(need(p,.99,0))+'</b>、99.9%なら <b>'+cnt(need(p,.999,0))+'</b> です。';
+      $('s-need').textContent='—';$('s-ncost').textContent='—';drawA(p,c,need(p,.99,0));return}
+    const P=atLeast(p,n,c);
+    $('rb').innerHTML=cnt(n)+` <small>${pp}%を${pct(q)}で当てる</small>`;
+    $('meter').hidden=false;$('meter').firstChild.style.width=(P*100)+'%';
+    let s=`${cnt(n)}引くと、1回以上当たる確率は <b>${pct(P)}</b> です。`+(n>1?`（${cnt(n-1)}だと${pctDown(atLeast(p,n-1,c))}）`:'');
+    if(price)s+=`<br>かかる金額は <b>${yen(n*price)}</b> です。`;
+    if(c&&n===c)s+=`<br>天井の${cnt(c)}で必ず当たります。`;
+    $('rs').innerHTML=s;
+    $('s-need').textContent=cnt(n);$('s-ncost').textContent=price?yen(n*price):'—';
+    drawA(p,c,n)}
+}
+function drawA(p,c,n){
+  const n99=need(p,.99,c);let xMax=Math.max(n*1.4,Math.min(n99*1.1,c?c*1.15:Infinity),10);
+  if(!isFinite(xMax))xMax=100;xMax=Math.ceil(xMax);
+  chart(p,c,xMax,n?[n]:[],n?[atLeast(p,n,c)]:[]);
+  $('cvcap').textContent=n?`● ${cnt(n)}で ${pct(atLeast(p,n,c))}`:'';
+}
+function tableB(p,c,price){
+  const qs=[.5,1-Math.exp(-1),.8,.9,.95,.99,.999],cur=num('q')/100;
+  $('tb-b').innerHTML=qs.map(q=>{const n=need(p,q,c),me=Math.abs(cur-q)<1e-9;
+    const lb=Math.abs(q-(1-Math.exp(-1)))<1e-9?'約63%（平均の回数）':pct(q);
+    return `<tr class="click${me?' me':''}" data-q="${Math.round(q*1000)/10}"><td>${lb}${me?' ◀':''}</td><td>${isFinite(n)?cnt(n):'—'}</td><td>${price&&isFinite(n)?yen(n*price):'—'}</td></tr>`}).join('')}
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts,.tabs'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('.tabs'))calc()});
+document.querySelectorAll('.quick').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const el=$(g.dataset.for);el.value=b.dataset.v;el.dispatchEvent(new Event('input',{bubbles:true}))}));
+$('tb-b').addEventListener('click',e=>{const r=e.target.closest('tr[data-q]');if(!r)return;$('q').value=r.dataset.q;$('q').dispatchEvent(new Event('input',{bubbles:true}));$('rb').scrollIntoView({behavior:'smooth',block:'center'})});
+window.btShare=()=>{if($('rb').textContent==='—')return'';
+  const p=$('p').value;
+  return mode()==='a'?`当たる確率${p}%を${$('n').value}回引くと、1回以上当たる確率は ${$('rb').firstChild.textContent.trim()}\n1回も当たらない確率：${$('s-miss').textContent}`+($('s-cost').textContent!=='—'?`\nかかる金額：${$('s-cost').textContent}`:'')
+    :`当たる確率${p}%を${$('q').value}%で当てるには ${$('rb').firstChild.textContent.trim()}`+($('s-ncost').textContent!=='—'?`\nかかる金額：${$('s-ncost').textContent}`:'')};
+if(!$('mode-a').checked&&!$('mode-b').checked)$('mode-a').checked=true;
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
