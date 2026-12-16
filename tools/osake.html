@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>お酒の純アルコール量と分解時間の計算｜ビール・チューハイ・日本酒は何g？何時間で抜ける？めやす | べんりツール箱</title>
+<meta name="description" content="ビール・チューハイ・ハイボール・日本酒・ワイン・焼酎などの量と度数から純アルコール量（g）を計算し、体重からアルコールの分解にかかる時間と、抜けるまでの時刻のめやすを出す無料ツール。厚生労働省の飲酒ガイドラインの1日の量（男性40g・女性20g）とのくらべ、お酒ごとの早見表つき。運転は翌日も注意。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tm{display:flex;align-items:center;gap:5px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.drk{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;background:#fff}
+.drk .top{display:flex;gap:6px;align-items:center}
+.drk .top select{flex:1;min-width:0}
+.drk .top .del{padding:6px 10px;font-size:.8rem;background:#fff;color:#b91c1c;border:1px solid #fecaca;flex:none}
+.drk .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.drk .g3 label{font-size:.74rem;color:var(--sub);font-weight:700;display:flex;align-items:center;gap:4px;margin-bottom:2px}
+.drk .pa{font-size:.85rem;color:var(--sub);text-align:right}
+.drk .pa b{color:#be185d}
+.cnt{display:flex;align-items:center;gap:4px}
+.cnt button{padding:4px 0;width:32px;flex:none;font-weight:800;background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8}
+.cnt input{text-align:center}
+#add{width:100%;box-sizing:border-box}
+.opts>div,#list,.drk,.drk .g3>div{min-width:0}
+.drk input,.drk select{width:100%;min-width:0;box-sizing:border-box}
+.drk .g3 .tm span{font-size:.8rem}
+.res{background:var(--card);border:2px solid #fbcfe8;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.7rem;font-weight:800;color:#be185d;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.meter{position:relative;height:18px;background:#f1f5f9;border-radius:9px;overflow:hidden;margin:10px 0 2px}
+.meter i{display:block;height:100%;background:#f472b6;border-radius:9px}
+.meter i.over{background:#ef4444}
+.mleg{display:flex;justify-content:space-between;font-size:.76rem;color:var(--sub)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.2rem}
+.drive{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.7;margin:12px 0;color:#7f1d1d}
+.drive b{color:#b91c1c}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.click{cursor:pointer}
+.tw td small{color:var(--sub)}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>お酒のアルコール量と分解時間</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">飲んだお酒の量と度数から純アルコール量（g）を計算し、体重からアルコールが分解されるまでの時間のめやすを出します。入力内容は送信されません。</p>
+
+<div class="drive">🚗 <b>お酒を飲んだら運転しない。</b>ここで出る時間はあくまで平均的なめやすで、体質・体調・食事・睡眠で大きく変わります。<b>「もう抜けたはず」で運転するのは危険</b>です。20歳未満の飲酒は法律で禁止されています。</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="w">体重</label> <button type="button" class="i" data-tip="分解にかかる時間を出すのに使います。アルコールを分解する速さは、体重1kgあたり1時間に約0.1gがめやすです。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="w" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 60"><span>kg</span></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="sex">性別</label> <button type="button" class="i" data-tip="厚生労働省のガイドラインでは、生活習慣病のリスクが高まる1日の量が、男性40g以上・女性20g以上とされています。選ぶと、その量とくらべます。" aria-label="説明">i</button></div>
+      <select id="sex"><option value="">選ばない</option><option value="m">男性</option><option value="f">女性</option></select>
+    </div>
+  </div>
+  <div>
+    <div class="lbl"><label for="st">飲みはじめた時刻</label> <button type="button" class="i" data-tip="入れると、アルコールが抜けるまでの時刻のめやすを出します。分解は飲みはじめたときから始まるとして計算します。空欄なら時刻は出さず、かかる時間だけ出します。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:14em"><input id="st" type="time"><button type="button" class="ghost" id="now" style="padding:6px 10px;font-size:.85rem;flex:none">今</button></div>
+  </div>
+  <div class="lbl" style="margin-top:4px">飲んだお酒 <button type="button" class="i" data-tip="お酒の種類を選ぶと、よくある量と度数が入ります。缶やグラスの大きさ、ラベルの度数（%）がちがうときは書きかえてください。杯数は＋−で変えられます。" aria-label="説明">i</button></div>
+  <div id="list" style="display:grid;gap:8px"></div>
+  <button type="button" class="ghost" id="add">＋ お酒を追加</button>
+</div>
+
+<div class="res" id="res"><div class="lb">純アルコール量の合計 <button type="button" class="i" data-tip="お酒の量（ml）×度数（%）÷100×0.8（アルコールの重さ）で出した、アルコールそのものの重さです。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+  <div id="mt" hidden><div class="meter"><i id="mbar"></i></div><div class="mleg"><span>0g</span><span id="mlim"></span></div></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-h">—</div><div class="l">分解にかかる時間 <button type="button" class="i" data-tip="純アルコール量 ÷（体重×0.1g）で出した時間のめやすです。女性・お年寄り・お酒に弱い人・体調が悪いときは、もっと長くかかることがあります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-end">—</div><div class="l">抜けるまでのめやす <button type="button" class="i" data-tip="飲みはじめた時刻に、分解にかかる時間を足した時刻です。これより前はもちろん、過ぎても体に残っていることがあるので、運転はしないでください。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-rate">—</div><div class="l">1時間に分解できる量 <button type="button" class="i" data-tip="体重×0.1gで出しためやすです。体重60kgなら1時間に約6gです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-beer">—</div><div class="l">ビール中びん何本分 <button type="button" class="i" data-tip="ビール中びん（500ml・5%）1本の純アルコール量20gで割った数です。量のくらべのめやすです。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">お酒ごとの早見表 <button type="button" class="i" data-tip="よくある量と度数での純アルコール量と、分解にかかる時間のめやす（体重を入れたとき）です。行を押すと、そのお酒を一覧に1杯追加します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>お酒（量・度数）</th><th>純アルコール</th><th id="th-h">分解の時間</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、飲んだお酒にふくまれる<mark class="t">純アルコール量</mark>と、体がそれを分解するまでの時間のめやすを計算します。お酒の種類を選ぶと、ビール350ml缶なら350ml・5%のように、よくある量と度数が入ります。缶の大きさやラベルの度数がちがうときは書きかえ、杯数を＋−で合わせてください。<b>体重</b>を入れると分解にかかる時間、<b>飲みはじめた時刻</b>を入れると抜けるまでの時刻のめやすが出ます。</p>
+<p>純アルコール量は<b>お酒の量（ml）×度数（%）÷100×0.8</b>で出せます。0.8はアルコールの重さ（1mlで約0.8g）です。たとえばビール中びん500ml（5%）は500×0.05×0.8＝<b>20g</b>、日本酒1合180ml（15%）は約22g、ストロング系のチューハイ350ml（9%）は約25gです。<mark class="k">同じ1杯でも、度数が高いお酒は量が少なくても純アルコールが多くなります</mark>。</p>
+<p>体がアルコールを分解する速さは、<mark class="t">体重1kgあたり1時間に約0.1g</mark>がめやすとされています。体重60kgの人なら1時間に約6gなので、ビール中びん1本（20g）でも3時間以上かかる計算です。夜遅くまで飲むと、<mark class="k">次の朝になってもアルコールが残っていることがあり、翌朝の運転でも飲酒運転になる</mark>おそれがあります。女性やお年寄り、お酒に弱い体質の人は、もっと時間がかかることもあります。</p>
+<p>厚生労働省の<mark class="t">健康に配慮した飲酒に関するガイドライン</mark>（2024年）では、生活習慣病のリスクを高める1日の純アルコール量を<b>男性40g以上・女性20g以上</b>としています。性別を選ぶと、この量と合計をくらべて表示します。飲み会の前に「今日はここまで」と決めておくのもおすすめです。このツールの結果は健康や運転の判断を保証するものではありません。飲み会の会計は「割り勘計算」も使えます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>体重と、飲みはじめた時刻を入れます（時刻はなくてもOK）。</li><li>飲んだお酒の種類を選び、杯数を＋−で合わせます。</li><li>純アルコール量と、分解にかかる時間のめやすが出ます。</li></ol>
+  <div class="tips">💡 早見表の行を押すと、そのお酒を1杯追加できます。結果はめやすなので、飲んだら運転はしないでください。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-osake-v1',MAX=15;
+// [名前, ml, 度数%]
+const P=[['ビール 350ml缶',350,5],['ビール 500ml缶・中びん',500,5],['生ビール 中ジョッキ',350,5],['チューハイ 350ml缶',350,5],['ストロング系チューハイ 350ml缶',350,9],['ハイボール 350ml缶',350,7],['レモンサワー（店の1杯）',300,5],['日本酒 1合',180,15],['焼酎 ロック・水割り1杯（25度を90ml）',90,25],['焼酎 1合（25度）',180,25],['ワイン グラス1杯',120,12],['ワイン ボトル1本',750,12],['ウイスキー シングル',30,40],['ウイスキー ダブル',60,40],['梅酒 ロック1杯',90,12],['カクテル（店の1杯）',200,5],['自分で入れる',0,0]];
+const n=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:0};
+const g1=v=>(Math.round(v*10)/10).toLocaleString('ja-JP',{maximumFractionDigits:1});
+const pa=d=>n(d.ml)*n(d.pc)/100*0.8*n(d.k);
+let S={w:'',sex:'',st:'',list:[]};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.list))S=Object.assign(S,o)}catch(e){}
+function save(){try{if(localStorage.getItem('bt-memo-off')==='1')return;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function hm(h){const m=Math.round(h*60);return m<60?m+'分':Math.floor(m/60)+'時間'+(m%60?String(m%60).padStart(2,'0')+'分':'')}
+function draw(){
+  $('list').innerHTML=S.list.map((d,i)=>`<div class="drk" data-i="${i}"><div class="top"><select class="k" aria-label="お酒の種類">${P.map((p,j)=>`<option value="${j}"${+d.p===j?' selected':''}>${esc(p[0])}</option>`).join('')}</select><button type="button" class="del">消す</button></div>
+  <div class="g3"><div><label>量</label><div class="tm"><input class="ml" type="number" inputmode="decimal" min="0" step="any" value="${esc(d.ml)}" aria-label="量（ml）"><span>ml</span></div></div>
+  <div><label>度数</label><div class="tm"><input class="pc" type="number" inputmode="decimal" min="0" step="any" value="${esc(d.pc)}" aria-label="度数（%）"><span>%</span></div></div>
+  <div><label>杯数</label><div class="cnt"><button type="button" class="mi" aria-label="1杯へらす">−</button><input class="kk" type="number" inputmode="decimal" min="0" step="any" value="${esc(d.k)}" aria-label="杯数" style="width:100%;min-width:0"><button type="button" class="pl" aria-label="1杯ふやす">＋</button></div></div></div>
+  <div class="pa">純アルコール <b>${g1(pa(d))}g</b></div></div>`).join('')||'<p class="note" style="margin:0">「＋ お酒を追加」か、下の早見表の行を押してください。</p>';
+  $('add').disabled=S.list.length>=MAX;
+}
+function calc(){
+  $('msg').textContent='';
+  const w=n(S.w),tot=S.list.reduce((a,d)=>a+pa(d),0),rate=w*0.1,lim=S.sex==='m'?40:S.sex==='f'?20:0;
+  document.querySelectorAll('.drk').forEach(el=>{const d=S.list[+el.dataset.i];el.querySelector('.pa b').textContent=g1(pa(d))+'g'});
+  $('s-rate').textContent=w?g1(rate)+'g':'—';
+  $('s-beer').textContent=tot?g1(tot/20)+'本分':'0本分';
+  $('th-h').textContent=w?`分解の時間（${g1(w)}kg）`:'分解の時間';
+  $('tb').innerHTML=P.slice(0,-1).map((p,j)=>{const g=p[1]*p[2]/100*0.8;return `<tr class="click" data-j="${j}"><td>${esc(p[0])}<br><small>${p[1]}ml・${p[2]}%</small></td><td>${g1(g)}g</td><td>${w?'約'+hm(g/rate):'—'}</td></tr>`}).join('');
+  if(w&&(w<30||w>200))$('msg').textContent='体重が'+g1(w)+'kgになっています。kgで入れてください。';
+  S.list.forEach(d=>{if(n(d.pc)>96)$('msg').textContent='度数が96%をこえるお酒があります。度数を見直してください。'});
+  $('mt').hidden=!lim;
+  if(!S.list.length&&!w){$('r-big').textContent='—';$('r-sub').textContent='飲んだお酒を追加すると、ここに純アルコール量が出ます。';$('s-h').textContent='—';$('s-end').textContent='—';return}
+  $('r-big').innerHTML=`${g1(tot)}g`;
+  let sub='';
+  if(lim){const r=tot/lim;$('mbar').style.width=Math.min(100,r*100)+'%';$('mbar').className=r>=1?'over':'';$('mlim').textContent=(S.sex==='m'?'男性':'女性')+'のめやす '+lim+'g';
+    sub+=r>=1?`<b style="color:#b91c1c">ガイドラインの${S.sex==='m'?'男性':'女性'}の1日の量（${lim}g）をこえています（${g1(r*100)}%）。</b>`:`ガイドラインの${S.sex==='m'?'男性':'女性'}の1日の量（${lim}g）の <b>${g1(r*100)}%</b> です。`}
+  else sub+='性別を選ぶと、厚生労働省のガイドラインの1日の量とくらべます。';
+  if(!w){$('s-h').textContent='—';$('s-end').textContent='—';$('r-sub').innerHTML=sub+'<br>体重を入れると、分解にかかる時間のめやすが出ます。';if(!tot)$('r-sub').innerHTML=sub;return}
+  const h=tot/rate;$('s-h').textContent=tot?'約'+hm(h):'0分';
+  if(S.st&&tot){const [a,b]=S.st.split(':').map(Number),mins=a*60+b+Math.round(h*60),day=Math.floor(mins/1440),mm=mins%1440;
+    $('s-end').textContent=(day===0?'当日 ':day===1?'翌日 ':day+'日後 ')+Math.floor(mm/60)+':'+String(mm%60).padStart(2,'0')+'ごろ'}
+  else $('s-end').textContent=tot?'時刻を入れると出ます':'—';
+  if(tot)sub+=`<br>体重${g1(w)}kgで分解に <b>約${hm(h)}</b> かかるめやすです。${h>=8?'<b style="color:#b91c1c">次の日まで残るおそれが大きい量です。</b>':''}`;
+  $('r-sub').innerHTML=sub;
+}
+function all(){draw();calc();save()}
+const field=(el,cls)=>el.classList.contains(cls);
+$('list').addEventListener('input',e=>{const c=e.target.closest('.drk');if(!c)return;const d=S.list[+c.dataset.i];
+  if(field(e.target,'ml'))d.ml=e.target.value;else if(field(e.target,'pc'))d.pc=e.target.value;else if(field(e.target,'kk'))d.k=e.target.value;calc();save()});
+$('list').addEventListener('change',e=>{const c=e.target.closest('.drk');if(!c||!field(e.target,'k'))return;const d=S.list[+c.dataset.i],p=P[+e.target.value];
+  d.p=+e.target.value;if(p[1]){d.ml=String(p[1]);d.pc=String(p[2])}all()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');const c=e.target.closest('.drk');if(!b||!c)return;const i=+c.dataset.i,d=S.list[i];
+  if(field(b,'del')){S.list.splice(i,1);all();return}
+  if(field(b,'pl')||field(b,'mi')){const k=Math.max(0,n(d.k)+(field(b,'pl')?1:-1));d.k=String(k);c.querySelector('.kk').value=k;calc();save()}});
+function addDrink(j){if(S.list.length>=MAX){$('msg').textContent='お酒は'+MAX+'種類まで追加できます。';return false}
+  const p=P[j];S.list.push({p:j,ml:p[1]?String(p[1]):'',pc:p[2]?String(p[2]):'',k:'1'});all();return true}
+$('add').addEventListener('click',()=>{if(addDrink(0)){const s=document.querySelector('.drk:last-child select');s&&s.focus()}});
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-j]');if(!r)return;const j=+r.dataset.j;
+  const same=S.list.find(d=>+d.p===j&&n(d.ml)===P[j][1]&&n(d.pc)===P[j][2]);
+  if(same){same.k=String(n(same.k)+1);all()}else if(!addDrink(j))return;
+  $('res').scrollIntoView({behavior:'smooth',block:'center'})});
+['w','sex','st'].forEach(id=>{$(id).value=S[id]||'';$(id).addEventListener('input',()=>{S[id]=$(id).value;calc();save()});$(id).addEventListener('change',()=>{S[id]=$(id).value;calc();save()})});
+$('now').addEventListener('click',()=>{const d=new Date();$('st').value=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');S.st=$('st').value;calc();save()});
+window.btShare=()=>{if($('r-big').textContent==='—')return'';
+  return `飲んだお酒の純アルコール量：${$('r-big').textContent}（ビール中びん${$('s-beer').textContent}）\n分解にかかる時間のめやす：${$('s-h').textContent}`+($('s-end').textContent.includes(':')?`\n抜けるまでのめやす：${$('s-end').textContent}`:'')+'\n※めやすです。飲んだら運転しない'};
+all();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

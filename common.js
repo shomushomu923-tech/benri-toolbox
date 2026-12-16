@@ -56,6 +56,7 @@
     ['rirekisho.html','履歴書の学歴・職歴の年表','生年月日から入学・卒業の年月を西暦・和暦で、早生まれ・浪人・留年も','univ date','りれきしょ 履歴書 学歴 がくれき 職歴 しょくれき 入学 卒業 年表 早見表 何年卒 卒業見込み 早生まれ 浪人 留年 就活 しゅうかつ 和暦'],
     ['hi.html','比・縮尺・リサイズの計算','A:B＝C:xのx、比をかんたんに・比で分ける、地図の縮尺、画像・紙の拡大縮小','other univ','ひ 比 比例式 ひれいしき 比をかんたんに 簡単な比 比で分ける 縮尺 しゅくしゃく 地図 リサイズ りさいず 縦横比 アスペクト比 拡大 縮小 コピー 倍率'],
     ['pace.html','ランニング・ウォーキングのペース計算','距離とタイムから1kmあたりのペースと時速、目標タイムのペース、マラソンの予想タイム','other','ぺーす ペース ランニング らんにんぐ ジョギング ウォーキング マラソン まらそん フルマラソン ハーフマラソン キロ何分 時速 じそく 分速 予想タイム ラップ 通過タイム 走る はしる 歩く'],
+    ['osake.html','お酒のアルコール量と分解時間','ビール・チューハイ・日本酒の純アルコール量（g）と、体重から分解にかかる時間のめやす','other','おさけ お酒 アルコール あるこーる 純アルコール じゅんあるこーる 分解 ぶんかい 何時間で抜ける ビール チューハイ 日本酒 ワイン 焼酎 ハイボール 飲み会 二日酔い 飲酒運転 翌日'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -156,6 +157,7 @@
   'rirekisho.html':['#3b82f6',`<rect x="9" y="6" width="30" height="36" rx="3" fill="#fff"/><rect x="28" y="11" width="7" height="9" rx="1" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.4"/><path d="M13 12h11M13 17h11M13 25h22M13 30h22M13 35h14" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round"/><path d="M17 25v10" stroke="#93c5fd" stroke-width="1.4"/>`],
   'hi.html':['#64748b',`<rect x="7" y="18" width="16" height="22" rx="2" fill="#fff"/><rect x="25" y="8" width="16" height="32" rx="2" fill="#cbd5e1"/><path d="M28 13h10M28 18h10" stroke="#64748b" stroke-width="2" stroke-linecap="round"/><text x="24" y="33" font-size="12" font-weight="800" fill="#64748b" text-anchor="middle" font-family="Arial">:</text><path d="M10 14l6-6m0 0h-4.5m4.5 0v4.5" ${S}/>`],
   'pace.html':['#ec4899',`<circle cx="27" cy="27" r="13" fill="#fff"/><path d="M23 10h8M27 10v4M37 15l2.5-2.5" ${S}/><path d="M27 27v-7M27 27l5 3" stroke="#ec4899" stroke-width="2.6" stroke-linecap="round"/><path d="M5 21h7M3 28h8M6 35h6" ${S}/><circle cx="27" cy="27" r="2" fill="#fbcfe8"/>`],
+  'osake.html':['#ec4899',`<path d="M9 13h18v25a3 3 0 01-3 3H12a3 3 0 01-3-3z" fill="#fff"/><path d="M9 18h18" stroke="#fbcfe8" stroke-width="3"/><path d="M27 19h3a4 4 0 014 4v5a4 4 0 01-4 4h-3" ${S}/><path d="M10 13c0-3 3-5 6-4 2-3 7-3 8 1 3 0 4 2 3 3" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="37" cy="37" r="8" fill="#fde68a" stroke="#fff" stroke-width="2.2"/><path d="M37 33v4l2.5 2" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -252,6 +254,7 @@
         'hi.html':[['比 比例式 ひれいしき 比の計算 比をかんたん 簡単な比 比を簡単 最大公約数 比で分け 縮尺 しゅくしゃく 地図 実際の距離 25000 地形図 リサイズ 縦横比 アスペクト比 拡大 縮小 コピー 倍率 a4 a3 b5 画像のサイズ px ピクセル',3,'比例式のx、かんたんな比、地図の縮尺、画像や紙の拡大・縮小を計算できます'],
           ['算数 数学 宿題 :',1,'比や比例式の計算を、式つきで出せます']],
         'pace.html':[['ペース ぺーす キロ km キロ何分 キロを 1kmあたり 1キロ 時速 分速 ランニング ジョギング ウォーキング マラソン フルマラソン ハーフ ハーフマラソン 10km 5km 予想タイム 目標タイム サブ4 サブ3 ラップ 通過タイム 走る 走った 歩く 歩いた 何分で 速さ',3,'距離とタイムから1kmあたりのペースと時速、目標タイムに必要なペースやマラソンの予想タイムがわかります']],
+        'osake.html':[['お酒 酒 アルコール 純アルコール アルコール量 何グラム 分解 抜ける 抜けるまで 何時間 アルコールが残 翌日 次の日 朝 運転 飲酒運転 二日酔い ビール チューハイ ストロング ハイボール 日本酒 ワイン 焼酎 ウイスキー 梅酒 飲み会 飲みすぎ 適量',3,'飲んだお酒の純アルコール量と、体重から分解にかかる時間のめやすがわかります（運転はしないで）']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
         'chokin.html':[['貯金 ちょきん 貯める 貯めたい ためる 積立 積み立て つみたて 目標額 毎月いくら いつ貯まる 貯まる 留学費 nisa 利息 複利 へそくり',3,'毎月いくら貯めればいつ目標に届くか、期限から毎月の金額を逆算できます']],
         'bunkatsu.html':[['分割 分割払い 分割手数料 リボ リボ払い リボルビング 手数料 実質年率 クレジットカード クレカ カード払い 何回払い 回払い 毎月の支払い ローン 金利',3,'カードの分割払い・リボ払いで、毎月の支払額と手数料の合計を出せます']],
@@ -401,7 +404,7 @@
 
   // 入力をこの端末に覚えておく（次に開いたとき続きから。外部には送らない）
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
-  const OWN={'benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1'};
+  const OWN={'benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1','osake.html':'benri-osake-v1'};
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
   const EXTRA={'rirekisho.html':'benri-rireki-jobs','nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab','jikan-keisan.html':'benri-jikan-rows','gaika.html':'benri-gaika-v1','kinenbi.html':'benri-kinenbi-v1'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
