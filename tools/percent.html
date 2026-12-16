@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>パーセント・割合の計算｜〇は〇の何%？〇%増し・減、増減率・前年比も | べんりツール箱</title>
+<meta name="description" content="「AはBの何%？」「Aの〇%はいくら？」「〇%増し・〇%引き」「増減率・前年比」「〇%が〇なら全体は？」をすぐ計算する無料のパーセント計算ツール。割・分・厘の言いかえと計算式も表示。レポートの統計、テストの得点率、売上の前年比、値上げ率に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:6px 0 12px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:10px 6px;font-size:.88rem;line-height:1.35;min-height:48px}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pane .sent{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:1rem;line-height:2}
+.pane .sent input[type=number]{width:8.5em;font-size:1.05rem}
+.pane .sent .w{font-weight:700}
+.pane .lbl{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);margin:0 0 2px}
+.pane .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.pane .row2 input{width:100%}
+.seg{display:flex;gap:6px}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;font-weight:700;font-size:.92rem;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#eef2ff;color:var(--accent);border-color:var(--accent)}
+.res{background:var(--card);border:2px solid #c7d2fe;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .big{font-size:1.8rem;font-weight:800;color:var(--accent);line-height:1.3;word-break:break-all}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.res .sub b{color:var(--text)}
+.res .fx{margin:8px 0 0;background:#f8fafc;border-radius:8px;padding:6px 10px;font-size:.88rem;color:var(--sub);word-break:break-all}
+.res.up .big{color:#047857}.res.down .big{color:#b91c1c}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+.dig{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--sub);margin:0 0 10px}
+.dig select{padding:6px 8px}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.78rem}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>パーセント・割合の計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">「〇は〇の何%？」「〇の〇%はいくら？」「〇%増し・減」「前年比・増減率」をすぐ計算します。割・分・厘の言いかえと計算式も出ます。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" data-t="1" class="on">何%？<br><small>AはBの何%</small></button>
+  <button type="button" data-t="2">〇%はいくら？<br><small>Bの〇%</small></button>
+  <button type="button" data-t="3">〇%増し・減<br><small>値上げ・値下げ</small></button>
+  <button type="button" data-t="4">増減率・前年比<br><small>前→今で何%</small></button>
+  <button type="button" data-t="5">全体はいくつ？<br><small>〇%が〇なら</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="dig"><label for="dig">小数点以下</label><select id="dig"><option value="0">0けた</option><option value="1">1けた</option><option value="2" selected>2けた</option><option value="3">3けた</option></select><span>まで（四捨五入）</span>
+  <button type="button" class="i" data-tip="結果の数字を、小数点以下何けたまで出すかです。それより下は四捨五入します。" aria-label="説明">i</button></div>
+
+<div class="opts pane" data-p="1">
+  <div class="row2">
+    <div><div class="lbl">くらべる数（A） <button type="button" class="i" data-tip="割合を知りたい方の数です。「40人のうち12人は何%？」なら 12 です。" aria-label="説明">i</button></div><input id="a1" type="number" inputmode="decimal" placeholder="例: 12"></div>
+    <div><div class="lbl">もとにする数（B） <button type="button" class="i" data-tip="全体や、くらべるもとになる数です。「40人のうち12人は何%？」なら 40 です。「〜のうち」「〜に対して」の方の数です。" aria-label="説明">i</button></div><input id="b1" type="number" inputmode="decimal" placeholder="例: 40"></div>
+  </div>
+</div>
+<div class="opts pane" data-p="2" hidden>
+  <div class="row2">
+    <div><div class="lbl">もとにする数 <button type="button" class="i" data-tip="全体の数や金額です。「3000円の15%はいくら？」なら 3000 です。" aria-label="説明">i</button></div><input id="a2" type="number" inputmode="decimal" placeholder="例: 3000"></div>
+    <div><div class="lbl">割合（%） <button type="button" class="i" data-tip="何%かです。「3000円の15%」なら 15 です。2割なら 20、1割5分なら 15 と入れます。" aria-label="説明">i</button></div><input id="b2" type="number" inputmode="decimal" placeholder="例: 15"></div>
+  </div>
+</div>
+<div class="opts pane" data-p="3" hidden>
+  <div class="seg"><label><input type="radio" name="ud" value="up" checked>＋ 増し（ふやす）</label><label><input type="radio" name="ud" value="down">− 減・引き（へらす）</label></div>
+  <div class="row2">
+    <div><div class="lbl">もとの数 <button type="button" class="i" data-tip="変える前の数や金額です。「時給1100円が5%アップ」なら 1100 です。" aria-label="説明">i</button></div><input id="a3" type="number" inputmode="decimal" placeholder="例: 1100"></div>
+    <div><div class="lbl">ふやす・へらす割合（%） <button type="button" class="i" data-tip="何%ふやすか、へらすかです。上のボタンで「増し」か「減・引き」を選びます。" aria-label="説明">i</button></div><input id="b3" type="number" inputmode="decimal" placeholder="例: 5"></div>
+  </div>
+</div>
+<div class="opts pane" data-p="4" hidden>
+  <div class="row2">
+    <div><div class="lbl">前の数（もと） <button type="button" class="i" data-tip="くらべるもとになる、前の数です。「去年の売上」「先月の体重」「前回のテストの点」など。" aria-label="説明">i</button></div><input id="a4" type="number" inputmode="decimal" placeholder="例: 250"></div>
+    <div><div class="lbl">今の数（あと） <button type="button" class="i" data-tip="変わったあとの、今の数です。「今年の売上」「今月の体重」「今回のテストの点」など。" aria-label="説明">i</button></div><input id="b4" type="number" inputmode="decimal" placeholder="例: 300"></div>
+  </div>
+</div>
+<div class="opts pane" data-p="5" hidden>
+  <div class="row2">
+    <div><div class="lbl">わかっている数 <button type="button" class="i" data-tip="全体の一部の数です。「20%引きで2000円安くなった。もとの値段は？」なら 2000 です。" aria-label="説明">i</button></div><input id="a5" type="number" inputmode="decimal" placeholder="例: 2000"></div>
+    <div><div class="lbl">その割合（%） <button type="button" class="i" data-tip="わかっている数が、全体の何%にあたるかです。上の例なら 20 です。" aria-label="説明">i</button></div><input id="b5" type="number" inputmode="decimal" placeholder="例: 20"></div>
+  </div>
+</div>
+
+<div class="res" id="res"><div class="lb"><span id="r-lb">答え</span> <button type="button" class="i" id="r-i" data-tip="入れた数から計算した答えです。下に計算式も出ます。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div><div class="fx" id="r-fx" hidden></div></div>
+<p id="msg" aria-live="polite"></p>
+
+<h2 class="sub">割合の言いかえ早見表 <button type="button" class="i" data-tip="同じ割合を、小数・パーセント・歩合（割・分・厘）・分数で書いた表です。1割＝10%、1分＝1%、1厘＝0.1%です。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>小数</th><th>パーセント</th><th>歩合</th><th>分数</th></tr></thead><tbody id="t-hy"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、パーセント（%）や割合の計算を5つのタブでまとめて行えます。上のタブから、やりたい計算を選んでください。<b>何%？</b>は「40人のうち12人は何%か」、<b>〇%はいくら？</b>は「3000円の15%はいくらか」、<b>〇%増し・減</b>は「時給1100円が5%上がるといくらか」、<b>増減率・前年比</b>は「250から300に変わると何%ふえたか」、<b>全体はいくつ？</b>は「20%にあたる数が2000なら全体はいくつか」を計算します。答えの下には<b>計算式</b>も出るので、レポートや宿題で式を書きたいときにも使えます。</p>
+<p>割合の計算は、<mark class="t">もとにする数</mark>（全体・基準）と<mark class="t">くらべる数</mark>を見分けるのがポイントです。<mark class="k">「〜のうち」「〜に対して」「〜の」が付く方が、もとにする数</mark>です。式は「割合＝くらべる数÷もとにする数」で、それを100倍するとパーセントになります。たとえば12÷40＝0.3なので<b>30%</b>、歩合でいうと<b>3割</b>です。</p>
+<p>前の数から今の数への変わり方を見るときは、<mark class="t">増減率</mark>と<mark class="t">前年比</mark>の2つの言い方があります。250から300なら、増減率は（300−250）÷250＝<b>＋20%</b>、前年比は300÷250＝<b>120%</b>です。<mark class="k">「20%ふえた」と「前年比120%」は同じ意味</mark>なので、ニュースや資料を読むときは、どちらの言い方かに気をつけましょう。また、増えた差を「ポイント」で言うこともあります（30%→45%なら15ポイント増）。</p>
+<p>値段の計算では、<mark class="k">10%上げてから10%下げても、もとの値段にはもどりません</mark>（1000円→1100円→990円）。「〇%増し・減」のタブでは、もとにもどすには何%変えればいいかも表示します。消費税や〇%オフの計算には、専用の「消費税計算」「割引計算」も便利です。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のタブで、やりたい計算（何%？・〇%はいくら？など）を選びます。</li><li>2つの数を入れます。</li><li>答えと、割・分・厘の言いかえ、計算式が出ます。</li></ol>
+  <div class="tips">💡 「〜のうち」「〜に対して」が付く方が「もとにする数」です。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const val=id=>{const x=parseFloat($(id).value);return isFinite(x)?x:0};
+const dig=()=>+$('dig').value;
+// 四捨五入してカンマつき（小数点以下はけた数まで、うしろの0は消す）
+const f=(v,d)=>{d=d==null?dig():d;const m=Math.pow(10,d);let r=Math.round(Math.abs(v)*m)/m*(v<0?-1:1);if(Object.is(r,-0))r=0;
+  return r.toLocaleString('ja-JP',{maximumFractionDigits:d})};
+const pct=p=>f(p)+'%';
+// 歩合（割・分・厘・毛）
+function buai(p){if(!isFinite(p)||Math.abs(p)>=10000)return'';const neg=p<0;let t=Math.round(Math.abs(p)*100);// 0.01%=1毛
+  const w=Math.floor(t/1000),b=Math.floor(t/100)%10,r=Math.floor(t/10)%10,m=t%10;
+  let s=(w?w+'割':'')+(b?b+'分':'')+(r?r+'厘':'')+(m?m+'毛':'');if(!s)s='0割';
+  const exact=Math.abs(Math.abs(p)*100-t)<1e-6;return (neg?'−':'')+s+(exact?'':'（約）')}
+let tab='1';
+const LB={1:'AはBの',2:'答え',3:'答え',4:'増減率',5:'全体（もとにする数）'};
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);calc()}
+function out(lb,big,sub,fx,cls,tip){$('r-lb').textContent=lb;$('r-big').innerHTML=big;$('r-sub').innerHTML=sub||'';
+  $('r-fx').hidden=!fx;$('r-fx').textContent=fx?'式：'+fx:'';$('res').className='res'+(cls?' '+cls:'');if(tip)$('r-i').dataset.tip=tip}
+const touched=ids=>ids.some(i=>$(i).value.trim()!=='');
+function calc(){
+  $('msg').textContent='';
+  const a=val('a'+tab),b=val('b'+tab);
+  if(!touched(['a'+tab,'b'+tab])){out('答え','—','2つの数を入れると、ここに答えが出ます。');return}
+  if(tab==='1'){
+    if(!b){out('答え','—');$('msg').textContent='もとにする数（B）が0なので計算できません。';return}
+    const p=a/b*100;
+    out('AはBの',pct(p),`歩合：<b>${buai(p)}</b>・小数：<b>${f(a/b,Math.max(dig(),4))}</b>`+(p>100?`<br>Aは、Bより <b>${pct(p-100)}</b> 多いです。`:p<100&&p>=0?`<br>Bの残りは <b>${f(b-a)}</b>（${pct(100-p)}）です。`:''),
+      `${f(a,6)} ÷ ${f(b,6)} × 100 ＝ ${pct(p)}`,'','AがBの何%にあたるかです。100%より大きいときは、AのほうがBより大きいということです。');
+  }else if(tab==='2'){
+    const v=a*b/100;
+    out(`${f(a,6)}の${f(b,6)}%は`,f(v),`残り（${f(a,6)}から引くと）：<b>${f(a-v)}</b>・足すと：<b>${f(a+v)}</b>`+(b?`<br>歩合でいうと <b>${buai(b)}</b> です。`:''),
+      `${f(a,6)} × ${f(b,6)} ÷ 100 ＝ ${f(v)}`,'','もとにする数に、割合（%）をかけた答えです。残りは、もとの数からこの答えを引いた数です。');
+  }else if(tab==='3'){
+    const up=(document.querySelector('input[name=ud]:checked')||{}).value!=='down';
+    const v=up?a*(1+b/100):a*(1-b/100),d=v-a;
+    let back='';
+    if(b&&v){const r=(a/v-1)*100;back=`<br>もとの${f(a,6)}にもどすには、ここから <b>${pct(Math.abs(r))}${r<0?'減らす':'増やす'}</b> 必要があります。`}
+    out(`${f(a,6)}の${f(b,6)}%${up?'増し':'減'}は`,f(v),`${up?'ふえる':'へる'}数：<b>${f(Math.abs(d))}</b>（もとの${pct(up?100+b:100-b)}）`+back,
+      `${f(a,6)} × (1 ${up?'＋':'−'} ${f(b,6)} ÷ 100) ＝ ${f(v)}`,up?'up':'down','もとの数を、割合のぶんだけふやした（へらした）答えです。');
+    if(!up&&b>100)$('msg').textContent='100%より多くへらすと、マイナスになります。';
+  }else if(tab==='4'){
+    if(!a){out('増減率','—');$('msg').textContent='前の数が0なので、増減率は計算できません。';return}
+    const r=(b-a)/a*100,ratio=b/a*100,d=b-a;
+    out('増減率',(r>0?'＋':r<0?'−':'±')+pct(Math.abs(r))+`<small> ${r>0?'ふえた':r<0?'へった':'変わらない'}</small>`,
+      `前年比（前の数に対する今の数）：<b>${pct(ratio)}</b><br>差：<b>${d>0?'＋':d<0?'−':''}${f(Math.abs(d))}</b>`+(a<0?'<br>※前の数がマイナスのときの増減率は、ふつうの意味になりません。':''),
+      `(${f(b,6)} − ${f(a,6)}) ÷ ${f(a,6)} × 100 ＝ ${r>=0?'':'−'}${pct(Math.abs(r))}`,r>0?'up':r<0?'down':'','前の数から今の数へ、何%ふえた（へった）かです。前年比は「今÷前×100」で、増減率に100%を足した数になります。');
+  }else if(tab==='5'){
+    if(!b){out('全体（もとにする数）','—');$('msg').textContent='割合が0%なので計算できません。';return}
+    const v=a/b*100;
+    out(`${f(b,6)}%が${f(a,6)}なら、全体は`,f(v),`残り（全体−わかっている数）：<b>${f(v-a)}</b>（${pct(100-b)}）`,
+      `${f(a,6)} ÷ ${f(b,6)} × 100 ＝ ${f(v)}`,'','わかっている数を割合でわって、全体（100%）がいくつかを出した答えです。');
+  }
+}
+// 早見表
+const FR=[[1,1,'1'],[0.75,3,'3/4'],[2/3,0,'2/3'],[0.5,0,'1/2'],[0.4,0,'2/5'],[1/3,0,'1/3'],[0.3,0,'3/10'],[0.25,0,'1/4'],[0.2,0,'1/5'],[0.15,0,'3/20'],[1/8,0,'1/8'],[0.1,0,'1/10'],[0.05,0,'1/20'],[0.01,0,'1/100'],[0.001,0,'1/1000']];
+$('t-hy').innerHTML=FR.map(x=>{const p=x[0]*100;return `<tr><td>${Math.round(x[0]*10000)/10000===x[0]?x[0]:x[0].toFixed(4)+'…'}</td><td>${Math.round(p*100)/100===p?p:p.toFixed(2)+'…'}%</td><td>${buai(p)}</td><td>${x[2]}</td></tr>`}).join('');
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.pane')||e.target.id==='dig')calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.name==='ud'||e.target.id==='dig')calc()});
+// 前回の入力が呼び出されたら、入力のあるタブを開く
+setTimeout(()=>{if(!touched(['a1','b1'])){for(const t of ['2','3','4','5'])if(touched(['a'+t,'b'+t])){show(t);break}}},0);
+window.btShare=()=>{if(!touched(['a'+tab,'b'+tab])||$('r-big').textContent==='—')return'';
+  return $('r-lb').textContent+' '+$('r-big').textContent+'\n'+$('r-sub').innerText+(!$('r-fx').hidden?'\n'+$('r-fx').textContent:'')};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
