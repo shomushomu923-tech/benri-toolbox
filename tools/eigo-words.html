@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>英文ワードカウント｜英作文の単語数（words）を数える・英検・IELTS・TOEFLの語数チェック | べんりツール箱</title>
+<meta name="description" content="英作文・エッセイを貼りつけるだけで、単語数（words）・文の数・1文の平均語数・文字数・よく使う単語をすぐに数える無料ツール。英検（意見論述・要約・Eメール）やIELTS・TOEFLの指定語数まであと何語か、長すぎる文もチェックできます。入力は送信されません。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+textarea#tx{min-height:200px;font-size:16px;line-height:1.6}
+.tm{display:flex;align-items:center;gap:6px}
+.tm input{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.opts>div{min-width:0}
+.pre{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.pre button{flex:none;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:.82rem;min-height:38px;white-space:nowrap}
+.pre button.on{background:#8b5cf6;color:#fff;border-color:#8b5cf6}
+.res{background:var(--card);border:2px solid #c4b5fd;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.9rem;font-weight:800;color:#6d28d9;line-height:1.3}
+.res .big small{font-size:.95rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.95rem;line-height:1.7;font-weight:700}
+.res .sub.ok{color:#047857}.res .sub.ng{color:#b91c1c}.res .sub.wa{color:#b45309}
+.meter{position:relative;height:16px;background:#f1f5f9;border-radius:8px;margin:10px 0 2px;overflow:hidden}
+.meter i{position:absolute;left:0;top:0;bottom:0;background:#a78bfa;border-radius:8px}
+.meter .zone{position:absolute;top:0;bottom:0;background:rgba(16,185,129,.22);border-left:2px solid #10b981;border-right:2px solid #10b981}
+.meter.ok i{background:#10b981}.meter.ng i{background:#ef4444}
+.mlab{display:flex;justify-content:space-between;font-size:.75rem;color:var(--sub)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.3rem}
+.stat .n small{font-size:.75rem;color:var(--sub);font-weight:600}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.2em 0 .5em}
+.opt1{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.88rem;margin:0 0 6px}
+.opt1 label{display:flex;align-items:center;gap:6px}
+.freq{display:grid;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.fr{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:.88rem}
+.fr .w{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,Menlo,monospace}
+.fr .tr{background:#f1f5f9;border-radius:6px;height:14px;overflow:hidden}
+.fr .tr i{display:block;height:100%;background:#a78bfa;border-radius:6px}
+.fr.hi .tr i{background:#f59e0b}.fr.hi .w{color:#b45309}
+.fr .c{text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--sub);font-size:.9rem}
+.sl{display:grid;gap:6px}
+.sl div{background:var(--card);border:1px solid var(--line);border-left:5px solid #f59e0b;border-radius:10px;padding:8px 10px;font-size:.88rem;line-height:1.55}
+.sl div b{color:#b45309}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.tw th{background:#f8fafc;color:var(--sub);font-size:.76rem}
+.tw td.r{text-align:right;white-space:nowrap}
+.tw tr.long td{background:#fffbeb}
+.tw tr:last-child td{border-bottom:0}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 0}
+.btns button{min-height:40px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>英文ワードカウント</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">英作文・エッセイの単語数（words）、文の数、1文の平均語数、よく使っている単語をすぐに数えます。英検・IELTS・TOEFLの語数チェックにどうぞ。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します（目標の語数が0なら、目標とのくらべは出しません）。</p>
+
+<div class="opts">
+  <div>
+    <div class="lbl"><label for="tx">英文</label> <button type="button" class="i" data-tip="数えたい英文を入れるか、貼りつけます。空白（スペース・改行）で区切られたまとまりを1語として数えます。well-known のようなハイフンでつないだ語、don't のような短縮形は1語です。数字（2024など）も1語、記号だけ（- や &）は数えません。" aria-label="説明">i</button></div>
+    <textarea id="tx" spellcheck="true" autocapitalize="sentences" placeholder="ここに英文を入れてください（例: I think that students should ...）"></textarea>
+    <div class="btns"><button type="button" class="ghost" id="clr">英文を消す</button></div>
+  </div>
+  <div>
+    <div class="lbl">試験・課題のめやす <button type="button" class="i" data-tip="押すと、その試験でよく指定される語数を「目標」に入れます。英検は2024年度からの形式のめやすです。試験の形式は変わることがあるので、最新の公式の案内も確認してください。" aria-label="説明">i</button></div>
+    <div class="pre" id="pre"></div>
+  </div>
+  <div class="g2">
+    <div><div class="lbl"><label for="lo">目標（何語以上）</label> <button type="button" class="i" data-tip="最低これだけは書きたい語数です。「80〜100語」なら 80 を入れます。0なら下限なしです。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" id="lo" inputmode="numeric" min="0" placeholder="例: 80"><span>語</span></div></div>
+    <div><div class="lbl"><label for="hi">上限（何語まで）</label> <button type="button" class="i" data-tip="これより多く書かないようにする語数です。「80〜100語」なら 100 を入れます。0なら上限なしです。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" id="hi" inputmode="numeric" min="0" placeholder="例: 100"><span>語</span></div></div>
+  </div>
+</div>
+
+<div class="res"><div class="lb">単語数（words） <button type="button" class="i" data-tip="空白で区切られた語の数です。英検・IELTS・TOEFLの語数のめやすと同じ数え方ですが、試験の採点でのかぞえ方と1〜2語ちがうことがあるので、ぎりぎりにしないのが安心です。" aria-label="説明">i</button></div>
+  <div class="big" id="wc">0 <small>語</small></div>
+  <div class="sub" id="gs"></div>
+  <div id="mw" hidden><div class="meter" id="meter"><span class="zone" id="zone"></span><i id="mbar"></i></div><div class="mlab"><span>0</span><span id="mmax"></span></div></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-sen">0</div><div class="l">文の数 <button type="button" class="i" data-tip="「.」「!」「?」で終わるところを1文として数えます。Mr. や e.g. のような省略の「.」では区切りません。最後に「.」がない文も1文です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-avg">0</div><div class="l">1文の平均語数 <button type="button" class="i" data-tip="単語数÷文の数です。英作文では1文15〜20語くらいが読みやすいめやすです。25語をこえると長め、10語より少ないと短い文が続いている感じになります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-par">0</div><div class="l">段落の数 <button type="button" class="i" data-tip="空行（何も書いていない行）で区切られたまとまりの数です。改行が1つだけのときは同じ段落とみなします。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-ch">0</div><div class="l">文字数（スペースこみ） <button type="button" class="i" data-tip="スペースもふくめた文字の数です（改行は数えません）。文字数で指定される課題のときに使います。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-ch2">0</div><div class="l">文字数（スペースなし） <button type="button" class="i" data-tip="スペースと改行をのぞいた文字の数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-uni">0</div><div class="l">ちがう単語の数 <button type="button" class="i" data-tip="同じ単語を1つとして数えた、使っている単語の種類の数です（大文字・小文字は同じとみなします）。（ ）の中は、単語数に対する割合で、高いほど言いかえが多く、いろいろな単語を使っています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-len">0</div><div class="l">単語の平均の長さ <button type="button" class="i" data-tip="1語あたりの平均のアルファベットの数です。長いほどむずかしめの単語を使っているめやすになります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-time">0</div><div class="l">読む・話す時間 <button type="button" class="i" data-tip="読む時間は1分200語、声に出して話す時間は1分130語で出しためやすです。スピーキングの原稿やスピーチの長さを決めるときに使えます。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">よく使っている単語 <button type="button" class="i" data-tip="何回も出てくる単語を多い順に10個出します。3回以上でオレンジになります。同じ単語が多いときは、言いかえ（類語）を使うと英作文の評価が上がりやすくなります。" aria-label="説明">i</button></h2>
+<div class="opt1"><label><input type="checkbox" id="stop" checked>the・a・is などの、よく出る短い語をのぞく</label><button type="button" class="i" data-tip="the, a, an, is, are, to, of, and, in などの、どの文にもよく出る語を一覧からのぞきます。単語数の計算には入っています。" aria-label="説明">i</button></div>
+<div class="freq" id="freq"><span class="empty">英文を入れると、ここに出ます。</span></div>
+
+<h2 class="sub">文ごとの語数 <button type="button" class="i" data-tip="1文ずつの語数です。25語以上の文は黄色にしています。長い文は2つに分けると、読みやすく、文法のまちがいも減らせます。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>#</th><th>文のはじめ</th><th class="r">語数</th></tr></thead><tbody id="stb"><tr><td colspan="3" class="empty">英文を入れると、ここに出ます。</td></tr></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>英文ワードカウントの使い方</h2>
+<p>英作文やエッセイを上の欄に貼りつけると、<mark class="t">単語数（words）</mark>がすぐに表示されます。英検のライティングやIELTS・TOEFLのように<mark class="k">「〇〜〇語で書きなさい」と指定がある試験の練習</mark>に便利です。「試験・課題のめやす」のボタンを押すと、その試験でよく指定される語数が目標と上限に入り、あと何語書けばいいか、何語オーバーしているかが色でわかります。</p>
+<p>単語は、スペースや改行で区切られたまとまりを1語として数えます。well-known のような<mark class="t">ハイフン</mark>でつないだ語や、don't・I'm のような<mark class="t">短縮形</mark>は1語、2024 のような数字も1語です。試験の採点でのかぞえ方と少しちがうことがあるので、<mark class="k">指定の範囲ぎりぎりではなく、真ん中くらいをねらう</mark>のがおすすめです。</p>
+<h2>英作文をよくするチェック</h2>
+<p>「<b>1文の平均語数</b>」は、読みやすさのめやすです。15〜20語くらいがちょうどよく、1文が長すぎると文法のまちがいが増えやすくなります。下の「文ごとの語数」で、25語以上の長い文を黄色で知らせます。</p>
+<p>「<b>よく使っている単語</b>」では、同じ単語を何回も使っていないかを確認できます。important や think ばかりにならないように、<mark class="k">3回以上出てくる単語は言いかえを考えてみましょう</mark>。「ちがう単語の数」が多いほど、いろいろな表現を使えています。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>英作文を欄に入れるか、貼りつけます。</li><li>試験のボタンを押すか、目標と上限の語数を入れます。</li><li>単語数とあと何語か、文の数・よく使う単語が出ます。</li></ol>
+  <div class="tips">💡 長すぎる文やくり返しの多い単語もわかるので、書き直しのヒントにどうぞ。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=n=>n.toLocaleString('ja-JP');
+// 試験のめやす [表示, 下限, 上限（0=なし）]
+const PRE=[['英検3級 Eメール',15,25],['英検3級 意見',25,35],['英検準2級 Eメール',40,50],['英検準2級 意見',50,60],['英検2級 要約',45,55],['英検2級 意見',80,100],['英検準1級 要約',60,70],['英検準1級 意見',120,150],['英検1級 要約',90,110],['英検1級 意見',200,240],['IELTS Task 1',150,0],['IELTS Task 2',250,0],['TOEFL Academic Discussion',100,0]];
+$('pre').innerHTML=PRE.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}（${p[1]}${p[2]?'〜'+p[2]:'語以上'}${p[2]?'語':''}）</button>`).join('');
+const ABBR=/\b(?:mr|mrs|ms|dr|prof|st|vs|etc|e\.g|i\.e|jr|sr|no|fig|approx|dept|u\.s|u\.k|a\.m|p\.m|inc|ltd|co)\.$/i;
+const STOP=new Set('the a an is are was were be been being am to of and or but in on at for with by from as that this these those it its i you he she we they me my your our their his her them us not do does did so if than then there here will would can could should may might must have has had what which who when where why how all also very just about into more most some any no such many much one'.split(' '));
+const isWord=t=>/[A-Za-z0-9À-ɏ]/.test(t);
+const toks=s=>s.split(/[\s　]+/).filter(isWord);
+function sentences(text){
+  const out=[];let cur='';
+  const parts=text.replace(/\r/g,'').split(/(\s+)/);
+  for(const p of parts){
+    if(/^\s+$/.test(p)){cur+=p;if(/\n\s*\n/.test(p)&&cur.trim()){out.push(cur.trim());cur=''}continue}
+    cur+=p;
+    // 「.」「!」「?」（後ろに " ) ’ が続いてもOK）で終わる語で区切る。Mr. e.g. や 1文字の頭文字（J.）では区切らない
+    if(/[.!?。！？．]+["'”’)\]]*$/.test(p)&&!ABBR.test(p.replace(/["'”’)\]]+$/,''))&&!/^[A-Z]\.$/.test(p)){out.push(cur.trim());cur=''}
+  }
+  if(cur.trim())out.push(cur.trim());
+  return out.filter(s=>toks(s).length);
+}
+function calc(){
+  const t=$('tx').value,w=toks(t),n=w.length;
+  const lo=Math.max(0,parseInt($('lo').value)||0),hi=Math.max(0,parseInt($('hi').value)||0);
+  $('pre').querySelectorAll('button').forEach(b=>{const p=PRE[b.dataset.i];b.classList.toggle('on',p[1]===lo&&p[2]===hi&&lo>0)});
+  $('wc').innerHTML=`${nf(n)} <small>語</small>`;
+  const ss=sentences(t),sn=ss.length;
+  $('s-sen').textContent=nf(sn);
+  $('s-avg').innerHTML=sn?(n/sn).toFixed(1)+' <small>語</small>':'0';
+  $('s-par').textContent=nf(t.split(/\n\s*\n/).filter(x=>toks(x).length).length);
+  $('s-ch').textContent=nf([...t.replace(/[\r\n]/g,'')].length);
+  $('s-ch2').textContent=nf([...t.replace(/\s/g,'')].length);
+  const words=w.map(x=>x.replace(/^[^A-Za-z0-9À-ɏ]+|[^A-Za-z0-9À-ɏ]+$/g,'').replace(/[’‘]/g,"'").toLowerCase()).filter(Boolean);
+  const cnt=new Map();words.forEach(x=>cnt.set(x,(cnt.get(x)||0)+1));
+  $('s-uni').innerHTML=n?`${nf(cnt.size)} <small>（${Math.round(cnt.size/n*100)}%）</small>`:'0';
+  const letters=words.reduce((a,x)=>a+(x.match(/[a-zÀ-ɏ]/g)||[]).length,0);
+  $('s-len').innerHTML=n?(letters/n).toFixed(1)+' <small>文字</small>':'0';
+  const mm=s=>{s=Math.round(s);return s<60?s+'秒':Math.floor(s/60)+'分'+(s%60?s%60+'秒':'')};
+  $('s-time').innerHTML=n?`<small>読む</small>${mm(n/200*60)}<br><small>話す</small>${mm(n/130*60)}`:'0';
+  // 目標
+  const gs=$('gs');gs.className='sub';$('mw').hidden=!(lo||hi);
+  if(lo||hi){
+    if(hi&&lo>hi){gs.textContent='目標（以上）が上限（まで）より大きくなっています。';gs.classList.add('ng')}
+    else if(lo&&n<lo){gs.textContent=`あと ${nf(lo-n)}語 で目標（${nf(lo)}語）です`+(hi?`（${nf(hi)}語まで）`:'');gs.classList.add('wa')}
+    else if(hi&&n>hi){gs.textContent=`${nf(n-hi)}語 オーバーです（${hi}語まで）。けずりましょう`;gs.classList.add('ng')}
+    else{gs.textContent='✅ 範囲内です'+(hi?`（あと${nf(hi-n)}語まで書けます）`:lo?`（${nf(lo)}語以上）`:'');gs.classList.add('ok')}
+    const max=Math.max(hi||Math.ceil(lo*1.3),n,1)*1.1,pc=v=>Math.min(100,v/max*100);
+    $('mbar').style.width=pc(n)+'%';$('zone').style.left=pc(lo)+'%';$('zone').style.width=(hi?pc(hi)-pc(lo):100-pc(lo))+'%';
+    $('zone').style.borderRightWidth=hi?'2px':'0';$('mmax').textContent=Math.round(max)+'語';
+    const m=$('meter');m.className='meter'+(gs.classList.contains('ok')?' ok':gs.classList.contains('ng')?' ng':'');
+  }else gs.textContent=n?'':'英文を入れると数えます。';
+  // 注意
+  const jp=(t.match(/[　-ヿ㐀-鿿！-～]/g)||[]).length;
+  $('msg').textContent=jp?`日本語や全角の文字が${nf(jp)}字あります。全角の英数字・記号（Ａ，．など）は、英語の試験ではまちがいになることがあります。`:'';
+  // よく使う単語
+  const st=$('stop').checked;
+  const top=[...cnt].filter(([k])=>!(st&&STOP.has(k))&&/[a-z]/.test(k)).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).filter(x=>x[1]>=2).slice(0,10);
+  $('freq').innerHTML=top.length?top.map(([k,c])=>`<div class="fr${c>=3?' hi':''}"><span class="w">${esc(k)}</span><span class="tr"><i style="width:${c/top[0][1]*100}%"></i></span><span class="c">${c}回</span></div>`).join('')
+    :`<span class="empty">${n?'2回以上使っている単語はありません。':'英文を入れると、ここに出ます。'}</span>`;
+  // 文ごと
+  $('stb').innerHTML=sn?ss.map((s,i)=>{const k=toks(s).length,h=s.length>48?s.slice(0,48)+'…':s;
+    return `<tr class="${k>=25?'long':''}"><td>${i+1}</td><td>${esc(h)}</td><td class="r">${k}語${k>=25?' ⚠':''}</td></tr>`}).join('')
+    :'<tr><td colspan="3" class="empty">英文を入れると、ここに出ます。</td></tr>';
+}
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=PRE[b.dataset.i];
+  $('lo').value=p[1];$('hi').value=p[2]||'';['lo','hi'].forEach(id=>$(id).dispatchEvent(new Event('input',{bubbles:true})))});
+$('clr').addEventListener('click',()=>{$('tx').value='';$('tx').dispatchEvent(new Event('input',{bubbles:true}));$('tx').focus()});
+['tx','lo','hi','stop'].forEach(id=>$(id).addEventListener(id==='stop'?'change':'input',calc));
+window.btShare=()=>{const n=toks($('tx').value).length;if(!n)return'';
+  return `単語数：${n}語\n文の数：${$('s-sen').textContent}\n1文の平均語数：${$('s-avg').textContent}`+($('gs').textContent?'\n'+$('gs').textContent:'')};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
