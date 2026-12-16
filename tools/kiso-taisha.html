@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>基礎代謝・1日の消費カロリー計算｜ダイエットの目安カロリーも | べんりツール箱</title>
+<meta name="description" content="年齢・性別・身長・体重を入れるだけで、基礎代謝量と1日の消費カロリー（活動量別）がわかる無料の計算ツール。国立健康・栄養研究所の式・基礎代謝基準値・ハリス・ベネディクト式の3つで比較。目標体重と期間から1日の目安カロリー、運動で使うカロリーも計算できます。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);margin:0 0 2px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.opts input,.opts select,.opts input[type=number]{width:100%;min-width:0}
+.uw{position:relative}.uw .u{position:absolute;right:10px;top:50%;transform:translateY(-50%);color:var(--sub);font-size:.85rem;pointer-events:none}
+.uw input{padding-right:2.6em}
+.seg{display:flex;gap:6px}
+.seg label{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 4px;font-weight:700;font-size:.9rem;cursor:pointer;text-align:center;line-height:1.3;min-height:44px}
+.seg label small{font-weight:600;font-size:.7rem;color:var(--sub)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#fdf2f8;color:#be185d;border-color:#ec4899}
+.sec-t{display:flex;align-items:center;gap:6px;font-weight:700;font-size:1rem;margin:0}
+.res{background:var(--card);border:2px solid #fbcfe8;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.9rem;font-weight:800;color:#be185d;line-height:1.3}
+.res .big small{font-size:.9rem;color:var(--sub);font-weight:600}
+.res .sub{font-size:.9rem;line-height:1.7;margin-top:2px}
+.res2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.res2 .res{margin:0}
+.res2 .res .big{font-size:1.5rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309;font-size:.9rem;white-space:pre-line}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.88rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.78rem}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.on td{background:#fdf2f8;font-weight:700}
+.bar{height:22px;border-radius:999px;background:#f3f4f6;display:flex;overflow:hidden;margin:8px 0 4px}
+.bar span{display:block;height:100%}
+.bar .b1{background:#f9a8d4}.bar .b2{background:#fde68a}
+.blg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--sub)}
+.blg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.warn{background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 10px;font-size:.88rem;font-weight:700;color:#9a3412;margin-top:8px}
+.warn:empty{display:none}
+.ex{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:8px;align-items:end}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>基礎代謝・1日の消費カロリー計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">年齢・性別・身長・体重から、基礎代謝と1日に使うカロリーのめやすを出します。目標体重までの1日の目安カロリーや、運動で使うカロリーもわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="opts">
+  <div><div class="lbl">性別 <button type="button" class="i" data-tip="基礎代謝は、同じ体重でも男性と女性で少しちがうので、計算式を分けています。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="sex" value="m">男性</label><label><input type="radio" name="sex" value="f">女性</label></div></div>
+  <div class="g3">
+    <div><div class="lbl">年齢 <button type="button" class="i" data-tip="満年齢です。年をとるほど基礎代謝は少しずつへります。18歳以上に対応しています。" aria-label="説明">i</button></div><div class="uw"><input id="age" type="number" inputmode="numeric" placeholder="例: 20"><span class="u">歳</span></div></div>
+    <div><div class="lbl">身長 <button type="button" class="i" data-tip="cmで入れます。国立健康・栄養研究所の式とハリス・ベネディクト式で使います。" aria-label="説明">i</button></div><div class="uw"><input id="h" type="number" inputmode="decimal" placeholder="例: 160"><span class="u">cm</span></div></div>
+    <div><div class="lbl">体重 <button type="button" class="i" data-tip="今の体重をkgで入れます。体重が重いほど、基礎代謝も使うカロリーも多くなります。" aria-label="説明">i</button></div><div class="uw"><input id="w" type="number" inputmode="decimal" placeholder="例: 55"><span class="u">kg</span></div></div>
+  </div>
+  <div><div class="lbl">ふだんの活動量 <button type="button" class="i" data-tip="1日の動きの多さです。「低い」＝ほとんど座って過ごす、「ふつう」＝座る仕事や授業が中心でも、通学・通勤・家事・軽い運動をする、「高い」＝立ち仕事や移動が多い、または運動の習慣がある。迷ったら「ふつう」を選びます。" aria-label="説明">i</button></div>
+    <div class="seg" id="pal"><label><input type="radio" name="pal" value="0">低い<small>座ることが多い</small></label><label><input type="radio" name="pal" value="1" checked>ふつう<small>通学・家事・軽い運動</small></label><label><input type="radio" name="pal" value="2">高い<small>立ち仕事・運動習慣</small></label></div></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="res2">
+  <div class="res"><div class="lb">基礎代謝 <button type="button" class="i" data-tip="何もせずに横になっていても、心臓や脳・体温を保つために使うカロリーです。国立健康・栄養研究所の式で計算しています（ほかの式との比べは下の表）。" aria-label="説明">i</button></div>
+    <div class="big" id="r-bmr">—</div><div class="sub" id="r-bmr2"></div></div>
+  <div class="res"><div class="lb">1日の消費カロリー <button type="button" class="i" data-tip="基礎代謝に、ふだんの活動量（身体活動レベル）をかけた、1日に使うカロリーのめやすです。体重を変えずに保つなら、これくらい食べてよいというめやすにもなります。" aria-label="説明">i</button></div>
+    <div class="big" id="r-tdee">—</div><div class="sub" id="r-tdee2"></div></div>
+</div>
+<div class="bar" id="bar" hidden><span class="b1" id="bb1"></span><span class="b2" id="bb2"></span></div>
+<div class="blg" id="blg" hidden><span><i style="background:#f9a8d4"></i>基礎代謝</span><span><i style="background:#fde68a"></i>動くことで使う分（食事の消化もふくむ）</span></div>
+
+<h2 class="sub">活動量ごとの1日の消費カロリー <button type="button" class="i" data-tip="身体活動レベル（低い・ふつう・高い）ごとの、1日に使うカロリーのめやすです。年齢によってかける数（身体活動レベルの値）が変わります。選んでいる活動量は色付きです。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>活動量</th><th>かける数</th><th>1日のカロリー</th></tr></thead><tbody id="t-pal"><tr><td colspan="3">性別・年齢・身長・体重を入れると表示します</td></tr></tbody></table></div>
+
+<h2 class="sub">計算式ごとの基礎代謝 <button type="button" class="i" data-tip="基礎代謝を出す式はいくつかあり、少しずつ答えがちがいます。どれも「めやす」です。日本人の体に合わせて作られた、国立健康・栄養研究所の式をメインにしています。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>計算式</th><th>基礎代謝</th></tr></thead><tbody id="t-eq"><tr><td colspan="2">性別・年齢・身長・体重を入れると表示します</td></tr></tbody></table></div>
+
+<h2 class="sub">🎯 目標体重までの1日の目安カロリー <button type="button" class="i" data-tip="目標の体重と期間を入れると、1日に何kcal減らす（ふやす）か、1日に食べるカロリーのめやすを出します。体脂肪1kgはおよそ7,200kcalとして計算します。" aria-label="説明">i</button></h2>
+<div class="opts">
+  <div class="g2">
+    <div><div class="lbl">目標体重 <button type="button" class="i" data-tip="なりたい体重をkgで入れます。今の体重より少なければ減量、多ければ増量の計算になります。" aria-label="説明">i</button></div><div class="uw"><input id="goal" type="number" inputmode="decimal" placeholder="例: 52"><span class="u">kg</span></div></div>
+    <div><div class="lbl">期間 <button type="button" class="i" data-tip="目標体重まで、何か月かけるかです。短いほど1日に減らすカロリーが大きくなり、体に負担がかかります。" aria-label="説明">i</button></div><div class="uw"><input id="mon" type="number" inputmode="decimal" placeholder="例: 3"><span class="u">か月</span></div></div>
+  </div>
+</div>
+<div class="res2">
+  <div class="res"><div class="lb" id="r-dl">1日に減らすカロリー <button type="button" class="i" data-tip="目標までの体重の差×7,200kcalを、期間の日数（1か月＝30.4日）でわったカロリーです。食事と運動を合わせて、これだけ減らす（ふやす）めやすです。" aria-label="説明">i</button></div>
+    <div class="big" id="r-def">—</div><div class="sub" id="r-def2"></div></div>
+  <div class="res"><div class="lb">1日に食べる目安 <button type="button" class="i" data-tip="1日の消費カロリーから、減らすカロリーを引いた（増量なら足した）、1日にとるカロリーのめやすです。運動で使った分は、このほかに食べてもよい分になります。" aria-label="説明">i</button></div>
+    <div class="big" id="r-eat">—</div><div class="sub" id="r-eat2"></div></div>
+</div>
+<div class="warn" id="warn"></div>
+
+<h2 class="sub">🏃 運動で使うカロリー <button type="button" class="i" data-tip="運動の強さ（メッツ）×体重×時間×1.05で、運動中に使うカロリーのめやすを出します。メッツは「安静にしているときの何倍のエネルギーを使うか」を表す数です。" aria-label="説明">i</button></h2>
+<div class="opts">
+  <div class="ex">
+    <div><div class="lbl">運動 <button type="button" class="i" data-tip="した運動を選びます。かっこの中はメッツ（運動の強さ）です。数字はめやすで、やり方やペースで変わります。" aria-label="説明">i</button></div>
+      <select id="ex"></select></div>
+    <div><div class="lbl">時間 <button type="button" class="i" data-tip="運動した時間を分で入れます。" aria-label="説明">i</button></div><div class="uw"><input id="min" type="number" inputmode="numeric" placeholder="例: 30"><span class="u">分</span></div></div>
+  </div>
+</div>
+<div class="res"><div class="lb">運動で使うカロリー <button type="button" class="i" data-tip="この運動で使うカロリーのめやすです（安静にしていても使う分もふくみます）。体脂肪に直すと何gぶんかと、ごはん（茶わん1杯150g＝約234kcal）何杯ぶんかも出します。" aria-label="説明">i</button></div>
+  <div class="big" id="r-ex">—</div><div class="sub" id="r-ex2"></div></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、<b>性別・年齢・身長・体重</b>と<b>ふだんの活動量</b>を入れるだけで、<mark class="t">基礎代謝</mark>と<mark class="t">1日の消費カロリー</mark>のめやすを計算します。基礎代謝とは、寝ているときも心臓や脳を動かし、体温を保つために使うカロリーのことです。そこに、歩く・家事をする・運動するなど、動くことで使う分を足したものが1日の消費カロリーです。</p>
+<p>1日の消費カロリーは、基礎代謝に<mark class="t">身体活動レベル</mark>という数をかけて出します。厚生労働省の「日本人の食事摂取基準（2025年版）」では、18〜64歳で<b>低い1.50・ふつう1.75・高い2.00</b>です（65〜74歳は1.50・1.70・1.90、75歳以上は1.40・1.70）。<mark class="k">授業やデスクワークが中心でも、通学や家事で動いているなら「ふつう」</mark>を選ぶのがめやすです。</p>
+<p>ダイエットの計算では、<mark class="t">体脂肪</mark>1kgをおよそ<b>7,200kcal</b>として、目標までに減らすカロリーを期間の日数でわります。たとえば3か月で3kg減らすなら、1日あたり約237kcalを、食事と運動を合わせて減らすことになります。<mark class="k">食べるカロリーが基礎代謝より少なくなる計画は、体に負担がかかり長続きしにくい</mark>ので、期間をのばすか、運動で使うカロリーをふやしましょう。</p>
+<p>基礎代謝の式はいくつかあり、メインの<b>国立健康・栄養研究所の式</b>のほか、食事摂取基準の<b>基礎代謝基準値×体重</b>、海外でよく使われる<b>ハリス・ベネディクト式（改良版）</b>でも比べられます。どれも平均的な人のめやすで、筋肉の量などで実際の値は変わります。病気の治療中の人や妊娠中の人、成長期の人は、医師や管理栄養士に相談してください。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>性別を選び、年齢・身長・体重を入れます。</li><li>ふだんの活動量（低い・ふつう・高い）を選びます。</li><li>基礎代謝と1日の消費カロリーが出ます。目標体重と期間を入れると、1日に食べる目安もわかります。</li></ol>
+  <div class="tips">💡 迷ったら活動量は「ふつう」。運動の時間を入れると、運動で使うカロリーもわかります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const val=id=>{const x=parseFloat($(id).value);return isFinite(x)?x:0};
+const has=id=>$(id).value.trim()!=='';
+const k=v=>Math.round(v).toLocaleString('ja-JP');
+// 日本人の食事摂取基準（2025年版）: 基礎代謝基準値（kcal/kg体重/日）と身体活動レベル（低い・ふつう・高い）
+const BASE=[[18,29,23.7,22.1],[30,49,22.5,21.9],[50,64,21.8,20.7],[65,74,21.6,20.7],[75,200,21.5,20.7]];
+const PAL=a=>a>=75?[1.40,1.70,null]:a>=65?[1.50,1.70,1.90]:[1.50,1.75,2.00];
+const PALN=['低い','ふつう','高い'];
+// 運動のメッツ（身体活動のメッツ表のめやす）
+const EX=[['ゆっくり歩く（散歩）',3.0],['ふつうに歩く（通学・通勤）',3.5],['速歩き',4.3],['階段をのぼる',4.0],['ジョギング',7.0],['ランニング（時速8km）',8.3],['自転車（ふつうの速さ）',4.0],['水泳（ゆっくりクロール）',5.8],['筋トレ（ふつうの強さ）',3.5],['ヨガ・ストレッチ',2.5],['ラジオ体操',4.0],['なわとび',12.3],['ダンス',5.0],['テニス',7.3],['サッカー・フットサル',7.0],['バスケットボール',6.5],['掃除機をかける',3.3],['立ち仕事・接客',2.5]];
+$('ex').innerHTML=EX.map((e,i)=>`<option value="${i}">${e[0]}（${e[1]}）</option>`).join('');
+const sex=()=>(document.querySelector('input[name=sex]:checked')||{}).value||'';
+const palIdx=()=>+((document.querySelector('input[name=pal]:checked')||{value:1}).value);
+
+let st=null;
+function calc(){
+  const s=sex(),a=Math.floor(val('age')),h=val('h'),w=val('w');
+  const msg=[];st=null;
+  const touched=has('age')||has('h')||has('w');
+  const clear=t=>{['r-bmr','r-tdee','r-def','r-eat','r-ex'].forEach(i=>$(i).textContent='—');['r-bmr2','r-tdee2','r-def2','r-eat2','r-ex2','warn'].forEach(i=>$(i).textContent='');
+    $('bar').hidden=$('blg').hidden=true;
+    $('t-pal').innerHTML=$('t-eq').innerHTML=`<tr><td colspan="3">${t}</td></tr>`};
+  if(!s){clear('性別を選ぶと表示します');$('msg').textContent=touched?'性別（男性・女性）を選んでください。':'';return}
+  if(!touched){clear('年齢・身長・体重を入れると表示します');$('msg').textContent='';return}
+  if(!w){clear('体重を入れると表示します');$('msg').textContent='体重が0なので計算できません。体重を入れてください。';return}
+  if(a<18)msg.push('18歳未満は成長に使う分のエネルギーも必要なので、この計算より多めに必要です（18歳の数字で計算しています）。');
+  if(!h)msg.push('身長が0です。身長を入れると、正しく計算できます。');
+  if(w<20||w>250)msg.push('体重が'+w+'kgになっています。入れまちがいがないか確かめてください。');
+  if(h&&(h<100||h>230))msg.push('身長が'+h+'cmになっています。入れまちがいがないか確かめてください。');
+  if(a>120)msg.push('年齢が'+a+'歳になっています。入れまちがいがないか確かめてください。');
+  const aa=Math.max(18,a),m=s==='m';
+  // 国立健康・栄養研究所の式（Ganpule式）
+  const ganp=(0.0481*w+0.0234*h-0.0138*aa-(m?0.4235:0.9708))*1000/4.186;
+  const row=BASE.find(r=>aa>=r[0]&&aa<=r[1]);const base=(m?row[2]:row[3])*w;
+  const hb=m?13.397*w+4.799*h-5.677*aa+88.362:9.247*w+3.098*h-4.33*aa+447.593;
+  const bmr=Math.max(0,ganp);
+  const P=PAL(aa);let pi=palIdx();if(P[pi]==null){pi=1;msg.push('75歳以上の「高い」は食事摂取基準に数字がないので、「ふつう」で計算しています。')}
+  const tdee=bmr*P[pi];
+  st={s,a:aa,h,w,bmr,tdee,pi,P};
+  $('r-bmr').innerHTML=`${k(bmr)}<small> kcal/日</small>`;
+  $('r-bmr2').innerHTML=`1時間あたり約<b>${k(bmr/24)}</b>kcal`;
+  $('r-tdee').innerHTML=`${k(tdee)}<small> kcal/日</small>`;
+  $('r-tdee2').innerHTML=`活動量「${PALN[pi]}」（×${P[pi].toFixed(2)}）`;
+  $('bar').hidden=$('blg').hidden=false;$('bb1').style.width=(bmr/tdee*100)+'%';$('bb2').style.width=(100-bmr/tdee*100)+'%';
+  $('t-pal').innerHTML=P.map((p,i)=>p==null?`<tr><td>${PALN[i]}</td><td>—</td><td>75歳以上は数字なし</td></tr>`:`<tr class="${i===pi?'on':''}"><td>${PALN[i]}</td><td>×${p.toFixed(2)}</td><td>${k(bmr*p)} kcal</td></tr>`).join('');
+  $('t-eq').innerHTML=[['国立健康・栄養研究所の式（メイン）',ganp],['基礎代謝基準値×体重（食事摂取基準）',base],['ハリス・ベネディクト式（改良版）',hb]]
+    .map(r=>`<tr${r[0].includes('メイン')?' class="on"':''}><td>${r[0]}</td><td>${k(Math.max(0,r[1]))} kcal</td></tr>`).join('');
+  // 目標体重
+  const g=val('goal'),mo=val('mon');$('warn').textContent='';
+  if(!has('goal')&&!has('mon')){$('r-def').textContent=$('r-eat').textContent='—';$('r-def2').textContent='目標体重と期間を入れると表示します。';$('r-eat2').textContent=''}
+  else if(!g){$('r-def').textContent=$('r-eat').textContent='—';$('r-def2').textContent='目標体重を入れてください。';$('r-eat2').textContent=''}
+  else if(!mo){$('r-def').textContent=$('r-eat').textContent='—';$('r-def2').textContent='期間（何か月）を入れてください。';$('r-eat2').textContent=''}
+  else{
+    const diff=w-g,days=mo*30.4,per=diff*7200/days,eat=tdee-per,lose=diff>0;
+    $('r-dl').firstChild.textContent=(diff>=0?'1日に減らすカロリー':'1日にふやすカロリー')+' ';
+    $('r-def').innerHTML=`${k(Math.abs(per))}<small> kcal/日</small>`;
+    $('r-def2').innerHTML=diff===0?'今の体重と同じです。':`${Math.abs(Math.round(diff*10)/10)}kgを${mo}か月で（1か月に約<b>${Math.round(Math.abs(diff)/mo*10)/10}</b>kg${lose?'減':'増'}）`;
+    $('r-eat').innerHTML=`${k(eat)}<small> kcal/日</small>`;
+    $('r-eat2').innerHTML=`1食あたり約<b>${k(eat/3)}</b>kcal（3食の場合）`;
+    const wn=[];
+    if(eat<bmr)wn.push(`⚠ 食べる目安（${k(eat)}kcal）が基礎代謝（${k(bmr)}kcal）より少なくなっています。体に負担がかかるので、期間をのばすか、運動で使うカロリーをふやしましょう。`);
+    if(lose&&g/((h/100)**2)<18.5&&h)wn.push(`⚠ 目標体重のBMIは${(g/((h/100)**2)).toFixed(1)}で、「低体重（やせ）」（18.5未満）になります。`);
+    $('warn').textContent=wn.join('\n');$('warn').style.whiteSpace='pre-line';
+  }
+  // 運動
+  const mi=val('min'),e=EX[+$('ex').value];
+  if(!has('min')){$('r-ex').textContent='—';$('r-ex2').textContent='運動の時間を入れると表示します。'}
+  else{const kc=e[1]*w*(mi/60)*1.05;$('r-ex').innerHTML=`${k(kc)}<small> kcal</small>`;
+    $('r-ex2').innerHTML=`${e[0]}を${mi}分（${e[1]}メッツ×${w}kg×${Math.round(mi/60*100)/100}時間×1.05）<br>体脂肪にすると約<b>${k(kc/7.2)}</b>g・ごはん約<b>${(kc/234).toFixed(1)}</b>杯ぶん`}
+  $('msg').textContent=msg.join('\n');
+}
+document.querySelector('main').addEventListener('input',calc);
+document.querySelector('main').addEventListener('change',calc);
+window.btShare=()=>{if(!st)return'';
+  let t=`${st.s==='m'?'男性':'女性'}・${st.a}歳・${st.h}cm・${st.w}kg\n基礎代謝：${k(st.bmr)}kcal/日\n1日の消費カロリー（活動量「${PALN[st.pi]}」）：${k(st.tdee)}kcal/日`;
+  if($('r-eat').textContent!=='—')t+=`\n目標${val('goal')}kgまで${val('mon')}か月：1日に食べる目安 ${$('r-eat').textContent}`;
+  return t};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
