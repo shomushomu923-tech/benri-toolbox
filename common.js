@@ -62,6 +62,7 @@
     ['subsc.html','サブスクの合計と見直し','動画・音楽・アプリの月額・年額から1か月・1年の合計、やめたら浮くお金、年払いの得','money','さぶすく サブスク サブスクリプション 定額 ていがく 月額 げつがく 年額 年払い 解約 かいやく 見直し みなおし 節約 せつやく 動画配信 音楽配信 固定費'],
     ['tsumitate.html','つみたて投資シミュレーション','毎月の金額・年利・年数から将来の金額と運用益、新NISAの枠、目標額から逆算、72の法則','money','つみたて 積立 積み立て 積立投資 投資 とうし nisa にーさ 新nisa しんにーさ つみたて投資枠 投資信託 とうししんたく インデックス 複利 ふくり 利回り りまわり 年利 運用益 資産運用 72の法則 老後 2000万'],
     ['kakutei.html','副業・バイトの確定申告チェック','副業の20万円ルール、バイトのかけもち・途中でやめた人も。申告が必要か・税金が戻るか','money univ','かくていしんこく 確定申告 しんこく 副業 ふくぎょう 20万 20万円ルール 住民税 じゅうみんぜい 申告 還付 かんぷ 源泉徴収 げんせんちょうしゅう 経費 けいひ 掛け持ち かけもち ダブルワーク 雑所得 ざつしょとく 年末調整 ねんまつちょうせい'],
+    ['sotsugyo-tani.html','卒業・進級に必要な単位チェック','区分ごとにあと何単位？足りない区分と、卒業まで1学期に取る単位のめやす','univ','そつぎょう 卒業 卒業要件 そつぎょうようけん 単位 たんい 必要単位 あと何単位 進級 しんきゅう 履修 りしゅう 必修 ひっしゅう 選択 教養 専門 cap キャップ 留年 りゅうねん 単位不足'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -168,6 +169,7 @@
   'subsc.html':['#10b981',`<rect x="7" y="9" width="34" height="31" rx="5" fill="#fff"/><path d="M7 17h34" stroke="#a7f3d0" stroke-width="3"/><path d="M15 6v6M33 6v6" ${S}/><path d="M21 23l7 4.5-7 4.5z" fill="#10b981"/><path d="M33 31a6 6 0 10-1.8 4.3" fill="none" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/><path d="M33.8 27.5l-.6 3.6-3.4-1.3" fill="none" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`],
   'tsumitate.html':['#10b981',`<rect x="8" y="30" width="7" height="10" rx="1.5" fill="#fff"/><rect x="19" y="24" width="7" height="16" rx="1.5" fill="#fff"/><rect x="30" y="16" width="7" height="24" rx="1.5" fill="#fff"/><rect x="30" y="16" width="7" height="9" rx="1.5" fill="#a7f3d0"/><rect x="19" y="24" width="7" height="5" rx="1.5" fill="#a7f3d0"/><path d="M8 24l11-7 9 3 12-11" ${S}/><path d="M34 9h6v6" ${S}/><circle cx="12" cy="13" r="5.5" fill="#fde68a" stroke="#fff" stroke-width="2"/><path d="M12 10.5v5M10 13h4" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>`],
   'kakutei.html':['#10b981',`<rect x="10" y="6" width="24" height="32" rx="3" fill="#fff"/><path d="M15 14h14M15 20h14M15 26h8" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round"/><circle cx="33" cy="33" r="9" fill="#fde68a" stroke="#fff" stroke-width="2"/><path d="M29 33l3 3 5-6" fill="none" stroke="#047857" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`],
+  'sotsugyo-tani.html':['#3b82f6',`<path d="M24 8L5 16l19 8 19-8z" fill="#fff"/><path d="M13 20v8c0 3 5 6 11 6s11-3 11-6v-8l-11 5z" fill="#bfdbfe"/><path d="M40 17v10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="29" r="2.4" fill="#fde68a"/><rect x="9" y="36" width="30" height="5" rx="2.5" fill="#fff"/><rect x="9" y="36" width="20" height="5" rx="2.5" fill="#fde68a"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -272,6 +274,8 @@
           ['節約 せつやく 毎月 使ってない アプリ',1,'毎月かかっている定額サービスを洗い出して見直せます']],
         'kakutei.html':[['確定申告 かくていしんこく 申告 副業 ふくぎょう 20万 20万円 住民税の申告 還付 かんぷ 戻ってくる 源泉徴収 年末調整 かけもち 掛け持ち ダブルワーク 2か所 途中でやめた 退職 経費 雑所得 せどり ぶろぐ あふぃりえいと らいたー ふりーらんす 税務署 e-tax ばれる',3,'副業やバイトのかけもちで、確定申告が必要かどうかがわかります'],
           ['税金 ぜいきん 所得税 申告',1,'確定申告が必要か、税金が戻るかのめやすがわかります']],
+        'sotsugyo-tani.html':[['卒業 そつぎょう 卒業要件 卒業単位 必要単位 必要な単位 あと何単位 単位足りる 単位が足りな 単位不足 進級 しんきゅう 進級条件 留年 りゅうねん 必修 専門必修 教養 選択科目 履修 りしゅう 履修登録 cap きゃっぷ 124単位 何単位',3,'卒業に必要な単位があと何単位か、足りない区分がわかります'],
+          ['大学 だいがく 単位 たんい 学期',1,'卒業までに1学期に何単位取ればいいかのめやすがわかります']],
         'tsumitate.html':[['つみたて 積立投資 積み立て投資 つみたて投資 nisa 新nisa にーさ つみたて投資枠 成長投資枠 投資信託 インデックス オルカン s&p500 複利 利回り 年利 運用 資産運用 72の法則 2倍になる 将来いくら 老後',3,'毎月の積立額と年利から、将来いくらになるかと新NISAの枠がわかります'],
           ['投資 とうし 増やす お金を増やし 1000万 2000万 毎月 年',1,'つみたて投資で将来いくらになるかのめやすを計算できます']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
@@ -439,7 +443,7 @@
 
   // 入力をこの端末に覚えておく（次に開いたとき続きから。外部には送らない）
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
-  const OWN={'benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1','osake.html':'benri-osake-v1','subsc.html':'benri-subsc-v1'};
+  const OWN={'sotsugyo-tani.html':'benri-sotsugyo-v1','benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1','osake.html':'benri-osake-v1','subsc.html':'benri-subsc-v1'};
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
   const EXTRA={'rirekisho.html':'benri-rireki-jobs','nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab','jikan-keisan.html':'benri-jikan-rows','gaika.html':'benri-gaika-v1','kinenbi.html':'benri-kinenbi-v1'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');

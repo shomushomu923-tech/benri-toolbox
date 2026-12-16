@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>卒業・進級に必要な単位チェック｜あと何単位？足りない区分と1学期に取る単位 | べんりツール箱</title>
+<meta name="description" content="大学の卒業や進級に必要な単位を、教養・外国語・専門必修・専門選択などの区分ごとに入れると、あと何単位足りないか、どの区分が足りないか、卒業まで1学期に何単位取ればいいかがわかる無料ツール。今とっている授業が全部取れた場合や、履修の上限（CAP制）も確認できます。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tm{display:flex;align-items:center;gap:6px}
+.tm input[type=number]{width:100%;min-width:0}
+.tm span{flex:none;white-space:nowrap}
+.opts select{width:100%;padding:8px;font-size:.95rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.g3>div,.g2>div{min-width:0}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:0 0 10px}
+.it.short{border-left:5px solid #f59e0b}.it.done{border-left:5px solid #10b981}
+.it .hd{display:flex;align-items:center;gap:8px}
+.it .hd .no{flex:none;width:26px;height:26px;border-radius:50%;background:#e0e7ff;color:#3730a3;font-weight:800;display:grid;place-items:center;font-size:.85rem}
+.it .hd input{flex:1;min-width:0;font-weight:700}
+.it .hd button.del{background:#fff;color:#94a3b8;border:1px solid var(--line);padding:6px 10px;font-size:.8rem;flex:none}
+.it .out{margin-top:8px;font-size:.88rem;line-height:1.6}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#f1f5f9;margin:4px 0}
+.bar i{display:block;height:100%}
+.bar .g{background:#10b981}.bar .n{background:#a7f3d0}
+.out .ng{color:#b45309;font-weight:700}.out .ok{color:#047857;font-weight:700}
+button.add{width:100%;background:#fff;color:var(--accent);border:2px dashed #c7d2fe;font-weight:800;min-height:48px}
+.pre{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin:6px 0 10px}
+.pre button{flex:none;background:#fff;color:var(--text);border:1px solid var(--line);font-size:.82rem;padding:6px 10px;border-radius:999px}
+.box{display:grid;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.box .tm{max-width:12em}
+.sec{font-size:.95rem;font-weight:800;display:flex;align-items:center;gap:6px;margin:14px 0 6px}
+.res{background:var(--card);border:2px solid #bfdbfe;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res.ok{border-color:#a7f3d0}.res.ng{border-color:#fdba74}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.6rem;font-weight:800;line-height:1.35;color:#1d4ed8}
+.res.ok .big{color:#047857}.res.ng .big{color:#c2410c}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;color:var(--sub);margin-top:4px}
+.lg span{display:flex;align-items:center;gap:4px}
+.lg span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.2rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.ng td{background:#fff7ed}
+.tw tr.now td{background:#eff6ff}
+.tw td.ng{color:#c2410c;font-weight:700}.tw td.ok{color:#047857;font-weight:700}
+.tips{margin:8px 0 0;padding-left:1.2em;line-height:1.7;font-size:.92rem}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>卒業・進級に必要な単位チェック</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">卒業に必要な単位と、取った単位を区分ごとに入れると、あと何単位足りないか、どの区分が足りないか、1学期に何単位取ればいいかがわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。必要な単位は、大学の「履修要項（履修の手引き）」で確かめて入れてください。</p>
+
+<div class="sec">📚 区分ごとの単位 <button type="button" class="i" data-tip="卒業の条件は「教養科目〇単位以上・専門必修〇単位以上」のように区分ごとに決まっています。履修要項の卒業要件の表を見ながら、区分ごとに1行ずつ入れます。" aria-label="説明">i</button></div>
+<div class="pre" id="pre"><span style="font-size:.8rem;color:var(--sub);align-self:center;flex:none">よくある区分:</span></div>
+<div id="items"></div>
+<button type="button" class="add" id="add">＋ 区分を追加</button>
+
+<div class="box opts">
+  <div class="g2">
+    <div>
+      <div class="lbl"><label for="total">卒業に必要な単位（合計）</label> <button type="button" class="i" data-tip="卒業に必要な単位の合計です（多くの4年制大学は124単位以上）。区分ごとの合計より多いときは、その差は「どの区分でもよい単位」として計算し、区分ごとの必要単位より多く取った単位をそこに回します。空欄なら区分の合計を使います。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="total" type="number" inputmode="numeric" min="0" placeholder="例: 124" data-k="total"><span>単位</span></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="prog">進級・ゼミなどに必要な単位（あれば）</label> <button type="button" class="i" data-tip="「3年生に上がるには62単位以上」「卒業研究（ゼミ）に入るには〇単位」のような条件があれば、その合計の単位数を入れます。今まで取った単位の合計とくらべます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="prog" type="number" inputmode="numeric" min="0" placeholder="例: 62" data-k="prog"><span>単位</span></div>
+    </div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="lbl"><label for="year">今の学年</label> <button type="button" class="i" data-tip="今の学年と、今が前期（春学期）か後期（秋学期）かを選ぶと、卒業までに残っている学期の数から、1学期に取る単位のめやすを出します。" aria-label="説明">i</button></div>
+      <select id="year" data-k="year"><option value="">選ばない</option><option value="1">1年</option><option value="2">2年</option><option value="3">3年</option><option value="4">4年</option><option value="5">5年</option><option value="6">6年</option></select>
+    </div>
+    <div>
+      <div class="lbl"><label for="term">今の学期</label> <button type="button" class="i" data-tip="今受けている授業の学期です。春休み中なら、次の学年の「前期」を選びます。" aria-label="説明">i</button></div>
+      <select id="term" data-k="term"><option value="a">前期（春学期）</option><option value="b">後期（秋学期）</option></select>
+    </div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="lbl"><label for="grad">卒業する学年</label> <button type="button" class="i" data-tip="何年で卒業するかです。ふつうの大学は4年、医学部・薬学部などは6年、短大は2年です。" aria-label="説明">i</button></div>
+      <select id="grad" data-k="grad"><option value="4">4年で卒業</option><option value="2">2年で卒業（短大など）</option><option value="3">3年で卒業</option><option value="5">5年で卒業</option><option value="6">6年で卒業</option></select>
+    </div>
+    <div>
+      <div class="lbl"><label for="cap">1年に取れる上限（あれば）</label> <button type="button" class="i" data-tip="1年に登録できる単位の上限（CAP制）です。大学によって「年間48単位まで」「1学期24単位まで」などと決まっています。入れると、上限をこえないかを確かめます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="cap" type="number" inputmode="numeric" min="0" placeholder="例: 48" data-k="cap"><span>単位</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="res" id="res"><div class="lb">卒業まで <button type="button" class="i" data-tip="卒業に必要な単位のうち、まだ取れていない単位の数です。区分ごとの不足と、合計の不足の大きいほうで計算しています。" aria-label="説明">i</button></div>
+  <div class="big" id="rb">—</div><div class="sub" id="rs"></div>
+  <div class="bar" id="tbar"></div>
+  <div class="lg"><span style="--c:#10b981">取った単位</span><span style="--c:#a7f3d0">今とっている単位</span><span style="--c:#f1f5f9">まだ</span></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-got">0単位</div><div class="l">取った単位 <button type="button" class="i" data-tip="成績がついて、もう取れた単位の合計です（不可・Fの授業は入れません）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-now">0単位</div><div class="l">今とっている単位 <button type="button" class="i" data-tip="今の学期に受けていて、まだ成績が出ていない授業の単位の合計です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-need">0単位</div><div class="l">卒業に必要な単位 <button type="button" class="i" data-tip="「卒業に必要な単位（合計）」か、空欄なら区分ごとの必要単位の合計です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-pct">—</div><div class="l">そろった割合 <button type="button" class="i" data-tip="卒業に必要な単位のうち、取った単位でうまっている割合です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-sem">—</div><div class="l">1学期に取る単位 <button type="button" class="i" data-tip="今とっている授業が全部取れたとして、残りの単位を、卒業までの残りの学期（今の学期はのぞく）で同じくらいに分けたときの数です。落とす授業がありそうなら、少し多めに取りましょう。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-prog">—</div><div class="l">進級・ゼミの条件まで <button type="button" class="i" data-tip="「進級・ゼミなどに必要な単位」に入れた数に、取った単位の合計があと何単位で届くかです。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">足りない区分 <button type="button" class="i" data-tip="必要な単位に届いていない区分を、足りない単位が多い順にならべています。「今の授業が取れたら」は、今とっている単位が全部取れた場合です。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>区分</th><th>必要</th><th>取った</th><th>あと</th><th>今の授業が取れたら</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<h2 class="sub">卒業までの計画 <button type="button" class="i" data-tip="残りの単位を、卒業までの学期に分けたときのめやすです。今の学期は「今とっている単位」を入れています。今の学年を選ぶと出ます。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>学期</th><th>取る単位</th><th>取り終わったら（合計）</th></tr></thead><tbody id="plan"></tbody></table></div>
+<ul class="tips" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、大学の<mark class="t">卒業要件</mark>（卒業に必要な単位の条件）に対して、あと何単位足りないかを区分ごとに調べるためのものです。履修要項や学生用のポータルサイトで、<mark class="t">教養科目</mark>・外国語・<mark class="t">専門必修</mark>・専門選択などの区分ごとの必要単位と、今まで取った単位を確かめ、1行に1つずつ入れていきます。「よくある区分」のボタンを押すと、区分の名前だけが入った行が追加されます。単位数は自分で入れてください。</p>
+<p>大事なのは、<mark class="k">合計の単位が足りていても、1つの区分が足りないだけで卒業できない</mark>ことです。たとえば合計124単位を取っていても、専門必修が2単位足りなければ卒業できません。このツールでは区分ごとに「あと何単位」を出し、足りない区分をオレンジで知らせます。また、<b>卒業に必要な単位（合計）</b>が区分の合計より多いときは、その差を「どの区分でもよい単位」として、区分の必要単位より多く取った単位をそこに回して計算します。</p>
+<p>今の学年と学期を選ぶと、卒業までに残っている学期の数から、<b>1学期に取る単位</b>のめやすと、学期ごとの計画表が出ます。<mark class="t">CAP制</mark>（1年に登録できる単位の上限）がある大学では、上限を入れると、計画が上限をこえないかも確かめられます。<mark class="k">4年生で単位が足りないと卒業がのびてしまうので、3年生までに多めに取っておくと安心です</mark>。</p>
+<p>「進級・ゼミなどに必要な単位」には、2年生から3年生に上がる条件や、卒業研究に入る条件などを入れます。成績からGPAを出したいときは「GPA・単位計算」、授業をあと何回休めるかは「あと何回休める？出席・欠席の計算」を使うと便利です。卒業要件は大学・学部・入学した年によってちがうので、<b>最後は必ず履修要項や教務の窓口で確かめて</b>ください。入力した内容はこの端末の中だけで計算・保存され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>履修要項を見ながら、区分ごとに「必要な単位」と「取った単位」を入れます。</li><li>今の学期にとっている授業の単位と、今の学年・学期を入れます。</li><li>あと何単位か、足りない区分、1学期に取る単位のめやすが出ます。</li></ol>
+  <div class="tips">💡 取った単位は、学生ポータルの「成績」や「単位修得状況」の画面で確かめられます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-sotsugyo-v1',MAX=20;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const PRE=['教養（共通）科目','外国語','専門必修','専門選択','自由選択','体育・健康','ゼミ・卒業論文','教職・資格'];
+const blank=n=>({id:uid(),name:n||'',need:'',got:'',now:''});
+let state={items:[blank()],total:'',prog:'',year:'',term:'a',grad:'4',cap:''};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.items)&&!memoOff())state=Object.assign(state,s)}catch(e){}
+if(!state.items.length)state.items=[blank()];
+function save(){if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const n0=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:0};
+const fx=n=>Math.round(n*10)/10;
+const u=n=>fx(n).toLocaleString('ja-JP')+'単位';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const label=(it,i)=>it.name.trim()||('区分'+(i+1));
+$('pre').insertAdjacentHTML('beforeend',PRE.map(p=>`<button type="button" data-n="${p}">${p}</button>`).join(''));
+function render(){
+  $('items').innerHTML=state.items.map((it,i)=>`<div class="it" data-id="${it.id}" id="it-${it.id}">
+  <div class="hd"><span class="no">${i+1}</span><input type="text" data-k="name" value="${esc(it.name)}" placeholder="区分の名前（例: 専門必修）" aria-label="区分の名前" maxlength="30">
+  ${state.items.length>1?'<button type="button" class="del" data-act="del">消す</button>':''}</div>
+  <div class="g3">
+    <div><div class="lbl">必要 <button type="button" class="i" data-tip="この区分で卒業までに取らないといけない単位数です（「〇単位以上」の〇）。履修要項の卒業要件の表に書いてあります。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" inputmode="decimal" min="0" step="0.5" data-k="need" value="${esc(it.need)}" placeholder="例: 20" aria-label="必要な単位"></div></div>
+    <div><div class="lbl">取った <button type="button" class="i" data-tip="この区分で、もう成績がついて取れた単位の合計です。不可（F）の授業は入れません。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" inputmode="decimal" min="0" step="0.5" data-k="got" value="${esc(it.got)}" placeholder="例: 12" aria-label="取った単位"></div></div>
+    <div><div class="lbl">履修中 <button type="button" class="i" data-tip="この区分で、今の学期に受けていて（履修中）、まだ成績が出ていない授業の単位の合計です。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" inputmode="decimal" min="0" step="0.5" data-k="now" value="${esc(it.now)}" placeholder="例: 4" aria-label="今とっている単位"></div></div>
+  </div>
+  <div class="out" id="o-${it.id}"></div>
+</div>`).join('');
+  $('add').hidden=state.items.length>=MAX;
+  ['total','prog','year','term','grad','cap'].forEach(k=>$(k).value=state[k]||(k==='term'?'a':k==='grad'?'4':''));
+  calc();
+}
+function semName(y,t){return y+'年'+(t?'後期':'前期')}
+function calc(){
+  const rs=state.items.map((it,i)=>{const need=n0(it.need),got=n0(it.got),now=n0(it.now);
+    return {it,i,nm:label(it,i),need,got,now,short:Math.max(0,need-got),after:Math.max(0,need-got-now),extra:Math.max(0,got-need),extraAll:Math.max(0,got+now-need)}});
+  const sumNeed=rs.reduce((a,r)=>a+r.need,0),G=rs.reduce((a,r)=>a+r.got,0),NOW=rs.reduce((a,r)=>a+r.now,0);
+  const totalIn=n0(state.total),T=Math.max(totalIn,sumNeed),F=Math.max(0,totalIn-sumNeed);
+  const ex=rs.reduce((a,r)=>a+r.extra,0),exAll=rs.reduce((a,r)=>a+r.extraAll,0);
+  const list=rs.filter(r=>r.need>0||r.got>0||r.now>0||r.it.name.trim());
+  if(F>0)list.push({free:true,nm:'どの区分でもよい単位',need:F,got:Math.min(ex,F),now:Math.min(Math.max(0,exAll-ex),F-Math.min(ex,F)),short:Math.max(0,F-ex),after:Math.max(0,F-exAll)});
+  const remain=rs.reduce((a,r)=>a+r.short,0)+Math.max(0,F-ex),after=rs.reduce((a,r)=>a+r.after,0)+Math.max(0,F-exAll);
+  // 区分ごとの表示
+  rs.forEach(r=>{const o=$('o-'+r.it.id),box=$('it-'+r.it.id);if(!o)return;
+    box.classList.toggle('short',r.need>0&&r.short>0);box.classList.toggle('done',r.need>0&&r.short===0);
+    if(!r.need){o.innerHTML=r.got||r.now?`取った ${u(r.got)}・今とっている ${u(r.now)}（必要な単位を入れると、あと何単位か出ます）`:'必要な単位と取った単位を入れると、あと何単位か出ます。';return}
+    const w=x=>Math.min(100,x/r.need*100);
+    o.innerHTML=`<div class="bar"><i class="g" style="width:${w(r.got)}%"></i><i class="n" style="width:${Math.min(w(r.now),100-w(r.got))}%"></i></div>`+
+      (r.short===0?`<span class="ok">✓ そろっています</span>`+(r.extra?`（${u(r.extra)} 多い${F?'→どの区分でもよい単位に回します':''}）`:''):
+       `<span class="ng">あと ${u(r.short)}</span>`+(r.now?(r.after===0?'（今の授業が取れればそろいます）':`（今の授業が取れても あと ${u(r.after)}）`):''))});
+  const nums=[n0(state.total),n0(state.prog),n0(state.cap)].concat(rs.map(r=>r.need+r.got+r.now));
+  const msgs=[];
+  if(totalIn&&totalIn<sumNeed)msgs.push(`卒業に必要な単位（合計 ${u(totalIn)}）が、区分ごとの必要単位の合計（${u(sumNeed)}）より少ないので、区分の合計を使っています。`);
+  if(rs.some(r=>r.need===0&&(r.got||r.now)&&r.it.name.trim()))msgs.push('必要な単位が0の区分は、卒業の計算に入れていません（合計の単位を入れると、どの区分でもよい単位として数えます）。');
+  if(T>200)msgs.push('必要な単位がとても多くなっています。数を見直してください。');
+  $('msg').textContent=msgs.join(' ');
+  $('s-got').textContent=u(G);$('s-now').textContent=u(NOW);$('s-need').textContent=u(T);
+  const prog=n0(state.prog);$('s-prog').textContent=prog?(G>=prog?'✓ 届いています':'あと '+u(prog-G)):'—';
+  const res=$('res');
+  if(!T){res.className='res';$('rb').textContent='—';$('rs').textContent='区分ごとの必要な単位を入れると、ここに答えが出ます。';$('tbar').innerHTML='';$('s-pct').textContent='—';$('s-sem').textContent='—';
+    $('tb').innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--sub)">必要な単位を入れると出ます</td></tr>';$('plan').innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--sub)">—</td></tr>';$('tips').innerHTML='';return}
+  const got=T-remain,nowUse=remain-after; // 卒業要件にカウントされる分
+  $('tbar').innerHTML=`<i class="g" style="width:${got/T*100}%"></i><i class="n" style="width:${nowUse/T*100}%"></i>`;
+  $('s-pct').textContent=Math.floor(got/T*1000)/10+'%';
+  const shortList=list.filter(r=>r.short>0).sort((a,b)=>b.short-a.short||b.after-a.after);
+  if(remain===0){res.className='res ok';$('rb').innerHTML='卒業に必要な単位はそろっています 🎉';$('rs').innerHTML=`取った単位は ${u(G)} で、どの区分も必要な単位に届いています。卒業論文・GPA・必修の授業など、単位以外の条件がないかも確かめましょう。`}
+  else if(after===0){res.className='res ok';$('rb').innerHTML=`あと ${u(remain)} <small>今の授業が全部取れればそろいます</small>`;$('rs').innerHTML=`今とっている ${u(NOW)} が全部取れれば、卒業に必要な単位がそろいます。テストやレポートを落とさないようにしましょう。`}
+  else{res.className='res';$('rb').innerHTML=`あと ${u(remain)} <small>（今の授業が取れても あと ${u(after)}）</small>`;
+    $('rs').innerHTML=shortList.length?`足りない区分: `+shortList.map(r=>`<b>${esc(r.nm)}</b>（あと${fx(r.short)}）`).join('、'):''}
+  // 足りない区分の表
+  $('tb').innerHTML=list.filter(r=>r.need>0).sort((a,b)=>b.short-a.short).map(r=>`<tr class="${r.short?'ng':''}"><td>${esc(r.nm)}</td><td>${fx(r.need)}</td><td>${fx(r.got)}</td><td class="${r.short?'ng':'ok'}">${r.short?fx(r.short):'✓'}</td><td class="${r.after?'ng':'ok'}">${r.after?'あと'+fx(r.after):'✓ そろう'}</td></tr>`).join('')||'<tr><td colspan="5" style="text-align:center;color:var(--sub)">—</td></tr>';
+  // 計画
+  const y=parseInt(state.year,10),t=state.term==='b'?1:0,gr=parseInt(state.grad,10)||4,cap=n0(state.cap),tips=[];
+  if(y){
+    if(y>gr){$('plan').innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--sub)">今の学年が卒業する学年より上です</td></tr>';$('s-sem').textContent='—'}
+    else{const sems=[];for(let yy=y;yy<=gr;yy++)for(let tt=0;tt<2;tt++){if(yy===y&&tt<t)continue;sems.push([yy,tt])}
+      const fut=sems.length-1;let acc=G+NOW,rows=[`<tr class="now"><td>${semName(sems[0][0],sems[0][1])}（今）</td><td>${u(NOW)}</td><td>${u(acc)}</td></tr>`];
+      const per=fut?after/fut:0;
+      if(fut){let left=after;
+        for(let k=1;k<=fut;k++){const take=k===fut?left:Math.min(left,Math.ceil(per*2)/2);left=fx(left-take);acc+=take;
+          rows.push(`<tr${take===0?' style="color:var(--sub)"':''}><td>${semName(sems[k][0],sems[k][1])}</td><td>${u(take)}</td><td>${u(acc)}</td></tr>`)}}
+      $('plan').innerHTML=rows.join('');
+      $('s-sem').textContent=after===0?'0単位':fut?'約'+u(Math.ceil(per*2)/2):'—';
+      if(after>0&&!fut)tips.push(`<b style="color:#c2410c">今の学期が卒業前の最後の学期ですが、今の授業が全部取れても ${u(after)} 足りません。</b>教務の窓口に早めに相談しましょう。`);
+      if(cap&&fut){const perYear=per*2;if(perYear>cap)tips.push(`<b style="color:#c2410c">1年に約${u(perYear)}取る計算で、上限（${u(cap)}）をこえます。</b>このままだと卒業がのびるおそれがあります。`);
+        else if(perYear>cap*.85)tips.push(`1年に約${u(perYear)}取る計算で、上限（${u(cap)}）に近いです。落とす授業があると間に合わなくなるので注意しましょう。`)}
+      if(after>0&&fut&&per>=20)tips.push('1学期に20単位以上は、授業が10コマ以上になることが多く、大変です。早めに多めに取っておきましょう。');
+      if(after>0&&fut)tips.push('計画は「今の授業が全部取れる」とした場合です。落としそうな授業があるなら、1学期に2〜4単位ほど多めに取ると安心です。');
+    }
+  }else{$('plan').innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--sub)">今の学年を選ぶと出ます</td></tr>';$('s-sem').textContent='—'}
+  if(shortList.some(r=>/必修/.test(r.nm)))tips.push('必修の区分が足りないときは、決まった授業を取る必要があります。開講される学期（前期だけ・後期だけ）を確かめましょう。');
+  if(prog&&G<prog)tips.push(`進級・ゼミの条件まであと ${u(prog-G)} です。`+(NOW>=prog-G?'今の授業が取れれば届きます。':'今の授業が全部取れても足りません。'));
+  $('tips').innerHTML=tips.map(x=>`<li>${x}</li>`).join('');
+}
+$('items').addEventListener('input',e=>{const el=e.target,k=el.dataset.k,box=el.closest('.it');if(!k||!box)return;
+  const it=state.items.find(x=>x.id===box.dataset.id);if(!it)return;it[k]=el.value;save();calc()});
+$('items').addEventListener('click',e=>{const b=e.target.closest('[data-act="del"]');if(!b)return;const box=b.closest('.it');
+  state.items=state.items.filter(x=>x.id!==box.dataset.id);save();render()});
+document.querySelector('.box').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;state[k]=e.target.value;save();calc()});
+document.querySelector('.box').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;state[k]=e.target.value;save();calc()});
+$('add').addEventListener('click',()=>{if(state.items.length>=MAX)return;state.items.push(blank());save();render();
+  const l=state.items[state.items.length-1];const el=document.querySelector(`#it-${l.id} input`);if(el)el.focus()});
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button[data-n]');if(!b)return;
+  const empty=state.items.find(x=>!x.name.trim()&&!x.need&&!x.got&&!x.now);
+  if(empty)empty.name=b.dataset.n;else{if(state.items.length>=MAX)return;state.items.push(blank(b.dataset.n))}
+  save();render();const it=state.items.find(x=>x.name===b.dataset.n);const el=it&&document.querySelector(`#it-${it.id} input[data-k="need"]`);if(el)el.focus()});
+window.btShare=()=>{if($('rb').textContent==='—')return'';
+  return '卒業に必要な単位: '+$('rb').innerText.replace(/\s+/g,' ')+'\n取った '+$('s-got').textContent+'／必要 '+$('s-need').textContent};
+render();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
