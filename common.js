@@ -56,7 +56,32 @@
   const known=f=>TOOLS.some(t=>t[0]===f);
   const me=location.pathname.split('/').pop();
   const isTool=known(me)&&/\/tools\/[^/]*$/.test(location.pathname);
-  const card=(t,pre)=>`<a class="card" href="${pre}${t[0]}"><b>${t[1]}</b><span>${t[2]}</span></a>`;
+  // ツールのイラスト（自作SVG・外部読み込みなし）。色: 緑=お金 青=勉強 オレンジ=日付・時間 紫=文字 ピンク=体・くじ グレー=その他
+  const S=`fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"`;
+  const ICONS={
+  'moji-count.html':['#8b5cf6',`<rect x="11" y="8" width="22" height="30" rx="3" ${S}/><path d="M16 16h12M16 22h12M16 28h7" ${S}/><path d="M30 38l9-9 3 3-9 9h-3z" fill="#fde68a" stroke="#fff" stroke-width="2"/>`],
+  'gpa.html':['#3b82f6',`<path d="M4 19l20-9 20 9-20 9z" fill="#fff"/><path d="M13 23v9c0 3 5 6 11 6s11-3 11-6v-9" ${S}/><path d="M40 21v11" ${S}/><circle cx="40" cy="34" r="2.5" fill="#fde68a"/>`],
+  'warikan.html':['#10b981',`<circle cx="24" cy="24" r="15" fill="#fde68a" stroke="#fff" stroke-width="2.6"/><path d="M24 24V9M24 24l13 7.5M24 24l-13 7.5" ${S}/><circle cx="19" cy="17" r="1.8" fill="#ef4444"/><circle cx="31" cy="21" r="1.8" fill="#ef4444"/><circle cx="24" cy="32" r="1.8" fill="#ef4444"/>`],
+  'nissu.html':['#f97316',`<rect x="8" y="11" width="32" height="29" rx="4" fill="#fff"/><rect x="8" y="11" width="32" height="8" rx="4" fill="#fed7aa"/><path d="M16 8v6M32 8v6" ${S}/><circle cx="17" cy="27" r="2" fill="#f97316"/><circle cx="24" cy="27" r="2" fill="#fdba74"/><circle cx="31" cy="27" r="2" fill="#fdba74"/><circle cx="17" cy="34" r="2" fill="#fdba74"/><path d="M28 32l3 3 6-6" fill="none" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/>`],
+  'shohizei.html':['#10b981',`<path d="M12 7h24v34l-4-3-4 3-4-3-4 3-4-3-4 3z" fill="#fff"/><path d="M17 15h14M17 21h9" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round"/><text x="24" y="35" font-size="9.5" font-weight="800" fill="#10b981" text-anchor="middle" font-family="Arial">10%</text>`],
+  'nenrei.html':['#ec4899',`<rect x="10" y="24" width="28" height="15" rx="3" fill="#fff"/><path d="M10 30c4 3 6-2 9 0s5 3 9 0 6-2 10 0" fill="none" stroke="#fbcfe8" stroke-width="2.6"/><path d="M18 24v-6M24 24v-6M30 24v-6" ${S}/><path d="M18 11c-2 2 0 4 0 4s2-2 0-4zM24 11c-2 2 0 4 0 4s2-2 0-4zM30 11c-2 2 0 4 0 4s2-2 0-4z" fill="#fde68a" stroke="#fde68a" stroke-width="1.6"/>`],
+  'password.html':['#64748b',`<path d="M16 22v-5a8 8 0 0116 0v5" ${S}/><rect x="11" y="22" width="26" height="19" rx="4" fill="#fff"/><circle cx="24" cy="30" r="3" fill="#64748b"/><path d="M24 32v4" stroke="#64748b" stroke-width="2.6" stroke-linecap="round"/><g transform="rotate(40 38 30)"><rect x="35" y="16" width="6" height="20" rx="1" fill="#fde68a" stroke="#fff" stroke-width="1.6"/><path d="M35 36l3 5 3-5z" fill="#fff"/></g>`],
+  'nenshu-kabe.html':['#10b981',`<rect x="8" y="28" width="7" height="11" rx="1.5" fill="#fff"/><rect x="18" y="22" width="7" height="17" rx="1.5" fill="#fff"/><rect x="28" y="15" width="7" height="24" rx="1.5" fill="#fff"/><path d="M5 14h38" stroke="#fde68a" stroke-width="2.6" stroke-dasharray="4 3"/><circle cx="39" cy="9" r="5" fill="#fde68a"/><text x="39" y="12" font-size="7" font-weight="800" fill="#b45309" text-anchor="middle" font-family="Arial">¥</text>`],
+  'zenkaku.html':['#8b5cf6',`<text x="13" y="30" font-size="16" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial">A</text><text x="35" y="31" font-size="20" font-weight="800" fill="#fde68a" text-anchor="middle" font-family="Arial">Ａ</text><path d="M18 36h12m-3-3 3 3-3 3M30 14H18m3-3-3 3 3 3" ${S} stroke-width="2"/>`],
+  'qr.html':['#64748b',`<rect x="8" y="8" width="13" height="13" rx="2" ${S}/><rect x="27" y="8" width="13" height="13" rx="2" ${S}/><rect x="8" y="27" width="13" height="13" rx="2" ${S}/><rect x="12.5" y="12.5" width="4" height="4" fill="#fff"/><rect x="31.5" y="12.5" width="4" height="4" fill="#fff"/><rect x="12.5" y="31.5" width="4" height="4" fill="#fff"/><path d="M28 28h4v4h-4zM35 28h5v3h-5zM28 35h3v5h-3zM34 34h6v6h-6z" fill="#fde68a"/>`],
+  'jikyu-gekkyu.html':['#10b981',`<circle cx="20" cy="22" r="13" fill="#fff"/><path d="M20 14v8l5 4" stroke="#10b981" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="34" cy="34" r="9" fill="#fde68a" stroke="#fff" stroke-width="2.4"/><text x="34" y="38.5" font-size="12" font-weight="800" fill="#b45309" text-anchor="middle" font-family="Arial">¥</text>`],
+  'kinmu-jikan.html':['#f97316',`<rect x="7" y="16" width="34" height="23" rx="4" fill="#fff"/><path d="M18 16v-4a2 2 0 012-2h8a2 2 0 012 2v4" ${S}/><path d="M7 26h34" stroke="#fed7aa" stroke-width="2.6"/><rect x="21" y="23" width="6" height="6" rx="1.5" fill="#f97316"/>`],
+  'bmi.html':['#ec4899',`<rect x="8" y="9" width="32" height="31" rx="7" fill="#fff"/><path d="M15 21a9 9 0 0118 0z" fill="#fbcfe8"/><path d="M24 21l4-6" stroke="#ec4899" stroke-width="2.6" stroke-linecap="round"/><rect x="17" y="27" width="14" height="6" rx="2" fill="#fce7f3"/>`],
+  'heikin.html':['#3b82f6',`<rect x="9" y="24" width="7" height="15" rx="1.5" fill="#fff"/><rect x="20.5" y="14" width="7" height="25" rx="1.5" fill="#fff"/><rect x="32" y="20" width="7" height="19" rx="1.5" fill="#fff"/><path d="M5 22h38" stroke="#fde68a" stroke-width="2.6" stroke-dasharray="4 3"/>`],
+  'tani-henkan.html':['#64748b',`<rect x="5" y="17" width="38" height="14" rx="2.5" fill="#fff" transform="rotate(-20 24 24)"/><g transform="rotate(-20 24 24)" stroke="#64748b" stroke-width="2" stroke-linecap="round"><path d="M10 17v5M16 17v3M22 17v5M28 17v3M34 17v5M40 17v3"/></g>`],
+  'romaji.html':['#8b5cf6',`<rect x="10" y="7" width="26" height="34" rx="3" fill="#fff"/><circle cx="23" cy="19" r="6" fill="none" stroke="#c4b5fd" stroke-width="2.4"/><path d="M17 19h12M23 13c-3 3-3 9 0 12M23 13c3 3 3 9 0 12" stroke="#c4b5fd" stroke-width="1.6" fill="none"/><text x="23" y="36" font-size="8" font-weight="800" fill="#8b5cf6" text-anchor="middle" font-family="Arial">SATO</text>`],
+  'chusen.html':['#ec4899',`<rect x="7" y="16" width="22" height="22" rx="5" fill="#fff" transform="rotate(-12 18 27)"/><g fill="#ec4899" transform="rotate(-12 18 27)"><circle cx="13" cy="21" r="2"/><circle cx="18" cy="27" r="2"/><circle cx="23" cy="33" r="2"/></g><path d="M36 8l1.8 4.2L42 14l-4.2 1.8L36 20l-1.8-4.2L30 14l4.2-1.8z" fill="#fde68a"/><circle cx="38" cy="30" r="2.5" fill="#fde68a"/>`],
+  'timer.html':['#f97316',`<circle cx="24" cy="27" r="14" fill="#fff"/><path d="M20 7h8M24 7v6M35 14l3-3" ${S}/><path d="M24 27V19" stroke="#f97316" stroke-width="2.8" stroke-linecap="round"/><path d="M24 27a8 8 0 018-8" fill="none" stroke="#fdba74" stroke-width="3"/>`],
+  'wareki.html':['#f97316',`<rect x="9" y="10" width="30" height="30" rx="4" fill="#fff"/><rect x="9" y="10" width="30" height="8" rx="4" fill="#ef4444"/><text x="24" y="35" font-size="15" font-weight="800" fill="#1f2328" text-anchor="middle" font-family="sans-serif">令和</text>`],
+  'waribiki.html':['#10b981',`<path d="M8 10h15l17 17-13 13L10 23z" fill="#fff" stroke-linejoin="round"/><circle cx="15" cy="16" r="2.5" fill="#10b981"/><text x="27" y="31" font-size="10" font-weight="800" fill="#ef4444" text-anchor="middle" font-family="Arial" transform="rotate(45 27 28)">OFF</text>`],
+  };
+  const icon=f=>{const d=ICONS[f];return d?`<svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="${d[0]}"/>${d[1]}</svg>`:''};
+  const card=(t,pre)=>`<a class="card has-ic" href="${pre}${t[0]}">${icon(t[0])}<div class="ct"><b>${t[1]}</b><span>${t[2]}</span></div></a>`;
   if(isTool){
     ls.set('bt-recent',[me].concat(ls.get('bt-recent').filter(f=>f!==me)).slice(0,6));
     const row=document.querySelector('.h1row');
@@ -82,6 +107,19 @@
     if(rec.length)h+='<h2>🕘 最近使ったツール</h2><div class="grid">'+rec.map(t=>card(t,'tools/')).join('')+'</div>';
     if(fav.length||rec.length)h+='<h2>すべてのツール</h2>';
     home.innerHTML=h;
+    // トップのカードにイラストを付け、1列⇔2列を切りかえ（選んだ形はこの端末に覚えておく）
+    document.querySelectorAll('main .grid > a.card[href^="tools/"]:not(.has-ic)').forEach(a=>{
+      const f=a.getAttribute('href').slice(6);if(!ICONS[f])return;
+      const ct=document.createElement('div');ct.className='ct';while(a.firstChild)ct.appendChild(a.firstChild);
+      a.classList.add('has-ic');a.insertAdjacentHTML('afterbegin',icon(f));a.appendChild(ct)});
+    const sw=document.createElement('div');sw.className='viewsw';sw.setAttribute('role','group');sw.setAttribute('aria-label','ツールの並べかた');
+    sw.innerHTML='<button type="button" data-v="list">☰ 1列</button><button type="button" data-v="two">▦ 2列</button>';
+    home.before(sw);
+    const setV=v=>{document.querySelectorAll('main .grid').forEach(g=>{g.classList.toggle('two',v==='two');g.classList.toggle('list',v!=='two')});
+      sw.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
+    let v='list';try{v=localStorage.getItem('bt-view')==='two'?'two':'list'}catch(e){}
+    setV(v);
+    sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setV(b.dataset.v);try{localStorage.setItem('bt-view',b.dataset.v)}catch(e){}});
   }
 
   // 入力をこの端末に覚えておく（次に開いたとき続きから。外部には送らない）
