@@ -59,6 +59,7 @@
     ['osake.html','お酒のアルコール量と分解時間','ビール・チューハイ・日本酒の純アルコール量（g）と、体重から分解にかかる時間のめやす','other','おさけ お酒 アルコール あるこーる 純アルコール じゅんあるこーる 分解 ぶんかい 何時間で抜ける ビール チューハイ 日本酒 ワイン 焼酎 ハイボール 飲み会 二日酔い 飲酒運転 翌日'],
     ['hajiki.html','速さ・時間・距離の計算（はじき）','速さ・距離・かかる時間を途中の式つきで、時速・分速・秒速の換算、到着時刻','other univ','はじき みはじ 速さ はやさ 時速 じそく 分速 ふんそく 秒速 びょうそく 距離 きょり 道のり 時間 かかる時間 到着時刻 単位の換算 km/h 算数 宿題'],
     ['yakusu.html','最大公約数・最小公倍数・素因数分解','GCD・LCMをすだれ算と互除法の式つきで、約数の一覧、分数の約分・通分','univ','さいだいこうやくすう 最大公約数 さいしょうこうばいすう 最小公倍数 公約数 公倍数 gcd lcm 素因数分解 そいんすうぶんかい 約数 やくすう 素数 そすう すだれ算 連除法 互除法 約分 やくぶん 通分 つうぶん 分数 算数 数学 宿題 spi 中学受験'],
+    ['subsc.html','サブスクの合計と見直し','動画・音楽・アプリの月額・年額から1か月・1年の合計、やめたら浮くお金、年払いの得','money','さぶすく サブスク サブスクリプション 定額 ていがく 月額 げつがく 年額 年払い 解約 かいやく 見直し みなおし 節約 せつやく 動画配信 音楽配信 固定費'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -162,6 +163,7 @@
   'osake.html':['#ec4899',`<path d="M9 13h18v25a3 3 0 01-3 3H12a3 3 0 01-3-3z" fill="#fff"/><path d="M9 18h18" stroke="#fbcfe8" stroke-width="3"/><path d="M27 19h3a4 4 0 014 4v5a4 4 0 01-4 4h-3" ${S}/><path d="M10 13c0-3 3-5 6-4 2-3 7-3 8 1 3 0 4 2 3 3" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="37" cy="37" r="8" fill="#fde68a" stroke="#fff" stroke-width="2.2"/><path d="M37 33v4l2.5 2" fill="none" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>`],
   'hajiki.html':['#64748b',`<circle cx="24" cy="24" r="16" fill="#fff"/><path d="M8 24h32M24 24v16" stroke="#64748b" stroke-width="2.4"/><path d="M8 24a16 16 0 0132 0z" fill="#cbd5e1"/><path d="M8 24h32M24 24v16" stroke="#64748b" stroke-width="2.4"/><circle cx="24" cy="24" r="16" ${S}/><path d="M18 31h3M27 31h3" stroke="#64748b" stroke-width="2.6" stroke-linecap="round"/><path d="M21 17h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>`],
   'yakusu.html':['#3b82f6',`<path d="M24 17l-10 11M24 17l10 11M14 31l-5 6M14 31l5 6" stroke="#bfdbfe" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="13" r="8" fill="#fff"/><text x="24" y="16.5" font-size="9" font-weight="800" fill="#3b82f6" text-anchor="middle" font-family="Arial">12</text><circle cx="34" cy="30" r="6.5" fill="#fde68a" stroke="#fff" stroke-width="2"/><text x="34" y="33.5" font-size="9" font-weight="800" fill="#1e3a8a" text-anchor="middle" font-family="Arial">3</text><circle cx="14" cy="29" r="6" fill="#fff"/><text x="14" y="32.3" font-size="9" font-weight="800" fill="#3b82f6" text-anchor="middle" font-family="Arial">4</text><circle cx="9" cy="39" r="4.5" fill="#fde68a"/><circle cx="19" cy="39" r="4.5" fill="#fde68a"/><text x="9" y="42" font-size="7" font-weight="800" fill="#1e3a8a" text-anchor="middle" font-family="Arial">2</text><text x="19" y="42" font-size="7" font-weight="800" fill="#1e3a8a" text-anchor="middle" font-family="Arial">2</text>`],
+  'subsc.html':['#10b981',`<rect x="7" y="9" width="34" height="31" rx="5" fill="#fff"/><path d="M7 17h34" stroke="#a7f3d0" stroke-width="3"/><path d="M15 6v6M33 6v6" ${S}/><path d="M21 23l7 4.5-7 4.5z" fill="#10b981"/><path d="M33 31a6 6 0 10-1.8 4.3" fill="none" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/><path d="M33.8 27.5l-.6 3.6-3.4-1.3" fill="none" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -262,6 +264,8 @@
         'hajiki.html':[['はじき みはじ 速さ 時速 分速 秒速 距離 道のり きょり 何時間かかる 何分かかる かかる時間 到着 着く時間 何時に着く km/h 単位の換算 算数 宿題 新幹線 車で 自転車で 歩いて',3,'速さ・距離・かかる時間を途中の式つきで計算し、時速・分速・秒速もなおせます']],
         'yakusu.html':[['最大公約数 最小公倍数 公約数 公倍数 gcd lcm 素因数分解 素因数 約数 素数 すだれ算 連除法 互除法 ゆーくりっど 約分 通分 分母をそろえ 既約分数 帯分数',3,'最大公約数・最小公倍数・素因数分解・約分・通分を、途中の式つきで出せます'],
           ['算数 数学 宿題 分数 spi 中学受験 わり切れる 倍数',1,'約数や倍数の計算を、式つきでたしかめられます']],
+        'subsc.html':[['サブスク さぶすく サブスクリプション 定額 月額 年額 年払い 月払い 解約 見直し 固定費 動画配信 音楽配信 ネトフリ アマプラ プライム 会員費 毎月かかる 引き落とし',3,'サブスクの1か月・1年の合計と、やめたら浮くお金がわかります'],
+          ['節約 せつやく 毎月 使ってない アプリ',1,'毎月かかっている定額サービスを洗い出して見直せます']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
         'chokin.html':[['貯金 ちょきん 貯める 貯めたい ためる 積立 積み立て つみたて 目標額 毎月いくら いつ貯まる 貯まる 留学費 nisa 利息 複利 へそくり',3,'毎月いくら貯めればいつ目標に届くか、期限から毎月の金額を逆算できます']],
         'bunkatsu.html':[['分割 分割払い 分割手数料 リボ リボ払い リボルビング 手数料 実質年率 クレジットカード クレカ カード払い 何回払い 回払い 毎月の支払い ローン 金利',3,'カードの分割払い・リボ払いで、毎月の支払額と手数料の合計を出せます']],
@@ -423,7 +427,7 @@
 
   // 入力をこの端末に覚えておく（次に開いたとき続きから。外部には送らない）
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
-  const OWN={'benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1','osake.html':'benri-osake-v1'};
+  const OWN={'benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1','osake.html':'benri-osake-v1','subsc.html':'benri-subsc-v1'};
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
   const EXTRA={'rirekisho.html':'benri-rireki-jobs','nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab','jikan-keisan.html':'benri-jikan-rows','gaika.html':'benri-gaika-v1','kinenbi.html':'benri-kinenbi-v1'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');

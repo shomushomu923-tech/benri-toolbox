@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>サブスクの合計と見直し｜毎月・1年いくら？やめたら浮くお金と年払いの得も計算 | べんりツール箱</title>
+<meta name="description" content="動画・音楽・アプリ・ジムなどのサブスク（定額サービス）を月額・年額で入れて、1か月・1年・10年の合計と1日あたりを計算する無料ツール。使っていないものをやめたら浮くお金、月払いと年払いの差、ジャンル別の割合、手取りの何%かもわかります。サブスクの見直し・節約に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tm{display:flex;align-items:center;gap:6px}
+.tm input,.it .tm input[type=number],.opts .tm input[type=number]{width:100%;min-width:0;max-width:none}
+.tm span{white-space:nowrap;font-size:.9rem}
+.tm select{flex:none;width:auto;padding:8px 4px}
+.items{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:10px 0}
+.it{background:var(--card);border:1px solid var(--line);border-left:6px solid #a7f3d0;border-radius:14px;padding:10px 12px}
+.it.stop{border-left-color:#f59e0b;background:#fffbeb}
+.it .hd{display:flex;gap:8px;align-items:center}
+.it .hd .no{flex:none;width:28px;height:28px;border-radius:50%;background:#d1fae5;color:#047857;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.it.stop .hd .no{background:#f59e0b;color:#fff}
+.it .hd input{flex:1;min-width:0;font-weight:700}
+.it .hd button.del{background:#fff;color:#94a3b8;border:1px solid var(--line);padding:6px 10px;font-size:.8rem;flex:none}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;align-items:end}
+.g2>div{min-width:0}
+.g2[hidden]{display:none}
+.g2 select{width:100%;max-width:100%}
+.stopc{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;margin-top:8px;flex-wrap:wrap}
+.stopc label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.stopc input{width:20px;height:20px}
+.out{margin-top:8px;padding:7px 10px;border-radius:10px;background:#f8fafc;font-size:.88rem;line-height:1.6}
+.out b{font-size:1.02rem}
+.out .ng{color:#b45309}
+.out .ok{color:#047857;font-weight:700}
+button.add{width:100%;background:#fff;color:var(--accent);border:2px dashed #c7d2fe;font-weight:800;min-height:48px}
+.pre{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;margin:6px 0 0}
+.pre button{flex:none;background:#fff;color:var(--text);border:1px solid var(--line);font-size:.82rem;padding:6px 10px;border-radius:999px}
+.inc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.inc .tm{max-width:16em}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.55rem;font-weight:800;color:#047857;line-height:1.4;word-break:break-word}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.save{background:#fffbeb;border:2px solid #fcd34d;border-radius:14px;padding:10px 14px;margin:12px 0}
+.save .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:#92400e;font-weight:700}
+.save .big{font-size:1.35rem;font-weight:800;color:#b45309;line-height:1.4}
+.save .sub{font-size:.9rem;line-height:1.7;margin:4px 0 0}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.15rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.stk{display:flex;height:22px;border-radius:8px;overflow:hidden;background:#f1f5f9;margin:8px 0}
+.stk i{display:block;height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.82rem;color:var(--sub)}
+.lg span{display:flex;align-items:center;gap:4px}
+.lg span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.stop td{background:#fffbeb}
+.tw tfoot td{font-weight:800;background:#f8fafc}
+.tips{margin:8px 0 0;padding-left:1.2em;line-height:1.7;font-size:.92rem}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>サブスクの合計と見直し</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">動画・音楽・アプリなどのサブスクを入れると、1か月・1年の合計と、やめたら浮くお金がわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="lbl" style="margin-top:6px">よくあるサブスクから追加 <button type="button" class="i" data-tip="押すと、その名前とジャンルの行が下に1つふえます。値段はサービスやプランでちがうので、自分の明細やアプリの画面を見て入れてください。" aria-label="説明">i</button></div>
+<div class="pre" id="pre"></div>
+<div class="items" id="items"></div>
+<button type="button" class="add" id="add">＋ サブスクを追加</button>
+
+<div class="inc">
+  <div class="lbl"><label for="inc">1か月の手取り（あれば）</label> <button type="button" class="i" data-tip="給料やバイト代、仕送りなど、1か月に自由に使えるお金です。入れると、サブスクの合計が手取りの何%かを出します。空欄なら出しません。" aria-label="説明">i</button></div>
+  <div class="tm"><input id="inc" type="number" inputmode="numeric" min="0" placeholder="例: 120000" data-nosave><span>円</span></div>
+</div>
+
+<div class="res"><div class="lb">サブスクの合計 <button type="button" class="i" data-tip="入れたサブスクをすべて1か月あたり・1年あたりになおして足した金額です。年額のものは12でわって1か月にしています。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div></div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-m">—</div><div class="l">1か月 <button type="button" class="i" data-tip="1か月あたりの合計です。年額は÷12、3か月ごとは÷3、半年ごとは÷6、毎週は×52÷12で計算しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-y">—</div><div class="l">1年 <button type="button" class="i" data-tip="1年あたりの合計です（1か月あたり×12）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-d">—</div><div class="l">1日あたり <button type="button" class="i" data-tip="1年の合計を365日でわった金額です。毎日いくら払っているかのイメージです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-10">—</div><div class="l">10年つづけると <button type="button" class="i" data-tip="今のまま10年つづけたときの合計です。値上げは入れていません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-c">—</div><div class="l">サブスクの数 <button type="button" class="i" data-tip="値段を入れたサブスクの数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-p">—</div><div class="l">手取りの何% <button type="button" class="i" data-tip="1か月の合計が、1か月の手取りの何%かです。手取りを入れると出ます。" aria-label="説明">i</button></div></div>
+</div>
+
+<div class="save" id="save"><div class="lb">やめたら浮くお金 <button type="button" class="i" data-tip="「やめる候補」にチェックしたサブスクをやめたときに、浮く金額です。下の各サブスクのチェックで選びます。" aria-label="説明">i</button></div>
+  <div class="big" id="sv-big">—</div><div class="sub" id="sv-sub"></div></div>
+
+<h2 class="sub">ジャンルごとの割合 <button type="button" class="i" data-tip="1か月あたりの金額を、ジャンルごとにまとめた割合です。どこにお金を使っているかがひと目でわかります。" aria-label="説明">i</button></h2>
+<div class="stk" id="stk"></div><div class="lg" id="lg"></div>
+
+<h2 class="sub">高い順の一覧 <button type="button" class="i" data-tip="1か月あたりの金額が高い順にならべた表です。オレンジの行は「やめる候補」です。" aria-label="説明">i</button></h2>
+<div class="tw"><table id="tbl"><tbody><tr><td>—</td></tr></tbody></table></div>
+
+<h2 class="sub">見直しのヒント <button type="button" class="i" data-tip="入れた内容から、見直すときに気をつけたいところを出しています。" aria-label="説明">i</button></h2>
+<ul class="tips" id="tips"><li>サブスクを入れると出ます。</li></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、毎月や毎年お金がかかる<mark class="t">サブスク</mark>（サブスクリプション＝定額サービス）の合計を計算して、見直しを手伝います。上の「よくあるサブスクから追加」を押すか、<b>＋ サブスクを追加</b>で行をふやし、名前・値段・払い方（月額・年額・3か月ごと・半年ごと・毎週）を入れてください。年額のものも1か月あたりになおして、<b>1か月</b>・<b>1年</b>・<b>10年</b>の合計と<b>1日あたり</b>をまとめて出します。</p>
+<p>サブスクは1つ1つは数百円でも、いくつも入っていると1年で数万円になることがよくあります。<mark class="k">「ほぼ使わない」ものに「やめる候補」のチェックを入れると、やめたら1か月・1年でいくら浮くかがわかります。</mark>無料体験のあとに自動で有料になったものや、同じジャンル（動画配信が2つ以上など）がかさなっているものは、見直しのチャンスです。</p>
+<p>月払いのサブスクに<mark class="t">年払い</mark>のプランがある場合は、「年払いの値段」に入れると、年払いにしたら1年でいくら得かも出ます。<mark class="k">年払いは1か月あたりが安くなることが多い一方、とちゅうでやめても返金されないことがある</mark>ので、1年つづけるものだけにするのが安心です。値段や解約のルールはサービスごとにちがうので、くわしくは各サービスの画面で確認してください。</p>
+<p>1か月の<mark class="t">手取り</mark>を入れると、サブスクの合計が手取りの何%かもわかります。一人暮らしの生活費全体を考えたいときは「一人暮らしの生活費シミュレーション」、給料日までのやりくりは「給料日まで1日いくら使える？」も便利です。入力した内容はこの端末の中だけに保存され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「よくあるサブスクから追加」か「＋ サブスクを追加」で行をふやします。</li><li>名前・値段・払い方（月額・年額など）を入れます。</li><li>1か月・1年の合計が出ます。やめたいものに「やめる候補」のチェックを入れると、浮くお金がわかります。</li></ol>
+  <div class="tips">💡 クレジットカードの明細やスマホの「サブスクリプション」の画面を見ながら入れると、もれが少なくなります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-subsc-v1',MAX=30;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+// 払い方: [表示, 1か月あたりにする倍率]
+const CYC={m:['月額',1],y:['年額',1/12],h:['半年ごと',1/6],q:['3か月ごと',1/3],w:['毎週',52/12]};
+const CATS={video:['動画','#10b981'],music:['音楽','#3b82f6'],game:['ゲーム','#8b5cf6'],app:['アプリ・クラウド・AI','#06b6d4'],book:['本・ニュース','#f97316'],shop:['通販・会員','#ec4899'],life:['ジム・生活','#eab308'],study:['勉強','#6366f1'],other:['そのほか','#94a3b8']};
+const USE={a:'よく使う',b:'ときどき',c:'ほぼ使わない'};
+const PRE=[['動画配信','video'],['音楽配信','music'],['クラウド保存','app'],['AIチャット','app'],['ゲーム','game'],['電子書籍・マンガ','book'],['ニュース・新聞','book'],['通販の会員','shop'],['ジム・フィットネス','life'],['学習アプリ','study'],['スマホのオプション','other']];
+const blank=(name,cat)=>({id:uid(),name:name||'',price:'',cyc:'m',cat:cat||'other',use:'a',yp:'',stop:false});
+let state={items:[blank()],inc:''};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.items)&&!memoOff())state=Object.assign(state,s)}catch(e){}
+if(!state.items.length)state.items=[blank()];
+function save(){if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const n0=v=>{const x=parseFloat(String(v).replace(/[,，円]/g,''));return isFinite(x)&&x>0?x:0};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const label=(it,i)=>it.name.trim()||('サブスク'+(i+1));
+const opt=(o,v)=>Object.keys(o).map(k=>`<option value="${k}"${v===k?' selected':''}>${Array.isArray(o[k])?o[k][0]:o[k]}</option>`).join('');
+function render(){
+  $('items').innerHTML=state.items.map((it,i)=>`<div class="it${it.stop?' stop':''}" data-id="${it.id}" id="it-${it.id}">
+  <div class="hd"><span class="no">${i+1}</span><input type="text" data-k="name" value="${esc(it.name)}" placeholder="名前（例: 動画配信）" aria-label="サブスクの名前" maxlength="30" data-nosave>
+  ${state.items.length>1?'<button type="button" class="del" data-act="del">消す</button>':''}</div>
+  <div class="g2">
+    <div><div class="lbl">値段 <button type="button" class="i" data-tip="1回に払う金額です（税込）。明細やアプリの「サブスクリプション」の画面で確かめられます。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" inputmode="numeric" min="0" data-k="price" value="${esc(it.price)}" placeholder="例: 990" aria-label="値段" data-nosave><span>円</span></div></div>
+    <div><div class="lbl">払い方 <button type="button" class="i" data-tip="毎月払うなら「月額」、1年に1回なら「年額」です。半年ごと・3か月ごと・毎週も選べます。1か月あたりになおして合計します。" aria-label="説明">i</button></div>
+      <select data-k="cyc" aria-label="払い方" data-nosave>${opt(CYC,it.cyc)}</select></div>
+  </div>
+  <div class="g2">
+    <div><div class="lbl">ジャンル <button type="button" class="i" data-tip="ジャンルごとの割合のグラフに使います。同じジャンルが2つ以上あると、見直しのヒントでお知らせします。" aria-label="説明">i</button></div>
+      <select data-k="cat" aria-label="ジャンル" data-nosave>${opt(CATS,it.cat)}</select></div>
+    <div><div class="lbl">使っている？ <button type="button" class="i" data-tip="どのくらい使っているかです。「ほぼ使わない」にすると、見直しのヒントでやめる候補としてお知らせします。" aria-label="説明">i</button></div>
+      <select data-k="use" aria-label="使っている？" data-nosave>${opt(USE,it.use)}</select></div>
+  </div>
+  <div class="g2" ${it.cyc==='y'?'hidden':''}>
+    <div><div class="lbl">年払いの値段（あれば） <button type="button" class="i" data-tip="同じサービスに年払いのプランがあれば、その1年分の値段を入れます。今の払い方を1年つづけたときとくらべて、いくら得かを出します。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" inputmode="numeric" min="0" data-k="yp" value="${esc(it.yp)}" placeholder="例: 9800" aria-label="年払いの値段" data-nosave><span>円</span></div></div>
+  </div>
+  <div class="stopc"><label><input type="checkbox" data-k="stop"${it.stop?' checked':''} data-nosave> やめる候補</label><button type="button" class="i" data-tip="チェックを入れると、やめたら浮くお金に入ります。本当にやめるときは、そのサービスのアプリやWebサイトで解約してください（アプリを消すだけでは解約になりません）。" aria-label="説明">i</button></div>
+  <div class="out" id="o-${it.id}"></div>
+</div>`).join('');
+  $('add').hidden=state.items.length>=MAX;$('inc').value=state.inc||'';
+  calc();
+}
+function monthly(it){return n0(it.price)*CYC[it.cyc||'m'][1]}
+function calc(){
+  const rs=state.items.map((it,i)=>({it,i,nm:label(it,i),m:monthly(it)}));
+  const has=rs.filter(r=>r.m>0),M=has.reduce((a,r)=>a+r.m,0),Y=M*12,inc=n0(state.inc);
+  rs.forEach(r=>{const o=$('o-'+r.it.id),box=$('it-'+r.it.id);if(!o)return;box.classList.toggle('stop',!!r.it.stop);
+    if(!r.m){o.innerHTML='値段を入れると、1か月・1年あたりが出ます。';return}
+    let h=`1か月 <b>${yen(r.m)}</b>・1年 <b>${yen(r.m*12)}</b>`+(M?`（合計の ${Math.round(r.m/M*1000)/10}%）`:'');
+    const yp=n0(r.it.yp);if(yp&&r.it.cyc!=='y'){const d=r.m*12-yp;h+=d>0?`<br><span class="ok">年払いにすると1年で ${yen(d)} 得</span>`:d<0?`<br><span class="ng">年払いのほうが1年で ${yen(-d)} 高い</span>`:'<br>年払いと同じ金額です'}
+    if(r.it.use==='c'&&!r.it.stop)h+='<br><span class="ng">ほぼ使っていないなら、やめる候補かも</span>';
+    o.innerHTML=h});
+  $('msg').textContent=rs.some(r=>r.it.price!==''&&n0(r.it.price)===0&&String(r.it.price).trim()!=='0')?'値段は0以上の数で入れてください。':'';
+  if(!has.length){$('r-big').textContent='—';$('r-sub').textContent='値段を入れると、ここに合計が出ます。';['s-m','s-y','s-d','s-10','s-c','s-p'].forEach(i=>$(i).textContent='—');
+    $('sv-big').textContent='—';$('sv-sub').textContent='やめたいサブスクに「やめる候補」のチェックを入れると、浮くお金が出ます。';$('stk').innerHTML='';$('lg').innerHTML='';
+    $('tbl').innerHTML='<tbody><tr><td>—</td></tr></tbody>';$('tips').innerHTML='<li>サブスクを入れると出ます。</li>';return}
+  $('r-big').innerHTML=`1か月 ${yen(M)} <small>／</small> 1年 ${yen(Y)}`;
+  $('r-sub').innerHTML=`${has.length}つのサブスクで、毎日 <b>${yen(Y/365)}</b> ずつ払っているのと同じです。`+(inc?`手取りの <b>${Math.round(M/inc*1000)/10}%</b> です。`:'');
+  $('s-m').textContent=yen(M);$('s-y').textContent=yen(Y);$('s-d').textContent=yen(Y/365);$('s-10').textContent=yen(Y*10);$('s-c').textContent=has.length+'つ';
+  $('s-p').textContent=inc?Math.round(M/inc*1000)/10+'%':'—';
+  // やめたら浮くお金
+  const st=has.filter(r=>r.it.stop),SM=st.reduce((a,r)=>a+r.m,0);
+  if(st.length){$('sv-big').innerHTML=`1か月 ${yen(SM)} ／ 1年 ${yen(SM*12)}`;
+    $('sv-sub').innerHTML=`${st.map(r=>esc(r.nm)).join('・')} をやめると、10年で <b>${yen(SM*120)}</b> 浮きます。のこりのサブスクは1か月 <b>${yen(M-SM)}</b>（1年 ${yen((M-SM)*12)}）になります。`}
+  else{$('sv-big').textContent='—';$('sv-sub').textContent='やめたいサブスクに「やめる候補」のチェックを入れると、浮くお金が出ます。'}
+  // ジャンル
+  const cm={};has.forEach(r=>{const c=CATS[r.it.cat]?r.it.cat:'other';cm[c]=(cm[c]||0)+r.m});
+  const cs=Object.keys(cm).sort((a,b)=>cm[b]-cm[a]);
+  $('stk').innerHTML=cs.map(c=>`<i style="width:${cm[c]/M*100}%;background:${CATS[c][1]}" title="${CATS[c][0]}"></i>`).join('');
+  $('lg').innerHTML=cs.map(c=>`<span style="--c:${CATS[c][1]}">${CATS[c][0]} ${yen(cm[c])}（${Math.round(cm[c]/M*100)}%）</span>`).join('');
+  // 表
+  const srt=has.slice().sort((a,b)=>b.m-a.m);
+  $('tbl').innerHTML='<thead><tr><th>サブスク</th><th>1か月</th><th>1年</th><th>割合</th></tr></thead><tbody>'+
+    srt.map(r=>`<tr${r.it.stop?' class="stop"':''}><td>${esc(r.nm)}<br><small style="color:var(--sub)">${CYC[r.it.cyc][0]} ${yen(n0(r.it.price))}・${USE[r.it.use]}</small></td><td>${yen(r.m)}</td><td>${yen(r.m*12)}</td><td>${Math.round(r.m/M*1000)/10}%</td></tr>`).join('')+
+    `</tbody><tfoot><tr><td>合計</td><td>${yen(M)}</td><td>${yen(Y)}</td><td>100%</td></tr></tfoot>`;
+  // ヒント
+  const T=[];const unused=has.filter(r=>r.it.use==='c'),some=has.filter(r=>r.it.use==='b');
+  if(unused.length){const u=unused.reduce((a,r)=>a+r.m,0);T.push(`「ほぼ使わない」が <b>${unused.length}つ</b>（1年 ${yen(u*12)}）あります：${unused.map(r=>esc(r.nm)).join('・')}。`)}
+  if(some.length)T.push(`「ときどき」のもの（${some.map(r=>esc(r.nm)).join('・')}）は、使う月だけ入る・無料プランにするなどもできます。`);
+  const dup=cs.filter(c=>c!=='other'&&has.filter(r=>r.it.cat===c).length>=2);
+  dup.forEach(c=>T.push(`${CATS[c][0]}のサブスクが <b>${has.filter(r=>r.it.cat===c).length}つ</b> あります。見たい・使いたいものがあるときだけ入れかえると、1つ分で足ります。`));
+  const yg=has.filter(r=>r.it.cyc!=='y'&&n0(r.it.yp)&&r.m*12>n0(r.it.yp)),yd=yg.reduce((a,r)=>a+r.m*12-n0(r.it.yp),0);
+  if(yg.length)T.push(`年払いにすると1年で <b>${yen(yd)}</b> 得になります（${yg.map(r=>esc(r.nm)).join('・')}）。1年つづけるものだけにしましょう。`);
+  if(inc&&M/inc>=0.1)T.push(`サブスクが手取りの <b>${Math.round(M/inc*100)}%</b> です。生活費全体とのバランスを見直してみましょう。`);
+  T.push('解約は、アプリを消すだけではなく、サービスのアプリやWebサイト（App Store・Google Playの「サブスクリプション」など）で手続きします。');
+  T.push('無料体験は、終わる日の前にカレンダーに予定を入れておくと、気づかないうちに有料になるのをふせげます。');
+  $('tips').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
+}
+function addItem(name,cat){if(state.items.length>=MAX)return;
+  // 空の1行目だけなら、それを使う
+  const e=state.items.length===1&&!state.items[0].name&&!state.items[0].price?state.items[0]:null;
+  let it;if(e){it=e;it.name=name||'';it.cat=cat||'other'}else{it=blank(name,cat);state.items.push(it)}
+  save();render();const box=$('it-'+it.id);if(box){box.scrollIntoView({behavior:'smooth',block:'center'});const f=box.querySelector(name?'[data-k=price]':'[data-k=name]');f&&f.focus({preventScroll:true})}}
+$('pre').innerHTML=PRE.map(p=>`<button type="button" data-n="${p[0]}" data-c="${p[1]}">＋ ${p[0]}</button>`).join('');
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(b)addItem(b.dataset.n,b.dataset.c)});
+$('add').addEventListener('click',()=>addItem('','other'));
+$('items').addEventListener('click',e=>{const b=e.target.closest('[data-act=del]');if(!b)return;const id=b.closest('.it').dataset.id;state.items=state.items.filter(x=>x.id!==id);save();render()});
+function onEdit(e){const el=e.target,box=el.closest('.it');if(!box||!el.dataset.k)return;const it=state.items.find(x=>x.id===box.dataset.id);if(!it)return;
+  it[el.dataset.k]=el.type==='checkbox'?el.checked:el.value;save();
+  if(el.dataset.k==='cyc'&&e.type==='change'){render();return}calc()}
+$('items').addEventListener('input',onEdit);$('items').addEventListener('change',onEdit);
+$('inc').addEventListener('input',()=>{state.inc=$('inc').value;save();calc()});
+window.btShare=()=>{const rs=state.items.map((it,i)=>({nm:label(it,i),m:monthly(it)})).filter(r=>r.m>0);if(!rs.length)return'';
+  const M=rs.reduce((a,r)=>a+r.m,0);return `サブスクの合計：1か月 ${yen(M)}／1年 ${yen(M*12)}\n`+rs.sort((a,b)=>b.m-a.m).map(r=>`・${r.nm} 月${yen(r.m)}`).join('\n')};
+render();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
