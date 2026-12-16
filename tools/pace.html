@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ランニング・ウォーキングのペース計算｜1kmあたりのペース・時速、マラソンの予想タイムとラップ表 | べんりツール箱</title>
+<meta name="description" content="走った距離とタイムから1kmあたりのペース（分/km）と時速・分速を計算する無料ツール。目標タイムに必要なペース、ペースからゴールタイムや走れる距離、5km・10km・ハーフ・フルマラソンの予想タイム、1kmごとのラップ表（通過タイム）、消費カロリーのめやすもわかります。ジョギング・ウォーキング・マラソン大会の準備に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:8px 4px;font-size:.9rem;line-height:1.35;min-height:52px}
+.tabs button small{font-weight:500;font-size:.72rem;color:var(--sub)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs button.on small{color:#dbeafe}
+.tm{display:flex;align-items:center;gap:5px;flex-wrap:nowrap}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:20em}
+.dk{max-width:12em}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+.quick .qh{font-size:.8rem;color:var(--sub);align-self:center}
+.res{background:var(--card);border:2px solid #fbcfe8;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.7rem;font-weight:800;color:#be185d;line-height:1.35;font-variant-numeric:tabular-nums}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.kind{display:inline-block;font-size:.8rem;font-weight:700;padding:2px 9px;border-radius:999px;background:#fce7f3;color:#9d174d;margin-top:4px}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.2rem;font-variant-numeric:tabular-nums}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.me td{background:#fdf2f8;font-weight:700}
+.tw tr.click{cursor:pointer}
+.tw td.na{color:var(--sub)}
+.empty{text-align:center!important;color:var(--sub);white-space:normal!important}
+.more{margin-top:8px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>ランニング・ウォーキングのペース計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">走った（歩いた）距離とタイムから1kmあたりのペースと時速を計算します。目標タイムに必要なペース、ゴールタイム、5km・10km・ハーフ・フルの予想タイム、1kmごとのラップ表も出ます。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" id="t-1" data-t="1" class="on">ペースを出す<br><small>距離とタイムから</small></button>
+  <button type="button" id="t-2" data-t="2">タイムを出す<br><small>距離とペースから</small></button>
+  <button type="button" id="t-3" data-t="3">距離を出す<br><small>タイムとペースから</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <!-- 1 ペースを出す -->
+  <div class="pane" data-p="1">
+    <div>
+      <div class="lbl"><label for="d1">距離</label> <button type="button" class="i" data-tip="走った（歩いた）距離、または目標の大会の距離です。キロメートル（km）で入れます。800mなら0.8です。下のボタンで、よく使う距離を入れられます。" aria-label="説明">i</button></div>
+      <div class="tm dk"><input id="d1" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 10"><span>km</span></div>
+      <div class="quick" data-for="d1"><button type="button" data-v="1">1km</button><button type="button" data-v="3">3km</button><button type="button" data-v="5">5km</button><button type="button" data-v="10">10km</button><button type="button" data-v="21.0975">ハーフ</button><button type="button" data-v="42.195">フル</button></div>
+    </div>
+    <div>
+      <div class="lbl">かかったタイム（目標タイム） <button type="button" class="i" data-tip="その距離にかかった時間、または目標のタイムです。1時間05分30秒なら「1」「5」「30」と入れます。分だけ（例: 65分）で入れてもかまいません。" aria-label="説明">i</button></div>
+      <div class="t3"><div class="tm"><input id="h1" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="時間"><span>時間</span></div><div class="tm"><input id="m1" type="number" inputmode="numeric" min="0" placeholder="例: 55" aria-label="分"><span>分</span></div><div class="tm"><input id="s1" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="秒"><span>秒</span></div></div>
+    </div>
+  </div>
+  <!-- 2 タイムを出す -->
+  <div class="pane" data-p="2" hidden>
+    <div>
+      <div class="lbl"><label for="d2">距離</label> <button type="button" class="i" data-tip="これから走る（歩く）距離です。キロメートル（km）で入れます。下のボタンで、よく使う距離を入れられます。" aria-label="説明">i</button></div>
+      <div class="tm dk"><input id="d2" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 21.0975"><span>km</span></div>
+      <div class="quick" data-for="d2"><button type="button" data-v="1">1km</button><button type="button" data-v="3">3km</button><button type="button" data-v="5">5km</button><button type="button" data-v="10">10km</button><button type="button" data-v="21.0975">ハーフ</button><button type="button" data-v="42.195">フル</button></div>
+    </div>
+    <div>
+      <div class="lbl">1kmあたりのペース <button type="button" class="i" data-tip="1kmを何分何秒で進むかです。「キロ6分」なら「6」「0」と入れます。ランニングアプリやGPSウォッチの「平均ペース」の数字を入れられます。下のボタンでめやすも入れられます。" aria-label="説明">i</button></div>
+      <div class="t2"><div class="tm"><input id="pm2" type="number" inputmode="numeric" min="0" placeholder="例: 6" aria-label="ペースの分"><span>分</span></div><div class="tm"><input id="ps2" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="ペースの秒"><span>秒/km</span></div></div>
+      <div class="quick" data-pace="2"><span class="qh">めやす:</span><button type="button" data-v="750">ふつうに歩く</button><button type="button" data-v="600">早歩き</button><button type="button" data-v="450">ジョギング</button><button type="button" data-v="360">ランニング</button><button type="button" data-v="300">速め</button></div>
+    </div>
+  </div>
+  <!-- 3 距離を出す -->
+  <div class="pane" data-p="3" hidden>
+    <div>
+      <div class="lbl">走る（歩く）時間 <button type="button" class="i" data-tip="走ったり歩いたりする時間です。30分なら分の欄に「30」と入れます。" aria-label="説明">i</button></div>
+      <div class="t3"><div class="tm"><input id="h3" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="時間"><span>時間</span></div><div class="tm"><input id="m3" type="number" inputmode="numeric" min="0" placeholder="例: 30" aria-label="分"><span>分</span></div><div class="tm"><input id="s3" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="秒"><span>秒</span></div></div>
+      <div class="quick" data-time="3"><button type="button" data-v="900">15分</button><button type="button" data-v="1800">30分</button><button type="button" data-v="2700">45分</button><button type="button" data-v="3600">1時間</button></div>
+    </div>
+    <div>
+      <div class="lbl">1kmあたりのペース <button type="button" class="i" data-tip="1kmを何分何秒で進むかです。「キロ7分」なら「7」「0」と入れます。下のボタンでめやすも入れられます。" aria-label="説明">i</button></div>
+      <div class="t2"><div class="tm"><input id="pm3" type="number" inputmode="numeric" min="0" placeholder="例: 7" aria-label="ペースの分"><span>分</span></div><div class="tm"><input id="ps3" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="ペースの秒"><span>秒/km</span></div></div>
+      <div class="quick" data-pace="3"><span class="qh">めやす:</span><button type="button" data-v="750">ふつうに歩く</button><button type="button" data-v="600">早歩き</button><button type="button" data-v="450">ジョギング</button><button type="button" data-v="360">ランニング</button><button type="button" data-v="300">速め</button></div>
+    </div>
+  </div>
+  <div>
+    <div class="lbl"><label for="w">体重（カロリーのめやす用）</label> <button type="button" class="i" data-tip="消費カロリーのめやすを出すときだけ使います。入れなくてもペースやタイムは計算できます。" aria-label="説明">i</button></div>
+    <div class="tm dk"><input id="w" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 55"><span>kg</span></div>
+  </div>
+</div>
+
+<div class="res" id="res"><div class="lb"><span id="r-lb">1kmあたりのペース</span> <button type="button" class="i" id="r-i" data-tip="計算の答えです。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div></div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-pace">—</div><div class="l">1kmあたり <button type="button" class="i" data-tip="1kmを進むのにかかる時間（ペース）です。「キロ5分30秒」のように言います。数字が小さいほど速いです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-kmh">—</div><div class="l">時速 <button type="button" class="i" data-tip="1時間に進む距離（km/h）です。ふつうに歩くと時速4〜5km、ジョギングは時速7〜9kmくらいです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-mpm">—</div><div class="l">分速 <button type="button" class="i" data-tip="1分に進む距離（m/分）です。不動産の「駅から徒歩〇分」は、分速80mで計算されています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-time">—</div><div class="l">タイム <button type="button" class="i" data-tip="入れた距離を、このペースで進んだときにかかる時間です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-dist">—</div><div class="l">距離 <button type="button" class="i" data-tip="計算に使った距離です。「距離を出す」では、時間とペースから出した距離です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-400">—</div><div class="l">400mあたり <button type="button" class="i" data-tip="陸上トラック1周（400m）にかかる時間です。トラックで練習するときのめやすです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-mile">—</div><div class="l">1マイルあたり <button type="button" class="i" data-tip="1マイル（約1.609km）にかかる時間です。海外のアプリやトレッドミル（ランニングマシン）でマイル表示のときに使います。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-kcal">—</div><div class="l">消費カロリーのめやす <button type="button" class="i" data-tip="速さに合わせたメッツ（運動の強さ）×体重×時間×1.05 で出しためやすです。体重を入れると出ます。体格や坂道・風などで変わります。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">予想タイム <button type="button" class="i" data-tip="「同じペースで」は今のペースのまま進んだときのタイムです。「リーゲルの式」は、距離が長くなるとペースが少し落ちることを考えた、ランナーがよく使う予想の式（タイム×（距離の比）の1.06乗）です。どちらもめやすです。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>距離</th><th>同じペースで</th><th>リーゲルの式（走るとき）</th></tr></thead><tbody id="tb-pred"></tbody></table></div>
+
+<h2 class="sub">ラップ表（通過タイム） <button type="button" class="i" data-tip="入れた距離を同じペースで進んだときの、1kmごと（長い距離は5kmごと）の通過タイムです。大会で時計を見ながら、予定より速いか遅いかを確かめるのに使えます。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>地点</th><th>通過タイム</th><th>そこまでの区間</th></tr></thead><tbody id="tb-lap"></tbody></table></div>
+<div class="more"><button type="button" class="ghost" id="lapmode" hidden>1kmごとにする</button></div>
+
+<h2 class="sub">ペースの早見表 <button type="button" class="i" data-tip="1kmあたりのペースごとの時速と、5km・10km・ハーフ・フルのタイムです。行を押すと、そのペースで「タイムを出す」を開きます。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>ペース</th><th>時速</th><th>5km</th><th>10km</th><th>ハーフ</th><th>フル</th></tr></thead><tbody id="tb-hy"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、ランニングやウォーキングの<mark class="t">ペース</mark>と速さを計算します。上のタブで何を出したいかを選びます。<b>ペースを出す</b>では、走った距離とタイムから1kmあたりのペースと時速がわかります。<b>タイムを出す</b>では、距離とペースからゴールまでの時間、<b>距離を出す</b>では、時間とペースから進める距離がわかります。距離はボタンで1km・5km・10km・ハーフ・フルをすぐに入れられ、ペースは「ふつうに歩く」「ジョギング」などのめやすのボタンでも入れられます。</p>
+<p>ランナーの間では、速さを時速ではなく「キロ6分」のように<b>1kmあたりの時間</b>で言うことが多いです。これがペースで、<mark class="k">数字が小さいほど速い</mark>という点に気をつけましょう。キロ6分は時速10km、キロ5分は時速12kmです。ふつうに歩くとキロ12〜15分（時速4〜5km）くらいで、不動産の「駅から徒歩〇分」は<mark class="t">分速</mark>80mで計算されています。</p>
+<p>マラソン大会の準備には、<b>予想タイム</b>と<mark class="t">ラップ表</mark>が役に立ちます。たとえば「フルマラソンを4時間で走りたい」なら、距離にフル、タイムに4時間を入れると、必要なペースはキロ5分41秒くらいとわかり、5kmごとの通過タイムの表ができます。予想タイムの<mark class="t">リーゲルの式</mark>は、短い距離の記録から長い距離のタイムを予想する式で、距離が長くなるとペースが少し落ちることを考えています。<mark class="k">練習が足りないままフルマラソンを走ると、予想より大きく遅くなりやすい</mark>ので、あくまでめやすとして使ってください。</p>
+<p>体重を入れると、速さに合わせた<mark class="t">メッツ</mark>（運動の強さ）から<b>消費カロリーのめやす</b>も出ます。もっとくわしく1日の消費カロリーを知りたいときは「基礎代謝・消費カロリー計算」、移動の時間や速さの計算は「時間の計算」も使えます。暑い日は無理をせず、水分をとりながら運動しましょう。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のタブで「ペースを出す」「タイムを出す」「距離を出す」を選びます。</li><li>距離・タイム・ペースのうち2つを入れます（ボタンでもOK）。</li><li>ペース・時速・予想タイム・ラップ表が出ます。</li></ol>
+  <div class="tips">💡 早見表の行を押すと、そのペースでゴールタイムを計算できます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($(id).value);return isFinite(x)&&x>0?x:0};
+const touched=ids=>ids.some(id=>$(id).value.trim()!=='');
+const D=[['1km',1],['3km',3],['5km',5],['10km',10],['ハーフ',21.0975],['30km',30],['フル',42.195]];
+let tab='1',lapAll=false;
+// 秒 → 「1時間02分03秒」
+function hms(sec,short){if(!isFinite(sec))return'—';let s=Math.round(sec);const h=Math.floor(s/3600);s-=h*3600;const m=Math.floor(s/60);s-=m*60;
+  if(short)return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0');
+  return (h?h+'時間'+String(m).padStart(2,'0')+'分':m+'分')+String(s).padStart(2,'0')+'秒'}
+// ペース（秒/km）→「5分30秒」
+function pc(sec){if(!isFinite(sec)||sec<=0)return'—';let s=Math.round(sec);const m=Math.floor(s/60);s-=m*60;return m+'分'+String(s).padStart(2,'0')+'秒'}
+const km=v=>(Math.round(v*1000)/1000).toLocaleString('ja-JP',{maximumFractionDigits:3})+'km';
+const f1=v=>(Math.round(v*10)/10).toLocaleString('ja-JP',{minimumFractionDigits:1,maximumFractionDigits:1});
+// 速さ（km/h）→ メッツ（改訂版「身体活動のメッツ（METs）表」の歩く・走るの値をつないだめやす）
+const MET=[[3.2,2.8],[4,3],[4.8,3.5],[5.6,4.3],[6.4,5],[7.2,7],[8,8.3],[8.4,9],[9.7,9.8],[10.8,10.5],[11.3,11],[12.1,11.8],[12.9,11.8],[13.8,12.3],[14.5,12.8],[16.1,14.5],[17.7,16],[19.3,19],[22.5,23]];
+function mets(v){if(v<=MET[0][0])return MET[0][1];for(let i=1;i<MET.length;i++)if(v<=MET[i][0]){const a=MET[i-1],b=MET[i];return a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0])}return MET[MET.length-1][1]}
+function kind(v){return v<5.5?'🚶 ウォーキング':v<7?'🚶 早歩き':v<9?'🏃 ジョギング':v<13?'🏃 ランニング':'⚡ 速いランニング'}
+function tsec(p){return num('h'+p)*3600+num('m'+p)*60+num('s'+p)}
+function psec(p){return num('pm'+p)*60+num('ps'+p)}
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);calc()}
+function clear(text){$('r-big').textContent='—';$('r-sub').innerHTML=text||'';
+  ['s-pace','s-kmh','s-mpm','s-time','s-dist','s-400','s-mile','s-kcal'].forEach(id=>$(id).textContent='—');
+  $('tb-pred').innerHTML='<tr><td colspan="3" class="empty">計算できると、ここに予想タイムが出ます</td></tr>';
+  $('tb-lap').innerHTML='<tr><td colspan="3" class="empty">距離とペースがわかると、ここにラップ表が出ます</td></tr>';$('lapmode').hidden=true;hy(0)}
+function calc(){
+  $('msg').textContent='';
+  let d=0,t=0,p=0;const L={1:'1kmあたりのペース',2:'ゴールまでのタイム',3:'進める距離'};$('r-lb').textContent=L[tab];
+  $('r-i').dataset.tip={1:'距離÷タイムで出した、1kmあたりにかかる時間です。',2:'距離×1kmあたりのペースで出した、ゴールまでにかかる時間です。',3:'時間÷1kmあたりのペースで出した、進める距離です。'}[tab];
+  if(tab==='1'){d=num('d1');t=tsec('1');
+    if(!touched(['d1','h1','m1','s1']))return clear('距離とタイムを入れると、ここにペースが出ます。');
+    if(!d){$('msg').textContent='距離が0kmなので計算できません。距離を入れてください。';return clear()}
+    if(!t){$('msg').textContent='タイムが0秒なので計算できません。タイムを入れてください。';return clear()}
+    p=t/d}
+  else if(tab==='2'){d=num('d2');p=psec('2');
+    if(!touched(['d2','pm2','ps2']))return clear('距離とペースを入れると、ここにゴールまでのタイムが出ます。');
+    if(!p){$('msg').textContent='ペースが0秒なので計算できません。1kmあたりのペースを入れてください。';return clear()}
+    if(!d){$('msg').textContent='距離が0kmなので計算できません。距離を入れてください。';return clear()}
+    t=p*d}
+  else{t=tsec('3');p=psec('3');
+    if(!touched(['h3','m3','s3','pm3','ps3']))return clear('時間とペースを入れると、ここに進める距離が出ます。');
+    if(!p){$('msg').textContent='ペースが0秒なので計算できません。1kmあたりのペースを入れてください。';return clear()}
+    if(!t){$('msg').textContent='時間が0秒なので計算できません。時間を入れてください。';return clear()}
+    d=t/p}
+  const v=3600/p; // km/h
+  if(p<170)$('msg').textContent='キロ2分50秒より速いペースは、マラソンの世界記録より速いです。入力を見直してください。';
+  else if(p>1800)$('msg').textContent='キロ30分より遅いペース（時速2km未満）です。入力を見直してください。';
+  if(tab==='1'){$('r-big').textContent=pc(p)+'/km';
+    $('r-sub').innerHTML=`${km(d)}を <b>${hms(t)}</b> で進むペースです。時速 <b>${f1(v)}km</b>。<br><span class="kind">${kind(v)}</span>`}
+  else if(tab==='2'){$('r-big').textContent=hms(t);
+    $('r-sub').innerHTML=`${km(d)}を1kmあたり <b>${pc(p)}</b>（時速${f1(v)}km）で進んだときのタイムです。${t>=86400?'<br>24時間以上かかります。':''}<br><span class="kind">${kind(v)}</span>`}
+  else{$('r-big').textContent=km(d);
+    $('r-sub').innerHTML=`<b>${hms(t)}</b> を1kmあたり <b>${pc(p)}</b>（時速${f1(v)}km）で進んだときの距離です。<br><span class="kind">${kind(v)}</span>`}
+  $('s-pace').textContent=pc(p);$('s-kmh').textContent=f1(v)+'km/h';$('s-mpm').textContent=Math.round(1000/p*60).toLocaleString('ja-JP')+'m/分';
+  $('s-time').textContent=hms(t);$('s-dist').textContent=km(d);$('s-400').textContent=hms(p*0.4);$('s-mile').textContent=hms(p*1.609344);
+  const w=num('w');$('s-kcal').textContent=w?Math.round(mets(v)*w*(t/3600)*1.05).toLocaleString('ja-JP')+'kcal':'体重を入れると出ます';
+  if(w&&(w<20||w>200))$('msg').textContent=($('msg').textContent?$('msg').textContent+' ':'')+'体重が'+w+'kgになっています。kgで入れてください。';
+  // 予想タイム
+  $('tb-pred').innerHTML=D.map(([nm,x])=>{const same=p*x,rg=t*Math.pow(x/d,1.06),me=Math.abs(x-d)<1e-6;
+    return `<tr class="${me?'me':''}"><td>${nm}${me?' ◀':''}</td><td>${hms(same)}</td><td class="${v<7?'na':''}">${v<7?'—（歩くとき）':hms(rg)}</td></tr>`}).join('');
+  laps(d,p);hy(p);
+}
+function laps(d,p){
+  const step=(!lapAll&&d>21.0975)?5:1,rows=[];
+  $('lapmode').hidden=d<=21.0975;$('lapmode').textContent=lapAll?'5kmごとにする':'1kmごとにする';
+  if(d<1){$('tb-lap').innerHTML='<tr><td colspan="3" class="empty">1kmより短い距離は、ラップ表を出しません</td></tr>';return}
+  if(d>200){$('tb-lap').innerHTML='<tr><td colspan="3" class="empty">200kmより長い距離は、ラップ表を出しません</td></tr>';return}
+  let prev=0;
+  for(let x=step;x<d-1e-9;x+=step){rows.push([x+'km',x]);}
+  if(d>21.0975&&d<=42.195&&step===5&&!rows.some(r=>Math.abs(r[1]-21.0975)<1e-6)){rows.push(['中間（ハーフ）',21.0975]);rows.sort((a,b)=>a[1]-b[1])}
+  rows.push(['ゴール（'+km(d)+'）',d]);
+  $('tb-lap').innerHTML=rows.map(([nm,x])=>{const tt=p*x,sp=p*(x-prev);prev=x;return `<tr${x===d?' class="me"':''}><td>${nm}</td><td>${hms(tt,true)}</td><td>${hms(sp,true)}</td></tr>`}).join('');
+}
+function hy(p){const L=[];for(let s=240;s<=480;s+=15)L.push(s);for(let s=540;s<=900;s+=60)L.push(s);
+  const cur=p?Math.round(p):0;if(cur&&!L.includes(cur)&&cur>=120&&cur<=1800){L.push(cur);L.sort((a,b)=>a-b)}
+  $('tb-hy').innerHTML=L.map(s=>`<tr class="click${s===cur?' me':''}" data-s="${s}"><td>${pc(s)}${s===cur?' ◀':''}</td><td>${f1(3600/s)}</td><td>${hms(s*5,true)}</td><td>${hms(s*10,true)}</td><td>${hms(s*21.0975,true)}</td><td>${hms(s*42.195,true)}</td></tr>`).join('')}
+function setPace(p,sec){$('pm'+p).value=Math.floor(sec/60);$('ps'+p).value=Math.round(sec%60);$('pm'+p).dispatchEvent(new Event('input',{bubbles:true}));$('ps'+p).dispatchEvent(new Event('input',{bubbles:true}))}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+document.querySelector('.opts').addEventListener('click',e=>{const b=e.target.closest('.quick button');if(!b)return;const q=b.parentElement;
+  if(q.dataset.for){const el=$(q.dataset.for);el.value=b.dataset.v;el.dispatchEvent(new Event('input',{bubbles:true}))}
+  else if(q.dataset.pace)setPace(q.dataset.pace,+b.dataset.v);
+  else if(q.dataset.time){const s=+b.dataset.v;[['h3',Math.floor(s/3600)],['m3',Math.floor(s%3600/60)],['s3',0]].forEach(([id,x])=>{$(id).value=x;$(id).dispatchEvent(new Event('input',{bubbles:true}))})}});
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+$('lapmode').addEventListener('click',()=>{lapAll=!lapAll;calc()});
+$('tb-hy').addEventListener('click',e=>{const r=e.target.closest('tr[data-s]');if(!r)return;
+  const d=tab==='1'?num('d1'):tab==='3'?(psec('3')?tsec('3')/psec('3'):0):0;
+  if(tab!=='2'){if(d&&!num('d2')){$('d2').value=Math.round(d*10000)/10000;$('d2').dispatchEvent(new Event('input',{bubbles:true}))}show('2')}
+  setPace('2',+r.dataset.s);$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+// 前回の入力が呼び出されたら、入力のあるタブを開く
+setTimeout(()=>{const P={1:['d1','h1','m1','s1'],2:['d2','pm2','ps2'],3:['h3','m3','s3','pm3','ps3']};
+  if(!touched(P[1])&&!document.querySelector('.tabs button.on:not(#t-1)')){for(const t of ['2','3'])if(touched(P[t])){show(t);break}}},0);
+window.btShare=()=>{if($('r-big').textContent==='—')return'';
+  return `${$('r-lb').textContent}：${$('r-big').textContent}\n距離 ${$('s-dist').textContent}／タイム ${$('s-time').textContent}\n1kmあたり ${$('s-pace').textContent}／時速 ${$('s-kmh').textContent}`};
+show('1');
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

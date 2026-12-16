@@ -55,6 +55,7 @@
     ['sankou.html','参考文献リストの作成','本・論文・Webページ・判例を、レポート・卒論でよく使う書き方に整えて五十音順に','univ moji','さんこうぶんけん 参考文献 引用文献 文献リスト 書き方 レポート 卒論 そつろん 論文 出典 しゅってん 判例 はんれい 法学部'],
     ['rirekisho.html','履歴書の学歴・職歴の年表','生年月日から入学・卒業の年月を西暦・和暦で、早生まれ・浪人・留年も','univ date','りれきしょ 履歴書 学歴 がくれき 職歴 しょくれき 入学 卒業 年表 早見表 何年卒 卒業見込み 早生まれ 浪人 留年 就活 しゅうかつ 和暦'],
     ['hi.html','比・縮尺・リサイズの計算','A:B＝C:xのx、比をかんたんに・比で分ける、地図の縮尺、画像・紙の拡大縮小','other univ','ひ 比 比例式 ひれいしき 比をかんたんに 簡単な比 比で分ける 縮尺 しゅくしゃく 地図 リサイズ りさいず 縦横比 アスペクト比 拡大 縮小 コピー 倍率'],
+    ['pace.html','ランニング・ウォーキングのペース計算','距離とタイムから1kmあたりのペースと時速、目標タイムのペース、マラソンの予想タイム','other','ぺーす ペース ランニング らんにんぐ ジョギング ウォーキング マラソン まらそん フルマラソン ハーフマラソン キロ何分 時速 じそく 分速 予想タイム ラップ 通過タイム 走る はしる 歩く'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -154,6 +155,7 @@
   'sankou.html':['#3b82f6',`<path d="M9 10h11a4 4 0 014 4v26a3 3 0 00-3-3H9z" fill="#fff"/><path d="M39 10H28a4 4 0 00-4 4v26a3 3 0 013-3h12z" fill="#dbeafe"/><path d="M13 17h7M13 22h7M13 27h5M28 17h7M28 22h7M28 27h5" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round"/><circle cx="37" cy="36" r="7.5" fill="#fde68a" stroke="#fff" stroke-width="2.2"/><path d="M34 34h6M34 37h6M34 40h3" stroke="#3b82f6" stroke-width="1.6" stroke-linecap="round"/>`],
   'rirekisho.html':['#3b82f6',`<rect x="9" y="6" width="30" height="36" rx="3" fill="#fff"/><rect x="28" y="11" width="7" height="9" rx="1" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.4"/><path d="M13 12h11M13 17h11M13 25h22M13 30h22M13 35h14" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round"/><path d="M17 25v10" stroke="#93c5fd" stroke-width="1.4"/>`],
   'hi.html':['#64748b',`<rect x="7" y="18" width="16" height="22" rx="2" fill="#fff"/><rect x="25" y="8" width="16" height="32" rx="2" fill="#cbd5e1"/><path d="M28 13h10M28 18h10" stroke="#64748b" stroke-width="2" stroke-linecap="round"/><text x="24" y="33" font-size="12" font-weight="800" fill="#64748b" text-anchor="middle" font-family="Arial">:</text><path d="M10 14l6-6m0 0h-4.5m4.5 0v4.5" ${S}/>`],
+  'pace.html':['#ec4899',`<circle cx="27" cy="27" r="13" fill="#fff"/><path d="M23 10h8M27 10v4M37 15l2.5-2.5" ${S}/><path d="M27 27v-7M27 27l5 3" stroke="#ec4899" stroke-width="2.6" stroke-linecap="round"/><path d="M5 21h7M3 28h8M6 35h6" ${S}/><circle cx="27" cy="27" r="2" fill="#fbcfe8"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -249,6 +251,7 @@
           ['就活 しゅうかつ 転職 応募 西暦 和暦 平成 令和',1,'履歴書の学歴の年を自動で計算できます']],
         'hi.html':[['比 比例式 ひれいしき 比の計算 比をかんたん 簡単な比 比を簡単 最大公約数 比で分け 縮尺 しゅくしゃく 地図 実際の距離 25000 地形図 リサイズ 縦横比 アスペクト比 拡大 縮小 コピー 倍率 a4 a3 b5 画像のサイズ px ピクセル',3,'比例式のx、かんたんな比、地図の縮尺、画像や紙の拡大・縮小を計算できます'],
           ['算数 数学 宿題 :',1,'比や比例式の計算を、式つきで出せます']],
+        'pace.html':[['ペース ぺーす キロ km キロ何分 キロを 1kmあたり 1キロ 時速 分速 ランニング ジョギング ウォーキング マラソン フルマラソン ハーフ ハーフマラソン 10km 5km 予想タイム 目標タイム サブ4 サブ3 ラップ 通過タイム 走る 走った 歩く 歩いた 何分で 速さ',3,'距離とタイムから1kmあたりのペースと時速、目標タイムに必要なペースやマラソンの予想タイムがわかります']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
         'chokin.html':[['貯金 ちょきん 貯める 貯めたい ためる 積立 積み立て つみたて 目標額 毎月いくら いつ貯まる 貯まる 留学費 nisa 利息 複利 へそくり',3,'毎月いくら貯めればいつ目標に届くか、期限から毎月の金額を逆算できます']],
         'bunkatsu.html':[['分割 分割払い 分割手数料 リボ リボ払い リボルビング 手数料 実質年率 クレジットカード クレカ カード払い 何回払い 回払い 毎月の支払い ローン 金利',3,'カードの分割払い・リボ払いで、毎月の支払額と手数料の合計を出せます']],
@@ -318,6 +321,14 @@
           const c={'ドル':'USD','ユーロ':'EUR','ウォン':'KRW','元':'CNY','バーツ':'THB','ポンド':'GBP'}[m[2]];const v=N(m[1]);
           return [['tab','mode-a',''],['cur',c,''],['amt',v,v.toLocaleString()+m[2]]]},
         'wareki.html':t=>{const n=one(t,/((?:18|19|20)\d\d)\s*年/);return n?[['sy',n,n+'年']]:[]},
+        'pace.html':t=>{const r=[],d=/ふる(?:まらそん)?/.test(t)?42.195:/はーふ/.test(t)?21.0975:one(t,/(\d+(?:\.\d+)?)\s*(?:km|きろ(?:めーとる)?)(?!\s*(?:\d|あたり))/),
+          pm=t.match(/(?:きろ|1\s*km\s*あたり|km\s*あたり|1\s*きろ\s*あたり)\s*(\d+)\s*分\s*(?:(\d+)\s*秒)?/),u=pm?t.replace(pm[0],''):t,
+          hm=u.match(/(\d+)\s*時間\s*(?:(\d+)\s*分)?/),mm=hm?null:one(u,/(\d+)\s*分/),sec=hm?(+hm[1])*3600+(hm[2]?+hm[2]*60:0):mm?mm*60:0,dl=d===42.195?'フル':d===21.0975?'ハーフ':d+'km';
+          if(d&&d>300)return r;
+          if(pm&&!sec){if(d)r.push(['tab','t-2',''],['d2',d,dl]);else r.push(['tab','t-3','']);const n=d?'2':'3';r.push(['pm'+n,+pm[1],'キロ'+pm[1]+'分'+(pm[2]?pm[2]+'秒':'')],['ps'+n,pm[2]?+pm[2]:0,''])}
+          else if(pm&&sec&&!d)r.push(['tab','t-3',''],['h3',Math.floor(sec/3600),''],['m3',Math.floor(sec%3600/60),hm?hm[0]:mm+'分'],['pm3',+pm[1],'キロ'+pm[1]+'分'],['ps3',pm[2]?+pm[2]:0,'']);
+          else{if(d)r.push(['d1',d,dl]);if(sec&&sec<=172800)r.push(['h1',Math.floor(sec/3600),''],['m1',Math.floor(sec%3600/60),hm?hm[0]:mm+'分'])}
+          return r},
       };
       const cards=[...all.querySelectorAll('a.card[href^="tools/"]')].map((a,i)=>{
         const f=a.getAttribute('href').slice(6),t=TOOLS.find(x=>x[0]===f)||[];
