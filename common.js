@@ -11,7 +11,7 @@
     ['password.html','パスワード生成','ランダム・覚えやすい単語つなぎ・強さチェック'],
     ['nenshu-kabe.html','バイト年収計算・年収の壁','178万・136万・130万の壁まであといくら？毎月の記録とグラフも'],
     ['zenkaku.html','全角⇔半角 変換','英数字・記号・カタカナをまとめて変換'],
-    ['qr.html','QRコード作成','URLや文章からQRコード、画像で保存OK'],
+    ['qr.html','QRコード作成','URL・Wi-Fi・連絡先のQRコード、色も変えられる'],
     ['jikyu-gekkyu.html','時給⇔月給換算','時給から月給・年収、月給から時給を計算'],
     ['kinmu-jikan.html','勤務時間計算','実働時間と給料・1か月のシフトから月給'],
     ['bmi.html','BMI・適正体重計算','身長と体重からBMI・肥満度・適正体重'],
@@ -126,14 +126,14 @@
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
   const OWN={'gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei'};
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
-  const EXTRA={'nissu.html':'benri-nissu-dl','kinmu-jikan.html':'benri-kinmu-shift'};
+  const EXTRA={'nissu.html':'benri-nissu-dl','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
   if(isTool&&head){
     const KEY='bt-in:'+me,OFF='bt-memo-off';
     const off=()=>{try{return localStorage.getItem(OFF)==='1'}catch(e){return false}};
     const wipe=()=>{try{localStorage.removeItem(KEY);if(OWN[me])localStorage.removeItem(OWN[me]);if(EXTRA[me])localStorage.removeItem(EXTRA[me])}catch(e){}};
     const fields=()=>[...main.querySelectorAll('input,select,textarea')].filter(el=>
-      !el.closest('.memo,dialog,.guide,#related')&&!el.readOnly&&!el.disabled&&
+      !el.closest('.memo,dialog,.guide,#related')&&!el.hasAttribute('data-nosave')&&!el.readOnly&&!el.disabled&&
       !/^(button|submit|file|password|hidden)$/.test(el.type)&&(el.id||(el.type==='radio'&&el.name)));
     const keyOf=el=>el.type==='radio'?'r:'+el.name:el.id;
     const bar=document.createElement('div');bar.className='memo';
