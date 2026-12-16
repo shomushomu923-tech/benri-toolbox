@@ -31,6 +31,9 @@
   const AI_ENDPOINT='';
   // 「AI機能がほしい？」投票の集計先（同じ Worker の /vote）。APIキーなしで先に公開できる。空のあいだは端末に覚えておき、URLが入ったら送る
   const VOTE_ENDPOINT='';
+  // 幹事ツールの出欠の共有URLの中つぎ（同じ Worker。/kanji/…）。空のあいだは「準備中」で、何も送らない（worker/README.md）
+  const KANJI_ENDPOINT='';
+  window.btKanji={endpoint:KANJI_ENDPOINT};
   window.btAI={endpoint:AI_ENDPOINT,vote:VOTE_ENDPOINT,tools:TOOLS.filter(t=>t[0]!=='ai.html').map(t=>[t[0],t[1],t[2]])};
 
   // 項目ごとのⓘ: <button type="button" class="i" data-tip="説明">i</button>

@@ -3,6 +3,7 @@
 // - APIキーは Worker の秘密の設定（ANTHROPIC_API_KEY）に置く。ページやGitHubには書かない
 // - 会話の中身はどこにも保存しない。保存するのは「1端末1日10回」を数えるための回数だけ（IPのハッシュ・日付・回数、1日で自動で消える）
 import Anthropic from "@anthropic-ai/sdk";
+import { kanji } from "./kanji.js";
 
 const ORIGIN = "https://shorn0618.github.io";
 const DAILY_LIMIT = 10;   // 1端末（IPアドレス）1日あたりの回数
@@ -96,8 +97,10 @@ async function vote(request, env, origin) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
+    const path = new URL(request.url).pathname;
+    if (path.startsWith("/kanji/")) return kanji(request, env, path); // 幹事ツールの出欠の共有URL（src/kanji.js）
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
-    if (new URL(request.url).pathname === "/vote") return vote(request, env, origin);
+    if (path === "/vote") return vote(request, env, origin);
     if (origin !== ORIGIN) return json({ error: "このページからは使えません。" }, 403, origin);
     if (request.method !== "POST") return json({ error: "POSTで送ってください。" }, 405, origin);
     if (!env.ANTHROPIC_API_KEY) return json({ error: "準備中です（APIキーが設定されていません）。" }, 503, origin);

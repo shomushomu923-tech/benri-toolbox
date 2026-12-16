@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>幹事ツール｜飲み会・旅行・合宿の参加者と出欠をスマホで管理 | べんりツール箱</title>
-<meta name="description" content="飲み会・旅行・合宿・BBQ・送別会の幹事さん向けの無料ツール。イベントごとにプロジェクトを作り、開催日・場所・予算と、参加者の名前・役割（主幹事・副幹事）・出欠（参加・不参加・未定・未回答）・グループを登録。参加人数や未回答の人数、1人あたりの予算を自動で集計し、出欠の一覧はLINEに送れます。登録不要、データはスマホの中だけに保存。">
+<title>幹事ツール｜飲み会・旅行・合宿の出欠をURLで集めてスマホで管理 | べんりツール箱</title>
+<meta name="description" content="飲み会・旅行・合宿・BBQ・送別会の幹事さん向けの無料ツール。出欠を集めるURLをLINEで送れば、参加者が名前と出欠、食事の希望などに答えられ、未回答の人もすぐわかります。開催日・場所・予算、参加者の役割・グループも管理し、参加人数や1人あたりの予算を自動で集計。登録不要。">
 <link rel="stylesheet" href="../style.css">
 <style>
 .kv-list .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}
@@ -77,6 +77,37 @@ button.big{width:100%;padding:12px;font-size:1rem;font-weight:700;min-height:48p
 button.danger{background:#fff;color:#b91c1c;border:1px solid #fca5a5}
 button.danger.sure{background:#b91c1c;color:#fff}
 h3.sh{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.2em 0 .5em}
+/* 出欠の共有URL */
+#t-mem.sf-open>:not(#shr-form){display:none}
+.shr{background:#f0f9ff;border:1px solid #bae6fd;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:.92rem;line-height:1.6}
+.shr>b,.shr .hd{display:flex;align-items:center;gap:6px;font-size:1rem}
+.shr .sub{color:var(--sub);font-size:.85rem;margin:2px 0 8px}
+.shr .url{display:flex;gap:6px;margin:4px 0 8px}
+.shr .url input{flex:1;min-width:0;font-size:.85rem;background:#fff}
+.shr .srow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.shr .srow button{flex:1 1 8em;padding:10px;font-weight:700;min-height:44px}
+.shr .line{background:#06c755}
+.shr .st{display:inline-block;font-size:.78rem;font-weight:700;border-radius:999px;padding:0 8px;background:#dcfce7;color:#166534}
+.shr .st.off{background:#fee2e2;color:#991b1b}
+.shr details{margin-top:8px;border-top:1px dashed #bae6fd;padding-top:8px}
+.shr summary{cursor:pointer;font-weight:700;color:var(--accent)}
+.shr .warn{color:#b45309;font-size:.85rem}
+.qbox{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:8px}
+.qbox .qh{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem}
+.qbox .qh .rm{margin-left:auto;background:#fff;color:#b91c1c;border:1px solid #fca5a5;padding:4px 10px;font-size:.8rem}
+.qbox textarea{min-height:64px}
+.qfix{color:var(--sub);font-size:.88rem;background:#f8fafc;border:1px dashed var(--line);border-radius:10px;padding:8px 12px}
+.qtpl{display:flex;flex-wrap:wrap;gap:6px}
+.qtpl button{background:#f1f5f9;color:var(--text);border:1px dashed var(--line);border-radius:999px;padding:6px 11px;font-size:.85rem;min-height:36px}
+.sendnote{background:#fefce8;border:1px solid #fde68a;border-radius:10px;padding:8px 12px;font-size:.85rem;line-height:1.6;margin:0 0 10px}
+.rs{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 6px;font-size:.88rem}
+.rs .nm{font-weight:700}
+.rs .a{color:var(--sub);display:block;word-break:break-word}
+.rs .s{font-size:.75rem;font-weight:700;border-radius:999px;padding:0 8px;margin-left:4px}
+.rs .s-yes{background:#d1fae5;color:#065f46}.rs .s-no{background:#e2e8f0;color:#334155}.rs .s-maybe{background:#fef3c7;color:#92400e}
+.qsum{background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 6px;font-size:.88rem}
+.mem .via{font-size:.72rem;color:#0369a1;border:1px solid #bae6fd;border-radius:999px;padding:0 6px}
+.mem .ans{display:block;color:#0369a1;font-size:.82rem;margin-top:2px;word-break:break-word}
 /* 下のタブ（親指で押しやすいように画面の下に固定） */
 nav.ktab{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 nav.ktab button{background:none;color:var(--sub);padding:4px 0;border-radius:8px;font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:50px}
@@ -89,7 +120,7 @@ body.has-tab{padding-bottom:72px}
 <header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
 <main>
 <div class="h1row"><h1>幹事ツール</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
-<p class="lead">飲み会・旅行・合宿などのイベントごとに、日程・場所・予算と参加者の出欠をまとめて管理します。データはこの端末の中だけに保存し、どこにも送りません。</p>
+<p class="lead">飲み会・旅行・合宿などのイベントごとに、日程・場所・予算と参加者の出欠をまとめて管理します。URLを送れば、参加者が自分のスマホから出欠を答えられます。データはふだんこの端末の中だけに保存します。</p>
 
 <!-- 1. プロジェクト一覧 -->
 <section id="v-list" class="kv-list">
@@ -149,6 +180,23 @@ body.has-tab{padding-bottom:72px}
   </div>
 
   <div id="t-mem" hidden>
+    <div class="shr" id="shr"></div>
+    <section id="shr-form" hidden>
+      <h3 class="sh" style="margin-top:.2em" id="sf-title">出欠を集めるURLの設定 <button type="button" class="i" data-tip="参加者に送るURLの中身を決めます。名前と出欠はいつも聞きます。そのほかに聞きたいことがあれば質問を足してください。" aria-label="説明">i</button></h3>
+      <div class="opts">
+        <label>回答の締め切り <button type="button" class="i" data-tip="この日の夜12時（日本時間）まで回答や変更を受けつけます。過ぎると参加者は答えられなくなります。空欄なら締め切りなし。あとから変えられます。" aria-label="説明">i</button>
+          <input id="sf-dl" type="date" data-nosave></label>
+        <label>参加者へのひとこと <button type="button" class="i" data-tip="回答ページのいちばん上に出る文です。例：「会費は4000円の予定です」。集合場所など、参加者に知らせてよいことだけ書いてください。300文字まで。" aria-label="説明">i</button>
+          <textarea id="sf-msg" maxlength="300" placeholder="例: 会費は4000円くらいの予定です。返事は金曜までにお願いします！" data-nosave></textarea></label>
+        <div class="qfix">いつも聞くこと：<b>名前</b>・<b>出欠</b>（参加／不参加／未定） <button type="button" class="i" data-tip="この2つはかならず聞きます。参加者が答えると、取りこんだときに参加者の一覧と出欠に自動で入ります。" aria-label="説明">i</button></div>
+        <div id="sf-qs" style="display:grid;gap:8px"></div>
+        <div><div style="display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:.92rem">質問を足す（10個まで） <button type="button" class="i" data-tip="例のボタンを押すと、よく使う質問がすぐ入ります。「＋ 自分で書く」なら好きな質問を作れます。入れたあとで文や選択肢を直せます。" aria-label="説明">i</button></div>
+          <div class="qtpl" id="sf-tpl"><button type="button" data-k="food">🍽 食事の希望</button><button type="button" data-k="move">🚃 交通手段</button><button type="button" data-k="allergy">⚠️ アレルギー・苦手</button><button type="button" data-k="time">⏰ 来られる時間</button><button type="button" data-k="free">＋ 自分で書く</button></div></div>
+      </div>
+      <div class="sendnote">📡 <b>送る内容</b>：イベント名・種類・日にち・場所・締め切り・ひとこと・質問を、べんりツール箱の中つぎサーバーに保存します。<b>予算・メモ・参加者の名簿は送りません。</b>URLを知っている人だけが回答ページを開けます。共有をやめるか、最後に書いてから180日たつと消えます。</div>
+      <p class="err" id="sf-err" aria-live="polite"></p>
+      <div class="btns"><button type="button" class="ghost" id="sf-cancel">やめる</button><button type="button" id="sf-save">URLを作る</button></div>
+    </section>
     <h3 class="sh" id="m-ftitle" style="margin-top:.2em">参加者を追加 <button type="button" class="i" data-tip="名前だけ入れれば追加できます。役割や出欠はあとからでも変えられます。1つのイベントに200人まで。" aria-label="説明">i</button></h3>
     <div class="opts">
       <label>名前 <span class="req">必須</span> <button type="button" class="i" data-tip="参加者の名前やニックネームです。同じ名前の人がいても大丈夫です（中では別の人として区別します）。30文字まで。" aria-label="説明">i</button>
@@ -187,7 +235,7 @@ body.has-tab{padding-bottom:72px}
       <button type="button" class="ghost" id="b-arch">📦 アーカイブする（終わったイベント）</button>
       <button type="button" class="danger" id="b-del">🗑 このイベントを消す</button>
     </div>
-    <p class="note" style="font-size:.85rem;color:var(--sub);margin-top:12px">💡 データはこのスマホ（パソコン）のブラウザの中だけに保存しています。ブラウザの履歴やデータを消すと、イベントも消えます。データの書き出し・読みこみ（機種変更用）、テンプレート・複製は、このあとの更新で追加します。</p>
+    <p class="note" style="font-size:.85rem;color:var(--sub);margin-top:12px">💡 データはこのスマホ（パソコン）のブラウザの中に保存しています（出欠のURLを作ったイベントは、URLの内容と届いた回答だけサーバーにもあります）。ブラウザの履歴やデータを消すと、イベントも消えます。データの書き出し・読みこみ（機種変更用）、テンプレート・複製は、このあとの更新で追加します。</p>
   </div>
 </section>
 
@@ -197,7 +245,9 @@ body.has-tab{padding-bottom:72px}
 <p>飲み会・旅行・合宿・BBQ・送別会などの<mark class="t">幹事</mark>を引き受けたときに、イベントの情報と参加者の出欠をスマホ1つでまとめておけるツールです。まず「<b>＋ 新しいイベントを作る</b>」を押し、イベントの名前・種類・開催日・場所・予算を入れて保存します。名前のほかは空欄のままでもかまいません。旅行や合宿のように何日かかけるときは「終わる日」も入れておくと、一覧に「12/20〜12/22」のように期間が出ます。</p>
 <p>イベントを開くと、画面の下に<b>ホーム・参加者・お金・精算・その他</b>の5つのタブが出ます。「参加者」タブでは名前を入れて「<b>＋ 追加する</b>」を押すだけで1人ずつ登録できます。<mark class="t">出欠</mark>は、名前の下の「参加・不参加・未定・未回答」のボタンを押すだけで切りかわり、<mark class="k">参加人数や未回答の人数はホームに自動で集計</mark>されます。だれが返事をしていないかは「未回答」でしぼりこむとすぐわかります。</p>
 <p><mark class="t">主幹事</mark>は中心になって準備する人、<mark class="t">副幹事</mark>はお店選びや集金を手伝ってくれる人です。役割をつけておくと一覧の上にまとまって並びます。「3年生」「1号車」のように<mark class="t">グループ</mark>を入れると、グループごとの参加人数も出ます。ホームには開催日までの日数と、全体の予算を参加人数で割った<mark class="t">1人あたりの予算</mark>も表示されるので、会費を決めるときの目安になります。</p>
-<p>出欠がそろってきたら「<b>LINEで送る</b>」で参加・未定・不参加・未回答ごとの名前の一覧をグループに送れます。<mark class="k">データはこの端末のブラウザの中だけに保存</mark>され、インターネットには送られません。そのため、ほかのスマホとは自動で同じにはなりません。終わったイベントは「その他」タブからアーカイブに移すと、一覧がすっきりします。費用・予算の管理、ガソリン代の計算、立て替え精算、出欠の共有URLは、このあとの更新で順に追加していきます。</p>
+<p>一人ひとりに聞いて回るのが大変なときは、「参加者」タブの「<b>🔗 URLを作る</b>」を使います。<mark class="t">回答の締め切り</mark>と、必要なら「食事の希望」「交通手段」などの質問を足して作ったURLをLINEで送ると、参加者は登録なしで自分のスマホから名前と出欠を答えられます。あとで答えを変えることもできます。幹事が「<b>📥 回答を取りこむ</b>」を押すと、<mark class="k">届いた回答が参加者の一覧と出欠に自動で入り、まだ答えていない人の名前も出ます</mark>。まだの人には、催促の文をそのままLINEで送れます。選択肢の質問は「肉 5人・魚 3人」のように人数も数えます。</p>
+<p>URLを使うときだけ、イベント名・日にち・場所・締め切り・質問と、参加者が入れた答えを、べんりツール箱の<mark class="t">中つぎサーバー</mark>に保存します。<mark class="k">予算・メモ・参加者の名簿は送りません</mark>。参加者用URLで見られるのはイベントの情報と自分の答えだけで、ほかの人の名前や答えは見えません。副幹事の別のスマホで回答を見たいときは、<mark class="t">幹事用URL</mark>を渡します。こちらは回答を全部見られるので、参加者には送らないでください。</p>
+<p>出欠がそろってきたら「<b>LINEで送る</b>」で参加・未定・不参加・未回答ごとの名前の一覧をグループに送れます。URLを使わないときは、<mark class="k">データはこの端末のブラウザの中だけに保存</mark>され、インターネットには送られません。終わったイベントは「その他」タブからアーカイブに移すと、一覧がすっきりします。費用・予算の管理、ガソリン代の計算、立て替え精算は、このあとの更新で順に追加していきます。</p>
 </section>
 <div id="related"></div>
 </main>
@@ -210,8 +260,8 @@ body.has-tab{padding-bottom:72px}
 </nav>
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
-  <ol><li>「＋ 新しいイベントを作る」で、名前・日にち・場所・予算を入れて保存します。</li><li>「参加者」タブで名前を入れて追加し、出欠のボタンを押していきます。</li><li>ホームで参加人数・未回答・1人あたりの予算を確認し、一覧はLINEで送れます。</li></ol>
-  <div class="tips">💡 データはこの端末の中だけに保存され、どこにも送りません。登録も不要です。</div>
+  <ol><li>「＋ 新しいイベントを作る」で、名前・日にち・場所・予算を入れて保存します。</li><li>「参加者」タブで名前を入れて追加するか、「🔗 URLを作る」で作ったURLをLINEで送って、みんなに答えてもらいます。</li><li>ホームで参加人数・未回答・1人あたりの予算を確認し、一覧はLINEで送れます。</li></ol>
+  <div class="tips">💡 登録は不要です。データはこの端末の中に保存し、URLを作ったときだけイベント名・日にち・質問と届いた回答をサーバーに保存します（予算・メモ・名簿は送りません）。</div>
   <button class="close">閉じる</button>
 </dialog>
 <footer>© べんりツール箱</footer>
@@ -265,11 +315,13 @@ function parseHash(){
   const h=new URLSearchParams(location.hash.slice(1));
   const p=h.get('p'),t=h.get('t')||'home',v=h.get('v');
   if(v==='new'){state.v='form';state.edit=null;return}
+  if(h.get('join')){state.v='list';state.p=null;state.join=h.get('join');return}
   if(p&&db.projects.some(x=>x.id===p)){state.p=p;state.t=['home','mem','money','pay','more'].includes(t)?t:'home';state.v=v==='edit'?'form':'pj';state.edit=v==='edit'?p:null;return}
   state.v='list';state.p=null;
 }
 const go=h=>{if(location.hash.slice(1)===h)render();else location.hash=h};
-addEventListener('hashchange',()=>{parseHash();state.mEdit=null;render();scrollTo(0,0)});
+addEventListener('hashchange',()=>{parseHash();state.mEdit=null;sfOpen=false;render();scrollTo(0,0);doJoin()});
+const doJoin=()=>{const c=state.join;state.join=null;if(c&&/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/.test(c))join(c)};
 
 function render(){
   $('v-list').hidden=state.v!=='list';$('v-form').hidden=state.v!=='form';$('v-pj').hidden=state.v!=='pj';
@@ -319,7 +371,7 @@ $('f-save').addEventListener('click',()=>{
   const now=new Date().toISOString();
   let p=state.edit?db.projects.find(x=>x.id===state.edit):null;
   const vals={name,type:fType,start,end:end&&end!==start?end:'',place:clip($('f-place').value,60),budget,memo:clip($('f-memo').value,300)};
-  if(p){Object.assign(p,vals);touch(p);save();location.replace('#p='+p.id+'&t=home');return}
+  if(p){Object.assign(p,vals);touch(p);save();pushShare(p);location.replace('#p='+p.id+'&t=home');return}
   p=Object.assign({id:rid(),schemaVersion:SCHEMA},vals,{archived:false,createdAt:now,updatedAt:now,members:[],expenses:[],cars:[],payments:[]});
   const me=clip($('f-me').value,30);
   if(me)p.members.push({id:rid(),name:me,role:'lead',status:'yes',group:'',memo:'',createdAt:now});
@@ -381,11 +433,13 @@ function renderMem(p){
   gb.innerHTML=groups.length?'<b style="width:100%;display:flex;align-items:center;gap:6px">グループごとの参加 <button type="button" class="i" data-tip="グループごとに「参加の人数／登録した人数」を出しています。" aria-label="説明">i</button></b>'+groups.map(g=>{const ms=p.members.filter(m=>m.group===g);return `<span>${esc(g)}：${ms.filter(m=>m.status==='yes').length}／${ms.length}人</span>`}).join('')+(p.members.some(m=>!m.group)?`<span>グループなし：${p.members.filter(m=>!m.group&&m.status==='yes').length}／${p.members.filter(m=>!m.group).length}人</span>`:''):'';
   const list=sortM(p.members).filter(m=>state.flt==='all'||m.status===state.flt);
   $('m-list').innerHTML=list.length?list.map(m=>{const r=ROLES[m.role]||ROLES.member;
-    return `<div class="mem" data-id="${esc(m.id)}"><div class="top"><span class="nm">${esc(m.name)}</span><span class="rl ${r[1]}">${r[0]}</span>${m.group?`<span class="gp">${esc(m.group)}</span>`:''}<button type="button" class="ed">直す</button></div>
+    return `<div class="mem" data-id="${esc(m.id)}"><div class="top"><span class="nm">${esc(m.name)}</span><span class="rl ${r[1]}">${r[0]}</span>${m.group?`<span class="gp">${esc(m.group)}</span>`:''}${m.rid?'<span class="via">URLで回答</span>':''}<button type="button" class="ed">直す</button></div>
+    ${m.rid&&p.share&&m.ans?(p.share.questions||[]).filter(q=>m.ans[q.id]).map(q=>`<span class="ans">${esc(q.label)}：${esc(m.ans[q.id])}</span>`).join(''):''}
     ${m.memo?`<span class="mmemo">📝 ${esc(m.memo)}</span>`:''}
     <div class="att" role="group" aria-label="${esc(m.name)}さんの出欠">${ST.map(s=>`<button type="button" data-s="${s[0]}" class="s-${s[0]}${m.status===s[0]?' on':''}" aria-pressed="${m.status===s[0]}">${s[1]}</button>`).join('')}</div></div>`}).join('')
     :`<div class="empty">${p.members.length?'この出欠の人はいません。':'まだ参加者がいません。上の「名前」に入れて「＋ 追加する」を押してください。'}</div>`;
   memForm(p);
+  renderShare(p);
 }
 function memForm(p){
   const m=state.mEdit?p.members.find(x=>x.id===state.mEdit):null;
@@ -446,6 +500,178 @@ $('b-copy').addEventListener('click',async()=>{
 });
 $('b-line').addEventListener('click',()=>window.open('https://line.me/R/share?text='+encodeURIComponent(listText(cur())),'_blank','noopener'));
 
+// ===== 出欠の共有URL（中つぎ: common.js の KANJI_ENDPOINT。空のあいだは準備中で、何も送らない） =====
+const EP=()=>((window.btKanji&&window.btKanji.endpoint)||'').replace(/\/+$/,'');
+async function api(op,body){
+  let r;
+  try{r=await fetch(EP()+'/kanji/'+op,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})}
+  catch(e){throw new Error('つながりませんでした。インターネットにつながっているか確かめて、もう一度押してください。')}
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok)throw new Error(j.error||'うまくいきませんでした（'+r.status+'）。時間をおいてもう一度ためしてください。');
+  return j;
+}
+const QTPL={food:['食事の希望','choice',['肉','魚','ベジタリアン','どれでもOK']],move:['交通手段','choice',['電車・バス','車（運転できる）','車（乗せてほしい）','その他']],allergy:['アレルギー・苦手な食べ物','text',[]],time:['来られる時間','choice',['最初から','少し遅れる','途中で帰る']],free:['','text',[]]};
+const norm=s=>String(s||'').normalize('NFKC').replace(/\s+/g,'').toLowerCase();
+const evOf=(p,s)=>({title:p.name,type:p.type,start:p.start,end:p.end,place:p.place,deadline:s.deadline||'',msg:s.msg||'',questions:s.questions||[]});
+const ansURL=s=>new URL('answer.html#'+s.id,location.href).href;
+const admURL=s=>new URL('kanji.html#join='+s.id+'.'+s.admin,location.href).href;
+let sfQs=[],sfOpen=false,busy=false;
+const smsg=(t,bad)=>{const m=$('shr-msg');if(!m)return;m.textContent=t;m.style.color=bad?'#b91c1c':'#047857'};
+
+function renderShare(p){
+  const box=$('shr'),s=p.share;
+  const opn=new Set([...box.querySelectorAll('details[open]')].map(d=>d.id));
+  $('t-mem').classList.toggle('sf-open',sfOpen);$('shr-form').hidden=!sfOpen;
+  if(!EP()){box.innerHTML=`<b>🔗 出欠を集めるURL <span class="st off">準備中</span> <button type="button" class="i" data-tip="URLを送るだけで、参加者が自分のスマホから出欠を答えられるしくみです。いまはサイトの準備中なので、まだ使えません（何も送りません）。それまでは下の一覧で出欠を入れて、LINEで送る機能を使ってください。" aria-label="説明">i</button></b><div class="sub">参加者が自分で出欠を答えられるURLは、準備ができしだい使えるようになります。</div>`;return}
+  if(!s){box.innerHTML=`<b>🔗 出欠を集めるURL <button type="button" class="i" data-tip="URLをLINEなどで送ると、参加者が自分のスマホで名前と出欠（と、あなたが足した質問）に答えられます。答えは「回答を取りこむ」で、この一覧に自動で入ります。" aria-label="説明">i</button></b><div class="sub">URLを送るだけで、みんなが自分で出欠を答えられます。食事の希望などの質問も足せます。</div><div class="srow"><button type="button" id="shr-make">🔗 URLを作る</button></div><p class="kmsg" id="shr-msg" aria-live="polite"></p>`;return}
+  const st=s.closed?'<span class="st off">受けつけ終了</span>':(s.deadline&&s.deadline<isoToday()?'<span class="st off">締め切りずみ</span>':'<span class="st">受けつけ中</span>');
+  const notYet=p.members.filter(m=>!m.rid);
+  const res=s.resp||[];
+  box.innerHTML=`<div class="hd">🔗 出欠を集めるURL ${st} <button type="button" class="i" data-tip="このURLを参加者に送ってください。開くと、名前と出欠、あなたが足した質問に答えられます。ほかの人の名前や答えは見えません。" aria-label="説明">i</button></div>
+    <div class="sub">締め切り：${s.deadline?esc(ymd(s.deadline)):'なし'}・質問 ${(s.questions||[]).length}個${s.syncAt?'・最後に取りこんだ時刻 '+esc(hm(s.syncAt)):''}</div>
+    <div class="url"><input type="text" readonly value="${esc(ansURL(s))}" aria-label="参加者に送るURL" data-nosave></div>
+    <div class="srow"><button type="button" class="ghost" id="shr-cp">📋 URLをコピー</button><button type="button" class="line" id="shr-line">LINEで送る</button></div>
+    <div class="srow"><button type="button" id="shr-sync">📥 回答を取りこむ</button></div>
+    <p class="kmsg" id="shr-msg" aria-live="polite"></p>
+    <div><b style="display:flex;align-items:center;gap:6px;font-size:.92rem">まだURLから答えていない人 ${notYet.length}人 <button type="button" class="i" data-tip="参加者の一覧のうち、URLからの回答とまだ結びついていない人です。名前が同じ回答が来ると自動で結びつきます。ちがう名前で答えた人は、別の人として一覧に足されます。" aria-label="説明">i</button></b>
+    <div class="sub" style="margin:2px 0 0">${notYet.length?notYet.slice(0,30).map(m=>esc(m.name)).join('、')+(notYet.length>30?' ほか':''):'全員答えています 🎉'}</div>
+    ${notYet.length?'<div class="srow"><button type="button" class="line" id="shr-remind">まだの人に催促をLINEで送る</button></div>':''}</div>
+    ${res.length?`<details id="shr-res"${opn.has('shr-res')?' open':''}><summary>届いた回答 ${res.length}件を見る</summary><div style="margin-top:8px">${resHTML(s)}</div></details>`:''}
+    <details id="shr-set"${opn.has('shr-set')?' open':''}><summary>⚙️ 設定・幹事用URL</summary><div class="srow"><button type="button" class="ghost" id="shr-edit">質問・締め切りを直す</button><button type="button" class="ghost" id="shr-close">${s.closed?'受けつけを再開する':'受けつけを終わりにする'}</button></div>
+      <p class="warn">🔑 幹事用URL <button type="button" class="i" data-tip="副幹事など、いっしょに幹事をする人の別のスマホで開くと、このイベントの回答を取りこめます。参加者用URLとは別物です。開いた人は回答を全部見られ、共有をやめることもできるので、信頼できる人にだけ渡してください。" aria-label="説明">i</button>：ほかの幹事のスマホで回答を見るためのURLです。<b>参加者には送らないでください。</b></p>
+      <div class="srow"><button type="button" class="ghost" id="shr-adm">🔑 幹事用URLをコピー</button></div>
+      <div class="srow"><button type="button" class="danger" id="shr-stop">共有をやめる（届いた回答もサーバーから消す）</button></div></details>`;
+}
+function resHTML(s){
+  const qs=s.questions||[],res=s.resp||[];
+  let h='';
+  qs.filter(q=>q.type==='choice').forEach(q=>{
+    const c={};res.filter(r=>r.status!=='no').forEach(r=>{const v=r.answers&&r.answers[q.id];if(v)c[v]=(c[v]||0)+1});
+    h+=`<div class="qsum"><b>${esc(q.label)}</b>（不参加の人をのぞく）：${q.options.map(o=>esc(o)+' '+(c[o]||0)+'人').join('・')}</div>`});
+  h+=res.map(r=>`<div class="rs"><span class="nm">${esc(r.name)}</span><span class="s s-${esc(r.status)}">${stName(r.status)}</span>${qs.filter(q=>r.answers&&r.answers[q.id]).map(q=>`<span class="a">${esc(q.label)}：${esc(r.answers[q.id])}</span>`).join('')}</div>`).join('');
+  return h;
+}
+const isoToday=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const hm=iso=>{const d=new Date(iso);return isNaN(d)?'':`${d.getMonth()+1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}`};
+
+// 届いた回答を参加者の一覧に入れる（回答のid → 同じ名前の順で結びつける。見つからなければ新しく足す）
+function merge(p,responses){
+  let add=0,upd=0;const now=new Date().toISOString();
+  responses.forEach(r=>{
+    let m=p.members.find(x=>x.rid===r.rid)||p.members.find(x=>!x.rid&&norm(x.name)===norm(r.name));
+    if(!m){if(p.members.length>=MAXM)return;
+      m={id:rid(),name:clip(r.name,30),role:'member',status:'none',group:'',memo:'',createdAt:now};p.members.push(m);add++}
+    m.rid=r.rid;m.ans=r.answers||{};
+    if(m.rAt!==r.updatedAt){if(m.status!==r.status&&m.rAt)upd++;m.status=['yes','no','maybe'].includes(r.status)?r.status:m.status;m.rAt=r.updatedAt}
+  });
+  // サーバーから消えた回答（共有をやめた等）の結びつきは外す
+  const ids=new Set(responses.map(r=>r.rid));p.members.forEach(m=>{if(m.rid&&!ids.has(m.rid)){delete m.rid;delete m.rAt;delete m.ans}});
+  return {add,upd};
+}
+async function sync(p,quiet){
+  const s=p.share;if(!s||busy)return;busy=true;if(!quiet)smsg('取りこみ中…');
+  try{const j=await api('admin',{id:s.id,admin:s.admin});
+    const r=merge(p,j.responses||[]);
+    s.resp=(j.responses||[]).map(x=>({rid:x.rid,name:x.name,status:x.status,answers:x.answers||{},updatedAt:x.updatedAt}));
+    s.syncAt=new Date().toISOString();touch(p);save();busy=false;renderMem(p);
+    smsg(`回答 ${s.resp.length}件を取りこみました`+(r.add?`（新しく${r.add}人を追加）`:'')+(r.upd?`（${r.upd}人の出欠が変わりました）`:''));
+  }catch(e){busy=false;smsg(e.message,true)}
+}
+
+// 設定フォーム
+function openForm(p){
+  const s=p.share;sfOpen=true;
+  sfQs=s?JSON.parse(JSON.stringify(s.questions||[])):[];
+  $('sf-dl').value=s?s.deadline||'':'';$('sf-msg').value=s?s.msg||'':'';$('sf-err').textContent='';
+  $('sf-title').firstChild.textContent=s?'出欠URLの設定を直す ':'出欠を集めるURLの設定 ';
+  $('sf-save').textContent=s?'保存して送る':'URLを作る';
+  drawQs();renderShare(p);$('shr-form').scrollIntoView({block:'start'});
+}
+function drawQs(){
+  $('sf-qs').innerHTML=sfQs.map((q,i)=>`<div class="qbox" data-i="${i}"><div class="qh">質問${i+1} <button type="button" class="i" data-tip="参加者に聞きたいことを書きます。例：「食事の希望」「何時に来られますか？」。60文字まで。" aria-label="説明">i</button><button type="button" class="rm">消す</button></div>
+    <input type="text" class="q-l" maxlength="60" value="${esc(q.label)}" placeholder="例: 食事の希望" aria-label="質問${i+1}の文" data-nosave>
+    <label style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:.9rem">答え方 <button type="button" class="i" data-tip="「自由に書く」は参加者が文で答えます（200文字まで）。「選択肢から選ぶ」は、下に書いた選択肢から1つ選びます。人数を数えたいときは選択肢が便利です。" aria-label="説明">i</button>
+      <select class="q-t" data-nosave><option value="text"${q.type==='text'?' selected':''}>自由に書く</option><option value="choice"${q.type==='choice'?' selected':''}>選択肢から選ぶ</option></select></label>
+    <label style="display:${q.type==='choice'?'grid':'none'};gap:4px;font-size:.9rem" class="q-ow"><span style="display:flex;align-items:center;gap:6px">選択肢（1行に1つ・2〜10個） <button type="button" class="i" data-tip="改行で区切って、選択肢を2〜10個書きます。1つ30文字まで。同じものは1つにまとめます。" aria-label="説明">i</button></span>
+      <textarea class="q-o" rows="4" data-nosave>${esc((q.options||[]).join('\n'))}</textarea></label>
+    <label style="font-size:.9rem;display:flex;align-items:center;gap:6px"><input type="checkbox" class="q-r"${q.required?' checked':''} data-nosave> 必ず答えてもらう <button type="button" class="i" data-tip="チェックすると、答えないと送れなくなります。ただし「不参加」の人には聞きません。" aria-label="説明">i</button></label></div>`).join('');
+  $('sf-tpl').querySelectorAll('button').forEach(b=>b.disabled=sfQs.length>=10);
+}
+function readQs(){
+  $('sf-qs').querySelectorAll('.qbox').forEach(el=>{const q=sfQs[+el.dataset.i];if(!q)return;
+    q.label=el.querySelector('.q-l').value;q.type=el.querySelector('.q-t').value;
+    q.options=el.querySelector('.q-o').value.split(/\n/).map(x=>clip(x,30)).filter(Boolean);q.required=el.querySelector('.q-r').checked});
+}
+$('sf-tpl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||sfQs.length>=10)return;readQs();const t=QTPL[b.dataset.k];
+  sfQs.push({id:rid().slice(0,8).toLowerCase(),label:t[0],type:t[1],options:t[2].slice(),required:false});drawQs();
+  const last=$('sf-qs').lastElementChild;if(last){last.scrollIntoView({block:'center'});if(!t[0])last.querySelector('.q-l').focus({preventScroll:true})}});
+$('sf-qs').addEventListener('click',e=>{const b=e.target.closest('.rm');if(!b)return;readQs();sfQs.splice(+b.closest('.qbox').dataset.i,1);drawQs()});
+$('sf-qs').addEventListener('change',e=>{if(e.target.classList.contains('q-t')){const ow=e.target.closest('.qbox').querySelector('.q-ow');ow.style.display=e.target.value==='choice'?'grid':'none'}});
+$('sf-cancel').addEventListener('click',()=>{sfOpen=false;renderMem(cur())});
+$('sf-save').addEventListener('click',async()=>{
+  if(busy)return;const p=cur(),err=$('sf-err');readQs();
+  const qs=[];
+  for(let i=0;i<sfQs.length;i++){const q=sfQs[i],label=clip(q.label,60);
+    if(!label){err.textContent=`質問${i+1}の文を入れてください（使わないなら「消す」）。`;return}
+    const opts=[...new Set(q.options)].slice(0,10);
+    if(q.type==='choice'&&opts.length<2){err.textContent=`質問${i+1}「${label}」の選択肢を2つ以上書いてください。`;return}
+    qs.push({id:/^[a-z0-9]{1,16}$/.test(q.id)?q.id:rid().slice(0,8),label,type:q.type==='choice'?'choice':'text',options:q.type==='choice'?opts:[],required:!!q.required})}
+  const dl=$('sf-dl').value;
+  if(dl&&p.start&&dl>(p.end||p.start)){err.textContent='締め切りが開催日より後になっています。';return}
+  const ns={deadline:dl,msg:clip($('sf-msg').value,300),questions:qs};
+  err.textContent='';busy=true;const b=$('sf-save'),old=b.textContent;b.textContent='送っています…';b.disabled=true;
+  try{
+    if(p.share){await api('save',{id:p.share.id,admin:p.share.admin,ev:evOf(p,ns),closed:!!p.share.closed});Object.assign(p.share,ns)}
+    else{const j=await api('create',{ev:evOf(p,ns)});p.share=Object.assign({id:j.id,admin:j.admin,closed:false,createdAt:new Date().toISOString(),resp:[]},ns)}
+    touch(p);save();sfOpen=false;busy=false;renderMem(p);smsg(old==='URLを作る'?'URLができました！コピーかLINEで参加者に送ってください':'保存しました。回答ページにも反映されます');
+    $('shr').scrollIntoView({block:'start'});
+  }catch(e){busy=false;err.textContent=e.message}finally{b.textContent=old;b.disabled=false}
+});
+
+async function copyT(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}
+}
+const inviteText=(p,s)=>`【${p.name}】出欠を教えてください🙏\n${range(p)}${p.place?' '+p.place:''}${s.deadline?'\n締め切り：'+md(s.deadline):''}\n下のURLから名前と出欠を送ってください（登録不要）\n${ansURL(s)}`;
+$('shr').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||b.classList.contains('i'))return;const p=cur(),s=p.share;
+  if(b.id==='shr-make')return openForm(p);
+  if(!s)return;
+  if(b.id==='shr-cp')smsg(await copyT(ansURL(s))?'URLをコピーしました':'コピーできませんでした。URLを長押ししてコピーしてください',false);
+  else if(b.id==='shr-line')window.open('https://line.me/R/share?text='+encodeURIComponent(inviteText(p,s)),'_blank','noopener');
+  else if(b.id==='shr-remind'){const ny=p.members.filter(m=>!m.rid).map(m=>m.name);
+    window.open('https://line.me/R/share?text='+encodeURIComponent(`【${p.name}】まだ出欠の返事がない人：${ny.join('、')}\nこちらから答えてね🙏${s.deadline?'（締め切り '+md(s.deadline)+'）':''}\n${ansURL(s)}`),'_blank','noopener')}
+  else if(b.id==='shr-sync')sync(p);
+  else if(b.id==='shr-edit')openForm(p);
+  else if(b.id==='shr-adm')smsg(await copyT(admURL(s))?'幹事用URLをコピーしました。参加者には送らないでください':'コピーできませんでした',false);
+  else if(b.id==='shr-close'){if(busy)return;busy=true;
+    try{await api('save',{id:s.id,admin:s.admin,ev:evOf(p,s),closed:!s.closed});s.closed=!s.closed;touch(p);save();busy=false;renderMem(p);smsg(s.closed?'受けつけを終わりにしました。参加者は答えられなくなります':'受けつけを再開しました')}
+    catch(er){busy=false;smsg(er.message,true)}}
+  else if(b.id==='shr-stop'){
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='本当にやめる（もう一度押す）';return}
+    if(busy)return;busy=true;
+    try{await api('delete',{id:s.id,admin:s.admin})}catch(er){if(!/見つかりません/.test(er.message)){busy=false;smsg(er.message,true);return}}
+    busy=false;delete p.share;p.members.forEach(m=>{delete m.rid;delete m.rAt;delete m.ans});touch(p);save();renderMem(p);smsg('共有をやめました。URLはもう使えません');
+  }
+});
+// イベントの情報（名前・日にち・場所）を直したら、回答ページにも反映する
+async function pushShare(p){if(!p.share||!EP())return;try{await api('save',{id:p.share.id,admin:p.share.admin,ev:evOf(p,p.share),closed:!!p.share.closed})}catch(e){}}
+
+// 幹事用URL（#join=id.かぎ）で開いたとき: このスマホにイベントを作って回答を取りこむ
+async function join(code){
+  const [id,admin]=code.split('.');const list=$('pj-list');
+  const ex=db.projects.find(p=>p.share&&p.share.id===id);
+  if(ex){location.replace('#p='+ex.id+'&t=mem');return}
+  if(!EP()){list.insertAdjacentHTML('afterbegin','<p class="err">出欠の共有URLは準備中のため、幹事用URLはまだ使えません。</p>');location.replace('#');return}
+  list.insertAdjacentHTML('afterbegin','<p class="kmsg" id="join-msg">幹事用URLからイベントを読みこんでいます…</p>');
+  try{const j=await api('admin',{id,admin});const ev=j.ev||{},now=new Date().toISOString();
+    const p={id:rid(),schemaVersion:SCHEMA,name:clip(ev.title,40)||'共有されたイベント',type:TYPES.some(t=>t[0]===ev.type)?ev.type:'other',start:ev.start||'',end:ev.end||'',place:clip(ev.place,60),budget:0,memo:'',archived:false,createdAt:now,updatedAt:now,members:[],expenses:[],cars:[],payments:[],
+      share:{id,admin,deadline:ev.deadline||'',msg:ev.msg||'',questions:ev.questions||[],closed:!!j.closed,createdAt:now,resp:[]}};
+    merge(p,j.responses||[]);p.share.resp=(j.responses||[]).map(x=>({rid:x.rid,name:x.name,status:x.status,answers:x.answers||{},updatedAt:x.updatedAt}));p.share.syncAt=now;
+    db.projects.push(p);save();location.replace('#p='+p.id+'&t=mem');
+  }catch(e){const m=$('join-msg');if(m){m.className='err';m.textContent='読みこめませんでした：'+e.message}history.replaceState(null,'',location.pathname)}
+}
+
 // --- その他 ---
 function renderMore(p){
   $('b-arch').textContent=p.archived?'↩️ 進行中にもどす':'📦 アーカイブする（終わったイベント）';
@@ -459,6 +685,8 @@ $('b-del').addEventListener('click',()=>{
 });
 
 load();parseHash();render();
+// 中つぎのURLは common.js（このあとに読みこむ）が決めるので、読みこみ後にもう一度表示する
+document.addEventListener('DOMContentLoaded',()=>{if(state.v==='pj')render();doJoin()});
 })();
 </script>
 <script src="../common.js"></script>

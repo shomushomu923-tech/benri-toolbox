@@ -10,3 +10,8 @@ MODEL = "claude-opus-5-5"
 # [[kv_namespaces]]
 # binding = "LIMITS"
 # id = "ここにKVのID"
+
+# 幹事ツールの出欠の共有URLを保存する場所（無料のKV）。README の「幹事ツールの出欠URL」で作ったIDに書きかえる
+# [[kv_namespaces]]
+# binding = "KANJI"
+# id = "ここにKVのID"
