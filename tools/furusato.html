@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ふるさと納税の上限額シミュレーション｜年収と家族構成から控除上限のめやす（2026年） | べんりツール箱</title>
+<meta name="description" content="年収（給与）と家族構成・社会保険料から、ふるさと納税で自己負担2,000円になる寄付の上限額のめやすを計算する無料ツール。2026年（令和8年）の寄付用。所得税の還付と住民税の控除の内訳、今年あといくら寄付できるか、年収ごとの早見表つき。会社員・共働き・扶養ありに対応。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+.tm{display:flex;align-items:center;gap:6px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+.seg{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.seg label{position:relative;flex:1 1 0;min-width:0;display:flex;justify-content:center;align-items:center;text-align:center;background:#fff;color:var(--text)!important;border:1px solid var(--line);border-radius:10px;padding:7px 4px;font-weight:700;font-size:.85rem;min-height:44px;line-height:1.3;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff!important;border-color:var(--accent)}
+.sec{font-size:.92rem;font-weight:800;margin:6px 0 0;display:flex;align-items:center;gap:6px}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.8rem;font-weight:800;color:#047857;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.bar{display:flex;height:16px;border-radius:8px;overflow:hidden;background:#e2e8f0;margin:10px 0 4px}
+.bar i{display:block;height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--sub)}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.2rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+#nt{font-size:.85rem;line-height:1.7;color:var(--sub);margin:8px 0 0}
+#nt:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.me td{background:#ecfdf5;font-weight:700}
+.tw tr.click{cursor:pointer}
+.tw tr.sum td{font-weight:800;background:#f8fafc}
+.tw td i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>ふるさと納税の上限額のめやす</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">年収と家族構成から、自己負担2,000円でふるさと納税できる上限額のめやすを計算します（2026年＝令和8年の寄付用）。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div>
+    <div class="lbl"><label for="g">今年の年収（給与の額面）</label> <button type="button" class="i" data-tip="1月〜12月にもらう給料とボーナスの合計で、税金や保険料が引かれる前の金額です。源泉徴収票の「支払金額」にあたります。12月までの見込みで入れます。交通費（通勤手当）は入れません。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:14em"><input id="g" type="number" inputmode="numeric" min="0" placeholder="例: 4500000"><span>円</span></div>
+    <div class="quick" data-for="g"><button type="button" data-v="3000000">300万</button><button type="button" data-v="4000000">400万</button><button type="button" data-v="5000000">500万</button><button type="button" data-v="6000000">600万</button><button type="button" data-v="8000000">800万</button><button type="button" data-v="10000000">1000万</button></div>
+  </div>
+  <div>
+    <div class="lbl">社会保険料 <button type="button" class="i" data-tip="健康保険・厚生年金・雇用保険などの1年の合計です。会社員なら年収から自動でめやすを出せます（年収の約15%）。源泉徴収票の「社会保険料等の金額」がわかれば「自分で入れる」のほうが正確です。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="si" value="a" checked>会社員<br>40歳未満</label><label><input type="radio" name="si" value="b">会社員<br>40〜64歳</label><label><input type="radio" name="si" value="m">自分で<br>入れる</label></div>
+    <div class="tm" id="f-si" style="max-width:14em;margin-top:6px" hidden><input id="si" type="number" inputmode="numeric" min="0" placeholder="例: 680000"><span>円</span></div>
+  </div>
+  <div>
+    <div class="lbl">配偶者 <button type="button" class="i" data-tip="夫や妻を「配偶者控除」の対象にしているかどうかです。共働きで相手も自分の年収で税金を払っているなら「なし」を選びます。配偶者特別控除の人は「なし」で計算すると、少し低め（安全め）のめやすになります。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="sp" value="0" checked>なし・共働き<br>・独身</label><label><input type="radio" name="sp" value="1">配偶者控除<br>あり</label></div>
+  </div>
+  <div class="sec">扶養している家族（人数） <button type="button" class="i" data-tip="税金の扶養に入れている子どもや親の人数です。16歳未満の子どもは税金の扶養控除がないので、ここには入れません（上限額には影響しません）。年齢は今年の12月31日の年齢です。" aria-label="説明">i</button></div>
+  <div class="row2">
+    <div><div class="lbl"><label for="d1">16〜18歳・23〜69歳</label> <button type="button" class="i" data-tip="高校生くらいの子どもなど（一般の扶養親族）です。" aria-label="説明">i</button></div><div class="tm"><input id="d1" type="number" inputmode="numeric" min="0" placeholder="例: 1"><span>人</span></div></div>
+    <div><div class="lbl"><label for="d2">19〜22歳</label> <button type="button" class="i" data-tip="大学生くらいの子どもなど（特定扶養親族）です。控除が大きいので、上限額は少し下がります。" aria-label="説明">i</button></div><div class="tm"><input id="d2" type="number" inputmode="numeric" min="0" placeholder="例: 1"><span>人</span></div></div>
+    <div><div class="lbl"><label for="d3">70歳以上（同居の親）</label> <button type="button" class="i" data-tip="いっしょに住んでいる70歳以上の親や祖父母です（同居老親等）。" aria-label="説明">i</button></div><div class="tm"><input id="d3" type="number" inputmode="numeric" min="0" placeholder="例: 0"><span>人</span></div></div>
+    <div><div class="lbl"><label for="d4">70歳以上（そのほか）</label> <button type="button" class="i" data-tip="別に住んでいる70歳以上の親などです（老人扶養親族）。" aria-label="説明">i</button></div><div class="tm"><input id="d4" type="number" inputmode="numeric" min="0" placeholder="例: 0"><span>人</span></div></div>
+  </div>
+  <div class="row2">
+    <div><div class="lbl"><label for="o">そのほかの控除</label> <button type="button" class="i" data-tip="生命保険料控除・iDeCo（個人型確定拠出年金）の掛金・医療費控除など、ほかに受ける所得控除の1年の合計です。わからなければ空欄でかまいません。入れると上限額は下がります。" aria-label="説明">i</button></div><div class="tm"><input id="o" type="number" inputmode="numeric" min="0" placeholder="例: 40000"><span>円</span></div></div>
+    <div><div class="lbl"><label for="done">今年もう寄付した金額</label> <button type="button" class="i" data-tip="今年（1月〜12月）にすでにふるさと納税した金額の合計です。上限額からこれを引いて、あといくら寄付できるかを出します。" aria-label="説明">i</button></div><div class="tm"><input id="done" type="number" inputmode="numeric" min="0" placeholder="例: 20000"><span>円</span></div></div>
+  </div>
+</div>
+
+<div class="res"><div class="lb">寄付できる上限額のめやす <button type="button" class="i" data-tip="この金額までなら、寄付した金額から2,000円を引いた分が、所得税と住民税からほぼ全部もどってきます（控除されます）。1,000円未満は切り捨てています。" aria-label="説明">i</button></div>
+  <div class="big" id="rb">—</div>
+  <div class="sub" id="rs"></div>
+  <div class="bar" id="bar" hidden></div><div class="lg" id="lg"></div></div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-left">—</div><div class="l">今年あと寄付できる <button type="button" class="i" data-tip="上限額のめやすから、今年もう寄付した金額を引いた金額です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-safe">—</div><div class="l">安全めの金額（9割） <button type="button" class="i" data-tip="年収の見込みがずれたり、医療費控除などがふえたりすると上限は下がります。心配なら上限の9割くらいにしておくと安心です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-rate">—</div><div class="l">所得税の税率 <button type="button" class="i" data-tip="課税される所得にかかる所得税の税率（5〜45%）です。税率が高い人ほど、上限額は大きくなります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-jumin">—</div><div class="l">住民税（所得割）のめやす <button type="button" class="i" data-tip="来年（令和9年度）の住民税のうち、所得に応じてかかる部分（所得割）のめやすです。上限額は、この20%をもとに決まります。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">上限額まで寄付したときの内訳 <button type="button" class="i" data-tip="上限額のめやすまで寄付したとき、どこからいくらもどってくるかです。ワンストップ特例を使うと、所得税の分も住民税からまとめて引かれます。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>項目</th><th>金額</th><th>いつ・どこで</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p id="nt"></p>
+
+<h2 class="sub">年収ごとの早見表 <button type="button" class="i" data-tip="今の家族構成・社会保険料の選び方・そのほかの控除のまま、年収だけを変えたときの上限額のめやすです。「自分で入れる」を選んでいるときは、会社員40歳未満の自動の保険料で計算します。行を押すと、その年収で計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>年収</th><th>上限額のめやす</th><th>所得税率</th></tr></thead><tbody id="tb2"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p><mark class="t">ふるさと納税</mark>は、好きな自治体に寄付をすると、寄付した金額から<b>2,000円</b>を引いた分が所得税と住民税から差し引かれ、お礼の品（返礼品）ももらえるしくみです。ただし差し引かれる金額には上限があり、<mark class="k">上限をこえて寄付した分は、そのまま自己負担になります</mark>。このツールは、今年の<b>年収（給与の額面）</b>と社会保険料、家族構成を入れると、自己負担2,000円で寄付できる上限額のめやすを出します。</p>
+<p>上限額は「<mark class="t">住民税所得割額</mark>×20%÷（90%−所得税の税率×1.021）＋2,000円」という式で計算します。住民税からの差し引き（<mark class="t">特例分</mark>）が住民税所得割額の20%までと決められているためです。そのため、<mark class="k">年収が同じでも、扶養している家族が多い人や、iDeCo・医療費控除などの控除が多い人は、上限額が下がります</mark>。共働きの夫婦は、それぞれの年収で別々に計算します。</p>
+<p>寄付したあとは、<mark class="t">ワンストップ特例</mark>（寄付先が5自治体以内で、確定申告をしない会社員などが使える。寄付先ごとに申請書を出す）か、<mark class="t">確定申告</mark>で手続きします。確定申告なら所得税の一部が還付され、残りは翌年6月からの住民税が安くなります。ワンストップ特例なら全部が住民税から引かれます。手続きをしないと控除されないので注意しましょう。</p>
+<p>このツールは、2026年（令和8年）の所得税と、それをもとにした令和9年度の住民税（給与所得控除の最低74万円・住民税の基礎控除43万円など）で計算する<b>めやす</b>です。<mark class="t">住宅ローン控除</mark>を受けている人、給与以外の収入がある人、個人事業の人は実際の金額とずれることがあります。正確な金額は、源泉徴収票の数字を使うか、寄付先のサイトや税務署・市区町村で確かめてください。なお、2027年の寄付からは、住民税の特例分に193万円の上限が新しく設けられる予定です（年収1億円くらいの人が対象）。手取りのめやすは「手取り計算」、バイトの年収は「バイト年収計算・年収の壁」で調べられます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>今年の年収（給与の額面）を入れます。</li><li>社会保険料の選び方と、配偶者・扶養している家族を選びます。</li><li>自己負担2,000円で寄付できる上限額のめやすと、あといくら寄付できるかが出ます。</li></ol>
+  <div class="tips">💡 源泉徴収票の「社会保険料等の金額」を入れると、より正確になります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rv=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value;
+const num=id=>{const x=parseFloat($(id).value);return isFinite(x)&&x>0?x:0};
+const int=id=>Math.floor(num(id));
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const man=n=>(Math.round(n/1000)/10).toLocaleString('ja-JP')+'万円';
+// 給与所得控除（令和8年分の所得税・令和9年度の住民税。最低74万円）
+const kyuyo=g=>g<=2200000?Math.min(g,740000):g<=3600000?g*.3+80000:g<=6600000?g*.2+440000:g<=8500000?g*.1+1100000:1950000;
+// 所得税の基礎控除（令和8年分）
+const kisoT=s=>s<=4890000?1040000:s<=6550000?670000:s<=23500000?620000:s<=24000000?480000:s<=24500000?320000:s<=25000000?160000:0;
+const kisoR=s=>s<=24000000?430000:s<=24500000?290000:s<=25000000?150000:0;
+// 所得税の税率表: [この金額以下, 税率]
+const RATES=[[1949000,.05],[3299000,.1],[6949000,.2],[8999000,.23],[17999000,.33],[39999000,.4],[Infinity,.45]];
+// 会社員の社会保険料のめやす（本人負担。健康保険4.95%・子ども子育て支援金0.115%・厚生年金9.15%・雇用保険0.5%、40〜64歳は介護0.81%）
+function autoSI(g,old){const nen=Math.min(g,9300000)*.0915,ken=Math.min(g,16000000)*(.0495+.00115+(old?.0081:0));return Math.round(nen+ken+g*.005)}
+function calcFor(g,opt){
+  const inc=Math.max(0,g-kyuyo(g)); // 合計所得
+  const si=opt.si==='m'?opt.siv:autoSI(g,opt.si==='b');
+  // 配偶者控除（本人の所得で段階的に減る）[所得税, 住民税, 調整控除の差]
+  let sp=[0,0,0];
+  if(opt.sp)sp=inc<=9000000?[380000,330000,50000]:inc<=9500000?[260000,220000,40000]:inc<=10000000?[130000,110000,20000]:[0,0,0];
+  const d=opt.d;
+  const depT=d[0]*380000+d[1]*630000+d[2]*580000+d[3]*480000;
+  const depR=d[0]*330000+d[1]*450000+d[2]*450000+d[3]*380000;
+  const diff=50000+sp[2]+d[0]*50000+d[1]*180000+d[2]*130000+d[3]*100000; // 人的控除の差（調整控除）
+  const taxT=Math.max(0,Math.floor((inc-kisoT(inc)-si-opt.o-sp[0]-depT)/1000)*1000);
+  const rate=taxT>0?RATES.find(r=>taxT<=r[0])[1]:0;
+  const taxR=Math.max(0,Math.floor((inc-kisoR(inc)-si-opt.o-sp[1]-depR)/1000)*1000);
+  let adj=0;
+  if(inc<=25000000&&taxR>0)adj=taxR<=2000000?Math.min(diff,taxR)*.05:Math.max((diff-(taxR-2000000))*.05,2500);
+  const sho=Math.max(0,Math.floor((taxR*.1-adj)/100)*100); // 住民税所得割（市町村6%＋都道府県4%）
+  const lim=sho>0?Math.floor(sho*.2/(.9-rate*1.021))+2000:0;
+  return {inc,si,taxT,rate,taxR,sho,lim,lim1000:Math.floor(lim/1000)*1000}}
+function opts(){return {si:rv('si')||'a',siv:num('si'),sp:rv('sp')==='1',d:['d1','d2','d3','d4'].map(int),o:num('o')}}
+function clear(t){$('rb').textContent='—';$('rs').textContent=t;$('bar').hidden=true;$('lg').innerHTML='';
+  ['s-left','s-safe','s-rate','s-jumin'].forEach(i=>$(i).textContent='—');
+  $('tb').innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--sub)">年収を入れると内訳が出ます</td></tr>';$('nt').textContent=''}
+function calc(){
+  $('f-si').hidden=rv('si')!=='m';$('msg').textContent='';
+  const g=num('g'),o=opts();
+  table(g,o);
+  if(!g){clear('今年の年収（額面）を入れると、ここに答えが出ます。');return}
+  if(o.si==='m'&&!o.siv)$('msg').textContent='社会保険料が0円で計算しています。わかる金額を入れるか、「会社員」を選んでください。';
+  const r=calcFor(g,o),L=r.lim1000,done=num('done');
+  $('s-rate').textContent=r.taxT>0?(r.rate*100)+'%':'0%（かからない）';
+  $('s-jumin').textContent=yen(r.sho);
+  if(L<=2000){
+    $('rb').innerHTML='0円 <small>寄付すると自己負担が2,000円をこえます</small>';
+    $('rs').innerHTML=`この年収・控除だと住民税の所得割がかからない（または少ない）ため、ふるさと納税で税金はほとんど引かれません。寄付した金額のほとんどが自己負担になります。`;
+    $('bar').hidden=true;$('lg').innerHTML='';
+    ['s-left','s-safe'].forEach(i=>$(i).textContent='0円');
+    $('tb').innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--sub)">控除される税金がありません</td></tr>';
+    $('nt').textContent=g<=2000000?'学生のバイトなど、年収が少ないうちはふるさと納税をしても税金はもどりません。':'';
+    return}
+  const k=L-2000,inT=Math.floor(k*r.rate*1.021),base=Math.floor(k*.1),tok=Math.min(k-inT-base,Math.floor(r.sho*.2));
+  const self=L-inT-base-tok;
+  $('rb').innerHTML=yen(L)+' <small>まで</small>';
+  $('rs').innerHTML=`年収${man(g)}なら、<b>${yen(L)}</b> までの寄付で自己負担は約2,000円です（社会保険料 ${yen(r.si)}${o.si==='m'?'':'（自動のめやす）'}で計算）。`;
+  const left=L-done;
+  $('s-left').textContent=done?(left>=0?yen(left):'⚠ '+yen(-left)+' オーバー'):yen(L);
+  $('s-safe').textContent=yen(Math.floor(L*.9/1000)*1000);
+  if(done>L)$('msg').textContent=`もう寄付した金額が、上限額のめやすを${yen(done-L)}こえています。こえた分は自己負担になる見込みです。`;
+  const parts=[['所得税の還付',inT,'#fbbf24','確定申告の後、所得税からもどる（ワンストップ特例なら住民税から）'],['住民税（基本分）',base,'#60a5fa','来年6月からの住民税が安くなる'],['住民税（特例分）',tok,'#10b981','来年6月からの住民税が安くなる'],['自己負担',self,'#f87171','実際に負担するお金']];
+  $('bar').hidden=false;$('bar').innerHTML=parts.map(p=>p[1]>0?`<i style="width:${p[1]/L*100}%;background:${p[2]}" title="${p[0]}"></i>`:'').join('');
+  $('lg').innerHTML=parts.map(p=>`<span><i style="background:${p[2]}"></i>${p[0]}</span>`).join('');
+  $('tb').innerHTML=parts.map(p=>`<tr><td><i style="background:${p[2]}"></i>${p[0]}</td><td>${yen(p[1])}</td><td style="white-space:normal;text-align:left;font-size:.8rem">${p[3]}</td></tr>`).join('')+`<tr class="sum"><td>寄付する金額</td><td>${yen(L)}</td><td></td></tr>`;
+  const nt=[];
+  nt.push(`計算のもと: 合計所得 ${yen(r.inc)}、所得税の課税所得 ${yen(r.taxT)}、住民税の課税所得 ${yen(r.taxR)}。`);
+  if(r.rate===0)nt.push('所得税がかからない年収なので、控除は全部住民税からになります。');
+  nt.push('住宅ローン控除を受けている人は、上限が下がることがあります。');
+  $('nt').textContent=nt.join(' ')}
+function table(g,o){
+  const oo=Object.assign({},o,{si:o.si==='m'?'a':o.si}),gs=[];
+  for(let v=2000000;v<=12000000;v+=v<10000000?500000:1000000)gs.push(v);
+  if(g&&!gs.includes(g)){gs.push(g);gs.sort((a,b)=>a-b)}
+  $('tb2').innerHTML=gs.map(v=>{const r=calcFor(v,v===g?o:oo),me=v===g;
+    return `<tr class="click${me?' me':''}" data-g="${v}"><td>${man(v)}${me?' ◀':''}</td><td>${r.lim1000>2000?yen(r.lim1000):'—（もどらない）'}</td><td>${r.taxT>0?(r.rate*100)+'%':'0%'}</td></tr>`}).join('')}
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelectorAll('.quick').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const el=$(q.dataset.for);el.value=b.dataset.v;el.dispatchEvent(new Event('input',{bubbles:true}))}));
+$('tb2').addEventListener('click',e=>{const r=e.target.closest('tr[data-g]');if(!r)return;$('g').value=r.dataset.g;$('g').dispatchEvent(new Event('input',{bubbles:true}));$('rb').scrollIntoView({behavior:'smooth',block:'center'})});
+window.btShare=()=>{if($('rb').textContent==='—')return'';
+  return 'ふるさと納税の上限額のめやす（年収'+man(num('g'))+'）：'+$('rb').innerText.replace(/\s+/g,' ')+'\n今年あと寄付できる：'+$('s-left').textContent+'\n安全めの金額（9割）：'+$('s-safe').textContent};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

@@ -41,6 +41,7 @@
     ['jikan-keisan.html','時間の計算（足し算・引き算）','〇時間〇分の合計・差、〇時の〇分後は何時？、〇時から〇時までは何時間？','date','じかんけいさん 時間 じかん 足し算 たしざん 引き算 ひきざん 合計 ごうけい 何時間 何分後 なんぷんご 時刻 じこく 60進法 小数の時間 動画の長さ'],
     ['teiki.html','定期券は得？比較','定期とICの毎回払いはどちらが安い？何日以上通えば定期が得か','money univ','ていき 定期 定期券 ていきけん 通学定期 通勤定期 ic ICカード 運賃 うんちん 交通費 こうつうひ 電車 でんしゃ バス 損益分岐 何日 週3 3か月定期 6か月定期 お得'],
     ['gacha.html','ガチャ・くじの確率計算','〇%を〇回引いて当たる確率は？〇%で当てるには何回？天井にも対応','other','がちゃ ガチャ くじ 確率 かくりつ 排出率 提供割合 ドロップ率 天井 何回 当たる確率 10連 期待値'],
+    ['furusato.html','ふるさと納税の上限額のめやす','年収と家族構成から、自己負担2,000円で寄付できる上限額と内訳','money','ふるさとのうぜい ふるさと納税 上限 上限額 控除 こうじょ 寄付 きふ 寄附 返礼品 ワンストップ 確定申告 住民税 所得税 2000円'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -126,6 +127,7 @@
   'jikan-keisan.html':['#f97316',`<circle cx="20" cy="24" r="14" fill="#fff"/><path d="M20 15v9l6 4" fill="none" stroke="#f97316" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="34" r="8" fill="#fde68a" stroke="#fff" stroke-width="2.4"/><path d="M36 30v8M32 34h8" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/>`],
   'teiki.html':['#10b981',`<rect x="6" y="12" width="36" height="24" rx="4" fill="#fff"/><rect x="6" y="17" width="36" height="5" fill="#a7f3d0"/><path d="M12 30h10" stroke="#10b981" stroke-width="2.6" stroke-linecap="round"/><circle cx="34" cy="30" r="6" fill="#fde68a" stroke="#fff" stroke-width="2"/><path d="M31.5 30l2 2 3.5-3.5" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`],
   'gacha.html':['#ec4899',`<rect x="9" y="6" width="30" height="36" rx="6" fill="#fff"/><circle cx="24" cy="19" r="9" fill="#fbcfe8"/><path d="M15 19h18" stroke="#ec4899" stroke-width="2.4"/><circle cx="24" cy="19" r="3" fill="#fff" stroke="#ec4899" stroke-width="2"/><rect x="19" y="32" width="10" height="5" rx="2" fill="#fce7f3"/><path d="M40 5l1.5 3.5L45 10l-3.5 1.5L40 15l-1.5-3.5L35 10l3.5-1.5z" fill="#fde68a"/>`],
+  'furusato.html':['#10b981',`<path d="M24 40s-15-8.5-15-19a8 8 0 0115-4 8 8 0 0115 4c0 10.5-15 19-15 19z" fill="#fff"/><path d="M17 24l5-5 4 4 5-5" fill="none" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="30" width="12" height="10" rx="2" fill="#fde68a" stroke="#fff" stroke-width="2"/><path d="M36 30v10M30 34h12" stroke="#fff" stroke-width="1.6"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -219,6 +221,7 @@
         'jikan-keisan.html':[['後は何時 分後は 時間後は 分後は何時 何時何分 時間の計算 時間の足し算 時間の引き算 時間の合計 合計時間 何時間何分 何分後 何時間後 何時になる 何時に 分後 時間後 時刻 経過時間 かかる時間 動画の長さ 再生時間 曲の長さ 60進法 小数 7.5時間 勉強時間の合計',3,'〇時間〇分の合計や差、〇時の〇分後は何時か、〇時から〇時までの時間がわかります']],
         'teiki.html':[['定期 定期券 通学定期 通勤定期 定期代 ic icカード suica pasmo 毎回払い 運賃 片道 往復 交通費 電車代 バス代 定期は得 定期と 何日以上 週3 週4 3か月定期 6か月定期 元が取れる 損益分岐',3,'片道の運賃と通う日数から、定期券とICのどちらが安いか、何日以上通えば定期が得かがわかります']],
         'gacha.html':[['ガチャ がちゃ 確率 かくりつ 排出率 提供割合 ドロップ率 ドロップ 天井 何回引 何連 10連 単発 当たる確率 当たらない 爆死 沼 課金 石 くじ 宝くじ 抽選 当選確率 確率計算 期待値 出る確率 引けば',3,'〇%を〇回引いて当たる確率や、〇%で当てるのに何回・いくら必要かがわかります']],
+        'furusato.html':[['ふるさと納税 ふるさとのうぜい 上限 上限額 控除上限 限度額 寄付 寄附 返礼品 ワンストップ 自己負担 2000円 2,000円 いくらまで 楽天ふるさと さとふる ふるなび 節税 住民税 還付',3,'年収と家族構成から、自己負担2,000円で寄付できる上限額のめやすがわかります']],
         'ai.html':[['ai えーあい チャット 相談 質問 わからない どれを使え どのツール おすすめ 教えて',2,'やりたいことを文で書くと、AIが合うツールと計算のめやすを答えます']],
         'timer.html':[['タイマー ストップウォッチ ポモドーロ 集中 勉強時間 計測 測る はかる ラップ アラーム 分後に 分計 砂時計 オイル時計',3,'タイマーやストップウォッチで時間を計れます。勉強時間の記録も'],
           ['勉強 休憩',1,'集中と休けいをくり返すポモドーロで勉強できます']],
@@ -256,6 +259,7 @@
         'tedori.html':t=>{const y=yens(t).find(x=>!x.off);if(!y)return[];if(/年収/.test(t))return [['y',y.v,'年収'+y.v.toLocaleString()+'円']];return [['m',y.v,'月給'+y.v.toLocaleString()+'円']]},
         'gacha.html':t=>{const r=[],p=one(t,/(\d+(?:\.\d+)?)\s*(?:%|％|ぱーせんと)/),n=one(t,/(\d[\d,]*)\s*(?:回|連)/);
           if(p!=null&&p>0&&p<=100)r.push(['p',p,p+'%']);if(n)r.push(['tab','mode-a',''],['n',n,n.toLocaleString()+'回']);return r},
+        'furusato.html':t=>{const y=yens(t).find(x=>!x.off);return y&&/年収/.test(t)?[['g',y.v,'年収'+y.v.toLocaleString()+'円']]:[]},
         'wareki.html':t=>{const n=one(t,/((?:18|19|20)\d\d)\s*年/);return n?[['sy',n,n+'年']]:[]},
       };
       const cards=[...all.querySelectorAll('a.card[href^="tools/"]')].map((a,i)=>{
