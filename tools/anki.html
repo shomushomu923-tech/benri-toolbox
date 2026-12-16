@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>暗記カード（単語帳）アプリ｜無料・登録不要でめくって覚える、シャッフル出題 | べんりツール箱</title>
+<meta name="description" content="英単語・用語・条文・資格試験の暗記に使える無料の暗記カード（単語帳）ツール。表と裏を登録してタップでめくり、「覚えた」「まだ」で分けて、まだのカードだけをシャッフルでくり返し出題できます。Excelやスプレッドシートからまとめて貼りつけ、CSVの書き出しにも対応。登録不要、カードはこの端末のブラウザの中だけに保存します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.86rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.deckbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.deckbar select{flex:1;min-width:10em;font-weight:700}
+.deckbar button,.mini{background:#fff;color:var(--accent);border:1px solid #c7d2fe;padding:7px 11px;font-size:.84rem;font-weight:700;border-radius:10px}
+.mini.sure,.deckbar button.sure{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.prog{height:12px;background:#f1f5f9;border-radius:6px;overflow:hidden;margin:8px 0 2px}
+.prog i{display:block;height:100%;background:#10b981;border-radius:6px;transition:width .3s}
+.stats{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.stat .n{font-size:1.25rem}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0 10px}
+.tabs label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.86rem;line-height:1.35;cursor:pointer;color:var(--text)!important}
+.tabs input{position:absolute;opacity:0;pointer-events:none}
+.tabs label:has(input:checked){background:var(--accent);color:#fff!important;border-color:var(--accent)}
+.tabs label:has(input:focus-visible){outline:3px solid #a5b4fc}
+.panel{margin-top:4px}
+.set3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.set3 select{width:100%}
+@media(max-width:480px){.set3{grid-template-columns:1fr}}
+button.go{width:100%;min-height:52px;font-size:1.05rem;font-weight:800;margin-top:10px}
+.stage{margin-top:12px}
+.pos{display:flex;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--sub);font-weight:700;margin-bottom:6px}
+.flip{perspective:1000px;-webkit-perspective:1000px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.flip .in{position:relative;min-height:220px;transition:transform .45s;transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+.flip.back .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 16px;border-radius:16px;background:var(--card);border:2px solid #c7d2fe;box-shadow:0 2px 8px rgba(15,23,42,.06);backface-visibility:hidden;-webkit-backface-visibility:hidden;text-align:center;overflow:auto}
+.face.b{transform:rotateY(180deg);border-color:#a7f3d0;background:#f0fdf4}
+.face .tg{position:absolute;top:8px;left:12px;font-size:.74rem;font-weight:800;color:#6366f1}
+.face.b .tg{color:#047857}
+.face .tx{font-size:1.45rem;font-weight:800;line-height:1.5;white-space:pre-wrap;word-break:break-word;max-width:100%}
+.face .tx.long{font-size:1.05rem;font-weight:700;text-align:left}
+.face .hint{position:absolute;bottom:8px;font-size:.74rem;color:var(--sub)}
+.judge{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.judge button{min-height:56px;font-size:1.05rem;font-weight:800;border-radius:12px}
+.judge .ng{background:#fff7ed;color:#c2410c;border:2px solid #fdba74}
+.judge .ok{background:#10b981;color:#fff}
+.judge button:disabled{opacity:.45}
+.subbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.done{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:14px;text-align:center}
+.done .big{font-size:1.5rem;font-weight:800;color:#047857}
+.done p{margin:6px 0;line-height:1.7}
+.empty{background:#f8fafc;border:1px dashed var(--line);border-radius:12px;padding:14px;text-align:center;color:var(--sub);line-height:1.7}
+textarea.fb{width:100%;min-height:64px;font-size:1rem}
+#bulk{min-height:140px;font-size:.92rem}
+.msg{font-weight:700;line-height:1.6;margin:6px 0;color:#047857}
+.msg.warn{color:#b45309}
+.msg:empty{display:none}
+.pv{font-size:.84rem;color:var(--sub);line-height:1.6;margin:4px 0 0}
+.pv b{color:var(--text)}
+.list{display:grid;gap:8px;margin-top:8px}
+.cd{background:var(--card);border:1px solid var(--line);border-left:5px solid #fdba74;border-radius:12px;padding:8px 10px}
+.cd.ok{border-left-color:#10b981}
+.cd .q{font-weight:800;word-break:break-word;white-space:pre-wrap}
+.cd .a{font-size:.9rem;color:var(--sub);word-break:break-word;white-space:pre-wrap;margin-top:2px}
+.cd .ft{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px;font-size:.78rem;color:var(--sub)}
+.cd .ft .sp{flex:1}
+.badge{border-radius:999px;padding:4px 10px;font-weight:800;font-size:.78rem;border:1px solid #fdba74;background:#fff7ed;color:#c2410c}
+.cd.ok .badge{border-color:#a7f3d0;background:#ecfdf5;color:#047857}
+.cd textarea{width:100%;min-height:44px;margin-top:4px;font-size:.95rem}
+.tools2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.filter{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.filter input{flex:1;min-width:8em}
+.filter select{flex:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>暗記カード（単語帳）</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">英単語・用語・条文などを表と裏に登録して、タップでめくって覚えます。「覚えた」「まだ」で分けて、まだのカードだけをくり返せます。カードはこの端末の中だけに保存され、送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。表か裏が空欄のカードは登録しません。</p>
+
+<div class="opts">
+  <div class="lbl"><label for="deck">使う単語帳</label> <button type="button" class="i" data-tip="カードをまとめる「単語帳」です。「英単語」「民法」「簿記」のように、科目や試験ごとに分けて作れます（20冊まで）。カードはこのスマホ（パソコン）のブラウザの中だけに自動で保存されます。" aria-label="説明">i</button></div>
+  <div class="deckbar">
+    <select id="deck" aria-label="使う単語帳"></select>
+    <button type="button" id="d-new">＋ 新しく作る</button>
+    <button type="button" id="d-ren">名前を変える</button>
+    <button type="button" id="d-del">この単語帳を消す</button>
+  </div>
+  <p class="msg warn" id="d-msg" aria-live="polite"></p>
+  <div id="d-edit" hidden>
+    <div class="lbl"><label for="d-name">単語帳の名前</label> <button type="button" class="i" data-tip="単語帳の名前です。空欄のときは「単語帳1」のように自動で名前を付けます。" aria-label="説明">i</button></div>
+    <div class="deckbar"><input id="d-name" type="text" maxlength="30" placeholder="例: 英単語・民法・簿記3級"><button type="button" id="d-ok">決定</button><button type="button" id="d-cancel">やめる</button></div>
+  </div>
+</div>
+
+<div class="prog" aria-hidden="true"><i id="bar" style="width:0"></i></div>
+<div class="stats">
+  <div class="stat"><div class="n" id="s-all">0枚</div><div class="l">カードの数 <button type="button" class="i" data-tip="今の単語帳に入っているカードの数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-ok">0枚</div><div class="l">覚えた <button type="button" class="i" data-tip="めくったあとに「覚えた」を押したカードの数です。一覧でいつでも「まだ」にもどせます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-ng">0枚</div><div class="l">まだ <button type="button" class="i" data-tip="まだ覚えていないカード（一度も「覚えた」を押していないカードと、「まだ」を押したカード）の数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-pct">0%</div><div class="l">覚えた割合 <button type="button" class="i" data-tip="覚えたカード÷カードの数×100です。上の緑のバーの長さと同じです。" aria-label="説明">i</button></div></div>
+</div>
+
+<div class="tabs" role="radiogroup" aria-label="画面">
+  <label><input type="radio" name="mode" value="study" id="mode-study">📖 覚える</label>
+  <label><input type="radio" name="mode" value="add" id="mode-add">✏️ カードを<br>作る</label>
+  <label><input type="radio" name="mode" value="list" id="mode-list">📋 一覧・<br>書き出し</label>
+</div>
+
+<!-- 覚える -->
+<section class="panel" id="p-study">
+  <div class="opts" id="setup">
+    <div class="set3">
+      <div><div class="lbl"><label for="scope">出すカード</label> <button type="button" class="i" data-tip="「まだのカードだけ」にすると、覚えたカードは出さずに、苦手なカードだけをくり返せます。全部覚えたら「全部」で最後の確認をしましょう。" aria-label="説明">i</button></div>
+        <select id="scope"><option value="yet">まだのカードだけ</option><option value="all">全部</option><option value="miss">よくまちがえるカード</option></select></div>
+      <div><div class="lbl"><label for="order">順番</label> <button type="button" class="i" data-tip="「シャッフル」は毎回ちがう順番で出します。順番で答えを覚えてしまうのを防げます。「登録した順」は作った順に出します。" aria-label="説明">i</button></div>
+        <select id="order"><option value="shuffle">シャッフル</option><option value="seq">登録した順</option></select></div>
+      <div><div class="lbl"><label for="dir">向き</label> <button type="button" class="i" data-tip="「表→裏」は表を見て裏を思い出します。「裏→表」は逆向きで、英単語なら日本語から英語を思い出す練習になります。「ランダム」は1枚ごとにどちらかになります。" aria-label="説明">i</button></div>
+        <select id="dir"><option value="fb">表 → 裏</option><option value="bf">裏 → 表</option><option value="rnd">ランダム</option></select></div>
+    </div>
+    <div class="lbl" style="margin-top:8px"><label for="limit">1回に出す枚数</label> <button type="button" class="i" data-tip="1回の練習で出すカードの最大の枚数です。空欄（0）のときは、えらんだカードを全部出します。10〜20枚ずつにすると集中が続きやすいです。" aria-label="説明">i</button></div>
+    <div style="display:flex;align-items:center;gap:6px;max-width:12em"><input id="limit" type="number" inputmode="numeric" min="0" placeholder="例: 20" style="width:100%"><span>枚</span></div>
+    <button type="button" class="go" id="start">▶ はじめる</button>
+    <p class="msg warn" id="st-msg" aria-live="polite"></p>
+  </div>
+  <div class="stage" id="stage" hidden>
+    <div class="pos"><span id="pos">1 / 10</span><span id="tally">覚えた 0・まだ 0</span></div>
+    <div class="flip" id="flip" role="button" tabindex="0" aria-label="カードをめくる">
+      <div class="in"><div class="face f"><span class="tg" id="tg-f">表</span><div class="tx" id="tx-f"></div><span class="hint">タップでめくる</span></div>
+      <div class="face b"><span class="tg" id="tg-b">裏</span><div class="tx" id="tx-b"></div><span class="hint">タップで表にもどる</span></div></div>
+    </div>
+    <div class="judge"><button type="button" class="ng" id="j-ng" disabled>😣 まだ</button><button type="button" class="ok" id="j-ok" disabled>😊 覚えた</button></div>
+    <div class="subbtns"><button type="button" class="mini" id="j-back">↩ 1枚もどる</button><button type="button" class="mini" id="j-skip">とばす</button><button type="button" class="mini" id="j-stop">やめる</button></div>
+    <p class="pv" style="text-align:center">💡 めくってから「覚えた」「まだ」を押します。パソコンはスペースでめくる、→で覚えた、←でまだ。</p>
+  </div>
+  <div class="done" id="done" hidden>
+    <div class="big" id="dn-big">おつかれさまでした！</div>
+    <p id="dn-sub"></p>
+    <div class="subbtns"><button type="button" id="dn-again">まちがえたカードをもう一度</button><button type="button" class="mini" id="dn-new">設定にもどる</button></div>
+  </div>
+</section>
+
+<!-- カードを作る -->
+<section class="panel" id="p-add" hidden>
+  <div class="opts">
+    <div><div class="lbl"><label for="in-f">表（問題）</label> <button type="button" class="i" data-tip="カードの表に書くことです。英単語、用語、問題文などを入れます。300字まで。改行もできます。" aria-label="説明">i</button></div>
+      <textarea id="in-f" class="fb" maxlength="300" placeholder="例: apple ／ 善意の第三者"></textarea></div>
+    <div><div class="lbl"><label for="in-b">裏（答え）</label> <button type="button" class="i" data-tip="カードの裏に書くことです。意味、答え、説明などを入れます。300字まで。" aria-label="説明">i</button></div>
+      <textarea id="in-b" class="fb" maxlength="300" placeholder="例: りんご ／ ある事情を知らない第三者"></textarea></div>
+    <button type="button" class="go" id="add1" style="margin-top:4px">＋ カードを追加</button>
+    <p class="msg" id="add-msg" aria-live="polite"></p>
+  </div>
+  <h2 class="sub">まとめて貼りつける <button type="button" class="i" data-tip="1行に1枚、「表」と「裏」をタブ・カンマ（,）・コロン（:）・イコール（=）のどれかで区切って貼りつけます。Excelやスプレッドシートの2列（A列＝表、B列＝裏）をコピーして、そのまま貼りつけられます。" aria-label="説明">i</button></h2>
+  <div class="opts">
+    <textarea id="bulk" placeholder="例:
+apple,りんご
+borrow：借りる
+善意	ある事情を知らないこと"></textarea>
+    <p class="pv" id="bulk-pv">貼りつけると、何枚になるかがここに出ます。</p>
+    <div class="tools2"><button type="button" id="bulk-add">まとめて追加</button><button type="button" class="mini" id="bulk-ex">例を入れる</button></div>
+    <p class="msg" id="bulk-msg" aria-live="polite"></p>
+  </div>
+</section>
+
+<!-- 一覧 -->
+<section class="panel" id="p-list" hidden>
+  <div class="filter">
+    <input id="q" type="search" placeholder="カードをさがす" aria-label="カードをさがす">
+    <select id="show" aria-label="表示するカード"><option value="all">全部</option><option value="yet">まだ</option><option value="ok">覚えた</option></select>
+    <button type="button" class="i" data-tip="表か裏にふくまれる言葉でさがせます。右の選択で「まだ」「覚えた」のカードだけにしぼれます。カードの「まだ／覚えた」を押すと切りかわります。" aria-label="説明">i</button>
+  </div>
+  <p class="pv" id="l-cnt"></p>
+  <div class="list" id="list"></div>
+  <h2 class="sub">まとめて操作 <button type="button" class="i" data-tip="「CSVをコピー」はすべてのカードを「表,裏,覚えた(1/0)」の形でコピーします。メモアプリに貼って保存したり、別の端末の「まとめて貼りつける」に入れて移したりできます。" aria-label="説明">i</button></h2>
+  <div class="tools2">
+    <button type="button" class="mini" id="x-copy">📋 CSVをコピー</button>
+    <button type="button" class="mini" id="x-dl">⬇ CSVを保存</button>
+    <button type="button" class="mini" id="x-reset">全部「まだ」にもどす</button>
+    <button type="button" class="mini" id="x-swap">表と裏を入れかえる</button>
+    <button type="button" class="mini" id="x-clear">カードを全部消す</button>
+  </div>
+  <p class="msg" id="x-msg" aria-live="polite"></p>
+</section>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、紙の単語帳と同じように使える<mark class="t">暗記カード</mark>です。<b>✏️ カードを作る</b>で<mark class="t">表</mark>（問題）と<mark class="t">裏</mark>（答え）を入れて<b>＋ カードを追加</b>を押すと、カードが1枚ふえます。<b>📖 覚える</b>で<b>▶ はじめる</b>を押すとカードが1枚ずつ出てくるので、答えを思い出してからタップしてめくり、<b>😊 覚えた</b>か<b>😣 まだ</b>を押します。英単語や古文単語、法律の用語や条文の要件、簿記や宅建などの資格試験、歴史の年号など、「問題と答え」の形にできるものなら何でも覚えられます。</p>
+<p>いちばん大事なのは、<mark class="k">覚えたカードは出さずに「まだ」のカードだけをくり返すこと</mark>です。出すカードを<b>まだのカードだけ</b>にしておくと、何度もまちがえるカードほど何回も出てくるので、短い時間で苦手をへらせます。順番は<mark class="t">シャッフル</mark>にすると、並び順で答えを覚えてしまうのを防げます。向きを<b>裏 → 表</b>にすると、日本語から英単語を思い出すような逆向きの練習もできます。1回の枚数を10〜20枚にしぼると、電車の中やすき間時間でも区切りよく進められます。</p>
+<p>たくさんのカードを一度に作るときは、<b>まとめて貼りつける</b>が便利です。1行に1枚、「apple,りんご」のように表と裏を<mark class="t">カンマ</mark>や<mark class="t">タブ</mark>、コロンで区切って貼りつけます。Excelやスプレッドシートで2列（A列が表、B列が裏）に作った単語表をコピーすれば、そのまま取りこめます。<b>📋 一覧・書き出し</b>では、カードをさがしたり直したり、<mark class="t">CSV</mark>の形でコピーや保存をしたりできます。</p>
+<p>カードは、このスマホ（パソコン）のブラウザの中だけに自動で保存され、インターネットには送られません。登録やログインもいりません。そのかわり、<mark class="k">ブラウザの履歴やデータを消すとカードも消えるので、大事な単語帳はときどきCSVをコピーして保存</mark>しておきましょう。試験までの計画を立てるときは「試験日までの勉強計画」、勉強時間を計るときは「タイマー」もあわせて使うと便利です。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「✏️ カードを作る」で、表（問題）と裏（答え）を入れて追加します。</li><li>「📖 覚える」で「▶ はじめる」を押し、答えを思い出してからタップでめくります。</li><li>「😊 覚えた」か「😣 まだ」を押します。次は「まだ」のカードだけをくり返せます。</li></ol>
+  <div class="tips">💡 Excelの2列をコピーして「まとめて貼りつける」に入れると、一度にたくさん作れます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-anki-v1',MAXD=20,MAXC=3000,MAXL=300;
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clip=s=>String(s==null?'':s).replace(/\r/g,'').trim().slice(0,MAXL);
+const newDeck=name=>({id:uid(),name,cards:[]});
+let S={v:1,cur:'',decks:[],mode:'add',set:{scope:'yet',order:'shuffle',dir:'fb',limit:''}};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.decks)&&s.decks.length){S=Object.assign(S,s);S.set=Object.assign({scope:'yet',order:'shuffle',dir:'fb',limit:''},s.set||{})}}catch(e){}
+if(!S.decks.length){S.decks=[newDeck('単語帳1')]}
+S.decks.forEach(d=>{if(!Array.isArray(d.cards))d.cards=[];d.cards=d.cards.filter(c=>c&&c.f!=null&&c.b!=null)});
+if(!S.decks.some(d=>d.id===S.cur))S.cur=S.decks[0].id;
+let saveErr=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));saveErr=false}catch(e){if(!saveErr)alertMsg('x-msg','保存できませんでした（ブラウザの保存容量がいっぱいか、プライベートモードかもしれません）。',true);saveErr=true}}
+function alertMsg(id,t,warn){const m=$(id);m.textContent=t;m.classList.toggle('warn',!!warn)}
+const deck=()=>S.decks.find(d=>d.id===S.cur);
+
+// ---- 単語帳 ----
+function drawDecks(){
+  $('deck').innerHTML=S.decks.map(d=>`<option value="${d.id}"${d.id===S.cur?' selected':''}>${esc(d.name)}（${d.cards.length}枚）</option>`).join('');
+}
+let editMode='';
+function openEdit(m){editMode=m;$('d-edit').hidden=false;$('d-name').value=m==='ren'?deck().name:'';$('d-name').focus()}
+$('d-new').onclick=()=>{if(S.decks.length>=MAXD){alertMsg('d-msg','単語帳は'+MAXD+'冊までです。使わない単語帳を消してから作ってください。',true);return}openEdit('new')};
+$('d-ren').onclick=()=>openEdit('ren');
+$('d-cancel').onclick=()=>{$('d-edit').hidden=true};
+$('d-name').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('d-ok').click()}});
+$('d-ok').onclick=()=>{alertMsg('d-msg','');
+  let n=$('d-name').value.trim().slice(0,30);
+  if(editMode==='new'){if(!n){let i=S.decks.length+1;while(S.decks.some(d=>d.name==='単語帳'+i))i++;n='単語帳'+i}const d=newDeck(n);S.decks.push(d);S.cur=d.id;stopStudy()}
+  else if(n)deck().name=n;
+  $('d-edit').hidden=true;save();drawAll();
+};
+let delArm=0;
+$('d-del').onclick=()=>{
+  const b=$('d-del');
+  if(!delArm){b.classList.add('sure');b.textContent=`本当に消す？（${deck().cards.length}枚）`;delArm=setTimeout(()=>{delArm=0;b.classList.remove('sure');b.textContent='この単語帳を消す'},4000);return}
+  clearTimeout(delArm);delArm=0;b.classList.remove('sure');b.textContent='この単語帳を消す';
+  S.decks=S.decks.filter(d=>d.id!==S.cur);if(!S.decks.length)S.decks=[newDeck('単語帳1')];S.cur=S.decks[0].id;stopStudy();save();drawAll();
+};
+$('deck').onchange=()=>{S.cur=$('deck').value;stopStudy();save();drawAll()};
+
+// ---- 数字 ----
+function drawStats(){
+  const c=deck().cards,ok=c.filter(x=>x.ok).length,all=c.length,pct=all?Math.round(ok/all*1000)/10:0;
+  $('s-all').textContent=all+'枚';$('s-ok').textContent=ok+'枚';$('s-ng').textContent=(all-ok)+'枚';$('s-pct').textContent=pct+'%';
+  $('bar').style.width=pct+'%';
+}
+
+// ---- タブ ----
+function setMode(m){S.mode=m;['study','add','list'].forEach(k=>{$('p-'+k).hidden=k!==m;$('mode-'+k).checked=k===m});if(m==='list')drawList();if(m==='study')drawStudy()}
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',()=>{setMode(r.value);save()}));
+
+// ---- カードを作る ----
+function addCards(pairs){
+  const d=deck(),room=MAXC-d.cards.length;let n=0,dup=0;
+  const have=new Set(d.cards.map(c=>c.f+'\u0000'+c.b));
+  for(const [f,b] of pairs){if(n>=room)break;const k=f+'\u0000'+b;if(have.has(k)){dup++;continue}have.add(k);d.cards.push({id:uid(),f,b,ok:0,miss:0});n++}
+  return {n,dup,over:Math.max(0,pairs.length-dup-n)};
+}
+$('add1').onclick=()=>{
+  const f=clip($('in-f').value),b=clip($('in-b').value);
+  if(!f||!b){alertMsg('add-msg',!f&&!b?'表と裏を入れてください。':!f?'表（問題）を入れてください。':'裏（答え）を入れてください。',true);(f?$('in-b'):$('in-f')).focus();return}
+  const r=addCards([[f,b]]);
+  if(r.dup){alertMsg('add-msg','同じカードがもうあります。',true);return}
+  if(!r.n){alertMsg('add-msg','1つの単語帳に入るカードは'+MAXC+'枚までです。',true);return}
+  save();drawAll();$('in-f').value='';$('in-b').value='';$('in-f').focus();
+  alertMsg('add-msg',`「${f.length>20?f.slice(0,20)+'…':f}」を追加しました（全部で${deck().cards.length}枚）。`);
+};
+// 1行を表と裏に分ける（タブ → カンマ → コロン → イコールの順にさがす。"…" でかこんだCSVにも対応）
+function splitLine(line){
+  if(line.includes('\t')){const p=line.split('\t');return [p[0],p.slice(1).filter(x=>x.trim()!=='')[0]||'']}
+  if(/^\s*"/.test(line)){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];
+      if(q){if(ch==='"'){if(line[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+      else if(ch==='"')q=true;else if(ch===','){out.push(cur);cur=''}else cur+=ch}
+    out.push(cur);if(out.length>=2)return [out[0],out[1]]}
+  for(const sep of [',','，','：',':','＝','=']){const i=line.indexOf(sep);if(i>0)return [line.slice(0,i),line.slice(i+1)]}
+  return null;
+}
+function parseBulk(t){
+  const pairs=[],bad=[];
+  t.replace(/\r/g,'').split('\n').forEach((ln,i)=>{if(!ln.trim())return;const p=splitLine(ln);
+    if(!p){bad.push(i+1);return}const f=clip(p[0].replace(/^"|"$/g,'')),b=clip(p[1].replace(/^"|"$/g,''));
+    if(!f||!b){bad.push(i+1);return}
+    if(/^(表|おもて|front|問題)$/i.test(f)&&/^(裏|うら|back|答え)$/i.test(b))return; // 見出しの行はとばす
+    pairs.push([f,b])});
+  return {pairs,bad};
+}
+function drawBulk(){
+  const t=$('bulk').value;if(!t.trim()){$('bulk-pv').innerHTML='貼りつけると、何枚になるかがここに出ます。';return}
+  const {pairs,bad}=parseBulk(t);
+  let h=`<b>${pairs.length}枚</b>のカードになります。`;
+  if(pairs.length)h+='<br>'+pairs.slice(0,3).map(p=>`表「${esc(p[0].slice(0,24))}」→ 裏「${esc(p[1].slice(0,24))}」`).join('<br>')+(pairs.length>3?'<br>…':'');
+  if(bad.length)h+=`<br>⚠ ${bad.slice(0,8).join('・')}${bad.length>8?'…':''}行目は区切り（タブ・カンマ・コロン・イコール）か表・裏が見つからないので、追加しません。`;
+  $('bulk-pv').innerHTML=h;
+}
+$('bulk').addEventListener('input',drawBulk);
+$('bulk-ex').onclick=()=>{$('bulk').value='apple,りんご\nborrow,借りる\nimprove,よくする・改善する\n善意,ある事情を知らないこと\n悪意,ある事情を知っていること\n光合成,植物が光を使って養分を作るはたらき';drawBulk()};
+$('bulk-add').onclick=()=>{
+  const {pairs}=parseBulk($('bulk').value);
+  if(!pairs.length){alertMsg('bulk-msg','追加できる行がありません。「表,裏」の形で1行に1枚入れてください。',true);return}
+  const r=addCards(pairs);save();drawAll();
+  let t=`${r.n}枚を追加しました（全部で${deck().cards.length}枚）。`;
+  if(r.dup)t+=` 同じカード${r.dup}枚はとばしました。`;if(r.over)t+=` 1冊${MAXC}枚までなので${r.over}枚は入りませんでした。`;
+  alertMsg('bulk-msg',t,!r.n);if(r.n){$('bulk').value='';drawBulk()}
+};
+
+// ---- 覚える ----
+let Q=null; // {ids,i,flip,rev:[],ok,ng,hist:[]}
+['scope','order','dir','limit'].forEach(k=>{$(k).value=S.set[k]||'';$(k).addEventListener('change',()=>{S.set[k]=$(k).value;save()})});
+$('limit').addEventListener('input',()=>{S.set.limit=$('limit').value;save()});
+function pick(scope){const c=deck().cards;return scope==='all'?c.slice():scope==='miss'?c.filter(x=>x.miss>0).sort((a,b)=>b.miss-a.miss):c.filter(x=>!x.ok)}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function startWith(cards){
+  const lim=Math.floor(Math.max(0,parseFloat($('limit').value)||0));
+  if(S.set.order==='shuffle'&&S.set.scope!=='miss')shuffle(cards);
+  if(lim)cards=cards.slice(0,lim);
+  Q={ids:cards.map(c=>c.id),i:0,flip:false,rev:cards.map(()=>S.set.dir==='bf'||(S.set.dir==='rnd'&&Math.random()<.5)),ok:0,ng:0,ngIds:[],hist:[]};
+  $('setup').hidden=true;$('done').hidden=true;$('stage').hidden=false;showCard();
+  const r=$('stage').getBoundingClientRect();if(r.top<0||r.top>innerHeight*0.3)scrollTo({top:scrollY+r.top-12,behavior:'smooth'});
+}
+$('start').onclick=()=>{
+  const d=deck();
+  if(!d.cards.length){alertMsg('st-msg','まだカードがありません。「✏️ カードを作る」でカードを追加してください。',true);return}
+  const c=pick(S.set.scope);
+  if(!c.length){alertMsg('st-msg',S.set.scope==='yet'?'まだのカードはありません。全部覚えました！「出すカード」を「全部」にすると確認できます。':'まちがえたことのあるカードはまだありません。',true);return}
+  alertMsg('st-msg','');startWith(c);
+};
+function cur(){return Q&&deck().cards.find(c=>c.id===Q.ids[Q.i])}
+function showCard(){
+  while(Q&&Q.i<Q.ids.length&&!cur())Q.i++; // 一覧で消されたカードはとばす
+  if(!Q||Q.i>=Q.ids.length){finish();return}
+  const c=cur(),rv=Q.rev[Q.i];
+  const q=rv?c.b:c.f,a=rv?c.f:c.b;
+  $('tx-f').textContent=q;$('tx-b').textContent=a;
+  $('tx-f').classList.toggle('long',q.length>40);$('tx-b').classList.toggle('long',a.length>40);
+  $('tg-f').textContent=rv?'裏（答えを思い出す）':'表';$('tg-b').textContent=rv?'表':'裏';
+  Q.flip=false;$('flip').classList.remove('back');
+  $('j-ok').disabled=$('j-ng').disabled=true;
+  $('pos').textContent=`${Q.i+1} / ${Q.ids.length}`;$('tally').textContent=`覚えた ${Q.ok}・まだ ${Q.ng}`;
+  $('j-back').disabled=!Q.hist.length;
+  // 長い文でもカードからはみ出さないように高さを合わせる
+  requestAnimationFrame(()=>{const h=Math.max(220,$('tx-f').scrollHeight+60,$('tx-b').scrollHeight+60);$('flip').querySelector('.in').style.minHeight=Math.min(h,520)+'px'});
+}
+function flip(){if(!Q)return;Q.flip=!Q.flip;$('flip').classList.toggle('back',Q.flip);if(Q.flip)$('j-ok').disabled=$('j-ng').disabled=false}
+$('flip').addEventListener('click',flip);
+$('flip').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();flip()}});
+function judge(ok){
+  if(!Q||!Q.flip)return;const c=cur();if(!c)return;
+  Q.hist.push({i:Q.i,id:c.id,prevOk:c.ok,prevMiss:c.miss,ok});
+  if(ok){c.ok=1;Q.ok++}else{c.ok=0;c.miss=(c.miss||0)+1;Q.ng++;Q.ngIds.push(c.id)}
+  Q.i++;save();drawStats();drawDecks();showCard();
+}
+$('j-ok').onclick=()=>judge(true);$('j-ng').onclick=()=>judge(false);
+$('j-skip').onclick=()=>{if(!Q)return;Q.hist.push({i:Q.i,skip:true});Q.i++;showCard()};
+$('j-back').onclick=()=>{if(!Q||!Q.hist.length)return;const h=Q.hist.pop();
+  if(!h.skip){const c=deck().cards.find(x=>x.id===h.id);if(c){c.ok=h.prevOk;c.miss=h.prevMiss}
+    if(h.ok)Q.ok--;else{Q.ng--;const k=Q.ngIds.lastIndexOf(h.id);if(k>=0)Q.ngIds.splice(k,1)}save();drawStats();drawDecks()}
+  Q.i=h.i;showCard()};
+function stopStudy(){Q=null;$('stage').hidden=true;$('done').hidden=true;$('setup').hidden=false}
+$('j-stop').onclick=()=>{const q=Q;stopStudy();if(q&&(q.ok||q.ng))alertMsg('st-msg',`途中でやめました（覚えた ${q.ok}・まだ ${q.ng}）。`,true)};
+function finish(){
+  const q=Q;$('stage').hidden=true;$('done').hidden=false;
+  const n=q.ok+q.ng,pct=n?Math.round(q.ok/n*100):0;
+  $('dn-big').textContent=n?(q.ng?`${n}枚中 ${q.ok}枚 覚えた！`:`${n}枚 全部 覚えた！🎉`):'おつかれさまでした！';
+  const rest=deck().cards.filter(c=>!c.ok).length;
+  $('dn-sub').innerHTML=n?`今回の正解率は <b>${pct}%</b> です。${q.ng?`「まだ」は <b>${q.ng}枚</b>。もう一度くり返すと覚えやすくなります。`:''}<br>この単語帳のまだのカードは、あと <b>${rest}枚</b> です。`:'カードを1枚も判定しませんでした。';
+  $('dn-again').hidden=!q.ng;
+}
+$('dn-again').onclick=()=>{if(!Q)return;const ids=[...new Set(Q.ngIds)];const cs=ids.map(id=>deck().cards.find(c=>c.id===id)).filter(Boolean);if(cs.length)startWith(cs);else stopStudy()};
+$('dn-new').onclick=stopStudy;
+document.addEventListener('keydown',e=>{
+  if(S.mode!=='study'||!Q||$('stage').hidden)return;
+  if(/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))return;
+  if(e.key===' '){e.preventDefault();flip()}else if(e.key==='ArrowRight')judge(true);else if(e.key==='ArrowLeft')judge(false);
+});
+function drawStudy(){if(!Q){$('setup').hidden=false}}
+
+// ---- 一覧 ----
+let editId='',delId='',delT=0;
+function drawList(){
+  const q=$('q').value.trim().toLowerCase(),sh=$('show').value,c=deck().cards;
+  const list=c.filter(x=>(sh==='all'||(sh==='ok'?x.ok:!x.ok))&&(!q||x.f.toLowerCase().includes(q)||x.b.toLowerCase().includes(q)));
+  $('l-cnt').textContent=c.length?`${list.length}枚を表示（全部で${c.length}枚）`:'';
+  if(!c.length){$('list').innerHTML='<div class="empty">まだカードがありません。<br>「✏️ カードを作る」で追加してください。</div>';return}
+  if(!list.length){$('list').innerHTML='<div class="empty">合うカードがありません。</div>';return}
+  const LIM=200;
+  $('list').innerHTML=list.slice(0,LIM).map(x=>x.id===editId?
+    `<div class="cd${x.ok?' ok':''}" data-id="${x.id}"><div class="lbl">表</div><textarea data-k="f" maxlength="${MAXL}" aria-label="表">${esc(x.f)}</textarea><div class="lbl" style="margin-top:4px">裏</div><textarea data-k="b" maxlength="${MAXL}" aria-label="裏">${esc(x.b)}</textarea>
+     <div class="ft"><span class="sp"></span><button type="button" class="mini" data-a="cancel">やめる</button><button type="button" data-a="save">保存</button></div></div>`:
+    `<div class="cd${x.ok?' ok':''}" data-id="${x.id}"><div class="q">${esc(x.f)}</div><div class="a">${esc(x.b)}</div>
+     <div class="ft"><button type="button" class="badge" data-a="tog">${x.ok?'😊 覚えた':'😣 まだ'}</button>${x.miss?`<span>まちがえた ${x.miss}回</span>`:''}<span class="sp"></span><button type="button" class="mini" data-a="edit">直す</button><button type="button" class="mini${delId===x.id?' sure':''}" data-a="del">${delId===x.id?'本当に消す？':'消す'}</button></div></div>`).join('')+
+    (list.length>LIM?`<div class="empty">ほかに${list.length-LIM}枚あります。さがす言葉でしぼりこんでください。</div>`:'');
+}
+$('q').addEventListener('input',drawList);$('show').addEventListener('change',drawList);
+$('list').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const box=b.closest('.cd'),id=box.dataset.id,c=deck().cards.find(x=>x.id===id);if(!c)return;
+  const a=b.dataset.a;
+  if(a==='tog'){c.ok=c.ok?0:1}
+  else if(a==='edit'){editId=id}
+  else if(a==='cancel'){editId=''}
+  else if(a==='save'){const f=clip(box.querySelector('[data-k=f]').value),bk=clip(box.querySelector('[data-k=b]').value);
+    if(!f||!bk){alertMsg('x-msg','表と裏の両方を入れてください。',true);return}c.f=f;c.b=bk;editId='';alertMsg('x-msg','カードを直しました。')}
+  else if(a==='del'){if(delId!==id){delId=id;clearTimeout(delT);delT=setTimeout(()=>{delId='';drawList()},4000);drawList();return}
+    deck().cards=deck().cards.filter(x=>x.id!==id);delId='';alertMsg('x-msg','カードを1枚消しました。')}
+  save();drawAll();
+});
+const csvCell=s=>{s=String(s);if(/^[=+\-@\t]/.test(s))s="'"+s;return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const toCSV=()=>deck().cards.map(c=>[c.f,c.b,c.ok?1:0].map(csvCell).join(',')).join('\n');
+$('x-copy').onclick=()=>{
+  if(!deck().cards.length){alertMsg('x-msg','コピーするカードがありません。',true);return}
+  const t=toCSV(),done=()=>alertMsg('x-msg',`${deck().cards.length}枚をCSVでコピーしました。メモアプリなどに貼って保存できます。`);
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,()=>fallbackCopy(t,done));else fallbackCopy(t,done);
+};
+function fallbackCopy(t,done){const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done()}catch(e){alertMsg('x-msg','コピーできませんでした。',true)}ta.remove()}
+$('x-dl').onclick=()=>{
+  if(!deck().cards.length){alertMsg('x-msg','保存するカードがありません。',true);return}
+  const blob=new Blob(['﻿'+toCSV()],{type:'text/csv'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='flashcards.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);
+  alertMsg('x-msg','CSVファイル（flashcards.csv）を保存しました。');
+};
+$('x-reset').onclick=()=>{const c=deck().cards;if(!c.some(x=>x.ok||x.miss)){alertMsg('x-msg','もう全部「まだ」です。',true);return}c.forEach(x=>{x.ok=0;x.miss=0});save();drawAll();alertMsg('x-msg','全部のカードを「まだ」にもどし、まちがえた回数も0にしました。')};
+$('x-swap').onclick=()=>{const c=deck().cards;if(!c.length)return;c.forEach(x=>{const t=x.f;x.f=x.b;x.b=t});stopStudy();save();drawAll();alertMsg('x-msg','すべてのカードの表と裏を入れかえました。')};
+let clrArm=0;
+$('x-clear').onclick=()=>{const b=$('x-clear');if(!deck().cards.length)return;
+  if(!clrArm){b.classList.add('sure');b.textContent=`本当に${deck().cards.length}枚消す？`;clrArm=setTimeout(()=>{clrArm=0;b.classList.remove('sure');b.textContent='カードを全部消す'},4000);return}
+  clearTimeout(clrArm);clrArm=0;b.classList.remove('sure');b.textContent='カードを全部消す';deck().cards=[];stopStudy();save();drawAll();alertMsg('x-msg','カードを全部消しました。')};
+
+function drawAll(){drawDecks();drawStats();if(S.mode==='list')drawList()}
+drawAll();
+setMode(deck().cards.length?(S.mode||'study'):'add');
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

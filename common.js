@@ -46,6 +46,7 @@
     ['kyuryobi.html','給料日まで1日いくら使える？','残金と払う予定のお金から1日・1週間の予算、毎日の記録で使いすぎを防ぐ','money','きゅうりょうび 給料日 給料日まで 1日いくら 予算 やりくり 残金 ざんきん 生活費 金欠 きんけつ ピンチ 仕送り バイト代 家計簿'],
     ['ryori.html','料理の分量換算','レシピを〇人分に、大さじ・小さじ・カップ⇔グラムの換算と早見表','other','りょうり 料理 レシピ 分量 ぶんりょう 人数 何人分 倍 大さじ おおさじ 小さじ こさじ カップ グラム 計量 けいりょう 合 お菓子 調味料'],
     ['gaika.html','外貨の換算・旅行の予算','ドル・ユーロ・ウォンを円に、手数料こみの金額、旅行の予算とチップ','money','がいか 外貨 為替 かわせ レート 両替 りょうがえ ドル ユーロ ウォン 台湾ドル 円 海外旅行 旅行 予算 チップ 留学 手数料'],
+    ['anki.html','暗記カード（単語帳）','表と裏を登録してめくって覚える、まだのカードだけシャッフル出題','univ','あんき 暗記 暗記カード 単語帳 たんごちょう フラッシュカード 英単語 用語 覚える おぼえる 小テスト 資格 一問一答'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -136,6 +137,7 @@
   'kyuryobi.html':['#10b981',`<rect x="7" y="11" width="27" height="27" rx="4" fill="#fff"/><path d="M7 18h27" stroke="#a7f3d0" stroke-width="3"/><path d="M14 7v7M27 7v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 25h5M20 25h5M12 31h5" stroke="#10b981" stroke-width="2.4" stroke-linecap="round"/><circle cx="34" cy="33" r="9" fill="#fde68a" stroke="#fff" stroke-width="2.4"/><path d="M30.5 28.5l3.5 4.5 3.5-4.5M34 33v5.5M31 34h6M31 37h6" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`],
   'ryori.html':['#64748b',`<path d="M8 22h32v4a12 12 0 01-12 12h-8A12 12 0 018 26z" fill="#fff"/><path d="M5 22h38" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M18 16c0-3 3-3 3-6M26 16c0-3 3-3 3-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="36" cy="33" rx="5" ry="3.4" fill="#fde68a" stroke="#64748b" stroke-width="1.6"/><path d="M40.5 31.5l4.5-3" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/>`],
   'gaika.html':['#10b981',`<circle cx="18" cy="19" r="10" fill="#fff"/><path d="M14.5 14.5c1-1.5 6-2 6 1s-6 2-6 5 5 2.5 6.5 1M18 11.5v15" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round"/><circle cx="31" cy="30" r="10" fill="#fde68a" stroke="#fff" stroke-width="2.4"/><path d="M27 25l4 5 4-5M31 30v6M28 31h6M28 34h6" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M33 8c5 1 8 5 8 9M41 17l2-4M41 17l-4-1M15 40c-5-1-8-5-8-9M7 31l-2 4M7 31l4 1" ${S}/>`],
+  'anki.html':['#3b82f6',`<rect x="13" y="7" width="26" height="19" rx="3" fill="#bfdbfe" stroke="#fff" stroke-width="2.4" transform="rotate(10 26 16)"/><rect x="7" y="15" width="30" height="22" rx="3.5" fill="#fff"/><circle cx="12" cy="20" r="2" fill="#3b82f6"/><path d="M5 20h7" ${S}/><text x="24" y="32" font-size="13" font-weight="800" fill="#3b82f6" text-anchor="middle" font-family="Arial">A</text><path d="M32 39l4 3 6-8" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -213,6 +215,8 @@
         'hikkoshi.html':[['引っ越し 引越し ひっこし 初期費用 賃貸 家賃 敷金 礼金 仲介手数料 日割り 前家賃 部屋を借り 一人暮らし 新生活 入居 契約金 部屋探し 物件',3,'家賃から、敷金・礼金・仲介手数料などを足した初期費用の合計がわかります']],
         'shogakukin.html':[['奨学金 しょうがくきん 返済 返還 jasso 日本学生支援機構 第一種 第二種 貸与 借りた 毎月いくら返す 何年で返す 繰り上げ返済 繰上返還 利息 学生ローン 教育ローン',3,'借りた奨学金の総額から、毎月の返済額と利息、繰り上げ返済の効果がわかります']],
         'percent.html':[['パーセント % ％ 何% 何パーセント 割合 わりあい 百分率 歩合 何割 割分厘 増減率 増加率 減少率 前年比 前月比 伸び率 値上げ率 何倍 比率 得点率 正答率 達成率 計算式',3,'〇は〇の何%、〇の〇%はいくら、増減率・前年比などの割合をすぐ計算できます']],
+        'anki.html':[['暗記 あんき 暗記カード 単語帳 たんごちょう フラッシュカード 単語 英単語 古文単語 用語 覚える 覚えたい 覚えられない おぼえる 一問一答 小テスト 単語テスト 語彙 条文 年号 暗記アプリ',3,'表と裏のカードを作って、まだ覚えていないカードだけをくり返し出題できます'],
+          ['資格 試験 テスト 英検 toeic 宅建 簿記',1,'試験に出る用語や単語を、めくるカードで覚えられます']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
         'chokin.html':[['貯金 ちょきん 貯める 貯めたい ためる 積立 積み立て つみたて 目標額 毎月いくら いつ貯まる 貯まる 留学費 nisa 利息 複利 へそくり',3,'毎月いくら貯めればいつ目標に届くか、期限から毎月の金額を逆算できます']],
         'bunkatsu.html':[['分割 分割払い 分割手数料 リボ リボ払い リボルビング 手数料 実質年率 クレジットカード クレカ カード払い 何回払い 回払い 毎月の支払い ローン 金利',3,'カードの分割払い・リボ払いで、毎月の支払額と手数料の合計を出せます']],
@@ -356,7 +360,7 @@
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
   const EXTRA={'nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab','jikan-keisan.html':'benri-jikan-rows','gaika.html':'benri-gaika-v1'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
-  if(isTool&&head&&me!=='ai.html'&&me!=='kanji.html'){ // ツール箱AIは入力を保存しない。幹事ツールは自分で保存する（「入力を消す」で全イベントが消えないように）
+  if(isTool&&head&&me!=='ai.html'&&me!=='kanji.html'&&me!=='anki.html'){ // ツール箱AIは入力を保存しない。幹事ツールは自分で保存する（「入力を消す」で全イベントが消えないように）
     const KEY='bt-in:'+me,OFF='bt-memo-off';
     const off=()=>{try{return localStorage.getItem(OFF)==='1'}catch(e){return false}};
     const wipe=()=>{try{localStorage.removeItem(KEY);if(OWN[me])localStorage.removeItem(OWN[me]);if(EXTRA[me])localStorage.removeItem(EXTRA[me])}catch(e){}};
@@ -405,7 +409,7 @@
 
   // 結果を「コピー」「LINEで送る」（押したときだけ。文章はブラウザの中で作り、サイトからはどこにも送らない）
   // ツール側で window.btShare=()=>'文章' を決めればそれを使う。無ければ見えている .stat / .big の数字をまとめる
-  const NOSHARE=['password.html','qr.html','timer.html','zenkaku.html','seikei.html','ai.html','kanji.html'];
+  const NOSHARE=['password.html','qr.html','timer.html','zenkaku.html','seikei.html','ai.html','kanji.html','anki.html'];
   const ad=main&&main.querySelector(':scope > .ad');
   if(isTool&&ad&&!NOSHARE.includes(me)){
     const vis=el=>!!(el&&el.getClientRects().length);
