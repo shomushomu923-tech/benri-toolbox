@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>実質時給の計算・バイト比較｜交通費・移動時間・研修こみで本当の時給は？ | べんりツール箱</title>
+<meta name="description" content="バイトの時給・勤務時間・交通費（全額支給・上限あり・なし）・片道の移動時間・休憩・研修期間・深夜手当から、移動時間もふくめた「実質時給」と1か月に手元に残るお金を計算し、最大4つのバイトをくらべる無料ツール。時給が高いのに遠いバイトと、時給は低いけど近いバイト、どっちが得？がわかります。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.note{font-size:.85rem;color:var(--sub)}
+.lbl{display:flex;align-items:center;gap:5px;font-size:.84rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.jobs{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.job{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:12px;padding:10px 12px}
+.job.best{border-color:#6ee7b7;border-top-color:var(--c);box-shadow:0 0 0 2px #a7f3d0}
+.jh{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.jh .tag{flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+.jh input{flex:1;min-width:0;font-weight:700}
+.jh .del{flex:none;padding:6px 10px;background:#fff;color:#64748b;border:1px solid var(--line)}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.g2>div{min-width:0}
+.full{grid-column:1/-1}
+.tm{display:flex;align-items:center;gap:5px}
+.tm input,.tm select{width:100%;min-width:0}
+.tm span{flex:none;white-space:nowrap;font-size:.88rem}
+.job select{width:100%;padding:8px 6px;font-size:.92rem}
+details.more{grid-column:1/-1;border-top:1px dashed var(--line);padding-top:6px}
+details.more summary{cursor:pointer;font-size:.88rem;font-weight:700;color:var(--accent)}
+details.more .g2{margin-top:8px}
+.jr{margin-top:10px;background:#f0fdf4;border-radius:10px;padding:8px 10px}
+.jr .lb{display:flex;align-items:center;gap:5px;font-size:.82rem;color:var(--sub);font-weight:700}
+.jr .big{font-size:1.5rem;font-weight:800;color:#047857;line-height:1.35}
+.jr .big small{font-size:.85rem;color:var(--sub);font-weight:600}
+.jr .sub{font-size:.86rem;line-height:1.65}
+.jr .sub .dn{color:#c2410c;font-weight:700}
+.add{width:100%;margin:10px 0 0;font-weight:700}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:14px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.4rem;font-weight:800;line-height:1.4;color:#047857}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.bars{display:grid;gap:10px;margin-top:10px}
+.bar .t{display:flex;justify-content:space-between;font-size:.84rem;font-weight:700;gap:6px}
+.bar .tr{position:relative;background:#f1f5f9;border-radius:6px;height:14px;margin-top:3px;overflow:hidden}
+.bar .tr i{position:absolute;left:0;top:0;height:100%;border-radius:6px}
+.bar .tr i.w{background:#cbd5e1}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.2rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal;min-width:7em}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.hl td{background:#f0fdf4;font-weight:700}
+.tips{margin:8px 0 0;padding-left:1.2em;line-height:1.7;font-size:.92rem}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>実質時給の計算・バイト比較</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">時給・交通費・移動時間・研修期間から、移動時間もふくめた「本当の時給（実質時給）」と、1か月に手元に残るお金を出して、バイトを4つまでくらべられます。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。給料は税金・社会保険料を引く前の金額（額面）で計算します。</p>
+
+<div class="jobs" id="jobs"></div>
+<button type="button" class="ghost add" id="add">＋ くらべるバイトを足す（4つまで）</button>
+
+<p id="msg" aria-live="polite"></p>
+
+<div class="res" id="res"><div class="lb">いちばん実質時給が高いバイト <button type="button" class="i" data-tip="実質時給がいちばん高いバイトです。実質時給＝1か月に手元に残るお金÷1か月に使う時間（働く時間＋休憩＋行き帰りの移動時間）です。" aria-label="説明">i</button></div>
+  <div class="big" id="rb">—</div><div class="sub" id="rs">時給と1日の時間を入れると、ここに結果が出ます。</div>
+  <div class="bars" id="bars"></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-gap">—</div><div class="l">1か月の差 <button type="button" class="i" data-tip="手元に残るお金が、いちばん多いバイトと2番目のバイトの1か月の差です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-gapy">—</div><div class="l">1年の差 <button type="button" class="i" data-tip="1か月の差を12か月分にしたものです。研修期間は考えていません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-hrs">—</div><div class="l">使う時間の差（1か月） <button type="button" class="i" data-tip="実質時給がいちばん高いバイトと2番目のバイトで、1か月に使う時間（働く時間・休憩・移動時間）がどれだけちがうかです。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">くらべの表（1か月） <button type="button" class="i" data-tip="バイトごとの1か月の数字をならべた表です。いちばん実質時給が高いバイトは緑の行です。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>バイト</th><th>時給</th><th>実質時給</th><th>手元に残る</th><th>自腹の交通費</th><th>使う時間</th><th>1年目の実質時給</th></tr></thead><tbody id="tb"></tbody></table></div>
+<ul class="tips" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、バイトの「本当の時給」をくらべるためのものです。求人に書いてある時給が高くても、家から遠くて移動に時間がかかったり、<mark class="t">交通費</mark>が出なかったりすると、実際に使った時間あたりのお金は少なくなります。そこで、<mark class="k">1か月に手元に残るお金を、働く時間だけでなく休憩と行き帰りの移動時間もふくめた時間でわった「実質時給」</mark>を出します。</p>
+<p>バイトごとに、時給・1日に働く時間・1か月に働く日数・往復の交通費と支給のされ方（全額・上限あり・なし）・片道の移動時間を入れます。「くわしく」を開くと、給料の出ない<mark class="t">休憩</mark>、22時〜5時の<mark class="t">深夜手当</mark>（時給の25%増し）、研修期間と研修中に下がる時給、そのほかの手当や、制服のクリーニング代などの自腹の出費も入れられます。</p>
+<p>結果では、いちばん実質時給が高いバイトに👑がつき、2番目との1か月・1年の差がわかります。表の「<b>1年目の実質時給</b>」は、<mark class="t">研修期間</mark>の分だけ時給が下がることを入れた、はじめの12か月の平均です。<mark class="k">時給が50円高くても、往復1時間多くかかるなら、実質時給は低くなることがよくあります</mark>。移動時間に勉強や読書ができるかなど、お金以外のよさもあわせて考えましょう。</p>
+<p>ここで出す金額は、税金や社会保険料を引く前の<b>めやす</b>です。年収が103万円・130万円などの<b>年収の壁</b>をこえそうなときは「バイト年収計算・年収の壁」、手取りを知りたいときは「手取り計算」、シフトから月給を出したいときは「勤務時間計算」も使ってみてください。入力した内容はこの端末の中だけで計算・保存され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>くらべたいバイトの時給・1日の時間・日数を入れます。</li><li>往復の交通費と、片道の移動時間を入れます。</li><li>移動時間もふくめた実質時給と、どれがいちばん得かが出ます。</li></ol>
+  <div class="tips">💡 「くわしく」を開くと、休憩・深夜手当・研修期間・制服代なども入れられます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const yen=n=>Math.round(n).toLocaleString()+'円';
+const hm=m=>{m=Math.round(m);const s=m<0?'−':'';m=Math.abs(m);const h=Math.floor(m/60),r=m%60;return s+(h&&r?`${h}時間${r}分`:h?`${h}時間`:`${r}分`)};
+const COL=['#10b981','#3b82f6','#f97316','#a855f7'],TAG='ABCD';
+const KEY='benri-jjikyu-v1',MAXJ=4;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+// 項目: [キー, ラベル, 単位, 説明, くわしく?, 入力の種類]
+const F=[
+  ['w','時給','円','求人に書いてある時給です（深夜・休日の割増しの前の金額）。',0,'numeric'],
+  ['h','1日に働く時間','時間','給料が出る時間です。9時〜17時で休憩1時間なら7時間。30分は0.5と入れます。',0,'decimal'],
+  ['d','1か月に働く日数','日','1か月にシフトに入る日数です。週3日ならだいたい13日（3×4.3週）です。',0,'decimal'],
+  ['m','片道の移動時間','分','家からバイト先までの片道の時間です。行き帰りの往復分（×2）を、働く日ごとに使う時間に足します。',0,'numeric'],
+  ['f','往復の交通費（1日）','円','バイト先まで行き帰りする電車・バスの往復の運賃です。自転車・歩きなら空欄（0）のままでOKです。',0,'numeric'],
+  ['t','交通費の支給','','「全額」は往復の交通費が全部出る、「上限あり」は1か月の上限まで出る、「なし」は自腹です。定期代が出る場合も、1か月の金額で上限に入れればOKです。',0,'sel'],
+  ['cap','支給の上限（1か月）','円','「上限あり」のときの、1か月に出る交通費の上限です。上限が1日あたりで決まっているときは、1日の上限×日数を入れます。',0,'numeric'],
+  ['br','休憩（給料なし・1日）','分','給料の出ない休憩の時間です。働いていなくてもその場にいる時間なので、使う時間に足します。',1,'numeric'],
+  ['nt','深夜の時間（1日）','時間','22時〜朝5時に働く時間です。法律で時給の25%以上の割増しが出るので、25%増しで計算します。',1,'decimal'],
+  ['tm','研修期間','か月','時給が下がる研修（試用）期間の長さです。表の「1年目の実質時給」に入ります。',1,'decimal'],
+  ['tr','研修中に下がる時給','円','研修中は時給がいくら下がるかです。時給1,100円が研修中1,000円なら100と入れます。下がらないなら空欄（0）。',1,'numeric'],
+  ['al','そのほかの手当（1か月）','円','まかない（食事代のうく分）、皆勤手当など、1か月にもらえるお金やうく分です。',1,'numeric'],
+  ['ex','自腹の出費（1か月）','円','制服のクリーニング代、くつ・道具代、駐輪場代など、そのバイトのために1か月に自分で払うお金です。',1,'numeric']];
+let jobs=[];
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.jobs)&&!memoOff())jobs=s.jobs.slice(0,MAXJ)}catch(e){}
+const blank=()=>({nm:'',t:'all'});
+if(!jobs.length)jobs=[blank(),blank()];
+function save(){if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify({jobs}))}catch(e){}}
+const v=(j,k)=>{const n=parseFloat(j[k]);return isFinite(n)&&n>0?n:0};
+function render(){
+  $('jobs').innerHTML=jobs.map((j,i)=>{
+    const fld=x=>{const tip=`<button type="button" class="i" data-tip="${esc(x[3])}" aria-label="説明">i</button>`;
+      if(x[5]==='sel')return`<div><div class="lbl">${x[1]} ${tip}</div><select data-k="t"><option value="all"${j.t==='all'?' selected':''}>全額出る</option><option value="cap"${j.t==='cap'?' selected':''}>上限あり</option><option value="none"${j.t==='none'?' selected':''}>出ない</option></select></div>`;
+      return`<div${x[0]==='cap'?` class="capw"${j.t==='cap'?'':' hidden'}`:''}><div class="lbl">${x[1]} ${tip}</div><div class="tm"><input type="number" inputmode="${x[5]}" min="0" step="any" data-k="${x[0]}" value="${esc(j[x[0]]||'')}" placeholder="${ph(x[0])}"><span>${x[2]}</span></div></div>`};
+    const opened=F.some(x=>x[4]&&j[x[0]]);
+    return`<div class="job" data-i="${i}" style="--c:${COL[i]}">
+      <div class="jh"><span class="tag">${TAG[i]}</span><input type="text" data-k="nm" maxlength="20" value="${esc(j.nm||'')}" placeholder="バイトの名前（例: カフェ）" aria-label="バイトの名前"><button type="button" class="i" data-tip="くらべやすいように、バイトの名前をつけます（なくてもOK。空欄ならA・Bなどで表示します）。" aria-label="説明">i</button>${jobs.length>1?'<button type="button" class="del" aria-label="このバイトを消す">✕</button>':''}</div>
+      <div class="g2">${F.filter(x=>!x[4]).map(fld).join('')}
+        <details class="more"${opened?' open':''}><summary>くわしく（休憩・深夜・研修・手当・出費）</summary><div class="g2">${F.filter(x=>x[4]).map(fld).join('')}</div></details>
+      </div>
+      <div class="jr"><div class="lb">実質時給 <button type="button" class="i" data-tip="1か月に手元に残るお金÷1か月に使う時間（働く時間＋休憩＋往復の移動時間）です。求人の時給とくらべて、どれだけ下がるかがわかります。" aria-label="説明">i</button></div><div class="big">—</div><div class="sub"></div></div>
+    </div>`}).join('');
+  $('add').hidden=jobs.length>=MAXJ;
+  calc();
+}
+const PH={w:'例: 1100',h:'例: 5',d:'例: 13',m:'例: 30',f:'例: 400',cap:'例: 10000',br:'例: 30',nt:'例: 2',tm:'例: 3',tr:'例: 50',al:'例: 3000',ex:'例: 1000'};
+const ph=k=>PH[k]||'';
+const name=(j,i)=>j.nm&&j.nm.trim()?j.nm.trim():TAG[i];
+function one(j){
+  const w=v(j,'w'),h=v(j,'h'),d=v(j,'d'),m=v(j,'m'),f=v(j,'f'),cap=v(j,'cap'),br=v(j,'br'),nt=Math.min(v(j,'nt'),h),tm=Math.min(v(j,'tm'),12),tr=Math.min(v(j,'tr'),w),al=v(j,'al'),ex=v(j,'ex');
+  const pay=(w*h+w*0.25*nt)*d;                 // 給料（交通費のぞく）
+  const fare=f*d,paid=j.t==='all'?fare:j.t==='cap'?Math.min(fare,cap):0;
+  const self=fare-paid;                        // 自腹の交通費
+  const keep=pay+al-self-ex;                   // 手元に残る
+  const mins=(h*60+br+m*2)*d;                  // 使う時間（分）
+  const real=mins>0?keep/(mins/60):0;
+  const trainCut=tr*h*d*tm;                    // 研修で減る分（1年目）
+  const real1=mins>0?(keep*12-trainCut)/(mins/60*12):0;
+  return{w,h,d,m,pay,fare,paid,self,keep,mins,real,real1,tm,tr,nt,br,ok:w>0&&h>0&&d>0};
+}
+function calc(){
+  const R=jobs.map(one),msgs=[];
+  document.querySelectorAll('.job').forEach((el,i)=>{const r=R[i],box=el.querySelector('.jr');
+    el.querySelector('.capw')&&(el.querySelector('.capw').hidden=jobs[i].t!=='cap');
+    if(!r.ok){box.querySelector('.big').textContent='—';box.querySelector('.sub').textContent='時給・1日に働く時間・日数を入れると出ます。';el.classList.remove('best');return}
+    const down=r.w?Math.round((1-r.real/r.w)*100):0;
+    box.querySelector('.big').innerHTML=`${yen(r.real)} <small>／時間</small>`;
+    box.querySelector('.sub').innerHTML=`求人の時給 ${yen(r.w)} より <span class="${down>0?'dn':''}">${down>0?down+'%低い':down<0?Math.abs(down)+'%高い':'同じ'}</span><br>1か月に手元に残る <b>${yen(r.keep)}</b>（給料 ${yen(r.pay)}${r.self?`・自腹の交通費 −${yen(r.self)}`:''}）<br>1か月に使う時間 <b>${hm(r.mins)}</b>（うち移動 ${hm(r.m*2*r.d)}）`+(r.tm&&r.tr?`<br>1年目（研修${r.tm}か月）の実質時給 ${yen(r.real1)}`:'');
+    if(r.h>12)msgs.push(`${name(jobs[i],i)}：1日に働く時間が12時間をこえています。入れまちがいがないか確かめてください。`);
+    if(r.d>31)msgs.push(`${name(jobs[i],i)}：1か月の日数が31日をこえています。`);
+    if(jobs[i].t==='cap'&&!v(jobs[i],'cap')&&v(jobs[i],'f'))msgs.push(`${name(jobs[i],i)}：交通費の上限が空欄なので、交通費は出ない（0円）として計算しています。`);
+  });
+  $('msg').textContent=msgs.join(' ');
+  const ok=R.map((r,i)=>({r,i})).filter(x=>x.r.ok).sort((a,b)=>b.r.real-a.r.real);
+  document.querySelectorAll('.job').forEach((el,i)=>el.classList.toggle('best',ok.length>1&&ok[0].i===i));
+  const tb=$('tb');
+  if(!ok.length){$('rb').textContent='—';$('rs').textContent='時給と1日の時間・日数を入れると、ここに結果が出ます。';$('bars').innerHTML='';['s-gap','s-gapy','s-hrs'].forEach(i=>$(i).textContent='—');
+    tb.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--sub)">入れると出ます</td></tr>';$('tips').innerHTML='';return}
+  const b=ok[0],nm=x=>name(jobs[x.i],x.i);
+  const tie=ok.length>1&&Math.round(ok[1].r.real)===Math.round(b.r.real);
+  $('rb').innerHTML=ok.length>1?(tie?'ほぼ同じ':`👑 ${esc(nm(b))}`)+` <small style="font-size:.9rem;color:var(--sub)">実質時給 ${yen(b.r.real)}</small>`:`${esc(nm(b))} <small style="font-size:.9rem;color:var(--sub)">実質時給 ${yen(b.r.real)}</small>`;
+  let sub='';
+  if(ok.length>1){const s=ok[1];sub=`2番目の ${esc(nm(s))}（${yen(s.r.real)}）より 1時間あたり <b>${yen(Math.round(b.r.real)-Math.round(s.r.real))}</b> 高いです。`;
+    const hiW=ok.slice().sort((x,y)=>y.r.w-x.r.w)[0];
+    if(hiW.i!==b.i&&hiW.r.w>b.r.w)sub+=`<br>求人の時給は ${esc(nm(hiW))} のほうが ${yen(hiW.r.w-b.r.w)} 高いですが、移動時間や交通費を入れると逆になります。`;}
+  else sub='くらべるバイトの時給なども入れると、どれが得かがわかります。';
+  $('rs').innerHTML=sub;
+  const mx=Math.max(...ok.map(x=>Math.max(x.r.w,x.r.real)));
+  $('bars').innerHTML=ok.map(x=>`<div class="bar"><div class="t"><span>${esc(nm(x))}</span><span>実質 ${yen(x.r.real)} ／ 時給 ${yen(x.r.w)}</span></div><div class="tr"><i class="w" style="width:${x.r.w/mx*100}%"></i><i style="width:${Math.max(0,x.r.real)/mx*100}%;background:${COL[x.i]}"></i></div></div>`).join('')+'<div class="note">色のついた所が実質時給、灰色が求人の時給です。</div>';
+  if(ok.length>1){const byKeep=ok.slice().sort((x,y)=>y.r.keep-x.r.keep),g=byKeep[0].r.keep-byKeep[1].r.keep;
+    $('s-gap').textContent=yen(g);$('s-gapy').textContent=yen(g*12);$('s-hrs').textContent=hm(Math.abs(b.r.mins-ok[1].r.mins))+(b.r.mins>ok[1].r.mins?' 多い':b.r.mins<ok[1].r.mins?' 少ない':'')}
+  else['s-gap','s-gapy','s-hrs'].forEach(i=>$(i).textContent='—');
+  tb.innerHTML=ok.map(x=>`<tr class="${ok.length>1&&x===b?'hl':''}"><td>${ok.length>1&&x===b?'👑 ':''}${esc(nm(x))}</td><td>${yen(x.r.w)}</td><td>${yen(x.r.real)}</td><td>${yen(x.r.keep)}</td><td>${yen(x.r.self)}</td><td>${hm(x.r.mins)}</td><td>${yen(x.r.real1)}</td></tr>`).join('');
+  const tips=[];
+  ok.forEach(x=>{const n=esc(nm(x)),r=x.r;
+    if(r.m*2>=r.h*60*0.5&&r.m)tips.push(`${n}は、行き帰りの移動（${hm(r.m*2)}）が働く時間（${hm(r.h*60)}）の半分以上です。1日に働く時間を長くすると、実質時給が上がります。`);
+    if(r.self>0)tips.push(`${n}は交通費が1か月 ${yen(r.self)} 自腹です（1年で ${yen(r.self*12)}）。自転車で行ける距離なら、そのぶん手元に残ります。`);
+    if(r.tm&&r.tr)tips.push(`${n}は研修の${r.tm}か月で、合計 約${yen(r.tr*r.h*r.d*r.tm)} 少なくなります。`)});
+  tips.push('お金のほかに、移動時間に勉強や読書ができるか、シフトの融通、まかないなども大事なポイントです。');
+  $('tips').innerHTML=tips.map(t=>`<li>${t}</li>`).join('');
+}
+$('jobs').addEventListener('input',e=>{const k=e.target.dataset.k,el=e.target.closest('.job');if(!k||!el)return;jobs[+el.dataset.i][k]=e.target.value;save();calc()});
+$('jobs').addEventListener('change',e=>{if(e.target.dataset.k==='t'){jobs[+e.target.closest('.job').dataset.i].t=e.target.value;save();calc()}});
+$('jobs').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;jobs.splice(+b.closest('.job').dataset.i,1);save();render()});
+$('add').addEventListener('click',()=>{if(jobs.length>=MAXJ)return;jobs.push(blank());save();render();const all=document.querySelectorAll('.job');all[all.length-1].scrollIntoView({behavior:'smooth',block:'start'})});
+window.btShare=()=>{const R=jobs.map((j,i)=>({r:one(j),i})).filter(x=>x.r.ok).sort((a,b)=>b.r.real-a.r.real);if(!R.length)return'';
+  return R.map((x,k)=>`${k===0&&R.length>1?'👑 ':''}${name(jobs[x.i],x.i)}：実質時給 ${yen(x.r.real)}（時給 ${yen(x.r.w)}）・1か月に手元に残る ${yen(x.r.keep)}`).join('\n')};
+render();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
