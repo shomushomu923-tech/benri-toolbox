@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>勉強計画の作成｜試験日まで1日何ページ・何問？逆算スケジュール | べんりツール箱</title>
+<meta name="description" content="試験日と教材のページ数・問題数を入れると、残り日数から1日に何ページ・何問やればいいかを逆算し、毎日の勉強スケジュール表を作る無料ツール。休む曜日・見直し用の予備日・何周するか・終わった分にも対応。資格試験・定期テスト・受験勉強に。登録不要・入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.opts .u{color:var(--sub);font-size:.9rem}
+.opts input[type=date]{min-width:10em}
+.ttl{display:flex;align-items:center;gap:6px;font-size:.95rem;width:100%}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg label{position:relative;display:flex;justify-content:center;align-items:center;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:.88rem;min-height:40px;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+.wk label{flex:1 1 0;min-width:0;padding:6px 0;border-radius:10px}
+.wk label:has(input:checked){background:#fee2e2;color:#b91c1c;border-color:#fca5a5}
+.items{display:grid;gap:8px;margin:0 0 8px}
+.item{display:grid;grid-template-columns:1fr 5.5em 5.5em 5.5em auto;gap:6px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.item label{display:grid;gap:2px;font-size:.75rem;color:var(--sub);min-width:0}
+.item label span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.item input,.item select{width:100%;min-width:0}
+.item .del{background:#fff;color:#b91c1c;border:1px solid #fecaca;padding:8px 10px;align-self:end}
+@media(max-width:520px){.item{grid-template-columns:1fr 1fr 1fr auto}.item .nm{grid-column:1/-1}}
+#add{width:100%;min-height:44px;font-weight:700}
+.stat .n{font-size:1.35rem}
+.stat .n small{font-size:.78rem;font-weight:400;color:var(--sub)}
+.stat.main .n{color:#1d4ed8}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px}
+#msg.ng{color:#b91c1c}#msg.ok{color:#047857}#msg.warn{color:#b45309}
+.box{margin:0 0 14px}
+.box h2{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:1rem}
+.quota{display:grid;gap:8px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.q .t{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.q .t b{color:#1d4ed8;font-size:1.15rem;white-space:nowrap}
+.q .s{font-size:.82rem;color:var(--sub);line-height:1.5}
+.pbar{height:8px;border-radius:4px;background:#e5e7eb;overflow:hidden;margin:6px 0 4px}
+.pbar i{display:block;height:100%;background:#10b981}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:8px 8px;text-align:left;vertical-align:top}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.78rem}
+.tw td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tw tr.today td{background:#eef2ff}
+.tw tr.off td{color:#9ca3af;background:#fafafa}
+.tw tr.rev td{background:#fffbeb}
+.tw .sun{color:#dc2626}.tw .sat{color:#2563eb}
+.tw td div+div{margin-top:2px}
+.tg{display:inline-block;font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;margin-right:4px}
+.tg.r{background:#fef3c7;color:#92400e}.tg.o{background:#f1f5f9;color:#64748b}.tg.d{background:#dbeafe;color:#1e40af}
+.more{width:100%;margin-top:8px;min-height:42px;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>試験日までの勉強計画</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">試験日と、教材のページ数や問題数を入れると、1日に何ページ・何問やればいいかと、毎日の予定表を作ります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="opts">
+  <label>試験日 <button type="button" class="i" data-tip="試験（テスト）がある日です。勉強の予定は、その前日までで組みます。" aria-label="説明">i</button>
+    <input id="exam" type="date"></label>
+  <label>勉強を始める日 <button type="button" class="i" data-tip="この日から勉強の予定を組みます。最初は今日の日付が入っています。途中で計画を立てなおすときは、今日の日付のまま「終わった量」を入れてください。" aria-label="説明">i</button>
+    <input id="start" type="date"></label>
+  <div><div class="ttl">休む曜日 <button type="button" class="i" data-tip="勉強しない曜日を押して赤にします（部活やバイトの日など）。その曜日は予定に入れず、ほかの日に分けます。" aria-label="説明">i</button></div>
+    <div class="seg wk" id="wk" style="margin-top:6px"></div></div>
+  <label>見直し用の予備日 <button type="button" class="i" data-tip="試験の直前に、新しいところは進めずに、復習や苦手の見直しだけをする日の数です。予定がずれたときの調整にも使えます。空欄は0日です。" aria-label="説明">i</button>
+    <input id="review" type="number" inputmode="numeric" min="0" max="60" placeholder="例 3"> <span class="u">日</span></label>
+  <div><div class="ttl">何周するか <button type="button" class="i" data-tip="同じ教材を何回くり返すかです。2周にすると、全部の量が2倍になるように計算します。問題集は2〜3周すると定着しやすいといわれます。" aria-label="説明">i</button></div>
+    <div class="seg" style="margin-top:6px">
+      <label><input type="radio" name="laps" value="1" checked>1周</label>
+      <label><input type="radio" name="laps" value="2">2周</label>
+      <label><input type="radio" name="laps" value="3">3周</label>
+    </div></div>
+</div>
+
+<h2 style="display:flex;align-items:center;gap:6px;font-size:1rem;margin:1em 0 .5em">勉強する教材 <button type="button" class="i" data-tip="テキスト・問題集・単語帳など、試験までに終わらせたいものを1つずつ入れます。10個まで追加できます。" aria-label="説明">i</button></h2>
+<div class="items" id="items"></div>
+<button type="button" class="ghost" id="add">＋ 教材を追加</button>
+
+<div class="stats" style="margin-top:14px">
+  <div class="stat"><div class="n" id="o1">—</div><div class="l">試験まで <button type="button" class="i" data-tip="勉強を始める日から試験日までの日数です。試験日の前日までが勉強できる日です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o2">—</div><div class="l">進める日 <button type="button" class="i" data-tip="休む曜日と予備日を引いた、新しいところを進める日の数です。この日数で量を分けます。" aria-label="説明">i</button></div></div>
+  <div class="stat main"><div class="n" id="o3">—</div><div class="l">1日のノルマ <button type="button" class="i" data-tip="進める日1日あたりにやる量です。教材ごとの内訳は下に出ます。割り切れないときは、日によって1つ多い日があります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o4">—</div><div class="l">終わる予定 <button type="button" class="i" data-tip="全部の教材が終わる予定の日です。そのあとが見直し用の予備日になります。" aria-label="説明">i</button></div></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="box" id="qbox" hidden>
+  <h2>教材ごとの1日の量 <button type="button" class="i" data-tip="教材ごとに、1日にやる量と1週間（7日）あたりの量、どこまで終わっているかです。" aria-label="説明">i</button></h2>
+  <div class="quota" id="quota"></div>
+</div>
+
+<div class="box" id="sbox" hidden>
+  <h2>毎日の予定表 <button type="button" class="i" data-tip="1日ずつ、どこからどこまでやるかの予定です。青い行が今日、灰色は休む日、黄色は見直し用の予備日です。" aria-label="説明">i</button></h2>
+  <div class="tw"><table><thead><tr><th>日付</th><th>やること</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <button type="button" class="ghost more" id="more" hidden>すべて見る</button>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、試験日から逆算して<mark class="t">1日のノルマ</mark>を出し、毎日の予定表を作ります。たとえば試験まで<b>30日</b>あり、300ページのテキストを終わらせたいなら、1日<b>10ページ</b>進めればよい計算です。まず<b>試験日</b>を入れ、「勉強する教材」に教材の名前と<b>全部の量</b>（ページ数・問題数など）を入れてください。<mark class="k">試験日の前日までの日数で量を分けて、どの日にどこからどこまでやるかが表になります</mark>。</p>
+<p>部活やバイトで勉強できない曜日は、<mark class="t">休む曜日</mark>を押して赤にすると、その分をほかの日に分けます。試験の直前は新しいところを進めずに復習したい、という人は<mark class="t">予備日</mark>を入れてください。最後の何日かが見直しの日になり、予定がおくれたときの調整にも使えます。問題集をくり返し解きたいときは「<b>2周</b>」「<b>3周</b>」を選ぶと、2周目・3周目もふくめた量で計算します。</p>
+<p>計画どおりに進まなかった日があっても大丈夫です。「勉強を始める日」を今日にして、教材ごとの<mark class="t">終わった量</mark>を入れなおすと、<mark class="k">残りの量と残りの日数から、1日のノルマを立てなおせます</mark>。はじめから毎日きっちり進めるのはむずかしいので、ノルマが多すぎると感じたら、休む曜日を減らす・予備日を少なくする・教材をしぼる、などで調整してみましょう。</p>
+<p>資格試験（宅建・簿記・TOEICなど）や大学の定期試験、受験勉強のスケジュール作りに使えます。入力した内容は「この端末に入力を覚えておく」がオンのとき、このスマホ（パソコン）のブラウザの中だけに保存され、外部に送られることはありません。予定表は「結果をコピー」でメモアプリやLINEに貼りつけておくと便利です。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>試験日を入れます（始める日は今日が入っています）。</li><li>教材の名前と、全部のページ数・問題数を入れます。</li><li>1日のノルマと毎日の予定表が下に出ます。</li></ol>
+  <div class="tips">💡 予定がずれたら、「終わった量」を入れなおすと計画を立てなおせます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-benkyo-v1',WD='日月火水木金土';
+const UNITS=['ページ','問','章','単語','回','講'];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const blank=()=>({name:'',amt:'',unit:'ページ',done:''});
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+let state={exam:'',start:'',rest:[],review:'',laps:'1',items:[blank()]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.items)&&!memoOff())state=Object.assign(state,s)}catch(e){}
+state.items=state.items.slice(0,10).map(r=>Object.assign(blank(),r));if(!state.items.length)state.items.push(blank());
+if(!Array.isArray(state.rest))state.rest=[];
+function save(){if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const md=d=>(d.getMonth()+1)+'/'+d.getDate()+'（'+WD[d.getDay()]+'）';
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const today=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const num=v=>{const x=parseFloat(String(v).replace(/,/g,''));return x>0?x:0};
+const fmt=n=>(Math.round(n*10)/10).toLocaleString();
+
+// 入力欄をつくる
+$('wk').innerHTML=[...WD].map((w,i)=>`<label><input type="checkbox" data-nosave value="${i}"${state.rest.includes(i)?' checked':''}>${w}</label>`).join('');
+$('exam').value=state.exam;$('start').value=state.start||iso(today());$('review').value=state.review;
+const lp=document.querySelector(`input[name=laps][value="${state.laps}"]`);if(lp)lp.checked=true;
+[$('exam'),$('start'),$('review')].concat([...document.querySelectorAll('input[name=laps]')]).forEach(el=>el.setAttribute('data-nosave',''));
+function drawItems(){
+  $('items').innerHTML=state.items.map((r,i)=>`<div class="item" data-i="${i}">
+    <label class="nm"><span>教材の名前 <button type="button" class="i" data-tip="「テキスト」「過去問」「単語帳」など、わかる名前を入れます。空欄なら「教材${i+1}」になります。" aria-label="説明">i</button></span><input type="text" data-k="name" data-nosave maxlength="30" placeholder="例 公式テキスト" value="${esc(r.name)}"></label>
+    <label><span>全部の量 <button type="button" class="i" data-tip="教材ぜんぶのページ数や問題数です。例：300ページのテキストなら300。" aria-label="説明">i</button></span><input type="number" data-k="amt" data-nosave inputmode="numeric" min="0" placeholder="例 300" value="${esc(r.amt)}"></label>
+    <label><span>単位 <button type="button" class="i" data-tip="量を数える単位です。予定表では「p.1〜10」「問1〜20」のように出ます。" aria-label="説明">i</button></span><select data-k="unit" data-nosave>${UNITS.map(u=>`<option${u===r.unit?' selected':''}>${u}</option>`).join('')}</select></label>
+    <label><span>終わった量 <button type="button" class="i" data-tip="もう終わっている量です（1周目の最初から数えて）。たとえば40ページまで終わっていれば40。空欄は0として、最初から計算します。" aria-label="説明">i</button></span><input type="number" data-k="done" data-nosave inputmode="numeric" min="0" placeholder="例 0" value="${esc(r.done)}"></label>
+    <button type="button" class="del" aria-label="この教材を消す"${state.items.length<2?' hidden':''}>✕</button></div>`).join('');
+  $('add').hidden=state.items.length>=10;
+}
+// 位置（1から、周をまたいで数える）を「2周目 p.5」のような文字にする
+function rng(a,b,amt,unit,laps){
+  const one=p=>{const lap=Math.ceil(p/amt),w=p-(lap-1)*amt;return {lap,w}};
+  const A=one(a),B=one(b);
+  const pre=l=>laps>1?l+'周目 ':'';
+  const f=(x,y)=>unit==='ページ'?'p.'+(x===y?x:x+'〜'+y):unit==='章'?'第'+(x===y?x:x+'〜'+y)+'章':unit==='回'?'第'+(x===y?x:x+'〜'+y)+'回':unit==='講'?'第'+(x===y?x:x+'〜'+y)+'講':unit==='単語'?(x===y?x+'語目':x+'〜'+y+'語目'):'問'+(x===y?x:x+'〜'+y);
+  if(A.lap===B.lap)return pre(A.lap)+f(A.w,B.w);
+  return pre(A.lap)+f(A.w,amt)+'、'+pre(B.lap)+f(1,B.w);
+}
+let last=null,showAll=false;
+function calc(){
+  const ex=pd(state.exam),st=pd(state.start)||today(),laps=+state.laps||1,R=Math.floor(num(state.review));
+  const ids=['o1','o2','o3','o4'];
+  const items=state.items.map((r,i)=>({name:r.name.trim()||'教材'+(i+1),amt:Math.floor(num(r.amt)),unit:r.unit,done:Math.floor(num(r.done))})).filter(x=>x.amt>0);
+  const fail=(m,c)=>{ids.forEach(i=>$(i).textContent='—');$('qbox').hidden=true;$('sbox').hidden=true;$('msg').className=c||'';$('msg').textContent=m;last=null};
+  if(!ex)return fail('試験日を入れると、1日のノルマと予定表が出ます。');
+  const D=Math.round((ex-st)/864e5);
+  if(D<=0)return fail(D===0?'試験日が今日（始める日）になっています。試験日か始める日を見直してください。':'試験日が、勉強を始める日より前になっています。','ng');
+  $('o1').innerHTML=D+'<small>日</small>';
+  const days=[];for(let k=0;k<D;k++){const d=addD(st,k);days.push({d,off:state.rest.includes(d.getDay())})}
+  const study=days.filter(x=>!x.off);
+  const rv=Math.min(R,study.length);
+  study.slice(study.length-rv).forEach(x=>x.rev=true);
+  const P=study.length-rv;
+  $('o2').innerHTML=P+'<small>日</small>';
+  if(!items.length){['o3','o4'].forEach(i=>$(i).textContent='—');$('qbox').hidden=true;$('sbox').hidden=true;$('msg').className='';
+    $('msg').textContent='教材の「全部の量」を入れると、1日のノルマが出ます。';last=null;return}
+  if(P<=0){['o3','o4'].forEach(i=>$(i).textContent='—');$('qbox').hidden=true;$('sbox').hidden=true;$('msg').className='ng';
+    $('msg').textContent=study.length?'予備日が多すぎて、進める日がありません。予備日を減らしてください。':'休む曜日が多すぎて、勉強できる日がありません。';last=null;return}
+  const plan=study.filter(x=>!x.rev);plan.forEach(x=>x.tasks=[]);
+  items.forEach(it=>{
+    const total=it.amt*laps;it.total=total;it.left=Math.max(0,total-it.done);
+    it.per=it.left/P;it.perMax=Math.ceil(it.per);
+    let prev=0;plan.forEach((x,k)=>{const end=Math.round(it.left*(k+1)/P);
+      if(end>prev){x.tasks.push(it.name+'　'+rng(it.done+prev+1,it.done+end,it.amt,it.unit,laps));it.fin=x.d}prev=end});
+  });
+  const fin=items.reduce((m,it)=>it.fin&&(!m||it.fin>m)?it.fin:m,null);
+  // ノルマ: 単位ごとにまとめる
+  const byU={};items.forEach(it=>{byU[it.unit]=(byU[it.unit]||0)+it.per});
+  $('o3').innerHTML=Object.keys(byU).map(u=>fmt(byU[u])+'<small>'+u+'</small>').join('<br>');
+  $('o4').textContent=fin?md(fin):'終わっています';
+  const allDone=items.every(it=>it.left===0);
+  $('msg').className=allDone?'ok':'';
+  $('msg').textContent=allDone?'全部終わっています！のこりの日は見直しに使いましょう。'
+    :`1日あたり ${items.filter(it=>it.left).map(it=>it.name+' '+(it.per%1?'約'+fmt(it.per):fmt(it.per))+it.unit).join('、')} で、${rv?'見直しの'+rv+'日を残して':'試験の前日までに'}終わります。`;
+  $('quota').innerHTML=items.map(it=>{const p=Math.min(100,it.done/it.total*100);
+    return `<div class="q"><div class="t"><span>${esc(it.name)}</span><b>1日 ${it.left?(it.per%1?'約':'')+fmt(it.per):0}${esc(it.unit)}</b></div>
+    <div class="pbar"><i style="width:${p}%"></i></div>
+    <div class="s">全部 ${it.total.toLocaleString()}${esc(it.unit)}${laps>1?'（'+it.amt+'×'+laps+'周）':''}・終わった ${Math.min(it.done,it.total).toLocaleString()}（${Math.round(p)}%）・のこり ${it.left.toLocaleString()}<br>1週間（7日）で約${fmt(it.left/D*7)}${esc(it.unit)}${it.per%1?'・多い日は'+it.perMax+esc(it.unit):''}${it.fin?'・'+md(it.fin)+'に終わる予定':''}</div></div>`}).join('');
+  $('qbox').hidden=false;
+  // 予定表
+  const td=today();let h='',n=0;
+  const rows=days.map(x=>{const cls=[x.off?'off':x.rev?'rev':'',+x.d===+td?'today':''].join(' ').trim();
+    const dw=x.d.getDay(),dc=dw===0?'sun':dw===6?'sat':'';
+    const body=x.off?'<span class="tg o">休み</span>':x.rev?'<span class="tg r">見直し</span>苦手・まちがえたところの復習':x.tasks.length?x.tasks.map(t=>'<div>'+esc(t)+'</div>').join(''):'<span class="tg d">終わり</span>ここまでの復習';
+    return `<tr class="${cls}"><td><span class="${dc}">${md(x.d)}</span></td><td>${body}</td></tr>`});
+  const LIM=14;
+  $('tb').innerHTML=(showAll?rows:rows.slice(0,LIM)).join('')+(showAll?'':'')+`<tr><td><b>${md(ex)}</b></td><td><b>🎯 試験日</b></td></tr>`;
+  $('more').hidden=showAll||rows.length<=LIM;$('more').textContent=`すべて見る（あと${rows.length-LIM}日）`;
+  $('sbox').hidden=false;
+  last={ex,D,P,rv,items,days,fin};
+}
+window.btShare=()=>{if(!last)return'';
+  let t=`試験日 ${md(last.ex)}（あと${last.D}日）\n進める日 ${last.P}日${last.rv?'・見直し'+last.rv+'日':''}\n`;
+  last.items.forEach(it=>{t+=`${it.name}: 1日 ${fmt(it.per)}${it.unit}（のこり${it.left}${it.unit}）\n`});
+  t+='\n'+last.days.slice(0,7).map(x=>md(x.d)+' '+(x.off?'休み':x.rev?'見直し':(x.tasks.join(' / ')||'復習'))).join('\n');
+  return t};
+$('items').addEventListener('input',e=>{const el=e.target.closest('[data-k]');if(!el)return;const i=+el.closest('.item').dataset.i;
+  state.items[i][el.dataset.k]=el.value;save();calc()});
+$('items').addEventListener('change',e=>{const el=e.target.closest('select[data-k]');if(!el)return;const i=+el.closest('.item').dataset.i;
+  state.items[i].unit=el.value;save();calc()});
+$('items').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;state.items.splice(+b.closest('.item').dataset.i,1);save();drawItems();calc()});
+$('add').addEventListener('click',()=>{if(state.items.length>=10)return;state.items.push(blank());save();drawItems();calc();
+  const ins=$('items').querySelectorAll('.item');ins[ins.length-1].querySelector('input').focus()});
+['exam','start','review'].forEach(k=>$(k).addEventListener('input',()=>{state[k]=$(k).value;save();calc()}));
+document.querySelectorAll('input[name=laps]').forEach(r=>r.addEventListener('change',()=>{state.laps=r.value;save();calc()}));
+$('wk').addEventListener('change',()=>{state.rest=[...$('wk').querySelectorAll('input:checked')].map(x=>+x.value);save();calc()});
+$('more').addEventListener('click',()=>{showAll=true;calc()});
+drawItems();calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
