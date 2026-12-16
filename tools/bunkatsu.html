@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>分割払い・リボ払いの手数料計算｜毎月いくら？手数料の合計は？ | べんりツール箱</title>
+<meta name="description" content="クレジットカードの分割払いとリボ払いの手数料を計算する無料ツール。利用金額・支払回数・実質年率を入れると、毎月の支払額・手数料の合計・支払総額と毎月の明細がわかります。リボ払いは毎月の支払額から、払い終わるまでの期間と手数料を計算し、同じ回数の分割払いとも比べられます。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tabs{display:flex;gap:6px;margin:6px 0 12px;flex-wrap:wrap}
+.tabs button{flex:1;background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:10px 6px}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.opts input[type=number]{width:8em}
+.opts .u{color:var(--sub);font-size:.9rem}
+.qb{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.qb button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.85rem;min-height:36px;font-weight:600}
+.qb button.on{background:#eef2ff;border-color:var(--accent);color:var(--accent)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;min-height:40px;font-weight:600}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.stat .l{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.stat .n{font-size:1.3rem;word-break:keep-all}
+.stat .n small{font-size:.8rem;font-weight:400;color:var(--sub)}
+.stat.fee .n{color:#b91c1c}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px}
+#msg.ok{color:#047857}#msg.ng{color:#b91c1c}#msg.warn{color:#b45309}
+.mix{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px}
+.mix h2,.box h2{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:1rem}
+.mbar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:#f1f5f9}
+.mbar i{display:block;height:100%}
+.mbar .p{background:#10b981}.mbar .f{background:#f87171}
+.lg{display:flex;flex-wrap:wrap;gap:12px;font-size:.82rem;color:var(--sub);margin-top:6px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.cmp{border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:.92rem;line-height:1.7;background:#fffbeb;border:1px solid #fde68a}
+.box{margin:0 0 14px}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.82rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.78rem}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr.on td{background:#eef2ff;font-weight:700}
+.tw td.f{color:#b91c1c}
+.more{width:100%;margin-top:8px;min-height:42px;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>分割払い・リボ払いの手数料計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">カードの分割払いやリボ払いで、毎月いくら払うのか、手数料が合計いくらになるのかを計算します。入力内容は送信されません。</p>
+
+<div class="tabs">
+  <button type="button" data-p="bun" class="on">🔢 分割払い</button>
+  <button type="button" data-p="revo">🔁 リボ払い</button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+<div class="opts">
+  <label>利用金額 <button type="button" class="i" data-tip="カードで買った物の値段（分割やリボにする金額）です。例：パソコン12万円なら 120000 と入れます。" aria-label="説明">i</button>
+    <input id="amt" type="number" inputmode="numeric" min="0" placeholder="例: 120000"> <span class="u">円</span></label>
+  <div id="l-n"><label>支払回数 <button type="button" class="i" data-tip="何回（何か月）に分けて払うかです。1回払い・2回払いは、多くのカードで手数料がかかりません。下のボタンでもすぐ入れられます。" aria-label="説明">i</button>
+    <input id="n" type="number" inputmode="numeric" min="0" max="120" placeholder="例: 12"> <span class="u">回</span></label>
+    <div class="qb" id="qn" style="margin-top:6px"><button type="button" data-v="3">3回</button><button type="button" data-v="6">6回</button><button type="button" data-v="10">10回</button><button type="button" data-v="12">12回</button><button type="button" data-v="24">24回</button><button type="button" data-v="36">36回</button></div></div>
+  <div id="l-pay" hidden><label>毎月の支払額 <button type="button" class="i" data-tip="リボ払いで毎月払うと決めた金額です（カード会社に登録した金額）。例：毎月5000円なら 5000 と入れます。この金額が小さいほど、払い終わるまで長くかかり、手数料もふえます。" aria-label="説明">i</button>
+    <input id="pay" type="number" inputmode="numeric" min="0" placeholder="例: 10000"> <span class="u">円</span></label>
+    <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;font-size:.95rem">リボの方式 <button type="button" class="i" data-tip="元利定額＝手数料もふくめて毎月同じ金額を払う方式（多くのカードがこちら）。元金定額＝毎月決まった金額の元金に、手数料を足して払う方式で、はじめのうちは支払額が多くなります。カードの会員ページや規約で確かめられます。" aria-label="説明">i</button>
+      <div class="seg" id="kind"><button type="button" data-v="ganri" class="on">元利定額（手数料こみで定額）</button><button type="button" data-v="ganking">元金定額（元金＋手数料）</button></div></div></div>
+  <div><label>実質年率 <button type="button" class="i" data-tip="手数料の割合（1年あたり）です。カードの明細や規約に「実質年率」として書いてあります。分割払いは12〜15%、リボ払いは15%くらいのカードが多いです。空欄は0%（手数料なし）として計算します。" aria-label="説明">i</button>
+    <input id="rate" type="number" inputmode="decimal" min="0" max="20" step="0.01" placeholder="例: 15"> <span class="u">%</span></label>
+    <div class="qb" id="qr" style="margin-top:6px"><button type="button" data-v="12">12%</button><button type="button" data-v="12.25">12.25%</button><button type="button" data-v="15">15%</button><button type="button" data-v="18">18%</button></div></div>
+</div>
+
+<div class="stats" style="margin-top:14px">
+  <div class="stat"><div class="n" id="o1">—</div><div class="l" id="l1">毎月の支払額 <button type="button" class="i" data-tip="1回あたりに払う金額のめやすです。端数の調整で、最後の回だけ少しちがう金額になります。" aria-label="説明">i</button></div></div>
+  <div class="stat fee"><div class="n" id="o2">—</div><div class="l">手数料の合計 <button type="button" class="i" data-tip="払い終わるまでに、元の金額より多く払うお金（利息のようなもの）の合計です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o3">—</div><div class="l">支払総額 <button type="button" class="i" data-tip="利用金額と手数料の合計です。最終的に払う全部のお金です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o4">—</div><div class="l" id="l4">100円あたりの手数料 <button type="button" class="i" data-tip="利用金額100円につき、手数料がいくらかかるかです。カード会社の「支払回数別の手数料」の表と見くらべられます。" aria-label="説明">i</button></div></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="mix" id="mix" hidden>
+  <h2>支払総額の内訳 <button type="button" class="i" data-tip="緑が元の金額（買った物の値段）、赤が手数料です。赤が長いほど、手数料で損をしています。" aria-label="説明">i</button></h2>
+  <div class="mbar"><i class="p" id="bp"></i><i class="f" id="bf"></i></div>
+  <div class="lg"><span><i style="background:#10b981"></i>元の金額 <b id="lp"></b></span><span><i style="background:#f87171"></i>手数料 <b id="lf"></b></span></div>
+</div>
+<div class="cmp" id="cmp" hidden></div>
+
+<div class="box" id="hb">
+  <h2 id="ht">支払回数ごとの早見表 <button type="button" class="i" data-tip="同じ利用金額と実質年率で、回数を変えたときの毎月の支払額と手数料です。今の回数の行に色がついています。行を押すと、その回数で計算します。" aria-label="説明">i</button></h2>
+  <div class="tw"><table><thead><tr id="hh"></tr></thead><tbody id="hy"></tbody></table></div>
+</div>
+<div class="box" id="sb" hidden>
+  <h2>毎月の明細 <button type="button" class="i" data-tip="1回ごとに払う金額と、そのうち元金（元の金額を返す分）と手数料がいくらか、払ったあとの残りの元金です。" aria-label="説明">i</button></h2>
+  <div class="tw"><table><thead><tr><th>回</th><th>支払額</th><th>うち元金</th><th>うち手数料</th><th>残り</th></tr></thead><tbody id="sy"></tbody></table></div>
+  <button type="button" class="ghost more" id="smore" hidden>すべての回を見る</button>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>クレジットカードで買い物をしたあと、支払いを何回かに分けるときの<mark class="t">手数料</mark>を計算するツールです。上のタブで「<b>🔢 分割払い</b>」か「<b>🔁 リボ払い</b>」を選び、利用金額と<mark class="t">実質年率</mark>を入れます。実質年率はカードの明細や会員ページ、規約に書いてあり、<mark class="k">分割払いは12〜15%、リボ払いは15%前後のカードが多い</mark>です。わからないときは、ボタンの「12%」「15%」でめやすを入れて比べてみてください。</p>
+<p><mark class="t">分割払い</mark>は、払う回数を先に決める方法です。支払回数を入れると、毎月の支払額・手数料の合計・<mark class="t">支払総額</mark>が出ます。カード会社の多くは、手数料を「<mark class="t">元利均等</mark>」という、毎月ほぼ同じ金額を払う形で計算しており、このツールも同じ考え方です。「<b>支払回数ごとの早見表</b>」を見ると、<mark class="k">回数をふやすほど毎月はラクになるけれど、手数料の合計はふえていく</mark>ことがひと目でわかります。なお、1回払い・2回払いは手数料がかからないカードが多いので、表では手数料なしとして並べています。</p>
+<p><mark class="t">リボ払い</mark>（リボルビング払い）は、使った金額にかかわらず毎月の支払額を決めておく方法です。毎月の支払額を入れると、払い終わるまでの期間と手数料の合計を計算します。毎月の支払額が少ないと、<mark class="k">支払いの多くが手数料に消えて、元の金額がなかなか減りません</mark>。支払額が手数料より少ないと、いつまでも払い終わらないので、そのときは注意を出します。「<b>元利定額</b>」は手数料をふくめて毎月同じ金額、「<b>元金定額</b>」は決まった元金に手数料を足して払う方式です。</p>
+<p>リボ払いのタブでは、同じ回数の分割払いにした場合の手数料も並べて出すので、どちらが得かを比べられます。ここでの計算は、1か月を1年の12分の1として手数料を出した<b>めやす</b>です。実際のカードでは、利用日から支払日までの日数や締め日によって、1回目の手数料や金額が少し変わります。正確な金額は、カード会社の明細やシミュレーションで確かめてください。<mark class="t">一括払い</mark>や<mark class="t">ボーナス払い</mark>なら手数料がかからないことも多いので、高い買い物をするときは支払い方法を選ぶ前に一度計算しておくと安心です。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「分割払い」か「リボ払い」を選びます。</li><li>利用金額と実質年率、支払回数（リボなら毎月の支払額）を入れます。</li><li>毎月の支払額・手数料の合計・支払総額と、毎月の明細が下に出ます。</li></ol>
+  <div class="tips">💡 実質年率はカードの明細や規約に書いてあります。分割は12〜15%、リボは15%くらいが多いです。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const v=id=>Math.max(0,parseFloat($(id).value)||0);
+const yen=n=>Math.round(n).toLocaleString()+'円';
+const ym=m=>{const y=Math.floor(m/12),r=m%12;return (y?y+'年':'')+(r||!y?r+'か月':'')};
+let mode='bun',kind='ganri',share='',showAll=false;
+// 分割払い（元利均等）：毎月の支払額を1円単位にして、最後の回で残りを調整する
+function bun(P,n,apr){
+  const r=apr/100/12,rows=[];
+  if(!P||!n)return null;
+  const free=n<=2; // 1回・2回払いは手数料なしのカードが多い
+  const rr=free?0:r;
+  const pay=rr?Math.round(P*rr/(1-Math.pow(1+rr,-n))):Math.ceil(P/n);
+  let bal=P,fee=0,tot=0;
+  for(let k=1;k<=n;k++){
+    const f=Math.round(bal*rr);let pr=pay-f;
+    if(k===n||pr>bal)pr=bal;
+    const p=pr+f;bal-=pr;fee+=f;tot+=p;rows.push({k,p,pr,f,bal});
+    if(bal<=0)break;
+  }
+  return {pay,fee,tot,rows,free};
+}
+// リボ払い：元利定額＝手数料こみで定額、元金定額＝定額の元金＋手数料。最長50年
+function revo(P,pay,apr,kd){
+  const r=apr/100/12,rows=[];let bal=P,fee=0,tot=0;
+  if(!P||!pay)return null;
+  for(let k=1;k<=600&&bal>0;k++){
+    const f=Math.round(bal*r);
+    let pr=kd==='ganri'?pay-f:pay;
+    if(pr<=0)return {never:true,f};
+    if(pr>bal)pr=bal;
+    const p=pr+f;bal-=pr;fee+=f;tot+=p;rows.push({k,p,pr,f,bal});
+  }
+  return {fee,tot,rows,never:bal>0};
+}
+function table(rows){
+  const list=showAll||rows.length<=24?rows:rows.slice(0,12).concat([null],rows.slice(-6));
+  $('sy').innerHTML=list.map(x=>x?`<tr><td>${x.k}回目</td><td>${yen(x.p)}</td><td>${yen(x.pr)}</td><td class="f">${yen(x.f)}</td><td>${yen(x.bal)}</td></tr>`:'<tr><td colspan="5" style="text-align:center;color:var(--sub)">…（とちゅうの回は省略）…</td></tr>').join('');
+  $('smore').hidden=showAll||rows.length<=24;$('sb').hidden=false;
+}
+function mix(P,fee){
+  const t=P+fee||1;$('bp').style.width=(P/t*100)+'%';$('bf').style.width=(fee/t*100)+'%';
+  $('lp').textContent=yen(P);$('lf').textContent=yen(fee)+(P?`（元の金額の${(fee/P*100).toFixed(1)}%）`:'');$('mix').hidden=false;
+}
+function hayami(P,apr,cur){
+  const NS=[1,2,3,5,6,10,12,15,18,20,24,30,36];
+  if(cur&&!NS.includes(cur)&&cur<=120){NS.push(cur);NS.sort((a,b)=>a-b)}
+  $('hh').innerHTML='<th>回数</th><th>毎月の支払額</th><th>手数料の合計</th><th>支払総額</th>';
+  $('hy').innerHTML=NS.map(n=>{const b=bun(P,n,apr);return `<tr data-n="${n}" class="${n===cur?'on':''}" style="cursor:pointer"><td>${n}回${b.free?'<small style="color:#047857">（手数料なし）</small>':''}</td><td>${yen(b.pay)}</td><td class="f">${b.fee?yen(b.fee):'0円'}</td><td>${yen(b.tot)}</td></tr>`}).join('');
+  $('hb').hidden=false;
+}
+function calc(){
+  const P=Math.floor(v('amt')),apr=Math.min(20,v('rate')),msg=$('msg');
+  msg.className='';msg.textContent='';share='';
+  ['o1','o2','o3','o4'].forEach(i=>$(i).textContent='—');
+  $('mix').hidden=true;$('cmp').hidden=true;$('sb').hidden=true;$('hb').hidden=true;
+  document.querySelectorAll('#qr button').forEach(b=>b.classList.toggle('on',$('rate').value!==''&&+b.dataset.v===v('rate')));
+  document.querySelectorAll('#qn button').forEach(b=>b.classList.toggle('on',+b.dataset.v===v('n')));
+  if(v('rate')>20){msg.className='warn';msg.textContent='実質年率は20%までで計算します（法律の上限が年20%のため）。'}
+  if(!P){if(!msg.textContent)msg.textContent='利用金額を入れてください。';return}
+  if(mode==='bun'){
+    const n=Math.floor(v('n'));
+    if(!n){hayami(P,apr,0);msg.textContent='支払回数を入れてください（下の早見表の行を押しても選べます）。';return}
+    if(n>120){msg.className='ng';msg.textContent='支払回数は120回までにしてください。';return}
+    const b=bun(P,n,apr);
+    $('o1').innerHTML=yen(b.pay)+(b.rows.length>1&&b.rows[b.rows.length-1].p!==b.pay?'<small>（最後は'+yen(b.rows[b.rows.length-1].p)+'）</small>':'');
+    $('o2').textContent=yen(b.fee);$('o3').textContent=yen(b.tot);$('o4').textContent=(b.fee/P*100).toFixed(2)+'円';
+    if(!msg.textContent){msg.className='ok';msg.textContent=b.free?`${n}回払いは手数料がかからないカードが多いです。毎月${yen(b.pay)}くらいを${n}回払います。`:apr?`${yen(P)}を${n}回に分けると、毎月${yen(b.pay)}を${n}か月払い、手数料は合計${yen(b.fee)}です。`:'実質年率が0%なので、手数料はかかりません。'}
+    share=`分割払い：${yen(P)}を${n}回（実質年率${apr}%）\n毎月 ${yen(b.pay)}・手数料の合計 ${yen(b.fee)}・支払総額 ${yen(b.tot)}`;
+    mix(P,b.fee);hayami(P,apr,n);table(b.rows);
+  }else{
+    const pay=Math.floor(v('pay'));
+    if(!pay){msg.textContent='毎月の支払額を入れてください。';return}
+    const r=revo(P,pay,apr,kind);
+    if(r.never){msg.className='ng';msg.textContent=r.f!=null?`⚠ 毎月${yen(pay)}は、1か月目の手数料（約${yen(r.f)}）と同じか少ないので、元の金額が減らず、いつまでも払い終わりません。支払額を${yen(r.f+1)}より多くしてください。`:'50年たっても払い終わりません。毎月の支払額をふやしてください。';return}
+    const m=r.rows.length,first=r.rows[0].p;
+    $('o1').innerHTML=kind==='ganri'?yen(pay)+(r.rows[m-1].p!==pay?'<small>（最後は'+yen(r.rows[m-1].p)+'）</small>':''):yen(first)+'<small>（1回目）</small>';
+    $('o2').textContent=yen(r.fee);$('o3').textContent=yen(r.tot);$('o4').textContent=ym(m);
+    const ratio=r.fee/P;
+    msg.className=ratio>=0.3?'warn':'ok';
+    msg.textContent=`毎月${yen(pay)}${kind==='ganri'?'':'の元金＋手数料'}で、払い終わるまで${ym(m)}（${m}回）かかり、手数料は合計${yen(r.fee)}です。`+(ratio>=0.3?` 手数料が元の金額の${Math.round(ratio*100)}%もあります。支払額をふやすと手数料がへります。`:'');
+    // 同じ回数の分割払いと比べる
+    if(apr&&m>2&&m<=120){const b=bun(P,m,apr),d=r.fee-b.fee;
+      $('cmp').innerHTML=`🔢 同じ<b>${m}回の分割払い</b>なら、毎月${yen(b.pay)}・手数料は<b>${yen(b.fee)}</b>です。${Math.abs(d)<m?'リボ払いとほとんど同じです。':d>0?`リボ払いのほうが<b>${yen(d)}</b>多くかかります。`:`リボ払いのほうが${yen(-d)}少なくなります。`}<br><small style="color:var(--sub)">同じ実質年率・毎月の計算で比べためやすです。リボの毎月の支払額をふやすと、回数も手数料もへります。</small>`;$('cmp').hidden=false}
+    share=`リボ払い（${kind==='ganri'?'元利定額':'元金定額'}）：${yen(P)}・毎月${yen(pay)}（実質年率${apr}%）\n払い終わるまで ${ym(m)}・手数料の合計 ${yen(r.fee)}・支払総額 ${yen(r.tot)}`;
+    mix(P,r.fee);table(r.rows);
+  }
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  mode=b.dataset.p;$('l-n').hidden=mode!=='bun';$('l-pay').hidden=mode==='bun';
+  $('l1').firstChild.textContent=mode==='bun'?'毎月の支払額 ':'毎月の支払額 ';
+  $('l4').firstChild.textContent=mode==='bun'?'100円あたりの手数料 ':'払い終わるまで ';
+  $('l4').querySelector('.i').dataset.tip=mode==='bun'?'利用金額100円につき、手数料がいくらかかるかです。カード会社の「支払回数別の手数料」の表と見くらべられます。':'毎月の支払額で払いつづけたとき、全部払い終わるまでの期間（回数）です。';
+  showAll=false;calc()});
+$('kind').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;kind=b.dataset.v;$('kind').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));calc()});
+$('qn').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('n').value=b.dataset.v;$('n').dispatchEvent(new Event('input',{bubbles:true}))});
+$('qr').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('rate').value=b.dataset.v;$('rate').dispatchEvent(new Event('input',{bubbles:true}))});
+$('hy').addEventListener('click',e=>{const tr=e.target.closest('tr[data-n]');if(!tr)return;$('n').value=tr.dataset.n;$('n').dispatchEvent(new Event('input',{bubbles:true}));$('o1').scrollIntoView({behavior:'smooth',block:'center'})});
+$('smore').addEventListener('click',()=>{showAll=true;calc()});
+document.querySelector('.opts').addEventListener('input',()=>{showAll=false;calc()});
+document.querySelector('.opts').addEventListener('change',calc);
+window.btShare=()=>share;
+calc();
+document.addEventListener('DOMContentLoaded',calc); // 前回の入力が戻ったあとにもう一度計算
+})();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
