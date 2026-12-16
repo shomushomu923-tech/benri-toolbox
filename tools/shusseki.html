@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>あと何回休める？大学の欠席・出席計算｜3分の2出席・遅刻3回で欠席1回に対応 | べんりツール箱</title>
+<meta name="description" content="授業の回数と「3分の2以上出席」などのルール、今までの欠席・遅刻の回数から、あと何回休めるかを科目ごとに計算する無料ツール。遅刻〇回で欠席1回のルール、今の出席率、残りの授業の数にも対応。＋−ボタンで欠席を記録でき、この端末に保存されます。大学・専門学校の単位を落とさないために。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tm{display:flex;align-items:center;gap:6px}
+.tm input[type=number]{width:100%;min-width:0}
+.set{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.set .tm{max-width:none;white-space:nowrap}
+.set .tm input[type=number]{width:5.5em;flex:none}
+.subs{display:grid;gap:12px;margin:12px 0}
+.sj{background:var(--card);border:1px solid var(--line);border-left:6px solid #cbd5e1;border-radius:14px;padding:10px 12px}
+.sj.ok{border-left-color:#10b981}.sj.warn{border-left-color:#f59e0b}.sj.zero{border-left-color:#f97316}.sj.over{border-left-color:#ef4444}
+.sj .hd{display:flex;gap:8px;align-items:center}
+.sj .hd input{flex:1;min-width:0;font-weight:700}
+.sj .hd button.del{background:#fff;color:#94a3b8;border:1px solid var(--line);padding:6px 10px;font-size:.8rem;flex:none}
+.sj .hd button.del.sure{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;margin-top:8px;align-items:end}
+.g2 select{width:100%}
+.cnt{display:flex;align-items:center;gap:4px}
+.cnt input{text-align:center;width:100%;min-width:0}
+.cnt button{flex:none;width:44px;height:44px;padding:0;font-size:1.3rem;font-weight:800;border-radius:10px}
+.cnt button.m{background:#fff;color:var(--accent);border:1px solid #c7d2fe}
+.out{margin-top:10px;padding:8px 10px;border-radius:10px;background:#f8fafc}
+.out .big{font-size:1.35rem;font-weight:800;line-height:1.35}
+.sj.ok .big{color:#047857}.sj.warn .big{color:#b45309}.sj.zero .big{color:#c2410c}.sj.over .big{color:#b91c1c}
+.out .sm{font-size:.85rem;line-height:1.6;color:var(--text);margin-top:2px}
+.dots{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.dots i{width:14px;height:14px;border-radius:4px;background:#e2e8f0}
+.dots i.a{background:#ef4444}.dots i.l{background:#fb923c}.dots i.f{background:#a7f3d0}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.75rem;color:var(--sub);margin-top:4px}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+button.add{width:100%;background:#fff;color:var(--accent);border:2px dashed #c7d2fe;font-weight:800;min-height:48px}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal}
+.tw tr:last-child td{border-bottom:0}
+.tw td.ok{color:#047857;font-weight:700}.tw td.warn{color:#b45309;font-weight:700}.tw td.zero{color:#c2410c;font-weight:800}.tw td.over{color:#b91c1c;font-weight:800}
+.tw tr.click{cursor:pointer}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>あと何回休める？出席・欠席の計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">授業の回数と出席のルール、今までの欠席・遅刻から、あと何回休めるかを科目ごとに計算します。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。記録はこの端末の中だけに保存されます。</p>
+
+<div class="opts">
+  <div class="lbl"><label for="lk">遅刻のルール</label> <button type="button" class="i" data-tip="「遅刻3回で欠席1回あつかい」のようなルールがあれば、その回数を入れます（全部の科目に使います）。空欄（0）なら、遅刻は欠席に数えません。シラバスや学生便覧で確かめましょう。" aria-label="説明">i</button></div>
+  <div class="set"><div class="tm"><span>遅刻</span><input id="lk" type="number" inputmode="numeric" min="0" placeholder="例: 3"><span>回で欠席1回</span></div></div>
+</div>
+
+<div class="subs" id="subs"></div>
+<button type="button" class="add" id="add">＋ 科目を追加</button>
+<p id="msg" aria-live="polite"></p>
+
+<h2 class="sub">科目ごとの一覧 <button type="button" class="i" data-tip="全部の科目を、休める回数が少ない順にならべた表です。行を押すと、その科目のところへ移動します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>科目</th><th>あと休める</th><th>欠席あつかい</th><th>休める上限</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、大学や専門学校の授業を「あと何回休めるか」を科目ごとに計算します。科目名と<b>授業の回数</b>（半期15回が多い）、<b>出席が必要な割合</b>（3分の2以上など）を選び、今までの<b>欠席</b>と<b>遅刻</b>を＋−ボタンで記録すると、あと休める回数がすぐにわかります。記録はこの端末に保存されるので、授業のたびに開いて＋を押すだけで使えます。</p>
+<p>多くの大学では、<mark class="t">出席要件</mark>として「授業の3分の2以上の出席」が試験を受けたり単位をもらったりする条件になっています。15回の授業なら、15×2/3＝10回の出席が必要なので、休めるのは<b>5回</b>までです。14回なら9.33…回なので<b>10回</b>出席が必要で、休めるのは4回です。<mark class="k">割合で決まるときは、必要な出席回数は切り上げになるので、思ったより1回少ないことがあります</mark>。「欠席が3分の1をこえたら不可」というルールも同じ考え方です。</p>
+<p><mark class="t">遅刻</mark>については、「遅刻3回で欠席1回」のように数える授業がよくあります。上のらんに回数を入れると、遅刻を欠席に換算して計算し、あと何回遅刻すると欠席1回分になるかも表示します。<mark class="k">遅刻や途中退出のルール、公欠（忌引・就活・病気など）の扱いは授業ごとにちがう</mark>ので、シラバスや学生便覧、先生の最初の説明で確かめてください。「何回まで休める」と回数で決まっている授業は、割合のところで「休める回数で決める」を選びます。</p>
+<p>「今までに終わった授業の回数」を入れると、今の<mark class="t">出席率</mark>と残りの授業の数もわかります。ぎりぎりの科目は早めに気づけるよう、あと1回は黄色、もう休めない科目はオレンジ、オーバーした科目は赤で表示します。体調が悪いときやバイト・就活の予定を入れるときに、どの科目なら休めるかの判断に使えます。成績の計算は「GPA・単位計算」、試験までの計画は「試験日までの勉強計画」が便利です。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>科目名・授業の回数・出席が必要な割合（3分の2など）を入れます。</li><li>休んだり遅刻したりしたら、＋ボタンで回数をふやします。</li><li>あと何回休めるかが科目ごとに出ます（この端末に保存されます）。</li></ol>
+  <div class="tips">💡 「遅刻3回で欠席1回」などのルールは、いちばん上のらんに入れます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-shusseki-v1',MAX=20;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+const RATIOS=[['','選んでください'],['2/3','3分の2以上'],['3/4','4分の3以上'],['4/5','5分の4以上'],['0.7','7割以上'],['0.8','8割以上'],['p','割合を自分で入れる（%）'],['n','休める回数で決める']];
+const uid=()=>Math.random().toString(36).slice(2,9);
+const blank=()=>({id:uid(),name:'',total:'',ratio:'',pct:'',maxabs:'',abs:'',late:'',done:''});
+let state={lk:'',subs:[blank()]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.subs)&&s.subs.length&&!memoOff())state=Object.assign(state,s)}catch(e){}
+function save(){if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const n0=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:0};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ratioOf(s){if(s.ratio==='p')return n0(s.pct)/100;if(s.ratio.includes('/')){const[a,b]=s.ratio.split('/');return a/b}return parseFloat(s.ratio)||0}
+function calcSub(s){
+  const total=Math.floor(n0(s.total)),abs=Math.floor(n0(s.abs)),late=Math.floor(n0(s.late)),done=Math.floor(n0(s.done)),lk=Math.floor(n0(state.lk));
+  const lateAbs=lk?Math.floor(late/lk):0,used=abs+lateAbs;
+  if(!s.ratio)return {err:'出席が必要な割合を選んでください。'};
+  let allowed,need;
+  if(s.ratio==='n'){allowed=Math.floor(n0(s.maxabs));need=Math.max(0,total-allowed)}
+  else{const r=Math.min(1,ratioOf(s));need=Math.ceil(total*r-1e-9);allowed=Math.max(0,total-need)}
+  if(!total&&s.ratio!=='n')return {err:'授業の回数を入れてください。'};
+  const left=allowed-used;
+  const lateNext=lk?lk-(late%lk):0; // あと何回遅刻すると欠席1回分になるか
+  const cls=left>=2?'ok':left===1?'warn':left===0?'zero':'over';
+  return {total,abs,late,done,lk,lateAbs,used,allowed,need,left,lateNext,cls}}
+function render(){
+  $('subs').innerHTML=state.subs.map((s,i)=>`<div class="sj" data-id="${s.id}" id="sj-${s.id}">
+  <div class="hd"><input type="text" data-k="name" value="${esc(s.name)}" placeholder="科目名（例: 民法総則）" aria-label="科目名" maxlength="40" data-nosave>
+    <button type="button" class="del" data-act="del">消す</button></div>
+  <div class="g2">
+    <div><div class="lbl">授業の回数 <button type="button" class="i" data-tip="その科目の授業が全部で何回あるかです。半期（1学期）の授業は15回、通年は30回のことが多いです。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" inputmode="numeric" min="0" data-k="total" value="${esc(s.total)}" placeholder="例: 15" data-nosave><span>回</span></div></div>
+    <div><div class="lbl">出席が必要な割合 <button type="button" class="i" data-tip="単位をもらうのに必要な出席の割合です。「3分の2以上の出席」が多いです。「5回まで休める」のように回数で決まっているときは「休める回数で決める」を選びます。" aria-label="説明">i</button></div>
+      <select data-k="ratio" aria-label="出席が必要な割合" data-nosave>${RATIOS.map(r=>`<option value="${r[0]}"${r[0]===s.ratio?' selected':''}>${r[1]}</option>`).join('')}</select></div>
+    ${s.ratio==='p'?`<div><div class="lbl">必要な出席の割合 <button type="button" class="i" data-tip="出席しなければいけない割合を%で入れます。60%なら60です。" aria-label="説明">i</button></div><div class="tm"><input type="number" inputmode="decimal" min="0" max="100" data-k="pct" value="${esc(s.pct)}" placeholder="例: 60" data-nosave><span>%</span></div></div>`:''}
+    ${s.ratio==='n'?`<div><div class="lbl">休める回数 <button type="button" class="i" data-tip="「欠席は4回まで」のように決まっている回数です。その回数までは休めて、それをこえると単位がもらえないとして計算します。" aria-label="説明">i</button></div><div class="tm"><input type="number" inputmode="numeric" min="0" data-k="maxabs" value="${esc(s.maxabs)}" placeholder="例: 4" data-nosave><span>回まで</span></div></div>`:''}
+    <div><div class="lbl">欠席 <button type="button" class="i" data-tip="今までに休んだ回数です。休むたびに＋を押します。公欠（出席あつかいになる欠席）は入れません。" aria-label="説明">i</button></div>
+      <div class="cnt"><button type="button" class="m" data-act="dec" data-f="abs" aria-label="欠席を1へらす">−</button><input type="number" inputmode="numeric" min="0" data-k="abs" value="${esc(s.abs)}" placeholder="0" aria-label="欠席の回数" data-nosave><button type="button" data-act="inc" data-f="abs" aria-label="欠席を1ふやす">＋</button></div></div>
+    <div><div class="lbl">遅刻 <button type="button" class="i" data-tip="今までに遅刻した回数です。いちばん上の「遅刻〇回で欠席1回」のルールで、欠席に換算します。" aria-label="説明">i</button></div>
+      <div class="cnt"><button type="button" class="m" data-act="dec" data-f="late" aria-label="遅刻を1へらす">−</button><input type="number" inputmode="numeric" min="0" data-k="late" value="${esc(s.late)}" placeholder="0" aria-label="遅刻の回数" data-nosave><button type="button" data-act="inc" data-f="late" aria-label="遅刻を1ふやす">＋</button></div></div>
+    <div><div class="lbl">終わった授業の回数 <button type="button" class="i" data-tip="今までに何回の授業が終わったかです（休んだ回もふくむ）。入れると、今の出席率と残りの授業の数がわかります。空欄でもOKです。" aria-label="説明">i</button></div>
+      <div class="cnt"><button type="button" class="m" data-act="dec" data-f="done" aria-label="終わった授業を1へらす">−</button><input type="number" inputmode="numeric" min="0" data-k="done" value="${esc(s.done)}" placeholder="例 6" aria-label="終わった授業の回数" data-nosave><button type="button" data-act="inc" data-f="done" aria-label="終わった授業を1ふやす">＋</button></div></div>
+  </div>
+  <div class="out" aria-live="polite"></div>
+</div>`).join('');
+  $('add').hidden=state.subs.length>=MAX;
+  update()}
+function outHTML(s,r){
+  if(r.err)return `<div class="sm" style="color:var(--sub)">${r.err}</div>`;
+  let big=r.left>0?`あと <b>${r.left}回</b> 休める`:r.left===0?'もう休めません':`${-r.left}回 オーバー`;
+  let sm=[];
+  sm.push(s.ratio==='n'?`休めるのは ${r.allowed}回まで`:`出席が必要なのは ${r.need}回（${r.total}回の授業のうち）・休めるのは ${r.allowed}回まで`);
+  sm.push(`今の欠席あつかい: ${r.used}回`+(r.lk&&r.late?`（欠席${r.abs}回＋遅刻${r.late}回→欠席${r.lateAbs}回分）`:''));
+  if(r.lk&&r.left>=0)sm.push(`あと遅刻 ${r.lateNext}回で、欠席1回分になります`);
+  if(r.done){const rest=Math.max(0,r.total-r.done),att=Math.max(0,r.done-r.used);
+    sm.push(`今の出席率（遅刻の換算こみ）: ${r.done?Math.round(att/r.done*1000)/10:0}%（${r.done}回中${att}回）・残りの授業 ${rest}回`);
+    if(r.left>=0&&rest<r.left)sm.push('残りの授業を全部休んでも、休める回数の中に入ります');}
+  if(r.left<0)sm.push('⚠ 出席の条件に足りない可能性があります。先生や教務課に早めに相談しましょう');
+  else if(r.left===0)sm.push('⚠ これ以上休むと、単位をもらえない可能性があります');
+  let dots='';
+  if(r.allowed>0&&r.allowed<=40){for(let k=0;k<Math.max(r.allowed,r.used);k++)dots+=`<i class="${k<r.abs?'a':k<r.used?'l':k<r.allowed?'f':'a'}"></i>`;
+    dots=`<div class="dots" aria-hidden="true">${dots}</div><div class="lg"><span><i style="background:#ef4444"></i>欠席</span>${r.lateAbs?'<span><i style="background:#fb923c"></i>遅刻の換算</span>':''}<span><i style="background:#a7f3d0"></i>まだ休める</span></div>`}
+  return `<div class="big">${big}</div><div class="sm">${sm.join('<br>')}</div>${dots}`}
+function update(){
+  $('msg').textContent='';
+  const rows=[];
+  state.subs.forEach((s,i)=>{const el=$('sj-'+s.id);if(!el)return;const r=calcSub(s);
+    el.className='sj'+(r.err?'':' '+r.cls);el.querySelector('.out').innerHTML=outHTML(s,r);
+    rows.push({s,r,i})});
+  const ok=rows.filter(x=>!x.r.err).sort((a,b)=>a.r.left-b.r.left||a.i-b.i);
+  $('tb').innerHTML=ok.length?ok.map(x=>`<tr class="click" data-id="${x.s.id}"><td>${esc(x.s.name||'（科目'+(x.i+1)+'）')}</td><td class="${x.r.cls}">${x.r.left>0?x.r.left+'回':x.r.left===0?'0回（もう休めない）':(-x.r.left)+'回オーバー'}</td><td>${x.r.used}回</td><td>${x.r.allowed}回</td></tr>`).join(''):
+    '<tr><td colspan="4" style="text-align:center;color:var(--sub)">授業の回数と割合を入れると一覧が出ます</td></tr>';
+  const over=ok.filter(x=>x.r.left<0).length,zero=ok.filter(x=>x.r.left===0).length;
+  if(over||zero)$('msg').textContent=(over?`オーバーしている科目が${over}つ`:'')+(over&&zero?'、':'')+(zero?`もう休めない科目が${zero}つ`:'')+'あります。';
+  save()}
+$('subs').addEventListener('input',e=>{const el=e.target,k=el.dataset.k,box=el.closest('.sj');if(!k||!box)return;
+  const s=state.subs.find(x=>x.id===box.dataset.id);if(!s)return;s[k]=el.value;
+  if(k==='ratio')render();else update()});
+$('subs').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;const box=b.closest('.sj');
+  const s=state.subs.find(x=>x.id===box.dataset.id);if(!s)return;
+  if(b.dataset.act==='del'){
+    if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='本当に消す';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='消す'}},3000);return}
+    state.subs=state.subs.filter(x=>x!==s);if(!state.subs.length)state.subs.push(blank());render();return}
+  const f=b.dataset.f,v=Math.floor(n0(s[f]))+(b.dataset.act==='inc'?1:-1);
+  s[f]=String(Math.max(0,v));
+  box.querySelector(`input[data-k="${f}"]`).value=s[f];update()});
+$('add').addEventListener('click',()=>{if(state.subs.length>=MAX)return;const nb=blank();state.subs.push(nb);render();const el=$('sj-'+nb.id);el.scrollIntoView({behavior:'smooth',block:'center'});el.querySelector('input').focus({preventScroll:true})});
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-id]');if(!r)return;const el=$('sj-'+r.dataset.id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})});
+$('lk').value=state.lk;
+$('lk').addEventListener('input',()=>{state.lk=$('lk').value;update()});
+window.btShare=()=>{const ok=state.subs.map(s=>({s,r:calcSub(s)})).filter(x=>!x.r.err);if(!ok.length)return'';
+  return 'あと何回休める？\n'+ok.map((x,i)=>`${x.s.name||'科目'+(i+1)}：${x.r.left>0?'あと'+x.r.left+'回':x.r.left===0?'もう休めない':-x.r.left+'回オーバー'}（欠席あつかい${x.r.used}回／上限${x.r.allowed}回）`).join('\n')};
+render();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
