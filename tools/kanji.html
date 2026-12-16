@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>幹事ツール｜飲み会・旅行・合宿の出欠をURLで集めてスマホで管理 | べんりツール箱</title>
-<meta name="description" content="飲み会・旅行・合宿・BBQ・送別会の幹事さん向けの無料ツール。出欠を集めるURLをLINEで送れば、参加者が名前と出欠、食事の希望などに答えられ、未回答の人もすぐわかります。費用を8つの項目で管理し、予算の消化率と予算オーバーの警告、1人ずつの負担も自動で計算。立て替え精算は最少の送金回数で出し、集金の払った／まだもチェックできます。登録不要。">
+<meta name="description" content="飲み会・旅行・合宿・BBQ・送別会の幹事さん向けの無料ツール。出欠を集めるURLをLINEで送れば、参加者が名前と出欠、食事の希望などに答えられ、未回答の人もすぐわかります。費用を8つの項目で管理し、予算の消化率と予算オーバーの警告、1人ずつの負担も自動で計算。立て替え精算は最少の送金回数で出し、集金の払った／まだもチェック。イベントの複製やCSVの書き出しもできます。登録不要。">
 <link rel="stylesheet" href="../style.css">
 <style>
 .kv-list .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}
@@ -204,6 +204,21 @@ h3.sh{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.2em 0 .5em
 .adj input[type=number]{width:6.5em}
 .adj select{flex:none}
 .adj .u{color:var(--sub)}
+/* ダッシュボード・複製・書き出し */
+.stats.dash .stat{cursor:pointer}
+.stats.dash .stat:hover{border-color:var(--accent)}
+.stats.dash .n{font-size:1.15rem}
+.stats.dash .n.bad{color:#b91c1c}
+.nx{display:flex;align-items:center;gap:8px}
+.nx .d{margin-left:auto;font-weight:700;white-space:nowrap}
+.nx .d.soon{color:#c2410c}
+.dupk{display:grid;gap:6px}
+.dupk label{display:flex!important;align-items:flex-start;gap:6px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.92rem;line-height:1.5}
+.dupk label small{color:var(--sub)}
+.dupk label.sub2{margin-left:1.6em}
+.dupk label.off{opacity:.45}
+.fbtn{flex:1 1 8em;display:flex;align-items:center;justify-content:center;padding:11px;font-weight:700;min-height:46px;border-radius:10px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;font-size:.95rem}
+.io{margin-top:16px}
 /* 下のタブ（親指で押しやすいように画面の下に固定） */
 nav.ktab{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 nav.ktab button{background:none;color:var(--sub);padding:4px 0;border-radius:8px;font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:50px}
@@ -221,6 +236,7 @@ body.has-tab{padding-bottom:72px}
 <!-- 1. プロジェクト一覧 -->
 <section id="v-list" class="kv-list">
   <button type="button" class="big" id="b-new">＋ 新しいイベントを作る</button>
+  <button type="button" class="ghost" id="b-tpl" hidden style="width:100%;margin-top:8px;min-height:44px;font-weight:700">📄 前のイベントをひな形にして作る</button>
   <div class="bar" style="margin-top:12px">
     <div class="seg" id="seg-list" role="group" aria-label="表示するイベント">
       <button type="button" data-a="0" class="on">進行中 <small id="c-act">0</small></button>
@@ -229,6 +245,39 @@ body.has-tab{padding-bottom:72px}
     <button type="button" class="i" data-tip="「進行中」は準備中・開催前のイベントです。終わったイベントは「その他」タブの「アーカイブする」でこちらに移すと、一覧がすっきりします。アーカイブからいつでも戻せます。" aria-label="説明">i</button>
   </div>
   <div id="pj-list"></div>
+  <details class="ycfg io" id="io"><summary>📦 データの書き出し・読みこみ（機種変更・バックアップ）</summary>
+    <p class="note" style="font-size:.85rem;color:var(--sub);margin:8px 0">全部のイベントを1つのファイル（JSON）に書き出し、新しいスマホでそのファイルを読みこむと、そのまま続きから使えます。ファイルはこの端末の中で作るだけで、どこにも送りません。</p>
+    <div class="btns"><button type="button" class="ghost" id="b-jall">💾 全部書き出す</button><label class="ghost fbtn" id="l-imp">📂 ファイルを読みこむ<input type="file" id="f-imp" accept=".json,application/json" hidden data-nosave></label></div>
+    <p class="sendnote" style="margin:10px 0 0">⚠ 出欠のURLを作ったイベントのファイルには、幹事用の「かぎ」も入っています。ファイルは人に渡さないでください。</p>
+    <p class="kmsg" id="i-msg" aria-live="polite" style="margin-top:8px"></p>
+  </details>
+</section>
+
+<!-- 2b. 複製 -->
+<section id="v-dup" hidden>
+  <h2 style="margin-top:.6em">イベントを複製する</h2>
+  <p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+  <div class="opts">
+    <label>もとにするイベント <button type="button" class="i" data-tip="ひな形にするイベントです。アーカイブしたイベントも選べます。もとのイベントは変わりません。" aria-label="説明">i</button>
+      <select id="u-src" data-nosave></select></label>
+    <label>新しいイベントの名前 <span class="req">必須</span> <button type="button" class="i" data-tip="はじめは、もとの名前に「（コピー）」をつけています。「2027年 夏合宿」のように直してください。40文字まで。" aria-label="説明">i</button>
+      <input id="u-name" type="text" maxlength="40" data-nosave></label>
+    <label>開催日 <button type="button" class="i" data-tip="新しいイベントの開催日です。空欄なら「日にち未定」になります。終わる日は、もとのイベントと同じ日数だけずらして入れます。" aria-label="説明">i</button>
+      <input id="u-date" type="date" data-nosave></label>
+    <div><div style="display:flex;align-items:center;gap:6px;margin:0 0 6px">引きつぐもの <button type="button" class="i" data-tip="チェックしたものだけを新しいイベントにコピーします。名前・種類・場所はいつも引きつぎます。精算の「払った」の記録と、出欠のURLはいつも引きつぎません（新しく作ります）。" aria-label="説明">i</button></div>
+      <div class="dupk" id="u-keys">
+        <label><input type="checkbox" value="budget" checked data-nosave> 💴 予算と警告の設定 <small>（予算・警告ライン・項目ごとの予算）</small></label>
+        <label><input type="checkbox" value="memo" checked data-nosave> 📝 メモ</label>
+        <label><input type="checkbox" value="members" checked data-nosave> 👥 参加者 <small>（名前・役割・グループ・メモ）</small></label>
+        <label class="sub2"><input type="checkbox" value="status" data-nosave> 出欠もそのまま <small>（外すと全員「未回答」にもどします）</small></label>
+        <label><input type="checkbox" value="expenses" data-nosave> 💰 費用 <small>（全部「見込み」・払った人なしにもどします）</small></label>
+        <label><input type="checkbox" value="cars" data-nosave> 🚗 車とガソリンの値段</label>
+        <label><input type="checkbox" value="adj" data-nosave> ⚖️ 負担の調整 <small>（割合・プラスマイナス）</small></label>
+        <label><input type="checkbox" value="qs" data-nosave> 🔗 出欠URLの質問 <small>（URLは新しく作ります）</small></label>
+      </div></div>
+  </div>
+  <p class="err" id="u-err" aria-live="polite"></p>
+  <div class="btns"><button type="button" class="ghost" id="u-cancel">やめる</button><button type="button" id="u-save">複製して作る</button></div>
 </section>
 
 <!-- 2. イベントの作成・編集 -->
@@ -269,6 +318,15 @@ body.has-tab{padding-bottom:72px}
       <div class="stat"><div class="n" id="o-none">—</div><div class="l">未回答・未定 <button type="button" class="i" data-tip="まだ返事をもらっていない人（未回答）と、行けるかわからない人（未定）の合計です。0人になれば人数が確定です。" aria-label="説明">i</button></div></div>
       <div class="stat"><div class="n" id="o-per">—</div><div class="l">1人あたりの予算 <button type="button" class="i" data-tip="全体の予算を「参加」の人数で割った金額です（1円未満は切り上げ）。参加が0人のときは出ません。" aria-label="説明">i</button></div></div>
     </div>
+    <h3 class="sh" style="margin-top:.4em">お金と精算 <button type="button" class="i" data-tip="「お金」タブと「精算」タブの内容をまとめています。押すとそのタブを開きます。" aria-label="説明">i</button></h3>
+    <div class="stats dash">
+      <div class="stat" data-go="money"><div class="n" id="d-bud">—</div><div class="l">予算 <button type="button" class="i" data-tip="イベント全体で使うつもりの金額です。入れていないときは0円です。" aria-label="説明">i</button></div></div>
+      <div class="stat" data-go="money"><div class="n" id="d-all">—</div><div class="l">支出（見込みこみ） <button type="button" class="i" data-tip="「お金」タブに入れた費用の合計です。まだ決まっていない「見込み」もふくみます。" aria-label="説明">i</button></div></div>
+      <div class="stat" data-go="money"><div class="n" id="d-left">—</div><div class="l">残り <button type="button" class="i" data-tip="予算から支出（見込みこみ）を引いた金額です。マイナス（赤）なら予算オーバーです。" aria-label="説明">i</button></div></div>
+      <div class="stat" data-go="pay"><div class="n" id="d-unpaid">—</div><div class="l">未払い <button type="button" class="i" data-tip="「精算」タブで、まだ「払った」になっていないお金のやりとりの合計と件数です。" aria-label="説明">i</button></div></div>
+    </div>
+    <h3 class="sh">次の予定 <button type="button" class="i" data-tip="回答の締め切り・開催日・終わる日を近い順に並べています。過ぎた予定は出しません。" aria-label="説明">i</button></h3>
+    <div class="info" id="h-next"></div>
     <div class="todo" id="h-todo"></div>
     <h3 class="sh">イベントの情報 <button type="button" class="i" data-tip="作ったときに入れた内容です。直すときは下の「情報を直す」か、「その他」タブから。" aria-label="説明">i</button></h3>
     <div class="info" id="h-info"></div>
@@ -421,7 +479,13 @@ body.has-tab{padding-bottom:72px}
       <button type="button" class="ghost" id="b-arch">📦 アーカイブする（終わったイベント）</button>
       <button type="button" class="danger" id="b-del">🗑 このイベントを消す</button>
     </div>
-    <p class="note" style="font-size:.85rem;color:var(--sub);margin-top:12px">💡 データはこのスマホ（パソコン）のブラウザの中に保存しています（出欠のURLを作ったイベントは、URLの内容と届いた回答だけサーバーにもあります）。ブラウザの履歴やデータを消すと、イベントも消えます。データの書き出し・読みこみ（機種変更用）、テンプレート・複製は、このあとの更新で追加します。</p>
+    <h3 class="sh">複製・テンプレート <button type="button" class="i" data-tip="このイベントをひな形にして、新しいイベントを作ります。毎年の合宿や毎月の飲み会など、同じようなイベントを何度もするときに便利です。何を引きつぐかは次の画面で選べます。" aria-label="説明">i</button></h3>
+    <button type="button" class="ghost big" id="b-dup">📄 このイベントを複製する</button>
+    <h3 class="sh">データの書き出し <button type="button" class="i" data-tip="JSONは、機種変更や別のスマホへ移すためのファイルです（このツールの「読みこむ」で戻せます）。CSVは、Excelやスプレッドシートで開ける表のファイルです。" aria-label="説明">i</button></h3>
+    <div class="btns"><button type="button" class="ghost" id="b-json">💾 JSONで書き出す</button></div>
+    <div class="btns" style="margin-top:8px"><button type="button" class="ghost" id="b-csvm">📊 参加者をCSVで</button><button type="button" class="ghost" id="b-csve">📊 費用をCSVで</button></div>
+    <p class="kmsg" id="x-msg" aria-live="polite" style="margin-top:6px"></p>
+    <p class="note" style="font-size:.85rem;color:var(--sub);margin-top:12px">💡 データはこのスマホ（パソコン）のブラウザの中に保存しています（出欠のURLを作ったイベントは、URLの内容と届いた回答だけサーバーにもあります）。ブラウザの履歴やデータを消すと、イベントも消えます。機種変更のときは、イベント一覧の下の「データの書き出し・読みこみ」で全部まとめて移せます。</p>
   </div>
 </section>
 
@@ -437,6 +501,7 @@ body.has-tab{padding-bottom:72px}
 <p>車で行くときは「<b>🚗 交通費・ガソリン代を計算</b>」を開き、車ごとに<mark class="t">燃費</mark>と片道の距離を入れます。燃費がわからなければ、車の種類のボタン（ハイブリッド25km/L・ガソリン車12km/L・SUV10km/L）でめやすが入ります。ガソリンの値段（はじめは155.6円/L）、片道か往復か、高速代・駐車場代を入れると、<mark class="k">車ごとの合計と、乗る人で割った1人あたりの金額</mark>が出ます。「<b>＋ 費用に追加</b>」を押せば、交通費として費用の一覧と予算の計算に入ります。</p>
 <p>出欠がそろってきたら「<b>LINEで送る</b>」で参加・未定・不参加・未回答ごとの名前の一覧をグループに送れます。URLを使わないときは、<mark class="k">データはこの端末のブラウザの中だけに保存</mark>され、インターネットには送られません。終わったイベントは「その他」タブからアーカイブに移すと、一覧がすっきりします。</p>
 <p>イベントが終わったら「<b>精算</b>」タブを開きます。「お金」タブで入れた費用と「払った人」から、1人ずつの<mark class="t">負担</mark>と<mark class="t">立て替え</mark>の差し引きを出し、<mark class="k">だれがだれにいくら払えばよいかを、お金のやりとりがいちばん少なくなる組み合わせで表示</mark>します。全員が幹事にだけ払う形がよければ「<b>幹事がまとめて集金</b>」に切りかえます。10円・100円の<mark class="t">まるめ</mark>も選べます。払ってもらったら「<b>まだ</b>」を押して「払った」にすると、<mark class="t">集金の進み具合</mark>がバーで出ます。あとで費用を直して金額が変わったときは自動で知らせます。先輩は多め、送別会の主役は0円のように変えたいときは「<b>負担の調整</b>」で<mark class="t">割合</mark>（1.5倍・0.5倍など）や「1000円多く払う」のような金額を決められます。名前を押すと、どの費用をいくら負担しているかの<mark class="t">明細</mark>も見られ、まだの人だけを選んでLINEで催促することもできます。</p>
+<p>イベントを開いて最初に出る<b>ホーム</b>は、そのイベントの<mark class="t">ダッシュボード</mark>です。開催日までの日数・参加人数・未回答の人数に加えて、予算・支出・残り・<mark class="t">未払い</mark>の金額が並び、押すとそのタブに移ります。「次の予定」には回答の締め切りや開催日が近い順に出ます。毎年の合宿や毎月の飲み会のように同じようなイベントをくり返すときは、「その他」タブの「<b>📄 このイベントを複製する</b>」で<mark class="t">ひな形</mark>にできます。<mark class="k">予算・参加者・費用・車・質問など、何を引きつぐかはチェックで選べ、精算の「払った」の記録は引きつぎません</mark>。参加者の一覧や費用は<mark class="t">CSV</mark>で書き出してExcelやスプレッドシートで開けます。機種変更のときは、イベント一覧の下の「<b>📦 データの書き出し・読みこみ</b>」で全部のイベントをJSONファイルに書き出し、新しいスマホで読みこめば続きから使えます。</p>
 </section>
 <div id="related"></div>
 </main>
@@ -504,6 +569,7 @@ function parseHash(){
   const h=new URLSearchParams(location.hash.slice(1));
   const p=h.get('p'),t=h.get('t')||'home',v=h.get('v');
   if(v==='new'){state.v='form';state.edit=null;return}
+  if(v==='dup'){state.v='dup';state.src=p;return}
   if(h.get('join')){state.v='list';state.p=null;state.join=h.get('join');return}
   if(p&&db.projects.some(x=>x.id===p)){state.p=p;state.t=['home','mem','money','pay','more'].includes(t)?t:'home';state.v=v==='edit'?'form':'pj';state.edit=v==='edit'?p:null;return}
   state.v='list';state.p=null;
@@ -513,15 +579,15 @@ addEventListener('hashchange',()=>{parseHash();state.mEdit=null;sfOpen=false;ren
 const doJoin=()=>{const c=state.join;state.join=null;if(c&&/^[A-Za-z0-9_-]{22}\.[A-Za-z0-9_-]{22}$/.test(c))join(c)};
 
 function render(){
-  $('v-list').hidden=state.v!=='list';$('v-form').hidden=state.v!=='form';$('v-pj').hidden=state.v!=='pj';
+  $('v-list').hidden=state.v!=='list';$('v-form').hidden=state.v!=='form';$('v-dup').hidden=state.v!=='dup';$('v-pj').hidden=state.v!=='pj';
   $('ktab').hidden=state.v!=='pj';document.body.classList.toggle('has-tab',state.v==='pj');
-  if(state.v==='list')renderList();else if(state.v==='form')renderForm();else renderPj();
+  if(state.v==='list')renderList();else if(state.v==='form')renderForm();else if(state.v==='dup')renderDup();else renderPj();
 }
 
 // ===== 1. 一覧 =====
 function renderList(){
   const act=db.projects.filter(p=>!p.archived),arc=db.projects.filter(p=>p.archived);
-  $('c-act').textContent=act.length;$('c-arc').textContent=arc.length;
+  $('c-act').textContent=act.length;$('c-arc').textContent=arc.length;$('b-tpl').hidden=!db.projects.length;
   $('seg-list').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.a==='1')===state.arc));
   const list=(state.arc?arc:act).slice().sort((a,b)=>state.arc?(b.start||'').localeCompare(a.start||''):((a.start||'9999').localeCompare(b.start||'9999')||(b.createdAt||'').localeCompare(a.createdAt||'')));
   if(!list.length){$('pj-list').innerHTML=`<div class="empty">${state.arc?'アーカイブしたイベントはまだありません。':'まだイベントがありません。<br>上の「＋ 新しいイベントを作る」から始めましょう。'}</div>`;return}
@@ -586,6 +652,7 @@ function renderHome(p){
   $('o-days').innerHTML=!d?'—':d.k==='before'?(d.n===0?'今日':`あと${d.n}<small>日</small>`):d.k==='now'?'開催中':'終了';
   $('o-yes').innerHTML=`${c.yes}<small>人／${p.members.length}人</small>`;
   $('o-none').innerHTML=`${c.none+c.maybe}<small>人</small>`;
+  renderDash(p);
   $('o-per').innerHTML=c.yes?`${Math.ceil((p.budget||0)/c.yes).toLocaleString()}<small>円</small>`:'—';
   // やることのヒント
   const tips=[];
@@ -775,8 +842,9 @@ async function sync(p,quiet){
 // 設定フォーム
 function openForm(p){
   const s=p.share;sfOpen=true;
-  sfQs=s?JSON.parse(JSON.stringify(s.questions||[])):[];
-  $('sf-dl').value=s?s.deadline||'':'';$('sf-msg').value=s?s.msg||'':'';$('sf-err').textContent='';
+  const tp=!s&&p.qtpl; // 複製のときに引きついだ質問をはじめに入れる
+  sfQs=s?JSON.parse(JSON.stringify(s.questions||[])):tp?JSON.parse(JSON.stringify(tp.questions||[])).slice(0,10):[];
+  $('sf-dl').value=s?s.deadline||'':'';$('sf-msg').value=s?s.msg||'':tp?clip(tp.msg,300):'';$('sf-err').textContent='';
   $('sf-title').firstChild.textContent=s?'出欠URLの設定を直す ':'出欠を集めるURLの設定 ';
   $('sf-save').textContent=s?'保存して送る':'URLを作る';
   drawQs();renderShare(p);$('shr-form').scrollIntoView({block:'start'});
@@ -1228,6 +1296,120 @@ $('s-copy').addEventListener('click',async()=>{
   try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();pmsg(ok?'コピーしました':'コピーできませんでした')}catch(e){pmsg('コピーできませんでした')}
 });
 $('s-line').addEventListener('click',()=>window.open('https://line.me/R/share?text='+encodeURIComponent(payText(cur(),payR,$('s-only').checked)),'_blank','noopener'));
+
+// ===== ダッシュボード（ホーム） =====
+function renderDash(p){
+  const t=sums(p.expenses),b=p.budget||0,left=b-t.all,r=calcPay(p),un=r.trs.filter(x=>x.st!=='ok');
+  $('d-bud').innerHTML=b?yen(b):'0<small>円</small>';
+  $('d-all').textContent=yen(t.all);
+  const dl=$('d-left');dl.innerHTML=b?(left<0?'−':'')+yen(Math.abs(left)):'—';dl.classList.toggle('bad',b>0&&left<0);
+  $('d-unpaid').innerHTML=r.trs.length?`${yen(un.reduce((a,x)=>a+x.amt,0))}<small>（${un.length}件）</small>`:'—';
+  const T=isoToday(),ev=[];
+  if(p.share&&p.share.deadline&&!p.share.closed)ev.push([p.share.deadline,'🔗 出欠の回答の締め切り']);
+  if(p.start)ev.push([p.start,'📅 開催日'+(p.end?'（はじまり）':'')]);
+  if(p.end)ev.push([p.end,'🏁 終わる日']);
+  const nx=ev.filter(e=>e[0]>=T).sort((a,b)=>a[0].localeCompare(b[0]));
+  $('h-next').innerHTML=nx.length?nx.map(e=>{const n=Math.round((pd(e[0])-today())/864e5);
+    return `<div class="nx"><span>${e[1]}</span><span class="v">${esc(md(e[0]))}</span><span class="d ${n<=7?'soon':''}">${n===0?'今日':'あと'+n+'日'}</span></div>`}).join('')
+    :`<div><span class="v" style="color:var(--sub)">${p.start?'これからの予定はありません。':'開催日を入れると、ここに「あと何日」が出ます。'}</span></div>`;
+}
+$('t-home').addEventListener('click',e=>{if(e.target.closest('.i'))return;const s=e.target.closest('[data-go]');if(s)location.replace('#p='+state.p+'&t='+s.dataset.go)});
+
+// ===== 複製・テンプレート（精算の記録と出欠URLは引きつがない） =====
+function renderDup(){
+  const sel=$('u-src'),list=db.projects.slice().sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));
+  sel.innerHTML=list.map(p=>`<option value="${esc(p.id)}">${esc(typ(p.type)[2]+' '+p.name)}${p.archived?'（アーカイブ）':''}</option>`).join('');
+  const src=db.projects.find(p=>p.id===state.src)||list[0];if(!src){go('');return}
+  sel.value=src.id;$('u-name').value=clip(src.name+'（コピー）',40);$('u-date').value='';$('u-err').textContent='';
+  dupKeys();
+}
+function dupKeys(){const on=$('u-keys').querySelector('[value=members]').checked,st=$('u-keys').querySelector('[value=status]');
+  st.disabled=!on;st.closest('label').classList.toggle('off',!on)}
+$('u-keys').addEventListener('change',dupKeys);
+$('u-src').addEventListener('change',()=>{const s=db.projects.find(p=>p.id===$('u-src').value);if(s)$('u-name').value=clip(s.name+'（コピー）',40)});
+$('u-cancel').addEventListener('click',()=>history.length>1?history.back():go(''));
+$('u-save').addEventListener('click',()=>{
+  const src=db.projects.find(p=>p.id===$('u-src').value),name=clip($('u-name').value,40),err=$('u-err');
+  if(!src){err.textContent='もとにするイベントを選んでください。';return}
+  if(!name){err.textContent='新しいイベントの名前を入れてください。';$('u-name').focus();return}
+  if(db.projects.length>=MAXP){err.textContent='イベントは'+MAXP+'個までです。使わないイベントを消してください。';return}
+  const k=new Set([...$('u-keys').querySelectorAll('input:checked:not(:disabled)')].map(i=>i.value));
+  const now=new Date().toISOString(),cp=o=>JSON.parse(JSON.stringify(o));
+  const start=$('u-date').value;let end='';
+  if(start&&src.start&&src.end){const d=Math.round((pd(src.end)-pd(src.start))/864e5),e=pd(start);e.setDate(e.getDate()+d);
+    end=`${e.getFullYear()}-${String(e.getMonth()+1).padStart(2,'0')}-${String(e.getDate()).padStart(2,'0')}`}
+  const p={id:rid(),schemaVersion:SCHEMA,name,type:src.type,start,end,place:src.place,budget:k.has('budget')?src.budget:0,memo:k.has('memo')?src.memo:'',
+    archived:false,createdAt:now,updatedAt:now,members:[],expenses:[],cars:[],payments:[]};
+  const idm=new Map();
+  if(k.has('members'))p.members=src.members.map(m=>{const n=Object.assign(cp(m),{id:rid(),createdAt:now,status:k.has('status')?m.status:'none'});delete n.rid;delete n.ans;delete n.via;idm.set(m.id,n.id);return n});
+  const mapIds=a=>(a||[]).map(x=>idm.get(x)).filter(Boolean);
+  if(k.has('budget')&&src.money)p.money=cp(src.money);
+  if(k.has('expenses'))p.expenses=src.expenses.map(e=>Object.assign(cp(e),{id:rid(),createdAt:now,state:'plan',payer:'',who:mapIds(e.who),split:e.split==='pick'&&!mapIds(e.who).length?'yes':e.split}));
+  if(k.has('cars')){p.cars=src.cars.map(c=>Object.assign(cp(c),{id:rid(),expId:'',driver:idm.get(c.driver)||'',riders:mapIds(c.riders)}));
+    if(src.money&&src.money.gas!=null){p.money=p.money||{};p.money.gas=src.money.gas}}
+  if(k.has('adj')&&src.pay){const o=src.pay,w={},wk={},adj={};
+    Object.keys(o.w||{}).forEach(i=>{if(idm.has(i))w[idm.get(i)]=o.w[i]});Object.keys(o.wk||{}).forEach(i=>{if(idm.has(i))wk[idm.get(i)]=o.wk[i]});Object.keys(o.adj||{}).forEach(i=>{if(idm.has(i))adj[idm.get(i)]=o.adj[i]});
+    p.pay={mode:o.mode,inc:o.inc,unit:o.unit,col:idm.get(o.col)||'',w,wk,adj,done:{}}}
+  if(k.has('qs')&&src.share&&(src.share.questions||[]).length)p.qtpl={msg:src.share.msg||'',questions:cp(src.share.questions)};
+  db.projects.push(p);save();
+  location.replace('#p='+p.id+'&t=home');
+});
+$('b-dup').addEventListener('click',()=>go('p='+state.p+'&v=dup'));
+$('b-tpl').addEventListener('click',()=>go('v=dup'));
+
+// ===== 書き出し・読みこみ（ファイルは端末の中で作るだけ。どこにも送らない） =====
+const stamp=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}`};
+function dl(name,text,type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+const xmsg=(id,t,bad)=>{const m=$(id);m.textContent=t;m.style.color=bad?'#b91c1c':'';clearTimeout(m._t);m._t=setTimeout(()=>m.textContent='',6000)};
+const exportJSON=ps=>JSON.stringify({app:'benri-toolbox-kanji',schemaVersion:SCHEMA,exportedAt:new Date().toISOString(),projects:ps},null,1);
+$('b-json').addEventListener('click',()=>{const p=cur();dl(`kanji_event_${stamp()}.json`,exportJSON([p]),'application/json');xmsg('x-msg','書き出しました。ファイルはダウンロードのフォルダ（iPhoneは「ファイル」アプリ）に入ります')});
+$('b-jall').addEventListener('click',()=>{if(!db.projects.length){xmsg('i-msg','まだイベントがありません',true);return}
+  dl(`kanji_all_${stamp()}.json`,exportJSON(db.projects),'application/json');xmsg('i-msg',`${db.projects.length}個のイベントを書き出しました`)});
+// CSV（Excelで文字化けしないようにBOMつき。=+-@で始まる文字は式にならないように ' をつける）
+const csvCell=v=>{let t=String(v==null?'':v);if(/^[=+\-@\t\r]/.test(t))t="'"+t;return /[",\n\r]/.test(t)?'"'+t.replace(/"/g,'""')+'"':t};
+const csv=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n');
+$('b-csvm').addEventListener('click',()=>{const p=cur(),qs=(p.share&&p.share.questions)||[];
+  if(!p.members.length){xmsg('x-msg','参加者がまだいません',true);return}
+  const rows=[['名前','役割','出欠','グループ','メモ',...qs.map(q=>q.label)]].concat(sortM(p.members).map(m=>[m.name,(ROLES[m.role]||ROLES.member)[0],stName(m.status),m.group,m.memo,...qs.map(q=>(m.ans&&m.ans[q.id])||'')]));
+  dl(`kanji_members_${stamp()}.csv`,csv(rows),'text/csv');xmsg('x-msg','参加者の一覧をCSVで書き出しました')});
+$('b-csve').addEventListener('click',()=>{const p=cur();
+  if(!p.expenses.length){xmsg('x-msg','費用がまだありません',true);return}
+  const nm=id=>{const m=p.members.find(x=>x.id===id);return m?m.name:''};
+  const rows=[['項目','内容','金額','状態','払った人','割る人','人数','1人あたり']].concat(p.expenses.map(e=>{const ts=tgt(p,e);
+    return [cat(e.cat)[1],e.title||cat(e.cat)[1],e.amount,e.state==='plan'?'見込み':'確定',nm(e.payer)||'まだ・未定',e.split==='all'?'登録した全員':e.split==='pick'?'選んだ人':'参加の人',ts.length,ts.length?Math.ceil(e.amount/ts.length):''];}));
+  const t=sums(p.expenses);rows.push([],['合計','',t.all,'','','','',''],['予算','',p.budget||0,'','','','','']);
+  dl(`kanji_expenses_${stamp()}.csv`,csv(rows),'text/csv');xmsg('x-msg','費用の一覧をCSVで書き出しました')});
+// 読みこみ：形をたしかめて、同じイベントがあれば新しいほうを残す
+const okId=v=>typeof v==='string'&&/^[A-Za-z0-9_-]{1,40}$/.test(v);
+function cleanP(p){
+  if(!p||typeof p!=='object'||!okId(p.id)||typeof p.name!=='string')return null;
+  const arr=(a,n)=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object'&&okId(x.id)).slice(0,n):[];
+  const q=Object.assign({},p,{name:clip(p.name,40)||'読みこんだイベント',members:arr(p.members,MAXM),expenses:arr(p.expenses,MAXE),cars:arr(p.cars,MAXC),payments:[]});
+  q.members.forEach(m=>{m.name=clip(m.name,30)||'名前なし';if(!(m.role in ROLES))m.role='member';if(!ST.some(s=>s[0]===m.status))m.status='none';m.group=clip(m.group,20);m.memo=clip(m.memo,100)});
+  q.expenses.forEach(e=>{e.amount=Math.max(0,Math.min(1e9,Math.round(+e.amount||0)));if(!CATS.some(c=>c[0]===e.cat))e.cat='other';e.title=clip(e.title,30);if(!Array.isArray(e.who))e.who=[]});
+  ['start','end'].forEach(k=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(q[k]||''))q[k]=''});
+  q.budget=Math.max(0,Math.min(1e10,Math.floor(+q.budget||0)));q.place=clip(q.place,60);q.memo=clip(q.memo,300);
+  if(!TYPES.some(t=>t[0]===q.type))q.type='other';
+  return q;
+}
+$('f-imp').addEventListener('change',async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>5e6){xmsg('i-msg','ファイルが大きすぎます（5MBまで）',true);return}
+  let d;try{d=JSON.parse(await f.text())}catch(er){xmsg('i-msg','読みこめませんでした。このツールで書き出したJSONファイルを選んでください',true);return}
+  const list=Array.isArray(d&&d.projects)?d.projects:null;
+  if(!list||d.app!=='benri-toolbox-kanji'){xmsg('i-msg','幹事ツールのファイルではないようです。「全部書き出す」などで作ったファイルを選んでください',true);return}
+  let add=0,upd=0,same=0,bad=0,full=0;
+  migrate({projects:list}).projects.forEach(raw=>{const p=cleanP(raw);if(!p){bad++;return}
+    const i=db.projects.findIndex(x=>x.id===p.id);
+    if(i>=0){if((p.updatedAt||'')>(db.projects[i].updatedAt||'')){db.projects[i]=p;upd++}else same++;return}
+    if(db.projects.length>=MAXP){full++;return}
+    db.projects.push(p);add++});
+  save();renderList();
+  xmsg('i-msg',`読みこみました：新しく${add}個${upd?`・新しい内容に更新${upd}個`:''}${same?`・同じか古いので変えなかった${same}個`:''}${bad?`・読めなかった${bad}個`:''}${full?`・いっぱいで入らなかった${full}個`:''}`);
+});
 
 // --- その他 ---
 function renderMore(p){
