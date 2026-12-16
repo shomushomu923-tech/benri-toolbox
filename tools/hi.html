@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>比・縮尺・リサイズの計算｜A:B＝C:xの比例式、比をかんたんにする、地図の縮尺、画像・紙のサイズ変更 | べんりツール箱</title>
+<meta name="description" content="比例式（A:B＝C:x）のxを求める、比をいちばんかんたんな整数の比にする、金額を比で分ける、地図の縮尺から実際の距離を出す、画像や紙を同じ比率で拡大・縮小する（コピー機の倍率A4→A3 141%も）がまとめてできる無料ツール。計算式つき。入力は送信されません。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:8px 6px;font-size:.9rem;line-height:1.35;min-height:52px}
+.tabs button small{font-weight:500;font-size:.74rem;color:var(--sub)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs button.on small{color:#dbeafe}
+.opts>div{min-width:0}
+.opts input[type=number],.opts select{width:100%;min-width:0;font-size:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:4px;align-items:end}
+.eq .op{font-weight:800;font-size:1.2rem;padding-bottom:8px;color:var(--sub)}
+.eq .x{display:flex;align-items:center;justify-content:center;height:42px;border:2px dashed #94a3b8;border-radius:8px;font-weight:800;color:#475569;background:#f8fafc}
+.eq .lbl{justify-content:center}
+.tm{display:flex;align-items:center;gap:6px}.tm input{width:100%;min-width:0}.tm span,.tm select{white-space:nowrap;font-size:.9rem}
+.tm select{width:auto}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.84rem;line-height:1.3;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+.pre{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.pre button{flex:none;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:.82rem;min-height:38px;white-space:nowrap}
+.res{background:var(--card);border:2px solid #cbd5e1;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.8rem;font-weight:800;color:#334155;line-height:1.35;overflow-wrap:anywhere}
+.res .big small{font-size:.95rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.8}
+.res .fx{margin:8px 0 0;font-size:.85rem;color:var(--sub);background:#f8fafc;border-radius:8px;padding:6px 8px;overflow-wrap:anywhere}
+.res .fx:empty{display:none}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+.bar{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:8px 0 4px}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.82rem}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;background:var(--c)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.tw table{width:100%;border-collapse:collapse;font-size:.88rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw th{background:#f8fafc;color:var(--sub);font-size:.78rem}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.on td{background:#eef2ff;font-weight:700}
+.tw tr.pk{cursor:pointer}
+.box{position:relative;margin:10px auto 0;background:#f1f5f9;border-radius:10px;display:flex;align-items:flex-end;justify-content:flex-start;padding:8px;height:150px}
+.box i{position:absolute;left:8px;bottom:8px;border:2px solid #94a3b8;border-radius:4px;background:rgba(148,163,184,.15)}
+.box i.nw{border-color:#2563eb;background:rgba(37,99,235,.12)}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.2em 0 .5em}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>比・縮尺・リサイズの計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">比例式（A:B＝C:x）、比をかんたんにする・金額を比で分ける、地図の縮尺から実際の距離、画像や紙を同じ比率で拡大・縮小する計算がまとめてできます。計算式つき。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" data-t="1" class="on">比例式<br><small>A:B＝C:x のx</small></button>
+  <button type="button" data-t="2">比をかんたんに<br><small>比で分ける</small></button>
+  <button type="button" data-t="3">地図の縮尺<br><small>実際の距離は？</small></button>
+  <button type="button" data-t="4">リサイズ<br><small>画像・紙・コピー倍率</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts pane" data-p="1">
+  <div class="eq">
+    <div><div class="lbl">A <button type="button" class="i" data-tip="比の1つ目の数です。「3:5＝12:x」なら 3 です。" aria-label="説明">i</button></div><input id="p-a" type="number" inputmode="decimal" placeholder="例: 3"></div>
+    <div class="op">:</div>
+    <div><div class="lbl">B <button type="button" class="i" data-tip="比の2つ目の数です。「3:5＝12:x」なら 5 です。" aria-label="説明">i</button></div><input id="p-b" type="number" inputmode="decimal" placeholder="例: 5"></div>
+    <div class="op">＝</div>
+    <div><div class="lbl">C <button type="button" class="i" data-tip="右がわの比の1つ目の数です。Aと同じものをあらわす数を入れます。「3:5＝12:x」なら 12 です。" aria-label="説明">i</button></div><input id="p-c" type="number" inputmode="decimal" placeholder="例: 12"></div>
+    <div class="op">:</div>
+    <div><div class="lbl">x <button type="button" class="i" data-tip="求めたい数です。x が左がわ（C の場所）にある問題は、両方の比を入れかえて「B:A＝D:x」として入れると解けます。" aria-label="説明">i</button></div><div class="x">x</div></div>
+  </div>
+  <div><button type="button" class="ghost" id="swap">A と B を入れかえる（x が C の場所にある問題）</button></div>
+</div>
+
+<div class="opts pane" data-p="2" hidden>
+  <div class="g3">
+    <div><div class="lbl"><label for="r-a">1つ目</label> <button type="button" class="i" data-tip="比の1つ目の数です。小数（0.6 など）や大きな数でもかまいません。" aria-label="説明">i</button></div><input id="r-a" type="number" inputmode="decimal" placeholder="例: 12"></div>
+    <div><div class="lbl"><label for="r-b">2つ目</label> <button type="button" class="i" data-tip="比の2つ目の数です。" aria-label="説明">i</button></div><input id="r-b" type="number" inputmode="decimal" placeholder="例: 18"></div>
+    <div><div class="lbl"><label for="r-c">3つ目</label> <button type="button" class="i" data-tip="「2:3:5」のように3つの比のときだけ入れます。空欄（0）なら2つの比として計算します。" aria-label="説明">i</button></div><input id="r-c" type="number" inputmode="decimal" placeholder="任意"></div>
+  </div>
+  <div class="g2">
+    <div><div class="lbl"><label for="r-t">比で分ける全体の数</label> <button type="button" class="i" data-tip="お金や量を、上の比で分けたいときに入れます。「3000円を2:3で分ける」なら 3000 です。0なら分けません。" aria-label="説明">i</button></div><input id="r-t" type="number" inputmode="decimal" placeholder="例: 3000"></div>
+    <div><div class="lbl"><label for="r-u">分けるときの単位</label> <button type="button" class="i" data-tip="分けた答えを、どの単位でまるめるかです。お金なら「1円」、きりのいい金額にしたいときは「10円」「100円」。まるめた差（はんぱ）は、いちばん大きい人に足して全体と合わせます。" aria-label="説明">i</button></div>
+      <select id="r-u"><option value="0">まるめない（小数まで）</option><option value="1">1（整数・1円）</option><option value="10">10</option><option value="100">100</option></select></div>
+  </div>
+</div>
+
+<div class="opts pane" data-p="3" hidden>
+  <div><div class="lbl"><label for="m-n">縮尺（1 : 〇〇）</label> <button type="button" class="i" data-tip="地図や図面に書いてある縮尺の、右がわの数です。「1:25,000」なら 25000 です。地図の1cmが、実際の25,000cm（＝250m）という意味です。" aria-label="説明">i</button></div>
+    <div class="tm"><span>1 :</span><input id="m-n" type="number" inputmode="numeric" min="0" placeholder="例: 25000"></div></div>
+  <div class="pre" id="m-pre"></div>
+  <div class="seg"><label><input type="radio" name="mdir" value="map" checked>地図の長さ → 実際</label><label><input type="radio" name="mdir" value="real">実際の距離 → 地図</label></div>
+  <div><div class="lbl"><label for="m-v" id="m-vl">地図の上の長さ</label> <button type="button" class="i" id="m-vi" data-tip="地図の上で、ものさしではかった長さです。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="m-v" type="number" inputmode="decimal" min="0" placeholder="例: 4"><select id="m-u" aria-label="単位"></select></div></div>
+</div>
+
+<div class="opts pane" data-p="4" hidden>
+  <div class="pre" id="z-pre"></div>
+  <div class="g2">
+    <div><div class="lbl"><label for="z-w">もとの幅（よこ）</label> <button type="button" class="i" data-tip="今のサイズの幅です。画像ならpx（ピクセル）、紙ならmmなど、単位はなんでもかまいません（高さと同じ単位で入れます）。" aria-label="説明">i</button></div><input id="z-w" type="number" inputmode="decimal" min="0" placeholder="例: 1920"></div>
+    <div><div class="lbl"><label for="z-h">もとの高さ（たて）</label> <button type="button" class="i" data-tip="今のサイズの高さです。幅と同じ単位で入れます。" aria-label="説明">i</button></div><input id="z-h" type="number" inputmode="decimal" min="0" placeholder="例: 1080"></div>
+  </div>
+  <div class="seg s3"><label><input type="radio" name="zm" value="w" checked>幅を決める</label><label><input type="radio" name="zm" value="h">高さを決める</label><label><input type="radio" name="zm" value="p">倍率（%）</label></div>
+  <div><div class="lbl"><label for="z-v" id="z-vl">新しい幅</label> <button type="button" class="i" id="z-vi" data-tip="" aria-label="説明">i</button></div><input id="z-v" type="number" inputmode="decimal" min="0" placeholder="例: 1280"></div>
+</div>
+
+<div class="res" id="res"><div class="lb"><span id="r-lb">答え</span> <button type="button" class="i" id="r-i" data-tip="計算の答えです。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div>
+  <div class="sub" id="r-sub"></div>
+  <div class="fx" id="r-fx"></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="pane" data-p="4" hidden>
+  <h2 class="sub">コピー機の倍率（紙のサイズを変える） <button type="button" class="i" data-tip="もとの紙から、ほかの大きさの紙にコピーするときの倍率です。たてとよこの小さいほうの倍率に合わせ、はみ出さないように小数点以下を切り捨てています（A4→A3 は 141%）。行を押すと、上のリサイズにその紙のサイズが入ります。" aria-label="説明">i</button></h2>
+  <div class="tm"><span>もとの紙</span><select id="c-f" aria-label="もとの紙"></select></div>
+  <div class="tw"><table><thead><tr><th>コピー先</th><th>大きさ（mm）</th><th>倍率</th></tr></thead><tbody id="c-tb"></tbody></table></div>
+</div>
+<div class="pane" data-p="3" hidden>
+  <h2 class="sub">縮尺の早見表 <button type="button" class="i" data-tip="よく使う縮尺で、地図の1cmが実際に何mかの表です。行を押すと、その縮尺で計算します。" aria-label="説明">i</button></h2>
+  <div class="tw"><table><thead><tr><th>縮尺</th><th>地図の1cm</th><th>実際の1km</th><th>使われる地図</th></tr></thead><tbody id="m-tb"></tbody></table></div>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>比・比例式の計算のしかた</h2>
+<p>「<b>3:5＝12:x</b>」のような<mark class="t">比例式</mark>は、<mark class="k">内がわの2つ（5と12）をかけた数と、外がわの2つ（3とx）をかけた数が等しい</mark>という性質を使って解きます。3×x＝5×12 なので x＝20 です。このツールでは A・B・C を入れるだけで x と計算式が出ます。料理の分量、地図、薬の量、テストの換算など、身のまわりの「同じ割合で大きくする・小さくする」計算に使えます。</p>
+<p>「比をかんたんに」では、12:18 を 2:3 のような、それ以上わり切れない<mark class="t">整数の比</mark>にします。0.6:1.5 のような小数の比も整数になおします。全体の数を入れると、<mark class="k">3000円を2:3で分けると1200円と1800円</mark>のように、比で分けた答えも出ます。</p>
+<h2>地図の縮尺とリサイズ</h2>
+<p><mark class="t">縮尺</mark>「1:25,000」は、地図の1cmが実際の25,000cm、つまり250mという意味です。地図の上の長さに縮尺の数をかけると実際の距離、実際の距離を縮尺の数でわると地図の上の長さになります。国土地理院の2万5千分1地形図なら、4cmで1kmです。</p>
+<p>「リサイズ」では、画像や紙の<mark class="t">縦横比</mark>（アスペクト比）を変えずに、幅か高さか倍率を決めて新しいサイズを出します。1920×1080 の画像を幅1280にすると高さは720です。コピー機の倍率表もあり、<mark class="k">A4→A3 は141%、B5→A4 は115%、A3→A4 は70%</mark>のように、紙の大きさを変えるときの倍率がすぐわかります。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のボタンで、比例式・比をかんたんに・地図の縮尺・リサイズを選びます。</li><li>数字を入れます（プリセットのボタンも使えます）。</li><li>答えと計算式が出ます。表の行を押すと、その条件で計算します。</li></ol>
+  <div class="tips">💡 x が左がわにある比例式は、「入れかえる」ボタンで解けます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const v=id=>{const n=parseFloat($(id).value);return isFinite(n)?n:0};
+const touched=ids=>ids.some(i=>$(i).value.trim()!=='');
+// 数の表示（小数は4けたまで、末尾の0は消す）
+const f=(n,d=4)=>{if(!isFinite(n))return'—';const r=Math.round(n*10**d)/10**d;return r.toLocaleString('ja-JP',{maximumFractionDigits:d})};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const decs=n=>{const s=String(n);if(/e/i.test(s))return 0;const i=s.indexOf('.');return i<0?0:s.length-i-1};
+let tab='1';
+function out(lb,big,sub,fx,tip){$('r-lb').textContent=lb;$('r-big').innerHTML=big;$('r-sub').innerHTML=sub||'';$('r-fx').textContent=fx?'式：'+fx:'';$('r-i').dataset.tip=tip||'計算の答えです。'}
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);calc()}
+// ===== 1 比例式 =====
+function frac(num,den){ // 整数の分数にできるときは分数でも出す
+  const d=Math.max(decs(num),decs(den));const N=Math.round(num*10**d),D=Math.round(den*10**d);if(!D||Math.abs(N)>1e12||Math.abs(D)>1e12)return'';
+  const g=gcd(N,D);let n=N/g,m=D/g;if(m<0){n=-n;m=-m}if(m===1)return'';
+  const w=Math.trunc(n/m),r=Math.abs(n%m);return `${n}/${m}`+(Math.abs(n)>m?`（${w}と${r}/${m}）`:'');
+}
+function c1(){
+  const a=v('p-a'),b=v('p-b'),c=v('p-c');
+  if(!touched(['p-a','p-b','p-c'])){out('x の答え','—','A・B・C を入れると、x が出ます。');return}
+  if(!a){out('x の答え','—');$('msg').textContent='A が0なので計算できません（0でわることになります）。';return}
+  const x=b*c/a,fr=frac(b*c,a);
+  out('x の答え',`x ＝ ${f(x)}`,`${f(a,6)} : ${f(b,6)} ＝ ${f(c,6)} : <b>${f(x)}</b>`+(fr?`<br>分数で：<b>${fr}</b>`:'')+(Math.abs(x*1e4-Math.round(x*1e4))>1e-6?'<br>（小数点以下5けた目を四捨五入しています）':'')+
+    `<br>たしかめ：${f(a,6)}×${f(x)} ＝ ${f(a*x)}、${f(b,6)}×${f(c,6)} ＝ ${f(b*c)}`,
+    `${f(a,6)} × x ＝ ${f(b,6)} × ${f(c,6)} → x ＝ ${f(b,6)} × ${f(c,6)} ÷ ${f(a,6)} ＝ ${f(x)}`,
+    '比例式では「外がわどうしをかけた数（A×x）」と「内がわどうしをかけた数（B×C）」が等しくなります。そこから x＝B×C÷A で出しています。');
+}
+$('swap').addEventListener('click',()=>{const a=$('p-a').value,b=$('p-b').value;$('p-a').value=b;$('p-b').value=a;
+  ['p-a','p-b'].forEach(id=>$(id).dispatchEvent(new Event('input',{bubbles:true})));
+  $('msg').textContent='A と B を入れかえました。もとの問題の「x : D」は、ここでは「D の数を C に入れる」と解けます。'});
+// ===== 2 比をかんたんに =====
+const COL=['#64748b','#3b82f6','#f59e0b'];
+function c2(){
+  if(!touched(['r-a','r-b','r-c'])){out('いちばんかんたんな比','—','比の数を入れると、かんたんな比になります。');return}
+  const raw=[v('r-a'),v('r-b'),v('r-c')],arr=raw[2]?raw:raw.slice(0,2);
+  if(arr.some(n=>n<0)){out('いちばんかんたんな比','—');$('msg').textContent='マイナスの数は比にできません。';return}
+  if(arr.some(n=>!n)){out('いちばんかんたんな比','—');$('msg').textContent='0がふくまれていると比をかんたんにできません。1つ目と2つ目を入れてください。';return}
+  const d=Math.min(6,Math.max(...arr.map(decs)));const ints=arr.map(n=>Math.round(n*10**d));
+  const g=ints.reduce((p,n)=>gcd(p,n));const s=ints.map(n=>n/g);
+  const sum=arr.reduce((p,n)=>p+n,0);
+  const pct=arr.map(n=>n/sum*100);
+  let sub=`1 : ${arr.slice(1).map(n=>f(n/arr[0])).join(' : ')}（1つ目を1にしたとき）<br>`+
+    `割合：${pct.map((p,i)=>`<b>${f(p,1)}%</b>`).join(' ・ ')}（全体を100%として）`+
+    `<div class="bar">${pct.map((p,i)=>`<i style="width:${p}%;background:${COL[i]}"></i>`).join('')}</div>`+
+    `<div class="leg">${s.map((n,i)=>`<span style="--c:${COL[i]}">${i+1}つ目 ${n}</span>`).join('')}</div>`;
+  const T=v('r-t'),U=+$('r-u').value;
+  if(T){let parts=arr.map(n=>T*n/sum);
+    if(U){parts=parts.map(p=>Math.floor(p/U)*U);const diff=Math.round((T-parts.reduce((a,b)=>a+b,0))*1e6)/1e6;
+      const mx=parts.indexOf(Math.max(...parts));parts[mx]+=diff;
+      sub+=`<br>${f(T)} を ${s.join(':')} で分けると：<b>${parts.map(p=>f(p,U?0:4)).join(' と ')}</b>`+(diff?`<br><small>（${U}単位で切り捨てたはんぱ ${f(diff)} は、いちばん多い${mx+1}つ目に足しています）</small>`:'')}
+    else sub+=`<br>${f(T)} を ${s.join(':')} で分けると：<b>${parts.map(p=>f(p)).join(' と ')}</b>`}
+  out('いちばんかんたんな比',s.join(' : '),sub,
+    (d?`${d}けたの小数なので ${10**d} 倍して ${ints.join(':')}、`:'')+`${ints.join('・')} の最大公約数 ${g} でわる → ${s.join(':')}`+(T?`／分ける数＝全体×その比÷比の合計（${s.reduce((a,b)=>a+b,0)}）`:''),
+    'それぞれの数を、全部をわり切れるいちばん大きな数（最大公約数）でわった比です。小数の比は、先に10倍・100倍して整数にしています。');
+}
+// ===== 3 地図の縮尺 =====
+const MPRE=[[2500,'1:2,500（都市計画図）'],[10000,'1:1万（市街地図）'],[25000,'1:2.5万（地形図）'],[50000,'1:5万（地形図）'],[200000,'1:20万（地勢図）'],[100,'1:100（建物の図面）'],[50,'1:50（図面）']];
+$('m-pre').innerHTML=MPRE.map(p=>`<button type="button" data-n="${p[0]}">${p[1]}</button>`).join('');
+const MU={map:[['cm','cm'],['mm','mm'],['m','m']],real:[['m','m'],['km','km'],['cm','cm']]};
+const TOCM={mm:.1,cm:1,m:100,km:100000};
+let mdirPrev='';
+function mUnits(){const d=document.querySelector('input[name=mdir]:checked').value;if(d===mdirPrev)return d;mdirPrev=d;
+  const keep=$('m-u').value;$('m-u').innerHTML=MU[d].map(u=>`<option value="${u[0]}">${u[1]}</option>`).join('');
+  if(MU[d].some(u=>u[0]===keep))$('m-u').value=keep;
+  $('m-vl').textContent=d==='map'?'地図の上の長さ':'実際の距離';
+  $('m-vi').dataset.tip=d==='map'?'地図の上で、ものさしではかった長さです。':'実際の道のりや、建物などの本当の長さです。';return d}
+const len=cm=>cm>=100000?`${f(cm/100000)} km（${f(cm/100)} m）`:cm>=100?`${f(cm/100)} m`:`${f(cm)} cm（${f(cm*10)} mm）`;
+function c3(){
+  const d=mUnits(),N=v('m-n'),x=v('m-v'),u=$('m-u').value;
+  document.querySelectorAll('#m-tb tr').forEach(tr=>tr.classList.toggle('on',+tr.dataset.n===N));
+  if(!touched(['m-n','m-v'])){out(d==='map'?'実際の距離':'地図の上の長さ','—','縮尺と長さを入れると、ここに出ます。');return}
+  if(!N){out(d==='map'?'実際の距離':'地図の上の長さ','—');$('msg').textContent='縮尺（1:〇〇の〇〇）が0なので計算できません。';return}
+  const cm=x*TOCM[u];
+  if(d==='map'){const r=cm*N;
+    out('実際の距離',len(r),`地図の1cm ＝ 実際の <b>${len(N)}</b><br>歩くと約 <b>${f(Math.ceil(r/100/80),0)}分</b>（1分80m）`+(r>=100000?`・自転車で約 <b>${f(Math.ceil(r/100/250),0)}分</b>（1分250m）`:''),
+      `${f(x,6)}${u} × ${f(N,0)} ＝ ${len(r)}`,'地図の上の長さに、縮尺の数（1:〇〇の〇〇）をかけた実際の距離です。歩く時間は、不動産の広告と同じ1分80mのめやすです。')}
+  else{const m=cm/N;
+    out('地図の上の長さ',m>=100?`${f(m/100)} m`:`${f(m,3)} cm（${f(m*10,2)} mm）`,`実際の1km は、地図の上で <b>${f(100000/N,3)} cm</b>`,
+      `${f(x,6)}${u} ÷ ${f(N,0)} ＝ ${f(m,4)} cm`,'実際の距離を、縮尺の数でわった地図の上の長さです。')}
+}
+$('m-tb').innerHTML=[[2500,'都市計画図'],[10000,'市街地の地図'],[25000,'2万5千分1地形図'],[50000,'5万分1地形図'],[200000,'20万分1地勢図'],[100,'建物の図面'],[50,'図面（くわしい）']].map(r=>
+  `<tr class="pk" data-n="${r[0]}"><td>1:${r[0].toLocaleString()}</td><td>${len(r[0])}</td><td>${f(100000/r[0],3)} cm</td><td style="text-align:left;white-space:normal">${r[1]}</td></tr>`).join('');
+$('m-tb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;$('m-n').value=tr.dataset.n;$('m-n').dispatchEvent(new Event('input',{bubbles:true}));$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+$('m-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('m-n').value=b.dataset.n;$('m-n').dispatchEvent(new Event('input',{bubbles:true}))});
+// ===== 4 リサイズ =====
+const ZPRE=[['フルHD 1920×1080',1920,1080],['HD 1280×720',1280,720],['4K 3840×2160',3840,2160],['正方形 1080×1080',1080,1080],['スマホたて 1080×1920',1080,1920],['インスタ 1080×1350',1080,1350],['A4 210×297mm',210,297],['B5 182×257mm',182,257],['はがき 100×148mm',100,148],['L判写真 89×127mm',89,127]];
+$('z-pre').innerHTML=ZPRE.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+$('z-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const p=ZPRE[b.dataset.i];$('z-w').value=p[1];$('z-h').value=p[2];['z-w','z-h'].forEach(id=>$(id).dispatchEvent(new Event('input',{bubbles:true})))});
+const ASP=[[16,9],[4,3],[3,2],[1,1],[9,16],[3,4],[2,3],[4,5],[21,9],[1,Math.SQRT2,'1:√2（A判・B判の紙）'],[Math.SQRT2,1,'√2:1（紙のよこ向き）']];
+function aspect(w,h){
+  const d=Math.min(4,Math.max(decs(w),decs(h)));const W=Math.round(w*10**d),H=Math.round(h*10**d),g=gcd(W,H);
+  let s=`${W/g}:${H/g}`;const r=w/h;const near=ASP.find(a=>Math.abs(a[0]/a[1]-r)/r<0.006);
+  if(near){const nm=near[2]||`${near[0]}:${near[1]}`;if(nm!==s)s+=`（ほぼ ${nm}）`}
+  return s;
+}
+function zLabels(){const m=document.querySelector('input[name=zm]:checked').value;
+  $('z-vl').textContent=m==='w'?'新しい幅':m==='h'?'新しい高さ':'倍率（%）';
+  $('z-vi').dataset.tip=m==='w'?'変えたあとの幅です。高さは、もとの比率のまま自動で決まります。':m==='h'?'変えたあとの高さです。幅は、もとの比率のまま自動で決まります。':'何%にするかです。半分なら 50、2倍なら 200 です。';
+  $('z-v').placeholder=m==='p'?'例: 50':m==='w'?'例: 1280':'例: 720';return m}
+function c4(){
+  const m=zLabels(),w=v('z-w'),h=v('z-h'),x=v('z-v');
+  if(!touched(['z-w','z-h','z-v'])){out('新しいサイズ','—','もとの幅・高さと、新しい幅（高さ・倍率）を入れると出ます。');return}
+  if(!w||!h){out('新しいサイズ','—');$('msg').textContent='もとの幅と高さを両方入れてください（0では比率が出せません）。';return}
+  const k=m==='w'?x/w:m==='h'?x/h:x/100,nw=w*k,nh=h*k;
+  const rd=n=>Math.round(n);
+  const big=`${f(nw,2)} × ${f(nh,2)}`;
+  const sub=`倍率：<b>${f(k*100,2)}%</b>（面積は ${f(k*k*100,1)}%）<br>縦横比：<b>${aspect(w,h)}</b>`+
+    ((nw%1||nh%1)?`<br>画像のpxなら：<b>${rd(nw)} × ${rd(nh)}</b>（四捨五入）`:'')+
+    `<div class="box" id="zbox"><i style="width:0;height:0"></i><i class="nw" style="width:0;height:0"></i></div>`;
+  out('新しいサイズ（幅 × 高さ）',x?big:'—',x?sub:'新しい値を入れてください。',
+    x?(m==='p'?`${f(w,4)} × ${f(x,4)}% ＝ ${f(nw,2)}、${f(h,4)} × ${f(x,4)}% ＝ ${f(nh,2)}`:m==='w'?`高さ ＝ ${f(h,4)} × ${f(x,4)} ÷ ${f(w,4)} ＝ ${f(nh,2)}`:`幅 ＝ ${f(w,4)} × ${f(x,4)} ÷ ${f(h,4)} ＝ ${f(nw,2)}`):'',
+    'もとの縦横比を変えずに大きさを変えたときの、新しい幅と高さです。');
+  if(x){const box=$('zbox'),bw=box.clientWidth-16,bh=134,sc=Math.min(bw/Math.max(w,nw),bh/Math.max(h,nh));
+    const [o,n]=box.querySelectorAll('i');o.style.width=w*sc+'px';o.style.height=h*sc+'px';n.style.width=nw*sc+'px';n.style.height=nh*sc+'px'}
+}
+// コピー機の倍率
+const PAPER=[['A3',297,420],['A4',210,297],['A5',148,210],['B4',257,364],['B5',182,257],['はがき',100,148],['L判写真',89,127]];
+$('c-f').innerHTML=PAPER.map((p,i)=>`<option value="${i}"${p[0]==='A4'?' selected':''}>${p[0]}（${p[1]}×${p[2]}mm）</option>`).join('');
+function cTable(){const s=PAPER[+$('c-f').value];
+  $('c-tb').innerHTML=PAPER.filter(p=>p!==s).map(p=>{const r=Math.floor(Math.min(p[1]/s[1],p[2]/s[2])*1000+1e-6)/10,pc=Math.floor(r);
+    return `<tr class="pk" data-p="${PAPER.indexOf(p)}"><td>${s[0]} → <b>${p[0]}</b></td><td>${p[1]}×${p[2]}</td><td><b>${pc}%</b>${r>100?' 拡大':r<100?' 縮小':''}</td></tr>`}).join('')}
+$('c-f').addEventListener('change',cTable);
+$('c-tb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr)return;const s=PAPER[+$('c-f').value],p=PAPER[+tr.dataset.p];
+  $('z-w').value=s[1];$('z-h').value=s[2];document.querySelector('input[name=zm][value=w]').checked=true;$('z-v').value=p[1];
+  ['z-w','z-h','z-v'].forEach(id=>$(id).dispatchEvent(new Event('input',{bubbles:true})));$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+cTable();
+function calc(){$('msg').textContent='';({1:c1,2:c2,3:c3,4:c4})[tab]()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.pane'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('.pane')&&e.target.id!=='c-f')calc()});
+// 前回の入力が呼び出されたら、入力のあるタブを開く
+setTimeout(()=>{const P={1:['p-a','p-b','p-c'],2:['r-a','r-b','r-c'],3:['m-n','m-v'],4:['z-w','z-h','z-v']};
+  if(!touched(P[1])){for(const t of ['2','3','4'])if(touched(P[t])){show(t);break}}},0);
+window.btShare=()=>{if($('r-big').textContent==='—')return'';const sub=$('r-sub').cloneNode(true);sub.querySelectorAll('.bar,.leg,.box').forEach(x=>x.remove());
+  return `${$('r-lb').textContent}：${$('r-big').textContent}\n${sub.innerText||sub.textContent}`+($('r-fx').textContent?'\n'+$('r-fx').textContent:'')};
+show('1');
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
