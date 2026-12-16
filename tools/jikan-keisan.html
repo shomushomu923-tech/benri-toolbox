@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時間の計算（足し算・引き算）｜〇時間〇分の合計、時刻＋〇分は何時？ | べんりツール箱</title>
+<meta name="description" content="〇時間〇分〇秒の足し算・引き算、動画やバイトの時間の合計、「14時半の90分後は何時？」、「9:30から17:15までは何時間何分？」をすぐ計算できる無料ツール。合計を分・秒・小数の時間（7.75時間など）に直し、時給をかけた金額も表示。日付をまたぐ計算にも対応。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:9px 4px;font-size:.86rem;line-height:1.35;min-height:52px}
+.tabs button small{font-weight:500}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.hd{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr)) 36px;gap:6px;font-size:.78rem;color:var(--sub);font-weight:700;padding:0 2px}
+.hd span{display:flex;align-items:center;gap:4px}
+.trow{display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr)) 36px;gap:6px;align-items:center}
+.opts .trow input[type=number]{width:100%;min-width:0;text-align:right;padding:8px 6px}
+.trow .sg{padding:0;height:40px;font-size:1.2rem;font-weight:800;border-radius:8px;background:#eef2ff;color:var(--accent);border:1px solid #c7d2fe}
+.trow .sg.minus{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
+.trow .del{padding:0;height:40px;background:transparent;color:var(--sub);border:1px solid var(--line)}
+#rows{display:grid;gap:6px}
+.btns{display:flex;gap:6px;flex-wrap:wrap}
+.btns button{flex:1 1 8em;font-weight:700}
+.tm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.opts .tm input[type=number]{width:4.6em}
+.opts input[type=time]{min-width:8.5em}
+.seg{display:flex;gap:6px}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 6px;font-weight:700;font-size:.92rem;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#eef2ff;color:var(--accent);border-color:var(--accent)}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{padding:6px 10px;font-size:.85rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+.res{background:var(--card);border:2px solid #fed7aa;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.9rem;font-weight:800;color:#c2410c;line-height:1.3;word-break:break-all}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.25rem;word-break:break-all}
+.msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+.msg:empty{display:none}
+.day{display:inline-block;background:#fef3c7;color:#92400e;border-radius:6px;padding:0 6px;font-size:.85rem;font-weight:700;margin-left:4px;vertical-align:middle}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>時間の計算（足し算・引き算）</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">〇時間〇分〇秒の合計や差、「〇時の〇分後は何時？」、「〇時から〇時までは何時間？」を計算します。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" data-t="1" class="on">時間の合計<br><small>足し算・引き算</small></button>
+  <button type="button" data-t="2">〇分後は何時？<br><small>時刻＋時間</small></button>
+  <button type="button" data-t="3">何時間何分？<br><small>時刻から時刻</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<!-- タブ1: 時間の合計 -->
+<div class="pane" data-p="1">
+<div class="opts">
+  <div class="hd"><span>± <button type="button" class="i" data-tip="その行の時間を足す（＋）か引く（−）かです。ボタンを押すたびに切りかわります。" aria-label="説明">i</button></span><span>時間 <button type="button" class="i" data-tip="何時間かを入れます。1.5 のような小数もOKです（1.5時間＝1時間30分）。" aria-label="説明">i</button></span><span>分 <button type="button" class="i" data-tip="何分かを入れます。90分のように60より大きい数もそのまま入れられます。" aria-label="説明">i</button></span><span>秒 <button type="button" class="i" data-tip="何秒かを入れます。動画の長さなど、秒まで合わせたいときに使います。" aria-label="説明">i</button></span><span></span></div>
+  <div id="rows"></div>
+  <div class="btns"><button type="button" class="ghost" id="add">＋ 行を足す</button><button type="button" class="ghost" id="clr">すべて空にする</button></div>
+  <div>
+    <div class="lbl"><label for="wage">時給（使うときだけ）</label> <button type="button" class="i" data-tip="合計の時間に時給をかけた金額を出します。バイトの時間をまとめて計算するときに便利です。1円未満は切り捨てます。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="wage" type="number" inputmode="numeric" min="0" placeholder="例: 1100" style="width:7em"><span>円</span></div>
+  </div>
+</div>
+<div class="res"><div class="lb">合計 <button type="button" class="i" data-tip="＋の行を足し、−の行を引いた時間です。60秒は1分、60分は1時間にくり上げます。" aria-label="説明">i</button></div>
+  <div class="big" id="r1">—</div><div class="sub" id="r1s"></div></div>
+<p class="msg" id="msg1" aria-live="polite"></p>
+<div class="stats">
+  <div class="stat"><div class="n" id="s-clk">0:00:00</div><div class="l">時計の形 <button type="button" class="i" data-tip="「時間:分:秒」の形で書いた合計です。表計算ソフトや動画編集の時間と同じ書き方です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-min">0分</div><div class="l">分に直すと <button type="button" class="i" data-tip="合計をすべて分で表した数です（秒は小数になります）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-sec">0秒</div><div class="l">秒に直すと <button type="button" class="i" data-tip="合計をすべて秒で表した数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-dec">0時間</div><div class="l">小数の時間 <button type="button" class="i" data-tip="合計を「7.75時間」のような小数の時間で表した数です（小数点以下2けた、四捨五入）。給料の計算や勤務表でよく使います。30分＝0.5時間、15分＝0.25時間です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-avg">—</div><div class="l">1行あたりの平均 <button type="button" class="i" data-tip="数を入れた＋の行の時間の平均です（−の行は数えません）。1回あたりの勉強時間や、1話あたりの長さを知りたいときに使えます。" aria-label="説明">i</button></div></div>
+  <div class="stat" id="s-pay-w" hidden><div class="n" id="s-pay">0円</div><div class="l">時給をかけると <button type="button" class="i" data-tip="合計の時間（小数の時間）×時給の金額です。1円未満は切り捨てています。税金や交通費はふくみません。" aria-label="説明">i</button></div></div>
+</div>
+</div>
+
+<!-- タブ2: 〇分後は何時？ -->
+<div class="pane" data-p="2" hidden>
+<div class="opts">
+  <div>
+    <div class="lbl"><label for="bt">もとの時刻</label> <button type="button" class="i" data-tip="計算のもとにする時刻です。空欄のときは 0:00 として計算します。「今」ボタンで今の時刻を入れられます。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="bt" type="time"><button type="button" class="ghost" id="now2">今</button></div>
+  </div>
+  <div class="seg"><label><input type="radio" name="pm" value="p" checked>＋ 後（あと）</label><label><input type="radio" name="pm" value="m">− 前（まえ）</label></div>
+  <div>
+    <div class="lbl">足す・引く時間 <button type="button" class="i" data-tip="何時間何分後（前）かを入れます。90分のように60より大きい数や、1.5時間のような小数もOKです。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="ah" type="number" inputmode="decimal" min="0" placeholder="0"><span>時間</span><input id="am" type="number" inputmode="decimal" min="0" placeholder="0"><span>分</span><input id="as" type="number" inputmode="decimal" min="0" placeholder="0"><span>秒</span></div>
+  </div>
+  <div class="quick" id="q2"><button type="button" data-m="15">15分</button><button type="button" data-m="30">30分</button><button type="button" data-m="45">45分</button><button type="button" data-m="60">1時間</button><button type="button" data-m="90">90分</button><button type="button" data-m="120">2時間</button><button type="button" data-m="180">3時間</button><button type="button" data-m="480">8時間</button></div>
+</div>
+<div class="res"><div class="lb" id="r2l">答えの時刻 <button type="button" class="i" data-tip="もとの時刻に時間を足した（引いた）時刻です。日付をまたぐときは「翌日」「前日」と出ます。" aria-label="説明">i</button></div>
+  <div class="big" id="r2">—</div><div class="sub" id="r2s"></div></div>
+</div>
+
+<!-- タブ3: 何時間何分？ -->
+<div class="pane" data-p="3" hidden>
+<div class="opts">
+  <div class="tm" style="gap:10px">
+    <div><div class="lbl"><label for="t1">はじめの時刻</label> <button type="button" class="i" data-tip="数えはじめる時刻です。空欄のときは 0:00 として計算します。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="t1" type="time"><button type="button" class="ghost" data-now="t1">今</button></div></div>
+    <div><div class="lbl"><label for="t2">おわりの時刻</label> <button type="button" class="i" data-tip="数えおわる時刻です。はじめの時刻より前（小さい）ときは、次の日の時刻として計算します（例: 22:00〜6:00 は8時間）。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="t2" type="time"><button type="button" class="ghost" data-now="t2">今</button></div></div>
+  </div>
+  <div>
+    <div class="lbl"><label for="dd">何日後のおわり？</label> <button type="button" class="i" data-tip="おわりが何日もあとのときに入れます（例: 2泊3日の旅行なら 2）。空欄（0）のときは、同じ日か、おわりの時刻が前なら次の日として計算します。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="dd" type="number" inputmode="numeric" min="0" placeholder="0"><span>日後</span></div>
+  </div>
+</div>
+<div class="res"><div class="lb">あいだの時間 <button type="button" class="i" data-tip="はじめの時刻からおわりの時刻までの長さです。休けい時間を引いたバイトの実働時間は「勤務時間計算」で計算できます。" aria-label="説明">i</button></div>
+  <div class="big" id="r3">—</div><div class="sub" id="r3s"></div></div>
+<div class="stats">
+  <div class="stat"><div class="n" id="s3-min">0分</div><div class="l">分に直すと <button type="button" class="i" data-tip="あいだの時間をすべて分で表した数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s3-dec">0時間</div><div class="l">小数の時間 <button type="button" class="i" data-tip="あいだの時間を「8.5時間」のような小数で表した数です（小数点以下2けた、四捨五入）。" aria-label="説明">i</button></div></div>
+</div>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、時間の計算を3つのタブでまとめて行えます。<b>時間の合計</b>では「1時間20分＋45分＋2時間10分」のように、いくつもの時間を足したり引いたりできます。行の左の<b>＋</b>を押すと<b>−</b>に変わり、その行は引き算になります。<b>〇分後は何時？</b>では「14:30の90分後」のように、時刻に時間を足した答えを出します。<b>何時間何分？</b>では「9:30から17:15まで」のように、2つの時刻のあいだの長さを出します。動画や音楽の長さの合計、1週間の勉強時間、バイトのシフトの合計、電車の乗りかえ、レポートの締め切りまでの時間などに使えます。</p>
+<p>時間の計算でまちがえやすいのは、<mark class="t">60進法</mark>のくり上がりです。ふつうの数は10でくり上がりますが、時間は<b>60秒で1分</b>、<b>60分で1時間</b>になります。たとえば40分＋35分は「75分」で、これは<b>1時間15分</b>です。<mark class="k">筆算で「1時間75分」のようにしてしまうミスが多いので、ツールでは自動で直して表示</mark>します。90分のように60より大きい数も、そのまま入れてかまいません。</p>
+<p>結果は「〇時間〇分〇秒」のほかに、<mark class="t">時計の形</mark>（1:15:00）、分や秒だけに直した数、<mark class="t">小数の時間</mark>（1.25時間）でも出ます。給料や勤務表では小数の時間を使うことが多く、<mark class="k">1時間15分を「1.15時間」と書くのはまちがい</mark>で、正しくは<b>1.25時間</b>です（15÷60＝0.25）。時給を入れると、合計の時間に時給をかけた金額のめやすもわかります。</p>
+<p><mark class="t">日付をまたぐ</mark>計算にも対応しています。「23:00の3時間後」は<b>翌日2:00</b>、「22:00から6:00まで」は<b>8時間</b>と計算します。何日もかかる場合は「何日後のおわり？」に日数を入れてください。休けいや深夜手当つきのバイト代を出したいときは「勤務時間計算」、日付と日付のあいだの日数は「日数計算」、海外の時刻との変換は「時差計算・世界時計」が便利です。入力した時間はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のタブで、合計・〇分後は何時・何時間何分のどれかを選びます。</li><li>時間（時間・分・秒）や時刻を入れます。引きたい行は左の＋を押して−にします。</li><li>答えが、〇時間〇分・分・小数の時間などで出ます。</li></ol>
+  <div class="tips">💡 90分のように60より大きい数も、そのまま入れてOKです。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const pn=v=>{const x=parseFloat(String(v).replace(/,/g,''));return isFinite(x)?x:0};
+const num=id=>pn($(id).value);
+const KEY='benri-jikan-rows',MIN=3,MAX=30;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+let rows=[];
+try{const d=JSON.parse(localStorage.getItem(KEY));if(!memoOff()&&Array.isArray(d))rows=d.slice(0,MAX).map(r=>({s:r.s===-1?-1:1,h:String(r.h||''),m:String(r.m||''),c:String(r.c||'')}))}catch(e){}
+while(rows.length<MIN)rows.push({s:1,h:'',m:'',c:''});
+function save(){if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify(rows))}catch(e){}}
+// 秒 → 「1時間5分30秒」
+function hms(sec,{zero='0分'}={}){const neg=sec<0;sec=Math.round(Math.abs(sec));
+  const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  let t=(h?h+'時間':'')+(m?m+'分':'')+(s?s+'秒':'');if(!t)t=zero;return (neg?'−':'')+t}
+function clock(sec){const neg=sec<0;sec=Math.round(Math.abs(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  return (neg?'−':'')+h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+const dec=(sec,d=2)=>{const v=Math.round(sec/3600*Math.pow(10,d))/Math.pow(10,d);return (Object.is(v,-0)?0:v).toLocaleString('ja-JP',{maximumFractionDigits:d})};
+const nf=n=>Math.round(n).toLocaleString('ja-JP');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let tab='1';
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);calc()}
+
+function draw(){
+  $('rows').innerHTML=rows.map((r,i)=>`<div class="trow" data-i="${i}"><button type="button" class="sg${r.s<0?' minus':''}" aria-label="足すか引くか">${r.s<0?'−':'＋'}</button>`+
+    `<input type="number" inputmode="decimal" min="0" data-k="h" value="${esc(r.h)}" placeholder="0" aria-label="${i+1}行目の時間" data-nosave>`+
+    `<input type="number" inputmode="decimal" min="0" data-k="m" value="${esc(r.m)}" placeholder="0" aria-label="${i+1}行目の分" data-nosave>`+
+    `<input type="number" inputmode="decimal" min="0" data-k="c" value="${esc(r.c)}" placeholder="0" aria-label="${i+1}行目の秒" data-nosave>`+
+    `<button type="button" class="del" aria-label="${i+1}行目を消す">✕</button></div>`).join('');
+  $('add').disabled=rows.length>=MAX;
+}
+const rowSec=r=>(pn(r.h)*3600+pn(r.m)*60+pn(r.c));
+const filled=r=>(r.h+r.m+r.c).trim()!=='';
+function calc1(){
+  $('msg1').textContent='';
+  const used=rows.filter(filled);
+  if(!used.length){$('r1').textContent='—';$('r1s').textContent='時間を入れると、ここに合計が出ます。';
+    ['s-clk','s-min','s-sec','s-dec'].forEach((id,k)=>$(id).textContent=['0:00:00','0分','0秒','0時間'][k]);$('s-avg').textContent='—';$('s-pay-w').hidden=true;return}
+  if(rows.some(r=>pn(r.h)<0||pn(r.m)<0||pn(r.c)<0))$('msg1').textContent='マイナスの数が入っています。引き算にしたいときは、行の左の＋を押して−にしてください。';
+  let tot=0,plus=0,np=0;rows.forEach(r=>{if(!filled(r))return;const s=rowSec(r);tot+=r.s*s;if(r.s>0){plus+=s;np++}});
+  tot=Math.round(tot*1000)/1000;
+  const big=hms(tot,{zero:'0秒'});
+  $('r1').innerHTML=big+(Math.abs(tot)>=86400?` <small>（${Math.floor(Math.abs(tot)/86400)}日と${hms(Math.abs(tot)%86400,{zero:'0分'})}）</small>`:'');
+  const parts=rows.filter(filled).map(r=>(r.s<0?'− ':'＋ ')+hms(rowSec(r),{zero:'0秒'}));
+  $('r1s').innerHTML=parts.join(' ').replace(/^＋ /,'')+' ＝ <b>'+big+'</b>';
+  $('s-clk').textContent=clock(tot);
+  $('s-min').textContent=(Math.round(tot/60*100)/100).toLocaleString('ja-JP')+'分';
+  $('s-sec').textContent=nf(tot)+'秒';
+  $('s-dec').textContent=dec(tot)+'時間';
+  $('s-avg').textContent=np?hms(plus/np,{zero:'0秒'})+'（'+np+'行）':'—';
+  const w=num('wage');$('s-pay-w').hidden=!w;
+  if(w)$('s-pay').textContent=(tot<0?'−':'')+nf(Math.floor(Math.abs(tot)/3600*w+1e-9))+'円';
+  if(tot<0)$('msg1').textContent='引く時間のほうが長いので、合計がマイナスになっています。';
+}
+const tsec=id=>{const v=$(id).value;if(!v)return 0;const a=v.split(':').map(Number);return (a[0]||0)*3600+(a[1]||0)*60+(a[2]||0)};
+const DOW='日月火水木金土';
+function tlabel(sec){const d=Math.floor(sec/86400),r=((sec%86400)+86400)%86400;const h=Math.floor(r/3600),m=Math.floor(r%3600/60),s=Math.round(r%60);
+  const t=h+':'+String(m).padStart(2,'0')+(s?':'+String(s).padStart(2,'0'):'');
+  const ap=(h<12?'午前':'午後')+(h%12)+'時'+(m?m+'分':'')+(s?s+'秒':'');
+  return {t,ap,d}}
+function dayTag(d){if(!d)return'';if(d===1)return'<span class="day">翌日</span>';if(d===-1)return'<span class="day">前日</span>';if(d===2)return'<span class="day">翌々日</span>';return `<span class="day">${d>0?d+'日後':(-d)+'日前'}</span>`}
+function calc2(){
+  const base=tsec('bt'),add=num('ah')*3600+num('am')*60+num('as');
+  const minus=(document.querySelector('input[name=pm]:checked')||{}).value==='m';
+  const touched=$('bt').value||['ah','am','as'].some(id=>$(id).value.trim()!=='');
+  if(!touched){$('r2').textContent='—';$('r2s').textContent='時刻と時間を入れると、ここに答えが出ます。';return}
+  const res=Math.round(base+(minus?-add:add));
+  const r=tlabel(res),b=tlabel(base);
+  $('r2').innerHTML=r.t+dayTag(r.d);
+  $('r2s').innerHTML=`${b.t}（${b.ap}）の <b>${hms(add,{zero:'0分'})}${minus?'前':'後'}</b> は、${r.d?(r.d>0?'その'+(r.d===1?'次の日':r.d+'日後')+'の':'その'+(r.d===-1?'前の日':(-r.d)+'日前')+'の'):''}<b>${r.ap}</b> です。`+
+    (!$('bt').value?'<br>※もとの時刻が空欄なので 0:00 として計算しています。':'');
+}
+function calc3(){
+  const a=tsec('t1'),b=tsec('t2'),dd=Math.round(num('dd'));
+  if(!$('t1').value&&!$('t2').value&&!$('dd').value.trim()){$('r3').textContent='—';$('r3s').textContent='2つの時刻を入れると、ここにあいだの時間が出ます。';$('s3-min').textContent='0分';$('s3-dec').textContent='0時間';return}
+  let diff=b-a+dd*86400,note='';
+  if(!dd&&diff<0){diff+=86400;note='おわりの時刻がはじめより前なので、<b>次の日</b>の時刻として計算しました。'}
+  else if(dd)note=`おわりを <b>${dd}日後</b> として計算しました。`;
+  if(diff<0){note='おわりがはじめより前になっています。日数を見直してください。'}
+  $('r3').innerHTML=hms(diff,{zero:'0分'})+(Math.abs(diff)>=86400?` <small>（${Math.floor(Math.abs(diff)/86400)}日と${hms(Math.abs(diff)%86400)}）</small>`:'');
+  const x=tlabel(a),y=tlabel(b);
+  $('r3s').innerHTML=`${x.t} 〜 ${y.t}`+(note?'<br>'+note:'')+(!$('t1').value||!$('t2').value?'<br>※空欄の時刻は 0:00 として計算しています。':'');
+  $('s3-min').textContent=nf(diff/60)+'分';$('s3-dec').textContent=dec(diff)+'時間';
+}
+function calc(){if(tab==='1')calc1();else if(tab==='2')calc2();else calc3()}
+// 行の操作
+$('rows').addEventListener('input',e=>{const el=e.target,row=el.closest('.trow');if(!row||!el.dataset.k)return;rows[+row.dataset.i][el.dataset.k]=el.value;save();calc1()});
+$('rows').addEventListener('click',e=>{const row=e.target.closest('.trow');if(!row)return;const i=+row.dataset.i;
+  if(e.target.closest('.sg')){rows[i].s*=-1;draw();save();calc1();$('rows').children[i].querySelector('.sg').focus()}
+  else if(e.target.closest('.del')){rows.splice(i,1);while(rows.length<1)rows.push({s:1,h:'',m:'',c:''});draw();save();calc1()}});
+$('add').addEventListener('click',()=>{if(rows.length>=MAX)return;rows.push({s:1,h:'',m:'',c:''});draw();save();const ins=$('rows').lastElementChild.querySelectorAll('input');ins[1].focus()});
+$('clr').addEventListener('click',()=>{rows=[];while(rows.length<MIN)rows.push({s:1,h:'',m:'',c:''});draw();save();calc1()});
+// タブ2・3
+const pad=n=>String(n).padStart(2,'0');
+const nowStr=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const setv=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}));$(id).dispatchEvent(new Event('change',{bubbles:true}))};
+$('now2').addEventListener('click',()=>setv('bt',nowStr()));
+document.querySelectorAll('[data-now]').forEach(b=>b.addEventListener('click',()=>setv(b.dataset.now,nowStr())));
+$('q2').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=+b.dataset.m;setv('ah',Math.floor(m/60)||'');setv('am',m%60||'');setv('as','')});
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+const mainEl=document.querySelector('main');
+['input','change'].forEach(t=>mainEl.addEventListener(t,e=>{if(e.target.closest('.pane')&&!e.target.closest('#rows'))calc()}));
+draw();calc();
+// 前回の入力が別のタブだけにあれば、そのタブを開く
+setTimeout(()=>{if(!rows.some(filled)){if($('bt').value||['ah','am','as'].some(id=>$(id).value.trim()))show('2');else if($('t1').value||$('t2').value)show('3')}},0);
+window.btShare=()=>{
+  if(tab==='1'){if($('r1').textContent==='—')return'';return $('r1s').innerText+'\n（'+$('s-clk').textContent+'・'+$('s-dec').textContent+'）'+(!$('s-pay-w').hidden?'\n時給をかけると '+$('s-pay').textContent:'')}
+  if(tab==='2'){if($('r2').textContent==='—')return'';return $('r2s').innerText.split('\n')[0]}
+  if($('r3').textContent==='—')return'';return $('r3s').innerText.split('\n')[0]+'：'+$('r3').innerText};
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

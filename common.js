@@ -38,6 +38,7 @@
     ['kiso-taisha.html','基礎代謝・消費カロリー計算','基礎代謝と1日の消費カロリー、目標体重までの1日の目安カロリーも','other','きそたいしゃ 基礎代謝 代謝 たいしゃ 消費カロリー しょうひかろりー カロリー かろりー kcal ダイエット 痩せる やせる 減量 摂取カロリー 運動 メッツ'],
     ['seikatsuhi.html','一人暮らしの生活費シミュレーション','家賃・食費・光熱費などの1か月の予算と、手取りに対する割合・毎月の残り','money univ','せいかつひ 生活費 一人暮らし ひとりぐらし 家計 かけい 予算 よさん 家賃 やちん 食費 しょくひ 光熱費 仕送り しおくり 新生活 家計簿 節約 せつやく'],
     ['speech.html','スピーチ・発表の時間計算','原稿は何分？〇分で何文字？1分300字のめやす、段落ごとの時間も','date univ','すぴーち スピーチ 発表 はっぴょう プレゼン ぷれぜん 原稿 げんこう 読み上げ よみあげ 何分 何文字 1分300字 自己紹介 じこしょうかい 面接 めんせつ ゼミ 時間配分'],
+    ['jikan-keisan.html','時間の計算（足し算・引き算）','〇時間〇分の合計・差、〇時の〇分後は何時？、〇時から〇時までは何時間？','date','じかんけいさん 時間 じかん 足し算 たしざん 引き算 ひきざん 合計 ごうけい 何時間 何分後 なんぷんご 時刻 じこく 60進法 小数の時間 動画の長さ'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -120,6 +121,7 @@
   'kiso-taisha.html':['#ec4899',`<path d="M24 6c2 7 11 11 11 22a11 11 0 01-22 0c0-6 3-9 5-12 1 4 3 5 4 5 0-6-1-10 2-15z" fill="#fff"/><path d="M24 26c1 3 5 5 5 9a5 5 0 01-10 0c0-3 2-5 3-7 .5 1.5 1.5 2 2 2z" fill="#fde68a"/>`],
   'seikatsuhi.html':['#10b981',`<path d="M8 22L24 9l16 13" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 20v19h24V20" fill="#fff"/><circle cx="24" cy="30" r="7" fill="#a7f3d0"/><path d="M24 30V23a7 7 0 016.6 9.3z" fill="#fde68a"/>`],
   'speech.html':['#f97316',`<rect x="12" y="6" width="12" height="20" rx="6" fill="#fff"/><path d="M8 20a10 10 0 0020 0M18 30v7M12 38h12" ${S}/><circle cx="35" cy="33" r="9" fill="#fde68a" stroke="#fff" stroke-width="2.4"/><path d="M35 28v5l3 2" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/>`],
+  'jikan-keisan.html':['#f97316',`<circle cx="20" cy="24" r="14" fill="#fff"/><path d="M20 15v9l6 4" fill="none" stroke="#f97316" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="36" cy="34" r="8" fill="#fde68a" stroke="#fff" stroke-width="2.4"/><path d="M36 30v8M32 34h8" stroke="#c2410c" stroke-width="2.6" stroke-linecap="round"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -210,6 +212,7 @@
         'kiso-taisha.html':[['基礎代謝 代謝 消費カロリー カロリー kcal キロカロリー 摂取カロリー 1日の 何キロカロリー ダイエット 減量 痩せたい やせたい 痩せる 太りたい 増量 目標体重 運動 消費 ジョギング ウォーキング メッツ',3,'基礎代謝と1日の消費カロリー、目標体重までに1日何kcal食べればいいかがわかります']],
         'seikatsuhi.html':[['生活費 一人暮らし ひとり暮らし 家計 家計簿 予算 やりくり 仕送り 食費 光熱費 水道光熱費 通信費 固定費 節約 毎月いくら 月いくら 赤字 新生活 上京 生活できる',3,'家賃・食費・光熱費などの1か月の予算と、手取りに対する割合・毎月の残りがわかります']],
         'speech.html':[['スピーチ 発表 プレゼン 原稿 読み上げ 読む時間 何分 何文字 文字数 分スピーチ 1分 3分 5分 自己紹介 面接 ゼミ 卒論発表 朗読 あいさつ 挨拶 結婚式 時間配分 話す速さ 早口',3,'原稿を読むと何分かかるか、〇分のスピーチなら何文字書けばいいかがわかります']],
+        'jikan-keisan.html':[['時間の計算 時間の足し算 時間の引き算 時間の合計 合計時間 何時間何分 何分後 何時間後 何時になる 何時に 分後 時間後 時刻 経過時間 かかる時間 動画の長さ 再生時間 曲の長さ 60進法 小数 7.5時間 勉強時間の合計',3,'〇時間〇分の合計や差、〇時の〇分後は何時か、〇時から〇時までの時間がわかります']],
         'ai.html':[['ai えーあい チャット 相談 質問 わからない どれを使え どのツール おすすめ 教えて',2,'やりたいことを文で書くと、AIが合うツールと計算のめやすを答えます']],
         'timer.html':[['タイマー ストップウォッチ ポモドーロ 集中 勉強時間 計測 測る はかる ラップ アラーム 分後に 分計 砂時計 オイル時計',3,'タイマーやストップウォッチで時間を計れます。勉強時間の記録も'],
           ['勉強 休憩',1,'集中と休けいをくり返すポモドーロで勉強できます']],
@@ -320,7 +323,7 @@
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
   const OWN={'benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei'};
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
-  const EXTRA={'nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab'};
+  const EXTRA={'nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab','jikan-keisan.html':'benri-jikan-rows'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
   if(isTool&&head&&me!=='ai.html'&&me!=='kanji.html'){ // ツール箱AIは入力を保存しない。幹事ツールは自分で保存する（「入力を消す」で全イベントが消えないように）
     const KEY='bt-in:'+me,OFF='bt-memo-off';
