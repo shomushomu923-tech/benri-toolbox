@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スマホのギガ（データ量）計算｜1か月に何GB使う？動画・SNSの時間から | べんりツール箱</title>
+<meta name="description" content="動画・ショート動画・SNS・音楽・ゲーム・ビデオ通話などを1日に使う時間から、スマホで1か月に使うデータ量（GB・ギガ）のめやすを計算する無料ツール。今のプランの容量で足りるか、おすすめの容量、締め日までに1日あと何MB使えるか、1GBで動画を何時間見られるかもわかります。格安SIMのプラン選びや、ギガ不足・速度制限の対策に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.86rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tm{display:flex;align-items:center;gap:6px}
+.tm input[type=number]{width:100%;min-width:0}
+.tm span{flex:none;white-space:nowrap}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.g2>div{min-width:0}
+.opts select{width:100%;padding:7px;font-size:.9rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.sec{font-size:.95rem;font-weight:800;display:flex;align-items:center;gap:6px;margin:14px 0 6px}
+.acts{display:grid;gap:8px;margin-bottom:12px}
+.act{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;display:grid;grid-template-columns:minmax(0,1fr) 8em;gap:6px 10px;align-items:center}
+.act .nm{grid-column:1/3;font-weight:800;font-size:.95rem;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.act .nm small{font-weight:600;color:var(--sub);font-size:.76rem}
+.act select{grid-column:1/2;font-size:.85rem;padding:6px}
+.act .tm{grid-column:2/3}
+.act .mb{grid-column:1/3;font-size:.8rem;color:var(--sub)}
+.act .mb b{color:#1d4ed8}
+.act.on{border-color:#93c5fd;background:#f8fbff}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+.res{background:var(--card);border:2px solid #bfdbfe;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res.ok{border-color:#a7f3d0}.res.ng{border-color:#fdba74}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.7rem;font-weight:800;line-height:1.35;color:#1d4ed8}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.res .sub .ok{color:#047857;font-weight:800}.res .sub .ng{color:#c2410c;font-weight:800}
+.mt{margin:10px 0 2px}
+.mt .tr{position:relative;background:#f1f5f9;border-radius:8px;height:18px;overflow:hidden}
+.mt .tr i{display:block;height:100%;background:#3b82f6;border-radius:8px}
+.mt .tr i.over{background:#f97316}
+.mt .tx{display:flex;justify-content:space-between;font-size:.8rem;color:var(--sub);font-weight:700;margin-top:3px}
+.stk{display:flex;height:20px;border-radius:8px;overflow:hidden;background:#f1f5f9;margin:8px 0}
+.stk i{display:block;height:100%}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;color:var(--sub)}
+.lg span{display:flex;align-items:center;gap:4px}
+.lg span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.2rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.me td{background:#eff6ff;font-weight:700}
+.tw tr.click{cursor:pointer}
+.tips{margin:8px 0 0;padding-left:1.2em;line-height:1.7;font-size:.92rem}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>スマホのギガ（データ量）計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">動画・SNS・音楽などを1日に使う時間から、1か月に使うデータ量（ギガ）のめやすと、今のプランで足りるかがわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。データ量は画質やアプリによって変わるので、めやすとして使ってください。</p>
+
+<div class="opts">
+<div class="sec" style="margin-top:0">📱 1日に使う時間（Wi-Fiでない分もふくめて） <button type="button" class="i" data-tip="ふだん1日に何分くらい使うかを入れます。毎日でなければ、1週間の合計÷7でOKです。スマホの「スクリーンタイム」や「Digital Wellbeing」でアプリごとの時間を確かめられます。" aria-label="説明">i</button></div>
+<div class="acts" id="acts"></div>
+
+<div class="g2">
+  <div>
+    <div class="lbl"><label for="wifi">Wi-Fiで使う割合</label> <button type="button" class="i" data-tip="家や学校・職場のWi-Fiにつないで使う時間の割合です。Wi-Fiで使った分はプランのギガをへらしません。家では全部Wi-Fiなら、外で使う時間の割合を引いて考えます（たとえば半分が家なら50%）。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="wifi" type="number" inputmode="numeric" min="0" max="100" placeholder="例: 50"><span>%</span></div>
+  </div>
+  <div>
+    <div class="lbl"><label for="plan">プランの容量（1か月）</label> <button type="button" class="i" data-tip="契約しているプランで1か月に使えるデータ量です。わからなければ、携帯会社のアプリやサイトのマイページで確かめられます。くりこしの分は入れません。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="plan" type="number" inputmode="decimal" min="0" step="0.5" placeholder="例: 20"><span>GB</span></div>
+  </div>
+</div>
+<div class="quick" id="pq"><span style="font-size:.82rem;color:var(--sub);align-self:center">プラン:</span><button type="button" data-g="3">3GB</button><button type="button" data-g="5">5GB</button><button type="button" data-g="10">10GB</button><button type="button" data-g="20">20GB</button><button type="button" data-g="30">30GB</button><button type="button" data-g="50">50GB</button></div>
+<div class="g2">
+  <div>
+    <div class="lbl"><label for="used">今月もう使った量</label> <button type="button" class="i" data-tip="今月（締め日から今日まで）に使ったデータ量です。携帯会社のアプリや、スマホの設定の「モバイル通信」で確かめられます。入れると、締め日まで1日にあと何MB使えるかがわかります。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="used" type="number" inputmode="decimal" min="0" step="0.1" placeholder="例: 8.5"><span>GB</span></div>
+  </div>
+  <div>
+    <div class="lbl"><label for="reset">ギガがもどる日（毎月）</label> <button type="button" class="i" data-tip="毎月データ量がリセットされる日です（多くの会社は1日）。空欄のときは1日として計算します。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="reset" type="number" inputmode="numeric" min="1" max="31" placeholder="例: 1"><span>日</span></div>
+  </div>
+</div>
+</div>
+
+<div class="res" id="res"><div class="lb">1か月に使うデータ量のめやす <button type="button" class="i" data-tip="1日に使う時間×1時間あたりのデータ量×30日から、Wi-Fiで使う割合をのぞいたものです。アプリの更新や写真のバックアップなどは入っていないので、少し余裕を見てください。" aria-label="説明">i</button></div>
+  <div class="big" id="rb">—</div><div class="sub" id="rs"></div>
+  <div class="mt" id="mt"></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-day">—</div><div class="l">1日あたり <button type="button" class="i" data-tip="Wi-Fiの分をのぞいて、1日にスマホの回線で使うデータ量のめやすです。1GB＝1,000MBで計算しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-all">—</div><div class="l">Wi-Fiもふくめた量 <button type="button" class="i" data-tip="Wi-Fiで使う分もふくめた、1か月のデータ量の合計です。全部をスマホの回線で使うと、このくらいになります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-rec">—</div><div class="l">おすすめの容量 <button type="button" class="i" data-tip="1か月に使うめやすに2割ほど余裕を足して、よくあるプランの容量（3・5・10・20・30・50GB）のうち、足りるいちばん小さいものです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-left">—</div><div class="l">今月の残り <button type="button" class="i" data-tip="プランの容量から、今月もう使った量を引いた残りです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-days">—</div><div class="l">ギガがもどるまで <button type="button" class="i" data-tip="今日をふくめて、次にデータ量がリセットされる日の前日まで何日あるかです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-per">—</div><div class="l">1日にあと使える量 <button type="button" class="i" data-tip="今月の残りを、ギガがもどるまでの日数でわった量です。この量より少なく使えば、速度制限にならずに月末まで使えます。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">何にギガを使っている？ <button type="button" class="i" data-tip="Wi-Fiの分をのぞいた1か月のデータ量を、使い方ごとに分けたものです。多いものから見直すと効果が大きいです。" aria-label="説明">i</button></h2>
+<div class="stk" id="stk"></div><div class="lg" id="lg"></div>
+<div class="tw" style="margin-top:8px"><table><thead><tr><th>使い方</th><th>1日</th><th>1か月</th><th>割合</th></tr></thead><tbody id="tb"></tbody></table></div>
+<ul class="tips" id="tips"></ul>
+
+<h2 class="sub">1GBでできることのめやす <button type="button" class="i" data-tip="1GB（1,000MB）で、それぞれをどのくらいの時間使えるかのめやすです。上で選んだ画質・音質で計算しています。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>使い方</th><th>1時間のデータ量</th><th>1GBで使える時間</th></tr></thead><tbody id="tb1"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、スマホで1か月に使う<mark class="t">データ量</mark>（いわゆる<mark class="t">ギガ</mark>）を、使い方ごとの時間から計算します。動画・ショート動画・SNS・音楽・ゲーム・ビデオ通話などを、1日に何分くらい使うかを入れるだけです。動画は画質、音楽は音質を選ぶと、その分のデータ量で計算します。家や学校の<mark class="t">Wi-Fi</mark>で使う割合を入れると、その分はのぞいて、スマホの回線で使う量を出します。</p>
+<p>プランの容量を入れると、今のプランで足りるかがわかります。<mark class="k">いちばんデータを使うのは動画で、高画質で見ると1時間で1GB以上使う</mark>こともあります。毎日1時間ずつ見るだけで1か月30GB近くになるので、ギガが足りない人は、まず動画の画質を下げるか、Wi-Fiのある場所で見るようにしてみましょう。音楽やSNSの文字・写真は、動画にくらべるとデータ量はずっと少なめです。</p>
+<p>「今月もう使った量」と「ギガがもどる日」を入れると、月末（締め日）まで<b>1日にあと何MB使えるか</b>もわかります。プランの容量を使い切ると、<mark class="t">速度制限</mark>がかかって動画や画像の読みこみがとても遅くなります。<mark class="k">1日にあと使える量より多く使いそうな日は、Wi-Fiを使ったり動画を事前にダウンロードしたりすると安心</mark>です。</p>
+<p>ここで使っている1時間あたりのデータ量は、よく言われる平均的な<b>めやす</b>です。実際の量は、アプリの設定・画面の大きさ・通信のよさによって変わります。アプリの自動更新や写真のバックアップ、OSのアップデートなどは入っていないので、少し余裕のあるプランを選びましょう。スマホ代やサブスクの合計を見直したいときは「サブスクの合計と見直し」や「一人暮らしの生活費シミュレーション」も使ってみてください。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>動画・SNS・音楽などを1日に使う時間（分）を入れます。</li><li>Wi-Fiで使う割合と、プランの容量を入れます。</li><li>1か月に使うギガのめやすと、プランで足りるかが出ます。</li></ol>
+  <div class="tips">💡 今月使った量と、ギガがもどる日を入れると、1日にあと何MB使えるかもわかります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+// [id, 名前, 説明, 色, 画質などの選択肢[名前, 1時間あたりのGB]]
+const ACTS=[
+  ['yt','動画（YouTubeなど）','長い動画','#ef4444',[['標準画質（480p）',0.5],['低画質（360p）',0.3],['高画質（720p）',1.2],['フルHD（1080p）',2.5]]],
+  ['vod','動画配信（映画・ドラマ・アニメ）','サブスクの動画','#f97316',[['標準画質',0.7],['データセーバー（低画質）',0.3],['高画質（HD）',2],['最高画質（4K）',7]]],
+  ['short','ショート動画（TikTok・リールなど）','たて型の短い動画','#ec4899',[['ふつう',0.7],['データセーバー',0.35]]],
+  ['sns','SNS（Instagram・Xなど）','写真や文字を見る','#8b5cf6',[['写真・動画が多い',0.5],['文字が多い',0.15]]],
+  ['music','音楽・ポッドキャスト','ストリーミングで聞く','#10b981',[['標準音質（128kbps）',0.06],['高音質（320kbps）',0.15],['ロスレス',0.6]]],
+  ['web','Webサイト・ニュース・検索','ページを見る','#06b6d4',[['ふつう',0.1]]],
+  ['game','オンラインゲーム','遊んでいるとき（更新はのぞく）','#eab308',[['ふつう',0.05],['ライブ配信を見ながら',0.8]]],
+  ['vc','ビデオ通話（LINE・Zoomなど）','顔を見ながら','#3b82f6',[['ふつう',0.6],['高画質',1.5]]],
+  ['call','音声通話（LINE通話など）','アプリで話す','#64748b',[['ふつう',0.02]]],
+  ['map','地図・ナビ','外で見る','#84cc16',[['ふつう',0.03]]],
+];
+$('acts').innerHTML=ACTS.map(a=>`<div class="act" id="a-${a[0]}"><div class="nm">${a[1]} <button type="button" class="i" data-tip="${a[2]}ときのデータ量です。1時間あたりのめやす: ${a[4].map(o=>o[0]+' 約'+fmtH(o[1])).join('、')}。" aria-label="説明">i</button></div>
+  ${a[4].length>1?`<select id="q-${a[0]}" aria-label="${a[1]}の画質・音質">${a[4].map((o,i)=>`<option value="${i}">${o[0]}</option>`).join('')}</select>`:`<small style="font-size:.78rem;color:var(--sub)">${a[2]}</small>`}
+  <div class="tm"><input id="m-${a[0]}" type="number" inputmode="numeric" min="0" max="1440" placeholder="0" aria-label="${a[1]}を1日に使う時間（分）"><span>分/日</span></div>
+  <div class="mb" id="mb-${a[0]}"></div></div>`).join('');
+function fmtH(g){return g>=1?(Math.round(g*10)/10)+'GB':Math.round(g*1000)+'MB'}
+const num=id=>{const x=parseFloat($(id).value);return isFinite(x)&&x>0?x:0};
+const gb=g=>g>=100?Math.round(g).toLocaleString('ja-JP')+'GB':g>=10?(Math.round(g*10)/10)+'GB':g>=1?(Math.round(g*100)/100)+'GB':Math.round(g*1000)+'MB';
+const hm=h=>{if(!isFinite(h))return'—';const m=Math.round(h*60);if(m>=60*24*3)return Math.round(h/24)+'日分';return m>=60?Math.floor(m/60)+'時間'+(m%60?m%60+'分':''):m+'分'};
+const rate=a=>{const s=$('q-'+a[0]);return a[4][s?+s.value:0][1]};
+const PLANS=[1,3,5,10,20,30,50,100];
+function days(){const d=new Date(),today=new Date(d.getFullYear(),d.getMonth(),d.getDate());let r=Math.round(num('reset'))||1;if(r>31)r=31;
+  const at=(y,m)=>new Date(y,m,Math.min(r,new Date(y,m+1,0).getDate()));
+  let nx=at(today.getFullYear(),today.getMonth());if(nx<=today)nx=at(today.getFullYear(),today.getMonth()+1);
+  return Math.round((nx-today)/864e5)}
+function calc(){
+  $('msg').textContent='';
+  const w=Math.min(100,num('wifi')),plan=num('plan'),used=num('used');
+  if(num('wifi')>100)$('msg').textContent='Wi-Fiで使う割合は100%までです。100%として計算しました。';
+  const rows=ACTS.map(a=>{const m=Math.min(1440,num('m-'+a[0])),r=rate(a),d=m/60*r,mo=d*30*(1-w/100);
+    $('a-'+a[0]).classList.toggle('on',m>0);
+    $('mb-'+a[0]).innerHTML=m?`1日 約<b>${gb(d)}</b>・1か月 約<b>${gb(d*30)}</b>（1時間 約${fmtH(r)}）`:'';
+    return {a,m,r,d,mo}});
+  const tot=rows.reduce((s,x)=>s+x.mo,0),all=rows.reduce((s,x)=>s+x.d*30,0),mins=rows.reduce((s,x)=>s+x.m,0);
+  if(mins>1440)$('msg').textContent='1日に使う時間の合計が24時間をこえています。同時に使うもの（音楽を聞きながらSNSなど）がなければ、時間を見直してください。';
+  // 1GBで
+  $('tb1').innerHTML=rows.map(x=>`<tr><td>${x.a[1]}${$('q-'+x.a[0])?'<br><small style="color:var(--sub)">'+x.a[4][+$('q-'+x.a[0]).value][0]+'</small>':''}</td><td>約${fmtH(x.r)}</td><td>約${hm(1/x.r)}</td></tr>`).join('');
+  // 今月の残り
+  const dl=days();$('s-days').textContent=dl+'日';
+  if(plan){const left=plan-used;$('s-left').textContent=left>=0?gb(left):'0GB（'+gb(-left)+'オーバー）';
+    $('s-per').textContent=left>0?'約'+gb(left/dl):'0MB'}else{$('s-left').textContent='—';$('s-per').textContent='—'}
+  const res=$('res');
+  if(!mins){res.className='res';$('rb').textContent='—';$('rs').textContent='使う時間を入れると、ここに1か月のめやすが出ます。';$('mt').innerHTML='';
+    ['s-day','s-all','s-rec'].forEach(i=>$(i).textContent='—');$('stk').innerHTML='';$('lg').innerHTML='';
+    $('tb').innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--sub)">使う時間を入れると出ます</td></tr>';
+    $('tips').innerHTML=plan&&used?`<li>今月の残りは ${$('s-left').textContent}、1日にあと ${$('s-per').textContent} 使えます。</li>`:'';return}
+  $('rb').innerHTML=`約 ${gb(tot)} <small>／1か月</small>`;
+  $('s-day').textContent=gb(tot/30);$('s-all').textContent=gb(all);
+  const need=tot*1.2,rec=PLANS.find(p=>p>=need);$('s-rec').textContent=rec?(rec>=100?'無制限・大容量':rec+'GB'):'無制限・大容量';
+  let sub=`スマホの回線で1日 約${gb(tot/30)}`+(w?`（Wi-Fiの${Math.round(w)}%をのぞく）`:'')+'。';
+  if(plan){const p=tot/plan;
+    if(tot<=plan*.8){res.className='res ok';sub+=`<br><span class="ok">${gb(plan)}のプランで足ります</span>（容量の約${Math.round(p*100)}%）。`+(rec&&rec<plan?`もっと小さい ${rec}GB のプランでも足りそうです。`:'')}
+    else if(tot<=plan){res.className='res';sub+=`<br><b>${gb(plan)}のプランでぎりぎり</b>です（容量の約${Math.round(p*100)}%）。アプリの更新などで足りなくなるかもしれません。`}
+    else{res.className='res ng';sub+=`<br><span class="ng">${gb(plan)}のプランでは約${gb(tot-plan)}足りません</span>（容量の約${Math.round(p*100)}%）。このままだと、月の約${Math.max(1,Math.floor(plan/tot*30))}日目で使い切るペースです。`}
+    $('mt').innerHTML=`<div class="tr"><i class="${tot>plan?'over':''}" style="width:${Math.min(100,p*100)}%"></i></div><div class="tx"><span>使うめやす ${gb(tot)}</span><span>プラン ${gb(plan)}</span></div>`}
+  else{res.className='res';sub+='<br>プランの容量を入れると、足りるかどうかがわかります。';$('mt').innerHTML=''}
+  $('rs').innerHTML=sub;
+  // 内訳
+  const on=rows.filter(x=>x.mo>0).sort((a,b)=>b.mo-a.mo);
+  $('stk').innerHTML=tot?on.map(x=>`<i style="width:${x.mo/tot*100}%;background:${x.a[3]}" title="${x.a[1]}"></i>`).join(''):'';
+  $('lg').innerHTML=on.map(x=>`<span style="--c:${x.a[3]}">${x.a[1].replace(/（.*）/,'')} ${Math.round(x.mo/tot*100)}%</span>`).join('');
+  $('tb').innerHTML=on.length?on.map(x=>`<tr><td>${x.a[1]}</td><td>${gb(x.mo/30)}</td><td>${gb(x.mo)}</td><td>${Math.round(x.mo/tot*100)}%</td></tr>`).join('')+`<tr class="me"><td>合計</td><td>${gb(tot/30)}</td><td>${gb(tot)}</td><td>100%</td></tr>`:
+    '<tr><td colspan="4" style="text-align:center;color:var(--sub)">Wi-Fiが100%なので、プランのギガは使いません</td></tr>';
+  // ヒント
+  const tips=[],top=on[0];
+  if(top&&tot>0&&top.mo/tot>=.4)tips.push(`いちばん多いのは<b>${top.a[1]}</b>で、全体の約${Math.round(top.mo/tot*100)}%です。ここを見直すと効果が大きいです。`);
+  const hiq=rows.filter(x=>x.m&&$('q-'+x.a[0])&&+$('q-'+x.a[0]).value>=2&&['yt','vod'].includes(x.a[0]));
+  if(hiq.length)tips.push(`${hiq.map(x=>x.a[1].replace(/（.*）/,'')).join('・')}を高画質で見ています。スマホの画面なら標準画質でも十分きれいで、データ量は半分以下になります。`);
+  if(w<50&&rows.some(x=>x.m&&['yt','vod','short'].includes(x.a[0])))tips.push('家や学校でWi-Fiを使うと、動画の分のギガを大きくへらせます。');
+  if(rows.find(x=>x.a[0]==='vod'&&x.m))tips.push('動画配信アプリは、Wi-Fiのある場所で作品をダウンロードしておくと、外で見てもギガを使いません。');
+  if(plan&&used>plan)tips.push('今月はもうプランの容量をこえています。速度制限がかかっていたら、追加のデータを買うか、Wi-Fiを使いましょう。');
+  else if(plan&&used&&tot>0){const per=(plan-used)/dl,ave=tot/30;tips.push(per<ave?`今のペース（1日 約${gb(ave)}）だと、ギガがもどる前に使い切りそうです。1日 約${gb(per)}までにおさえましょう。`:`今のペースなら、ギガがもどる日まで足りそうです（1日 約${gb(per)}まで使えます）。`)}
+  $('tips').innerHTML=tips.map(x=>`<li>${x}</li>`).join('');
+}
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('.opts'))calc()});
+$('pq').addEventListener('click',e=>{const b=e.target.closest('button[data-g]');if(!b)return;$('plan').value=b.dataset.g;$('plan').dispatchEvent(new Event('input',{bubbles:true}))});
+window.btShare=()=>{if($('rb').textContent==='—')return'';return 'スマホのギガ: 1か月 '+$('rb').innerText.replace(/\s+/g,' ')+'\n1日あたり '+$('s-day').textContent+'／おすすめの容量 '+$('s-rec').textContent};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
