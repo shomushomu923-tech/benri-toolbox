@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1日のタイムスケジュール作成｜円グラフの時計で睡眠・勉強・バイトの時間を見える化 | べんりツール箱</title>
+<meta name="description" content="起きてから寝るまでの1日の予定を入れると、24時間の円グラフ（時計）で見える化できる無料ツール。睡眠・授業・勉強・バイト・自由時間などの合計時間、予定のない空き時間、平日と休日のくらべ、1週間の合計がわかります。生活リズムの見直し、勉強時間の確保、夏休みの計画表に。画像で保存もできます。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.note{font-size:.85rem;color:var(--sub)}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:8px 6px;font-size:.92rem;line-height:1.35;min-height:50px}
+.tabs button small{font-weight:500;font-size:.74rem;color:var(--sub)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs button.on small{color:#dbeafe}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.86rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+.quick button.warn{color:#c2410c;border-color:#fed7aa}
+.plan{display:grid;gap:8px;margin-bottom:8px}
+.pr{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#cbd5e1);border-radius:10px;padding:8px;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:6px;align-items:center}
+.pr input,.pr select{min-width:0;width:100%;padding:7px 6px;font-size:.95rem}
+.pr .k{grid-column:1/3}.pr .nm{grid-column:3/5}
+.pr .til{color:var(--sub);font-weight:700}
+.pr .del{padding:6px 10px;background:#fff;color:#64748b;border:1px solid var(--line)}
+.pr .du{grid-column:1/-1;font-size:.8rem;color:var(--sub);display:flex;gap:8px;flex-wrap:wrap}
+.pr .du b{color:var(--text)}.pr .du .ng{color:#c2410c;font-weight:700}
+.addrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.addrow button{font-weight:700}
+.clockbox{background:var(--card);border:2px solid #fed7aa;border-radius:14px;padding:10px;margin:12px 0;text-align:center}
+.clockbox .lb{display:flex;align-items:center;justify-content:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700}
+#clock{width:100%;max-width:340px;height:auto;display:block;margin:0 auto}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;color:var(--sub);justify-content:center;margin-top:4px}
+.lg span{display:flex;align-items:center;gap:4px}
+.lg span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.25rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw td:first-child i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.tot td{background:#fff7ed;font-weight:700}
+.up{color:#047857}.dn{color:#c2410c}
+.tips{margin:8px 0 0;padding-left:1.2em;line-height:1.7;font-size:.92rem}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.btns button{font-weight:700}
+#cmsg{font-size:.85rem;color:#047857;font-weight:700;min-height:1.3em;margin-top:4px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>1日のタイムスケジュール</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">起きてから寝るまでの予定を入れると、24時間の円グラフ（時計）になります。睡眠・勉強・バイト・自由時間の合計や、平日と休日のちがいもわかります。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" data-t="wd" class="on">平日<br><small>学校・仕事の日</small></button>
+  <button type="button" data-t="hd">休日<br><small>土日・休みの日</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します（時刻が空欄なら0:00。時刻を両方とも入れていない行は時計に入れません）。</p>
+
+<div class="quick"><span class="note" style="align-self:center">例:</span><button type="button" data-ex="wd">大学生の平日</button><button type="button" data-ex="hd">休日</button><button type="button" data-ex="job">社会人の平日</button><button type="button" id="copyday">もう一方の日からコピー</button><button type="button" class="warn" id="clear">この日を空にする</button></div>
+
+<p id="msg" aria-live="polite"></p>
+
+<div class="clockbox">
+  <div class="lb"><span id="clk-t">平日の24時間</span> <button type="button" class="i" data-tip="上が0時（夜中の12時）、右が6時、下が12時（お昼）、左が18時の、24時間の時計です。色のついた所が予定、うすい灰色が予定を入れていない「空き時間」です。赤い線は今の時刻です。" aria-label="説明">i</button></div>
+  <svg id="clock" viewBox="-160 -160 320 320" role="img" aria-label="24時間の円グラフ"></svg>
+  <div class="lg" id="lg"></div>
+  <div class="btns"><button type="button" id="png">🖼 画像で保存</button><button type="button" class="ghost" id="txt">📋 文字でコピー</button></div>
+  <div id="cmsg" aria-live="polite"></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-sleep">—</div><div class="l">睡眠 <button type="button" class="i" data-tip="種類が「睡眠」の予定の合計です。厚生労働省の「健康づくりのための睡眠ガイド2023」では、大人は6時間以上がめやす、中学・高校生は8〜10時間とされています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-study">—</div><div class="l">授業＋勉強 <button type="button" class="i" data-tip="「授業・学校」と「勉強」の合計です。自分で勉強した時間だけを知りたいときは、下の表の「勉強」を見てください。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-work">—</div><div class="l">バイト・仕事 <button type="button" class="i" data-tip="種類が「バイト・仕事」の予定の合計です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-free">—</div><div class="l">自由時間 <button type="button" class="i" data-tip="種類が「自由時間」の予定の合計です。予定を入れていない空き時間は入っていません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-empty">—</div><div class="l">空き時間 <button type="button" class="i" data-tip="24時間のうち、どの予定も入れていない時間です。予定が重なっている所は1回だけ数えます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-week">—</div><div class="l">1週間の勉強 <button type="button" class="i" data-tip="「授業＋勉強」を、平日5日・休日2日として1週間分にした合計です。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">予定を入れる <button type="button" class="i" data-tip="1つの行に1つの予定を入れます。はじまり・終わりの時刻、種類、名前（なくてもOK）。23:00〜7:00 のように日をまたぐ予定もそのまま入れられます。種類ごとに色が分かれ、合計時間が出ます。" aria-label="説明">i</button></h2>
+<div class="plan" id="plan"></div>
+<div class="addrow"><button type="button" id="add">＋ 予定を足す</button><button type="button" class="ghost" id="sort">時刻の順にならべる</button></div>
+<p class="note" style="margin:6px 0 0">はじまり <button type="button" class="i" data-tip="予定がはじまる時刻です。0:00〜23:59 で入れます。" aria-label="説明">i</button>　終わり <button type="button" class="i" data-tip="予定が終わる時刻です。はじまりより前の時刻を入れると、次の日の朝までの予定（例: 23:30〜7:00 の睡眠）になります。24:00（夜中の12時）までなら 0:00 と入れます。" aria-label="説明">i</button>　種類 <button type="button" class="i" data-tip="睡眠・授業・勉強・バイトなどの種類です。種類ごとに色がつき、下の表で合計時間がわかります。" aria-label="説明">i</button>　名前 <button type="button" class="i" data-tip="予定の名前です（例: 1限 民法、駅まで歩く）。時計の中に書かれます。空欄なら種類の名前が出ます。" aria-label="説明">i</button></p>
+
+
+<h2 class="sub">平日と休日のくらべ <button type="button" class="i" data-tip="種類ごとの時間を、平日・休日・1週間（平日5日＋休日2日）でくらべた表です。「ちがい」は休日−平日で、休日のほうが多いと緑、少ないとオレンジです。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>種類</th><th>平日</th><th>休日</th><th>ちがい</th><th>1週間</th></tr></thead><tbody id="tb"></tbody></table></div>
+<ul class="tips" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、1日の予定を24時間の円グラフ（時計の形）にして、<mark class="t">生活リズム</mark>をひと目で見られるようにするものです。予定ごとに、はじまりと終わりの時刻、種類（睡眠・授業・勉強・バイト・食事・移動・自由時間など）、名前を入れていきます。夜の23:30から朝の7:00までのように、日をまたぐ予定もそのまま入れられます。「例」のボタンを押すと見本の1日が入るので、それを自分の予定に直していくと早いです。</p>
+<p>時計の下には、睡眠・授業＋勉強・バイト・自由時間の合計と、どの予定も入れていない<mark class="t">空き時間</mark>が出ます。<mark class="k">空き時間や自由時間が多い所は、勉強や資格の勉強、副業の時間に回せる「すきま時間」</mark>です。予定が重なっていると、どこが重なっているかをお知らせします。</p>
+<p>上のボタンで<b>平日</b>と<b>休日</b>を切りかえて、2つの1日を作れます。下の表では、種類ごとの時間を平日・休日・<b>1週間</b>（平日5日＋休日2日）でくらべられます。休日だけ睡眠が長い場合は、平日の寝不足を休日に取りもどしている「<mark class="t">寝だめ</mark>」になっているかもしれません。<mark class="k">平日と休日で起きる時刻が2時間以上ずれると、月曜の朝がつらくなりやすい</mark>ので、そのときはお知らせを出します。</p>
+<p>できた時計は「画像で保存」でPNG画像にして、スマホの待ち受けや手帳、夏休み・テスト前の計画表に使えます。「文字でコピー」なら、予定を時刻の順にならべた文章でLINEやメモに貼れます。入れた予定はこの端末の中だけに保存され、外に送られることはありません。勉強の計画を立てたいときは「試験日までの勉強計画」、よく眠れる時刻を知りたいときは「睡眠サイクル計算」も使ってみてください。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「平日」か「休日」を選びます。</li><li>「＋ 予定を足す」で、時刻・種類・名前を入れていきます。</li><li>24時間の時計と、睡眠・勉強・バイトなどの合計が出ます。</li></ol>
+  <div class="tips">💡 「例」のボタンで見本の1日を入れて、自分の予定に直すと早いです。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// [id, 名前, 色]
+const KINDS=[['sleep','睡眠','#6366f1'],['class','授業・学校','#3b82f6'],['study','勉強','#06b6d4'],['work','バイト・仕事','#10b981'],['club','部活・サークル','#84cc16'],
+  ['meal','食事','#f59e0b'],['house','身じたく・家事・お風呂','#a855f7'],['move','移動・通学','#94a3b8'],['free','自由時間','#ec4899'],['other','その他','#78716c']];
+const K=Object.fromEntries(KINDS.map(k=>[k[0],k]));
+const DAYN={wd:'平日',hd:'休日'};
+const KEY='benri-schedule-v1',MAXR=30;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+let state={tab:'wd',wd:[],hd:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.wd)&&Array.isArray(s.hd)&&!memoOff())state=Object.assign(state,s)}catch(e){}
+function save(){if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const toM=t=>{const m=/^(\d{1,2}):(\d{2})/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
+const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h&&r?`${h}時間${r}分`:h?`${h}時間`:`${r}分`};
+const hmS=m=>(m<0?'−':'')+hm(Math.abs(m));
+const clk=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(m%60).padStart(2,'0')};
+// 行 → [はじまり分, 長さ分]（時刻が両方空欄の行は null、片方だけ空欄は 0:00）
+function span(r){const s=toM(r.s),e=toM(r.e);if(s===null&&e===null)return null;const a=s||0,b=e||0;let d=b-a;if(d<=0)d+=1440;return[a,d]}
+function calc(day){
+  const rows=state[day],tot={},cover=new Uint8Array(1440),seen=new Int16Array(1440).fill(-1),over=new Set();
+  KINDS.forEach(k=>tot[k[0]]=0);
+  rows.forEach((r,i)=>{const sp=span(r);if(!sp)return;tot[r.k]=(tot[r.k]||0)+sp[1];
+    for(let j=0;j<sp[1];j++){const m=(sp[0]+j)%1440;if(cover[m]&&seen[m]!==i)over.add(seen[m]+'-'+i);cover[m]=1;seen[m]=i}});
+  let empty=0;for(let m=0;m<1440;m++)if(!cover[m])empty++;
+  return{tot,empty,over:[...over].map(x=>x.split('-').map(Number)),n:rows.filter(r=>span(r)).length};
+}
+// ===== 予定の行 =====
+function renderRows(){
+  const rows=state[state.tab];
+  $('plan').innerHTML=rows.length?rows.map((r,i)=>`<div class="pr" data-i="${i}" style="--c:${K[r.k]?K[r.k][2]:'#cbd5e1'}">
+    <input type="time" data-f="s" value="${esc(r.s)}" aria-label="はじまり"><span class="til">〜</span><input type="time" data-f="e" value="${esc(r.e)}" aria-label="終わり"><button type="button" class="del" aria-label="この予定を消す">✕</button>
+    <select class="k" data-f="k" aria-label="種類">${KINDS.map(k=>`<option value="${k[0]}"${k[0]===r.k?' selected':''}>${k[1]}</option>`).join('')}</select>
+    <input class="nm" type="text" data-f="n" maxlength="20" value="${esc(r.n)}" placeholder="名前（なくてもOK）" aria-label="名前">
+    <div class="du"></div></div>`).join(''):'<p class="note" style="margin:4px 0">まだ予定がありません。「＋ 予定を足す」か、上の「例」のボタンで始めましょう。</p>';
+  updDur();
+}
+function updDur(){const rows=state[state.tab],c=calc(state.tab),ov=new Set(c.over.flat());
+  document.querySelectorAll('.pr').forEach(el=>{const i=+el.dataset.i,r=rows[i],sp=span(r);
+    el.style.setProperty('--c',K[r.k][2]);
+    el.querySelector('.du').innerHTML=sp?`<span><b>${hm(sp[1])}</b>（${clk(sp[0])}〜${clk(sp[0]+sp[1])}${sp[0]+sp[1]>1440?' 次の日':''}）</span>`+(ov.has(i)?'<span class="ng">ほかの予定と重なっています</span>':''):'<span>時刻を入れると時計に出ます</span>'})}
+$('plan').addEventListener('input',e=>{const el=e.target.closest('[data-f]'),row=e.target.closest('.pr');if(!el||!row)return;
+  state[state.tab][+row.dataset.i][el.dataset.f]=el.value;save();updDur();draw()});
+$('plan').addEventListener('change',e=>{if(e.target.dataset.f==='k'){updDur();draw()}});
+$('plan').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const row=b.closest('.pr');state[state.tab].splice(+row.dataset.i,1);save();renderRows();draw()});
+$('add').addEventListener('click',()=>{const rows=state[state.tab];if(rows.length>=MAXR){$('msg').textContent=`予定は1日に${MAXR}個までです。`;return}
+  const last=rows.length?rows[rows.length-1]:null;rows.push({s:last&&last.e?last.e:'',e:'',k:'other',n:''});save();renderRows();draw();
+  const ins=$('plan').querySelectorAll('.pr');const el=ins[ins.length-1];el.scrollIntoView({block:'center',behavior:'smooth'})});
+$('sort').addEventListener('click',()=>{state[state.tab].sort((a,b)=>{const x=toM(a.s),y=toM(b.s);return(x===null?9999:x)-(y===null?9999:y)});save();renderRows();draw()});
+const EX={
+  wd:[['0:00','7:00','sleep',''],['7:00','7:45','house','身じたく'],['7:45','8:15','meal','朝ごはん'],['8:15','9:00','move','通学'],['9:00','12:10','class','1・2限'],['12:10','13:00','meal','昼ごはん'],['13:00','16:10','class','3・4限'],['16:10','17:00','move','移動'],['17:00','21:00','work','バイト'],['21:00','22:00','house','夕ごはん・お風呂'],['22:00','23:00','study','課題'],['23:00','0:00','free','スマホ・動画']],
+  hd:[['1:00','9:00','sleep',''],['9:00','10:00','meal','朝ごはん'],['10:00','12:00','study','資格の勉強'],['12:00','13:00','meal','昼ごはん'],['13:00','18:00','free','出かける'],['18:00','19:00','meal','夕ごはん'],['19:00','20:00','house','お風呂'],['20:00','1:00','free','ゲーム・動画']],
+  job:[['0:00','6:30','sleep',''],['6:30','7:30','house','身じたく・朝ごはん'],['7:30','8:30','move','通勤'],['8:30','12:00','work','仕事'],['12:00','13:00','meal','昼休み'],['13:00','17:30','work','仕事'],['17:30','18:30','move','通勤'],['18:30','20:00','house','夕ごはん・家事'],['20:00','21:00','study','勉強'],['21:00','0:00','free','自由時間']]};
+document.querySelectorAll('[data-ex]').forEach(b=>b.addEventListener('click',()=>{
+  if(state[state.tab].length&&!confirmTwice(b))return;
+  state[state.tab]=EX[b.dataset.ex].map(x=>({s:x[0].padStart(5,'0'),e:x[1].padStart(5,'0'),k:x[2],n:x[3]}));save();renderRows();draw()}));
+// 今の予定を消すときは2回押し（ダイアログは出さない）
+let armed=null,armT=0;
+function confirmTwice(b){if(armed===b){armed=null;clearTimeout(armT);return true}
+  armed=b;$('msg').textContent='今の予定が消えて入れかわります。よければもう一度押してください。';clearTimeout(armT);armT=setTimeout(()=>{armed=null;$('msg').textContent='';draw()},4000);return false}
+$('clear').addEventListener('click',e=>{if(!state[state.tab].length)return;if(!confirmTwice(e.currentTarget))return;state[state.tab]=[];save();renderRows();draw()});
+$('copyday').addEventListener('click',e=>{const o=state.tab==='wd'?'hd':'wd';if(!state[o].length){$('msg').textContent=`${DAYN[o]}の予定がまだありません。`;return}
+  if(state[state.tab].length&&!confirmTwice(e.currentTarget))return;state[state.tab]=state[o].map(r=>Object.assign({},r));save();renderRows();draw()});
+// ===== 時計 =====
+const R1=118,R0=62;
+const pt=(m,r)=>{const a=m/1440*2*Math.PI-Math.PI/2;return[(r*Math.cos(a)).toFixed(2),(r*Math.sin(a)).toFixed(2)]};
+function arc(a,d,c,title){if(d>=1440)return`<path d="M0 ${-R1}A${R1} ${R1} 0 1 1 0 ${R1}A${R1} ${R1} 0 1 1 0 ${-R1}ZM0 ${-R0}A${R0} ${R0} 0 1 0 0 ${R0}A${R0} ${R0} 0 1 0 0 ${-R0}Z" fill="${c}" fill-rule="evenodd" stroke="#fff" stroke-width="1.5"><title>${esc(title)}</title></path>`;
+  const b=a+d,L=d>720?1:0,[x1,y1]=pt(a,R1),[x2,y2]=pt(b,R1),[x3,y3]=pt(b,R0),[x4,y4]=pt(a,R0);
+  return`<path d="M${x1} ${y1}A${R1} ${R1} 0 ${L} 1 ${x2} ${y2}L${x3} ${y3}A${R0} ${R0} 0 ${L} 0 ${x4} ${y4}Z" fill="${c}" stroke="#fff" stroke-width="1.5"><title>${esc(title)}</title></path>`}
+function svgFor(day,now){
+  const rows=state[day];let s=`<circle r="${R1}" fill="#f1f5f9"/><circle r="${R0}" fill="#fff"/>`;
+  const items=rows.map(r=>({r,sp:span(r)})).filter(x=>x.sp);
+  items.forEach(x=>{s+=arc(x.sp[0],x.sp[1],K[x.r.k][2],`${clk(x.sp[0])}〜${clk(x.sp[0]+x.sp[1])} ${x.r.n||K[x.r.k][1]}`)});
+  // 1時間ごとの目もりと数字
+  for(let h=0;h<24;h++){const[a,b]=pt(h*60,R1+2),[c,d]=pt(h*60,R1+(h%3?6:9));s+=`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="#94a3b8" stroke-width="${h%3?1:1.6}"/>`;
+    if(h%3===0){const[x,y]=pt(h*60,R1+20);s+=`<text x="${x}" y="${y}" font-size="12" font-weight="700" fill="#475569" text-anchor="middle" dominant-baseline="central">${h}</text>`}}
+  // 名前（45分以上の予定だけ）
+  items.forEach(x=>{if(x.sp[1]<45)return;const mid=x.sp[0]+x.sp[1]/2,[tx,ty]=pt(mid,(R1+R0)/2);let t=x.r.n||K[x.r.k][1];
+    const max=x.sp[1]>=150?7:x.sp[1]>=90?5:3;if([...t].length>max)t=[...t].slice(0,max-1).join('')+'…';
+    s+=`<text x="${tx}" y="${ty}" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central" stroke="rgba(0,0,0,.25)" stroke-width="2" paint-order="stroke">${esc(t)}</text>`});
+  // 真ん中
+  const c=calc(day);let cur='';
+  if(now!=null){const[x,y]=pt(now,R1+4),[x0,y0]=pt(now,R0-4);s+=`<line x1="${x0}" y1="${y0}" x2="${x}" y2="${y}" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round"/>`;
+    const hit=items.filter(x=>((now-x.sp[0]+1440)%1440)<x.sp[1]).pop();cur=hit?(hit.r.n||K[hit.r.k][1]):'空き時間'}
+  s+=`<text y="${now!=null?-22:-10}" font-size="13" font-weight="800" fill="#1f2328" text-anchor="middle">${DAYN[day]}</text>`;
+  s+=`<text y="${now!=null?-4:10}" font-size="10.5" fill="#6b7280" text-anchor="middle">予定 ${hm(1440-c.empty)}</text>`;
+  if(now!=null){let t=cur;if([...t].length>8)t=[...t].slice(0,7).join('')+'…';
+    s+=`<text y="14" font-size="10" fill="#dc2626" font-weight="700" text-anchor="middle">今 ${clk(now)}</text><text y="29" font-size="10" fill="#dc2626" text-anchor="middle">${esc(t)}</text>`}
+  return s;
+}
+function draw(){
+  const d=state.tab,c=calc(d),n=new Date();
+  $('clk-t').textContent=DAYN[d]+'の24時間';
+  $('clock').innerHTML=svgFor(d,n.getHours()*60+n.getMinutes());
+  const used=KINDS.filter(k=>c.tot[k[0]]>0);
+  $('lg').innerHTML=used.map(k=>`<span style="--c:${k[2]}">${k[1]} ${hm(c.tot[k[0]])}</span>`).join('')+(c.n?`<span style="--c:#e2e8f0">空き ${hm(c.empty)}</span>`:'');
+  const has=c.n>0,set=(id,v)=>$(id).textContent=has?v:'—';
+  set('s-sleep',hm(c.tot.sleep));set('s-study',hm(c.tot.class+c.tot.study));set('s-work',hm(c.tot.work));set('s-free',hm(c.tot.free));set('s-empty',hm(c.empty));
+  const w=calc('wd'),h=calc('hd');
+  $('s-week').textContent=w.n||h.n?hm((w.tot.class+w.tot.study)*5+(h.tot.class+h.tot.study)*2):'—';
+  // くらべの表
+  const rows=KINDS.filter(k=>w.tot[k[0]]||h.tot[k[0]]);
+  const line=(nm,c0,a,b)=>{const df=b-a;return`<tr><td>${c0?`<i style="background:${c0}"></i>`:''}${nm}</td><td>${w.n?hmS(a):'—'}</td><td>${h.n?hmS(b):'—'}</td><td class="${w.n&&h.n&&df>0?'up':w.n&&h.n&&df<0?'dn':''}">${w.n&&h.n?(df>0?'+':'')+hmS(df):'—'}</td><td>${hm(a*5+b*2)}</td></tr>`};
+  $('tb').innerHTML=rows.length?rows.map(k=>line(k[1],k[2],w.tot[k[0]],h.tot[k[0]])).join('')+line('空き時間','#e2e8f0',w.n?w.empty:0,h.n?h.empty:0):'<tr><td colspan="5" style="text-align:center;color:var(--sub)">予定を入れると出ます</td></tr>';
+  // お知らせ・ヒント
+  const msgs=[];
+  if(c.over.length){const rs=state[d];msgs.push('重なっている予定があります: '+c.over.slice(0,3).map(([a,b])=>`「${rs[a].n||K[rs[a].k][1]}」と「${rs[b].n||K[rs[b].k][1]}」`).join('、')+'。時間の合計は、重なった分も両方に数えています。')}
+  if(!armed)$('msg').textContent=msgs.join(' ');
+  const tips=[];
+  if(has){
+    if(c.tot.sleep&&c.tot.sleep<360)tips.push(`${DAYN[d]}の睡眠が<b>${hm(c.tot.sleep)}</b>です。大人は6時間以上がめやすです（厚生労働省「健康づくりのための睡眠ガイド2023」）。`);
+    if(!c.tot.sleep)tips.push('睡眠の予定がまだありません。寝る時刻と起きる時刻も入れると、空き時間が正しく出ます。');
+    if(c.empty>=60)tips.push(`予定のない時間が<b>${hm(c.empty)}</b>あります。勉強や副業など、やりたいことに使える時間です。`);
+    if(c.tot.free>=240)tips.push(`自由時間が<b>${hm(c.tot.free)}</b>あります。そのうち30分を勉強に回すと、1か月で約15時間になります。`);
+  }
+  if(w.n&&h.n){const ws=state.wd.filter(r=>r.k==='sleep'&&span(r)).map(r=>span(r)),hs=state.hd.filter(r=>r.k==='sleep'&&span(r)).map(r=>span(r));
+    if(ws.length&&hs.length){const wake=a=>(a[0]+a[1])%1440,lw=ws.reduce((p,x)=>x[1]>p[1]?x:p),lh=hs.reduce((p,x)=>x[1]>p[1]?x:p);
+      let g=Math.abs(wake(lh)-wake(lw));g=Math.min(g,1440-g);
+      if(g>=120)tips.push(`平日と休日で起きる時刻が<b>${hm(g)}</b>ずれています（平日 ${clk(wake(lw))}・休日 ${clk(wake(lh))}）。2時間以上ずれると、休み明けの朝がつらくなりやすいです。`);
+      const ds=h.tot.sleep-w.tot.sleep;if(ds>=90)tips.push(`休日の睡眠が平日より<b>${hm(ds)}</b>長いです。平日に寝不足がたまっているかもしれません。`)}}
+  $('tips').innerHTML=tips.map(t=>`<li>${t}</li>`).join('');
+}
+function show(t){state.tab=t;save();document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});armed=null;$('msg').textContent='';renderRows();draw()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+// ===== 文字でコピー・画像で保存 =====
+function textOf(day){const rows=state[day].map(r=>({r,sp:span(r)})).filter(x=>x.sp).sort((a,b)=>a.sp[0]-b.sp[0]);if(!rows.length)return'';
+  const c=calc(day);return`【${DAYN[day]}のタイムスケジュール】\n`+rows.map(x=>`${clk(x.sp[0])}〜${clk(x.sp[0]+x.sp[1])} ${x.r.n||K[x.r.k][1]}（${K[x.r.k][1]}）`).join('\n')+
+  '\n\n'+KINDS.filter(k=>c.tot[k[0]]).map(k=>`${k[1]} ${hm(c.tot[k[0]])}`).join('／')+`／空き時間 ${hm(c.empty)}`}
+window.btShare=()=>textOf(state.tab);
+$('txt').addEventListener('click',async()=>{const t=textOf(state.tab);if(!t){$('cmsg').textContent='まだ予定がありません';return}
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  $('cmsg').textContent=ok?'コピーしました':'コピーできませんでした'});
+$('png').addEventListener('click',()=>{const d=state.tab,c=calc(d);if(!c.n){$('cmsg').textContent='まだ予定がありません';return}
+  const used=KINDS.filter(k=>c.tot[k[0]]>0),W=720,rowsH=Math.ceil((used.length+1)/2)*34,H=760+rowsH;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-160 -160 320 320" width="640" height="640"><style>text{font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}</style>${svgFor(d,null)}</svg>`;
+  const img=new Image();img.onload=()=>{const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,W,H);g.fillStyle='#1f2328';g.font='bold 30px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';g.textAlign='center';
+    g.fillText(DAYN[d]+'のタイムスケジュール',W/2,52);g.drawImage(img,40,80,640,640);
+    g.textAlign='left';g.font='bold 20px -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
+    [...used.map(k=>[k[2],`${k[1]} ${hm(c.tot[k[0]])}`]),['#e2e8f0',`空き時間 ${hm(c.empty)}`]].forEach((x,i)=>{const cx=60+(i%2)*320,cy=750+Math.floor(i/2)*34;
+      g.fillStyle=x[0];g.fillRect(cx,cy-16,18,18);g.fillStyle='#374151';g.fillText(x[1],cx+28,cy)});
+    cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=d==='wd'?'schedule-weekday.png':'schedule-holiday.png';document.body.appendChild(a);a.click();
+      setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('cmsg').textContent='画像を保存しました'})};
+  img.onerror=()=>{$('cmsg').textContent='画像を作れませんでした'};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)});
+show(state.tab==='hd'?'hd':'wd');
+setInterval(draw,60000);
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

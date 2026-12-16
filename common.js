@@ -65,6 +65,7 @@
     ['sotsugyo-tani.html','卒業・進級に必要な単位チェック','区分ごとにあと何単位？足りない区分と、卒業まで1学期に取る単位のめやす','univ','そつぎょう 卒業 卒業要件 そつぎょうようけん 単位 たんい 必要単位 あと何単位 進級 しんきゅう 履修 りしゅう 必修 ひっしゅう 選択 教養 専門 cap キャップ 留年 りゅうねん 単位不足'],
     ['giga.html','スマホのギガ（データ量）計算','動画・SNS・音楽の時間から1か月に何GB？プランで足りるか、1日にあと使える量','other','ぎが ギガ ギガ不足 データ量 でーたりょう gb ぎがばいと 容量 プラン 格安sim かくやすしむ 速度制限 そくどせいげん 通信量 つうしんりょう スマホ すまほ 動画 youtube wi-fi'],
     ['renban.html','連番・日付の一覧・くり返しの作成','第1回〜第20回・001・①の連番、毎日・毎週・平日だけの日付一覧をコピー','moji date','れんばん 連番 番号 ばんごう 通し番号 ゼロうめ ぜろうめ 0埋め 001 丸数字 まるすうじ ① 第1回 日付 ひづけ 一覧 いちらん 毎週 平日 くり返し 繰り返し くりかえし オートフィル エクセル excel スプレッドシート'],
+    ['schedule.html','1日のタイムスケジュール','起きてから寝るまでを24時間の円グラフに。睡眠・勉強・バイト・空き時間の合計、平日と休日のくらべ','date univ','たいむすけじゅーる タイムスケジュール スケジュール 1日の予定 一日の予定 生活リズム せいかつりずむ 時間割 円グラフ 24時間 睡眠時間 勉強時間 すきま時間 空き時間 夏休み 計画表 ルーティン'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -173,6 +174,7 @@
   'kakutei.html':['#10b981',`<rect x="10" y="6" width="24" height="32" rx="3" fill="#fff"/><path d="M15 14h14M15 20h14M15 26h8" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round"/><circle cx="33" cy="33" r="9" fill="#fde68a" stroke="#fff" stroke-width="2"/><path d="M29 33l3 3 5-6" fill="none" stroke="#047857" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`],
   'sotsugyo-tani.html':['#3b82f6',`<path d="M24 8L5 16l19 8 19-8z" fill="#fff"/><path d="M13 20v8c0 3 5 6 11 6s11-3 11-6v-8l-11 5z" fill="#bfdbfe"/><path d="M40 17v10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="40" cy="29" r="2.4" fill="#fde68a"/><rect x="9" y="36" width="30" height="5" rx="2.5" fill="#fff"/><rect x="9" y="36" width="20" height="5" rx="2.5" fill="#fde68a"/>`],
   'renban.html':['#8b5cf6',`<circle cx="13" cy="13" r="5.5" fill="#fff"/><circle cx="13" cy="24" r="5.5" fill="#fff"/><circle cx="13" cy="35" r="5.5" fill="#fde68a"/><text x="13" y="16.3" font-size="9" font-weight="800" fill="#8b5cf6" text-anchor="middle" font-family="Arial">1</text><text x="13" y="27.3" font-size="9" font-weight="800" fill="#8b5cf6" text-anchor="middle" font-family="Arial">2</text><text x="13" y="38.3" font-size="9" font-weight="800" fill="#8b5cf6" text-anchor="middle" font-family="Arial">3</text><path d="M23 13h16M23 24h16M23 35h10" ${S}/>`],
+  'schedule.html':['#f97316',`<circle cx="24" cy="24" r="17" fill="#fff"/><path d="M24 24V7a17 17 0 0 1 14.7 25.5z" fill="#fde68a"/><path d="M24 24l-14.7 8.5A17 17 0 0 1 24 7z" fill="#fed7aa"/><circle cx="24" cy="24" r="8" fill="#f97316"/><path d="M24 20v4l3 2" ${S} stroke-width="2"/>`],
   'giga.html':['#64748b',`<rect x="14" y="5" width="20" height="38" rx="4" fill="#fff"/><rect x="17" y="10" width="14" height="24" rx="1.5" fill="#cbd5e1"/><path d="M19 30v-3M23 30v-7M27 30v-11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="38.5" r="1.8" fill="#cbd5e1"/><path d="M34 14a8 8 0 018 8M34 19a3.5 3.5 0 013.5 3.5" fill="none" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
@@ -282,6 +284,8 @@
           ['大学 だいがく 単位 たんい 学期',1,'卒業までに1学期に何単位取ればいいかのめやすがわかります']],
         'renban.html':[['連番 れんばん 通し番号 番号をふる 番号を振る ゼロうめ ゼロ埋め 0埋め 001 丸数字 第1回 第〇回 問1 オートフィル 一覧を作 リスト 日付の一覧 日付を並べ 毎週月曜 平日だけ 繰り返し くり返し 何回も',3,'「第1回〜」「001〜」の連番や、毎日・毎週の日付の一覧をすぐ作ってコピーできます'],
           ['エクセル excel スプレッドシート 予定表 シフト表',1,'表に貼りつける連番や日付の列を、スマホで作れます']],
+        'schedule.html':[['タイムスケジュール スケジュール 1日の予定 一日の予定 1日の流れ 生活リズム 生活習慣 円グラフ 24時間 時計 ルーティン 夏休みの計画 計画表 すきま時間 空き時間 睡眠時間 勉強時間 何時間勉強 1日の過ごし方',3,'1日の予定を24時間の円グラフにして、睡眠・勉強・空き時間の合計がわかります'],
+          ['平日 休日 予定 よてい 朝 夜',1,'平日と休日の1日の過ごし方を円グラフでくらべられます']],
         'giga.html':[['ギガ ぎが ギガ不足 ギガが足りな データ量 でーたりょう 通信量 何gb 何ギガ gb ぎがばいと 容量 プラン 格安sim 速度制限 ギガ減る 動画 何時間 youtube ゆーちゅーぶ tiktok 20gb 3gb 1gb',3,'1か月に使うデータ量（ギガ）のめやすと、プランで足りるかがわかります'],
           ['スマホ すまほ wi-fi わいふぁい 携帯 けいたい',1,'動画やSNSの時間から、スマホのギガをどれくらい使うかわかります']],
         'tsumitate.html':[['つみたて 積立投資 積み立て投資 つみたて投資 nisa 新nisa にーさ つみたて投資枠 成長投資枠 投資信託 インデックス オルカン s&p500 複利 利回り 年利 運用 資産運用 72の法則 2倍になる 将来いくら 老後',3,'毎月の積立額と年利から、将来いくらになるかと新NISAの枠がわかります'],
@@ -451,7 +455,7 @@
 
   // 入力をこの端末に覚えておく（次に開いたとき続きから。外部には送らない）
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
-  const OWN={'sotsugyo-tani.html':'benri-sotsugyo-v1','benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1','osake.html':'benri-osake-v1','subsc.html':'benri-subsc-v1'};
+  const OWN={'schedule.html':'benri-schedule-v1','sotsugyo-tani.html':'benri-sotsugyo-v1','benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1','osake.html':'benri-osake-v1','subsc.html':'benri-subsc-v1'};
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
   const EXTRA={'rirekisho.html':'benri-rireki-jobs','nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab','jikan-keisan.html':'benri-jikan-rows','gaika.html':'benri-gaika-v1','kinenbi.html':'benri-kinenbi-v1'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
