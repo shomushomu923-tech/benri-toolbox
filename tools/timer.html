@@ -99,7 +99,7 @@
     <span class="lbl" style="margin:0">すぐ使う <button type="button" class="i" data-tip="よく使う時間をワンタッチで入れます。押すとすぐにタイマーが始まります。25分は、25分集中して5分休む勉強法「ポモドーロ・テクニック」用です。" aria-label="説明">i</button></span>
     <button class="ghost" data-p="60">1分</button><button class="ghost" data-p="180">3分</button><button class="ghost" data-p="300">5分</button><button class="ghost" data-p="600">10分</button><button class="ghost" data-p="1500">25分</button><button class="ghost" data-p="3600">60分</button>
   </div>
-  <p class="lbl">見た目 <button type="button" class="i" data-tip="残り時間の見せ方を選べます。「数字」は数字だけ、「砂時計」は砂が落ちていく絵、「オイル時計」は青いしずくが坂をころがり落ちていく絵で表示します。どれを選んでも、はかる時間とアラームは同じです。選んだ見た目は次に開いたときも覚えています。" aria-label="説明">i</button></p>
+  <p class="lbl">見た目 <button type="button" class="i" data-tip="残り時間の見せ方を選べます。「数字」は数字だけ、「砂時計」は砂が落ちていく絵、「オイル時計」は青とピンクのしずくが坂や水車・らせんの管を通って落ちていく絵で表示します。どれを選んでも、はかる時間とアラームは同じです。選んだ見た目は次に開いたときも覚えています。" aria-label="説明">i</button></p>
   <div class="look" role="radiogroup" aria-label="見た目">
     <label><input type="radio" name="look" value="num" checked><span>🔢 数字</span></label>
     <label><input type="radio" name="look" value="sand"><span>⏳ 砂時計</span></label>
@@ -186,7 +186,7 @@
 <h2>タイマーの使い方</h2>
 <p>タイマーは、時間・分・秒を入れて<b>スタート</b>を押すと<mark class="t">カウントダウン</mark>が始まり、0になると音と画面の点めつで知らせます。カップめんの<b>3分</b>や、勉強の<b>25分</b>などはボタン1つで始められます。25分集中して5分休むくり返しは<mark class="t">ポモドーロ・テクニック</mark>と呼ばれ、集中力が続きやすい勉強法として知られています。</p>
 <h2>砂時計・オイル時計の見た目</h2>
-<p>タイマーの<b>見た目</b>で<b>⏳ 砂時計</b>か<b>💧 オイル時計</b>を選ぶと、残り時間を絵で見られます。<mark class="t">砂時計</mark>は上の砂がくびれから少しずつ落ち、<mark class="t">オイル時計</mark>は青いしずくが坂をころがって下にたまっていきます。<mark class="k">設定した時間が長いほど、砂やオイルの量が多くなります</mark>。1分なら少しだけ、25分なら7割くらい、2時間以上ならいっぱいです。数字を見なくても「あとどれくらいか」がひと目でわかるので、小さな子どもの片づけタイムや、勉強中に机に置いておく使い方にも向いています。</p>
+<p>タイマーの<b>見た目</b>で<b>⏳ 砂時計</b>か<b>💧 オイル時計</b>を選ぶと、残り時間を絵で見られます。<mark class="t">砂時計</mark>は上の砂がくびれから少しずつ落ち、<mark class="t">オイル時計</mark>は青とピンクのしずくが、坂をジグザグにころがったり<b>水車</b>を回したり<b>らせんの管</b>を通ったりしながら、下の部屋にたまっていきます。<mark class="k">設定した時間が長いほど、砂やオイルの量が多くなります</mark>。1分なら少しだけ、25分なら7割くらい、2時間以上ならいっぱいです。数字を見なくても「あとどれくらいか」がひと目でわかるので、小さな子どもの片づけタイムや、勉強中に机に置いておく使い方にも向いています。</p>
 <h2>ポモドーロタイマーと勉強時間の記録</h2>
 <p><b>🍅 ポモドーロ</b>タブでは、<mark class="t">集中</mark>と<mark class="t">休けい</mark>を自動でくり返せます。<b>よく使う設定を入れる</b>を押すと、集中25分・休けい5分・4回ごとに15分の<mark class="t">長い休けい</mark>が入ります。スタートを押せば、あとは時間になるたびに音で知らせて<mark class="k">ボタンを押さなくても次に切りかわります</mark>。集中は赤、休けいは緑で表示し、終わった集中の回数はトマトの数で見られます。</p>
 <p>集中した時間は<mark class="t">今日の勉強時間</mark>として自動で足され、この1週間の記録が棒グラフで並びます。テスト前や資格の勉強で「今日はどれくらいやったか」をふり返るのに便利です。タイマーを使わずに勉強した分は<b>手で足す</b>、ストップウォッチではかった分は<b>ストップウォッチの時間を足す</b>で記録に入れられます。記録はこの端末の中だけに保存し、30日より前の分は自動で消えます。</p>
@@ -278,63 +278,101 @@ const gcum=[0];for(let i=1;i<=GT;i++)gcum[i]=gcum[i-1]+2*ghw((i-.5)/GT)*GL/GT;
 const GCAP=gcum[GT];
 function gS(a){a=Math.max(0,Math.min(GCAP,a));let i=0;while(i<GT&&gcum[i+1]<a)i++;const seg=gcum[i+1]-gcum[i]||1;return(i+(a-gcum[i])/seg)/GT}
 function glassPath(){vc.beginPath();for(let y=G0;y<=G1;y+=2)vc.lineTo(CX-ghw(Math.abs(y-MID)/GL),y);for(let y=G1;y>=G0;y-=2)vc.lineTo(CX+ghw(Math.abs(y-MID)/GL),y);vc.closePath()}
+/* 砂のつぶの模様（毎回同じ模様になるように固定の乱数） */
+const grain=(()=>{const g=document.createElement('canvas');g.width=g.height=48;const x=g.getContext('2d');let sd=7;const rnd=()=>(sd=sd*16807%2147483647)/2147483647;
+  for(let i=0;i<420;i++){x.fillStyle=rnd()<.5?'rgba(140,82,18,.35)':'rgba(255,246,214,.55)';x.fillRect(Math.floor(rnd()*48),Math.floor(rnd()*48),1+(rnd()<.2),1)}return g})();
+let grainPat=null;
+function sandFill(path,y0,y1){const c=vc;c.save();path();c.clip();
+  const sg=c.createLinearGradient(0,0,VW,0);sg.addColorStop(0,'#c98a3a');sg.addColorStop(.5,'#ecc073');sg.addColorStop(1,'#c98a3a');c.fillStyle=sg;c.fillRect(0,y0,VW,y1-y0);
+  grainPat=grainPat||c.createPattern(grain,'repeat');c.fillStyle=grainPat;c.fillRect(0,y0,VW,y1-y0);
+  c.restore()}
 function drawSand(f,r,run,el){
   const c=vc;
   // 木のわく
-  c.fillStyle='#a16207';[[CX-GM-14,VH-8],[CX+GM+8,VH-8]].forEach(([x])=>{c.fillRect(x,8,6,VH-16)});
+  c.fillStyle='#a16207';[CX-GM-14,CX+GM+8].forEach(x=>c.fillRect(x,8,6,VH-16));
   c.fillStyle='#854d0e';c.beginPath();c.roundRect(CX-GM-20,2,(GM+20)*2,14,5);c.roundRect(CX-GM-20,VH-16,(GM+20)*2,14,5);c.fill();
-  // ガラスの中
-  glassPath();c.fillStyle='#f8fafc';c.fill();
+  glassPath();c.fillStyle='#eef2f7';c.fill();
   c.save();glassPath();c.clip();
-  const sg=c.createLinearGradient(0,0,VW,0);sg.addColorStop(0,'#d69e4a');sg.addColorStop(.5,'#f2c879');sg.addColorStop(1,'#d69e4a');c.fillStyle=sg;
   const A=f*GCAP,top=A*r,bot=A-top;
+  // 上の砂（へっていく）
   if(top>.5){const ys=MID-gS(top)*GL,dip=run?Math.min(12,(MID-ys)*.35):0;
-    c.beginPath();c.moveTo(0,ys);c.lineTo(CX-34,ys);c.quadraticCurveTo(CX,ys+dip*2,CX+34,ys);c.lineTo(VW,ys);c.lineTo(VW,MID+1);c.lineTo(0,MID+1);c.fill()}
+    const p=()=>{c.beginPath();c.moveTo(0,ys);c.lineTo(CX-34,ys);c.quadraticCurveTo(CX,ys+dip*2,CX+34,ys);c.lineTo(VW,ys);c.lineTo(VW,MID+1);c.lineTo(0,MID+1);c.closePath()};
+    sandFill(p,ys-2,MID+2);
+    c.strokeStyle='#9a5b12';c.lineWidth=1.5;c.beginPath();c.moveTo(0,ys);c.lineTo(CX-34,ys);c.quadraticCurveTo(CX,ys+dip*2,CX+34,ys);c.lineTo(VW,ys);c.stroke()}
+  // 下の砂（たまっていく）。しま模様は位置が固定なので、たまるほど本数がふえる
   let yb=G1;
-  if(bot>.5){yb=MID+gS(GCAP-bot)*GL;const mh=Math.min(14,(G1-yb)*.7);yb+=mh*.4;
-    c.beginPath();c.moveTo(0,G1);c.lineTo(0,yb);c.lineTo(CX-56,yb);c.quadraticCurveTo(CX,yb-mh*2,CX+56,yb);c.lineTo(VW,yb);c.lineTo(VW,G1);c.fill();yb-=mh}
-  if(run&&top>.5){c.fillRect(CX-1.2,MID-2,2.4,yb-MID+2);c.fillStyle='#b7791f';
-    for(let i=0;i<6;i++){const y=MID+((el/4+i*(yb-MID)/6)%(yb-MID));c.fillRect(CX-1.5+(i%2),y,2,2)}}
+  if(bot>.5){yb=MID+gS(GCAP-bot)*GL;const mh=Math.min(16,(G1-yb)*.8+2);yb+=mh*.4;const yy=yb;
+    const p=()=>{c.beginPath();c.moveTo(0,G1);c.lineTo(0,yy);c.lineTo(CX-58,yy);c.quadraticCurveTo(CX,yy-mh*2,CX+58,yy);c.lineTo(VW,yy);c.lineTo(VW,G1);c.closePath()};
+    sandFill(p,yy-mh*2-2,G1);
+    c.save();p();c.clip();c.strokeStyle='rgba(150,88,20,.28)';c.lineWidth=1.2;
+    for(let y=G1-7;y>yy-mh*2;y-=8){c.beginPath();c.moveTo(0,y);c.quadraticCurveTo(CX,y-mh*.9,VW,y);c.stroke()}c.restore();
+    c.strokeStyle='#9a5b12';c.lineWidth=1.5;c.beginPath();c.moveTo(0,yy);c.lineTo(CX-58,yy);c.quadraticCurveTo(CX,yy-mh*2,CX+58,yy);c.lineTo(VW,yy);c.stroke();yb-=mh}
+  // 落ちている砂
+  if(run&&top>.5){c.fillStyle='#d49a4a';c.fillRect(CX-1.5,MID-2,3,yb-MID+3);c.fillStyle='#8a4f0f';
+    for(let i=0;i<8;i++){const y=MID+((el/3+i*(yb-MID)/8)%(yb-MID));c.fillRect(CX-1.5+(i%3),y,2,2)}
+    c.fillStyle='rgba(212,154,74,.8)';for(let i=0;i<5;i++){const a=(el/90+i*1.3)%1;c.fillRect(CX+(i%2?1:-1)*(4+a*10),yb-a*5,2,2)}}
   c.restore();
-  // ガラスのふち・光
   glassPath();c.strokeStyle='#94a3b8';c.lineWidth=2.5;c.stroke();
-  c.strokeStyle='rgba(255,255,255,.85)';c.lineWidth=3;c.beginPath();c.moveTo(CX-GM+14,G0+12);c.lineTo(CX-GM+14,G0+60);c.moveTo(CX-GM+14,G1-60);c.lineTo(CX-GM+14,G1-30);c.stroke()}
-/* オイル時計：上の部屋のオイルが穴からしずくになり、坂をころがって下にたまる */
-const O0=10,O1=VH-10,PL=112,OCAP=PL-4-O0-4;
+  c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.beginPath();c.moveTo(CX-GM+14,G0+12);c.lineTo(CX-GM+14,G0+60);c.moveTo(CX-GM+14,G1-60);c.lineTo(CX-GM+14,G1-30);c.stroke()}
+/* オイル時計：上の2つの部屋（青・ピンク）からしずくが落ちる。
+   青は坂をジグザグに、ピンクは水車を回してから、らせんの管を通って下の部屋にたまる（重さがちがうので2層に分かれる） */
+const O0=10,O1=VH-10,PL=80,PB=244,OCAP=Math.min(PL-O0-6,O1-PB-6);
 const ohw=y=>84-14*Math.sin(Math.PI*(y-O0)/(O1-O0));
 function oilPath(){vc.beginPath();for(let y=O0;y<=O1;y+=2)vc.lineTo(CX-ohw(y),y);for(let y=O1;y>=O0;y-=2)vc.lineTo(CX+ohw(y),y);vc.closePath()}
-const RAMPS=[[CX-48,148,CX+12,156],[CX+34,178,CX-14,186],[CX-48,208,CX+12,216]];
-function rampY(rp,x){return rp[1]+(rp[3]-rp[1])*(x-rp[0])/(rp[2]-rp[0])}
-function mkPath(x,list){const pts=[[x,PL+4,1]];let cx=x;list.forEach(rp=>{pts.push([cx,rampY(rp,cx)-5,1]);pts.push([rp[2],rp[3]-5,0]);cx=rp[2]});pts.push([cx,O1+10,1]);
-  const segs=[];let t=0;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1,fall]=pts[i],d=Math.hypot(x1-x0,y1-y0),dur=d/(fall?.075:.032);segs.push({x0,y0,x1,y1,t0:t,dur});t+=dur}
-  return{segs,T:t}}
-const OPA=mkPath(CX-30,RAMPS),OPB=mkPath(CX+56,[]),OP=[[OPA,1500,0],[OPB,2600,700]];
+const RAMPS=[[CX-60,108,CX-10,116],[CX-4,138,CX-58,146],[CX-60,168,CX-10,176],[CX-4,198,CX-58,206]];
+const rampY=(rp,x)=>rp[1]+(rp[3]-rp[1])*(x-rp[0])/(rp[2]-rp[0]);
+const WX=CX+28,WY=124,WR=20,SPY0=156,SPY1=PB-6,spx=y=>CX+38+15*Math.cos((y-SPY0)/13);
+function build(pts){const segs=[];let t=0;for(let i=1;i<pts.length;i++){const [x0,y0]=pts[i-1],[x1,y1,sp,mark]=pts[i],d=Math.hypot(x1-x0,y1-y0),dur=d/sp;segs.push({x0,y0,x1,y1,t0:t,dur,mark});t+=dur}return{segs,T:t}}
+const FALL=.07,ROLL=.03;
+const OPA=(()=>{const pts=[[CX-40,PL+4]];let x=CX-40;RAMPS.forEach(rp=>{pts.push([x,rampY(rp,x)-5,FALL]);pts.push([rp[2],rp[3]-5,ROLL]);x=rp[2]});pts.push([x,O1+10,FALL]);return build(pts)})();
+const OPB=(()=>{const R=WR+5,dx=CX+40-WX,a0=Math.atan2(-Math.sqrt(R*R-dx*dx),dx),pts=[[CX+40,PL+4]];
+  pts.push([CX+40,WY+R*Math.sin(a0),FALL,'a']);for(let i=1;i<=10;i++){const a=a0*(1-i/10);pts.push([WX+R*Math.cos(a),WY+R*Math.sin(a),ROLL,i===10?'b':0])}
+  pts.push([spx(SPY0),SPY0,FALL]);for(let y=SPY0+3;y<=SPY1;y+=3)pts.push([spx(y),y,ROLL*1.2]);pts.push([spx(SPY1),O1+10,FALL]);
+  const p=build(pts);p.ta=p.segs.find(s=>s.mark==='a');p.ta=p.ta.t0+p.ta.dur;const sb=p.segs.find(s=>s.mark==='b');p.tb=sb.t0+sb.dur;return p})();
+const OP=[[OPA,1500,0,'#0ea5e9'],[OPB,2200,600,'#ec4899']];
 function posAt(p,a){for(const s of p.segs)if(a<s.t0+s.dur){const k=(a-s.t0)/s.dur;return[s.x0+(s.x1-s.x0)*k,s.y0+(s.y1-s.y0)*k]}return null}
-function drop(x,y,rad){const c=vc;c.fillStyle='#0ea5e9';c.beginPath();c.ellipse(x,y,rad,rad*1.15,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(x-rad*.35,y-rad*.4,rad*.3,0,7);c.fill()}
+function drop(x,y,rad,col){const c=vc;c.fillStyle=col;c.beginPath();c.ellipse(x,y,rad,rad*1.15,0,0,7);c.fill();c.fillStyle='rgba(255,255,255,.7)';c.beginPath();c.arc(x-rad*.35,y-rad*.4,rad*.3,0,7);c.fill()}
+/* 水車の回った量 = ピンクのしずくが水車の上を通った分（しずくが当たるたびに少し回る） */
+function wheelTurn(el,T){const [p,P,off]=OP[1],last=T-p.T;if(last<off)return 0;const nAll=Math.floor((last-off)/P)+1;
+  let n=Math.max(0,Math.min(nAll,Math.floor((el-off-p.tb)/P)+1));
+  for(let k=n;k<nAll;k++){const age=el-(k*P+off);if(age<=p.ta)break;n+=Math.min(1,(age-p.ta)/(p.tb-p.ta))}return n}
 function drawOil(f,r,run,el,T){
   const c=vc;oilPath();c.fillStyle='#f0f9ff';c.fill();
   c.save();oilPath();c.clip();
-  const lg=c.createLinearGradient(0,0,0,VH);lg.addColorStop(0,'#38bdf8');lg.addColorStop(1,'#0284c7');
+  const blue=c.createLinearGradient(0,0,0,VH);blue.addColorStop(0,'#38bdf8');blue.addColorStop(1,'#0369a1');
+  const pink='#f472b6';
+  const drip=f>0&&T>0&&el>0,live=drip&&el<T;
+  // あわ（下からのぼってくる）
+  if(live){c.strokeStyle='rgba(56,189,248,.55)';c.lineWidth=1;[[CX-30,2.5],[CX+2,2],[CX-50,1.8],[CX+62,2.2],[CX-18,1.5]].forEach(([x,rr],i)=>{const y=PB-8-((el*.018*(1+i*.17)+i*41)%(PB-PL-20));c.beginPath();c.arc(x+Math.sin(el/400+i)*2,y,rr,0,7);c.stroke()})}
   // 坂
   c.strokeStyle='#cbd5e1';c.lineWidth=3;c.lineCap='round';RAMPS.forEach(rp=>{c.beginPath();c.moveTo(rp[0],rp[1]+2);c.lineTo(rp[2],rp[3]+2);c.stroke()});
-  // 風車（しずくが落ちている間まわる）
-  const wx=CX+28,wy=PL+22,wr=13,ang=el/700;
-  for(let i=0;i<8;i++){c.fillStyle=i%2?'#fff':'#0ea5e9';c.beginPath();c.moveTo(wx,wy);c.arc(wx,wy,wr,ang+i*Math.PI/4,ang+(i+1)*Math.PI/4);c.fill()}
-  c.strokeStyle='#bae6fd';c.lineWidth=1;c.beginPath();c.arc(wx,wy,wr,0,7);c.stroke();
+  // らせんの管
+  c.lineJoin='round';c.strokeStyle='rgba(244,114,182,.18)';c.lineWidth=13;c.beginPath();for(let y=SPY0;y<=SPY1;y+=2)c.lineTo(spx(y),y);c.stroke();
+  c.strokeStyle='rgba(236,72,153,.35)';c.lineWidth=1;[-6.5,6.5].forEach(o=>{c.beginPath();for(let y=SPY0;y<=SPY1;y+=2)c.lineTo(spx(y)+o,y);c.stroke()});
   // しずく
-  const drip=f>0&&T>0&&el>0;
-  if(drip)OP.forEach(([p,P,off])=>{const last=T-p.T;if(last<=0)return;
-    for(let k=Math.max(0,Math.floor((el-off-p.T)/P));k*P+off<=el;k++){const sp=k*P+off;if(sp>last)break;const q=posAt(p,el-sp);if(q)drop(q[0],q[1],5.2)}
-    if(run&&el-off<last&&el>=off){const g=((el-off)%P)/P;drop(p.segs[0].x0,PL+4+g*3,1.5+g*3.2)}});
-  // 下にたまったオイル
-  const hb=f*(1-r)*OCAP;if(hb>.3){c.fillStyle=lg;c.fillRect(0,O1-hb,VW,hb+2);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(0,O1-hb,VW,2)}
-  // 上の部屋のオイル
-  const ht=f*r*OCAP;if(ht>.3){c.fillStyle=lg;c.fillRect(0,PL-ht,VW,ht);c.fillStyle='rgba(255,255,255,.35)';c.fillRect(0,PL-ht,VW,2)}
-  // 仕切り（穴2つ）
-  c.fillStyle='#e2e8f0';const holes=[CX-30,CX+56];let x=0;holes.forEach(h=>{c.fillRect(x,PL,h-3-x,4);x=h+3});c.fillRect(x,PL,VW-x,4);
+  if(drip)OP.forEach(([p,P,off,col])=>{const last=T-p.T;if(last<off)return;
+    for(let k=Math.max(0,Math.floor((el-off-p.T)/P));k*P+off<=el;k++){const sp=k*P+off;if(sp>last)break;const q=posAt(p,el-sp);if(q)drop(q[0],q[1],5,col)}
+    if(run&&el-off<last&&el>=off){const g=((el-off)%P)/P;drop(p.segs[0].x0,PL+5+g*3,1.5+g*3,col)}});
+  // 水車
+  const ang=(drip?wheelTurn(el,T):0)*Math.PI/3;
+  c.strokeStyle='#be185d';c.lineWidth=2;c.beginPath();c.arc(WX,WY,WR-2,0,7);c.stroke();
+  for(let i=0;i<6;i++){const a=ang+i*Math.PI/3,ex=WX+Math.cos(a)*WR,ey=WY+Math.sin(a)*WR;
+    c.strokeStyle='#be185d';c.lineWidth=2;c.beginPath();c.moveTo(WX,WY);c.lineTo(ex,ey);c.stroke();
+    c.fillStyle='#fbcfe8';c.save();c.translate(ex,ey);c.rotate(a);c.fillRect(-1,-6,6,12);c.strokeRect(-1,-6,6,12);c.restore()}
+  c.fillStyle='#be185d';c.beginPath();c.arc(WX,WY,4,0,7);c.fill();
+  // 下の部屋（青がしずんで、ピンクが上に分かれる）
+  const hb=f*(1-r)*OCAP;
+  if(hb>.3){c.fillStyle=blue;c.fillRect(0,O1-hb/2,VW,hb/2+2);c.fillStyle=pink;c.fillRect(0,O1-hb,VW,hb/2);c.fillStyle='rgba(255,255,255,.4)';c.fillRect(0,O1-hb,VW,1.5)}
+  // 上の部屋（左が青、右がピンク）
+  const ht=f*r*OCAP;
+  if(ht>.3){c.fillStyle=blue;c.fillRect(0,PL-ht,CX,ht);c.fillStyle=pink;c.fillRect(CX,PL-ht,VW-CX,ht);c.fillStyle='rgba(255,255,255,.4)';c.fillRect(0,PL-ht,VW,1.5)}
+  // 仕切り
+  c.fillStyle='#cbd5e1';c.fillRect(CX-1.5,O0,3,PL-O0);
+  const plate=(y,holes)=>{let x=0;holes.forEach(h=>{c.fillRect(x,y,h-4-x,4);x=h+4});c.fillRect(x,y,VW-x,4)};
+  plate(PL,[CX-40,CX+40]);plate(PB,[CX-58,spx(SPY1)]);
   c.restore();
   oilPath();c.strokeStyle='#7dd3fc';c.lineWidth=3;c.lineJoin='round';c.stroke();
-  c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.beginPath();c.moveTo(CX-66,40);c.lineTo(CX-62,80);c.stroke()}
+  c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=3;c.beginPath();c.moveTo(CX-66,40);c.lineTo(CX-62,70);c.stroke()}
 function vzDraw(){if(look==='num')return;
   const T=tmSet,left=ringing?0:Math.max(0,Math.min(T,tmNow())),r=T>0?left/T:1,el=T>0?T-left:0,f=vAmt(T),run=tmRun&&left>0;
   vc.clearRect(0,0,VW,VH);(look==='sand'?drawSand:drawOil)(f,r,run,el,T);
