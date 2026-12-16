@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>幹事ツール｜飲み会・旅行・合宿の出欠をURLで集めてスマホで管理 | べんりツール箱</title>
-<meta name="description" content="飲み会・旅行・合宿・BBQ・送別会の幹事さん向けの無料ツール。出欠を集めるURLをLINEで送れば、参加者が名前と出欠、食事の希望などに答えられ、未回答の人もすぐわかります。費用を8つの項目で管理し、予算の消化率と予算オーバーの警告、1人ずつの負担も自動で計算。登録不要。">
+<meta name="description" content="飲み会・旅行・合宿・BBQ・送別会の幹事さん向けの無料ツール。出欠を集めるURLをLINEで送れば、参加者が名前と出欠、食事の希望などに答えられ、未回答の人もすぐわかります。費用を8つの項目で管理し、予算の消化率と予算オーバーの警告、1人ずつの負担も自動で計算。立て替え精算は最少の送金回数で出し、集金の払った／まだもチェックできます。登録不要。">
 <link rel="stylesheet" href="../style.css">
 <style>
 .kv-list .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}
@@ -175,6 +175,35 @@ h3.sh{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.2em 0 .5em
 .car .addx{width:100%;margin-top:8px;min-height:44px;font-weight:700}
 .car .cm{font-size:.82rem;color:#047857;margin:4px 0 0;min-height:1em}
 .car .cm:empty{display:none}
+/* 精算 */
+.tx{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.tx .who2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0;word-break:break-all}
+.tx .ar{color:var(--sub)}
+.tx .amt{font-size:1.1rem;white-space:nowrap}
+.tx .ck{background:#fff;color:#b45309;border:1px solid #fcd34d;font-weight:700;min-height:42px;min-width:5.5em;padding:6px 10px}
+.tx.ok{background:#ecfdf5;border-color:#a7f3d0}
+.tx.ok .ck{background:#10b981;border-color:#10b981;color:#fff}
+.tx.ok .who2,.tx.ok .amt{color:#047857}
+.tx.chg{border-color:#fca5a5}
+.tx .sm{grid-column:1/-1;font-size:.78rem;color:var(--sub)}
+.tx .sm.bad{color:#b91c1c;font-weight:700}
+#s-per .per{font-size:.8rem}#s-per .per th,#s-per .per td{padding:7px 5px}#s-per .per td:not(:first-child){white-space:nowrap}
+.per td.m{color:#b91c1c;font-weight:700}.per td.pl{color:#047857;font-weight:700}
+.per .pn{background:none;color:var(--text);padding:0;font-weight:700;font-size:.88rem;text-align:left}
+.per .tg{display:inline-block;font-size:.7rem;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;padding:0 5px;margin-left:3px}
+.per tr.pd td{background:#f8fafc;text-align:left}
+.per tr.pd ul{margin:0;padding:0;list-style:none;font-size:.82rem}
+.per tr.pd li{display:flex;justify-content:space-between;gap:8px;padding:2px 0}
+.per tr.pd li.pv{color:#0369a1}
+.adj{background:#f8fafc;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:0 0 8px;display:grid;gap:6px}
+.adj .an{font-weight:700}
+.adj .ar1{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.88rem}
+.adj .lb{display:flex;align-items:center;gap:4px;width:100%;color:var(--sub)}
+.adj .seg button{padding:5px 10px;min-height:36px;font-size:.82rem}
+.adj .cw{display:flex;align-items:center;gap:4px}
+.adj input[type=number]{width:6.5em}
+.adj select{flex:none}
+.adj .u{color:var(--sub)}
 /* 下のタブ（親指で押しやすいように画面の下に固定） */
 nav.ktab{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 nav.ktab button{background:none;color:var(--sub);padding:4px 0;border-radius:8px;font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:50px}
@@ -348,7 +377,42 @@ body.has-tab{padding-bottom:72px}
     </details>
   </div>
   <div id="t-pay" hidden>
-    <div class="soonbox">🧾 <b>精算のタブは準備中です。</b><br>だれがいくら立て替えたかから「だれがだれにいくら払うか」を出す割り勘・立て替え精算と、集金の「払った／まだ」チェックをここに追加する予定です。今すぐ使うなら <a href="warikan.html">割り勘計算・立て替え精算</a> をどうぞ。</div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="s-total">—</div><div class="l">精算する金額 <button type="button" class="i" data-tip="精算に入れる費用の合計です。下の「精算に入れる費用」で、確定だけにするか見込みも入れるかを選べます。払った人が決まっていない費用は入りません。" aria-label="説明">i</button></div></div>
+      <div class="stat"><div class="n" id="s-n">—</div><div class="l">精算する人 <button type="button" class="i" data-tip="精算に入る費用のどれかで「割る人」に入っている人と、立て替えた人の人数です。" aria-label="説明">i</button></div></div>
+      <div class="stat"><div class="n" id="s-cnt">—</div><div class="l">払う回数 <button type="button" class="i" data-tip="お金のやりとりが何回あるかです。「立て替えた人に直接」なら、できるだけ少ない回数になるように組み合わせています。" aria-label="説明">i</button></div></div>
+      <div class="stat"><div class="n" id="s-done">—</div><div class="l">払った／全部 <button type="button" class="i" data-tip="下の一覧で「払った」にしたやりとりの数です。全部そろえば精算は終わりです。" aria-label="説明">i</button></div></div>
+    </div>
+    <div class="ybar-w"><div class="ybar-h">集金の進み具合 <b id="s-rate">—</b> <button type="button" class="i" data-tip="払うべき金額のうち、「払った」にした金額の割合です。" aria-label="説明">i</button></div>
+      <div class="ybar"><i class="paid" id="s-bar"></i></div></div>
+    <div id="s-warn"></div>
+
+    <div class="opts">
+      <div><div style="display:flex;align-items:center;gap:6px;margin:0 0 6px">精算のしかた <button type="button" class="i" data-tip="「立て替えた人に直接」は、だれがだれにいくら払うかを、送る回数がいちばん少なくなるように出します。「幹事がまとめて集金」は、全員が幹事（集める人）にだけ払い、幹事から立て替えた人に返します。" aria-label="説明">i</button></div>
+        <div class="seg" id="s-mode" role="group" aria-label="精算のしかた"><button type="button" data-v="direct">💸 立て替えた人に直接</button><button type="button" data-v="collect">👛 幹事がまとめて集金</button></div></div>
+      <label id="l-col" hidden>集める人 <button type="button" class="i" data-tip="お金を集める人です。はじめは主幹事が選ばれています。この人が立て替えた人にまとめて返します。" aria-label="説明">i</button>
+        <select id="s-col" data-nosave></select></label>
+      <div><div style="display:flex;align-items:center;gap:6px;margin:0 0 6px">精算に入れる費用 <button type="button" class="i" data-tip="「確定だけ」は「お金」タブで確定にした費用だけで精算します。「見込みも入れる」は、まだ決まっていない費用も入れて、前もって集金したいときに使います。" aria-label="説明">i</button></div>
+        <div class="seg" id="s-inc" role="group" aria-label="精算に入れる費用"><button type="button" data-v="0">確定だけ</button><button type="button" data-v="1">見込みも入れる</button></div></div>
+      <div><div style="display:flex;align-items:center;gap:6px;margin:0 0 6px">金額のまるめ <button type="button" class="i" data-tip="払う金額をこの単位にそろえます。10円や100円にすると小銭のやりとりが減ります。まるめた差（数十円）は、払う人と受けとる人のあいだで少しずれます。" aria-label="説明">i</button></div>
+        <div class="seg" id="s-unit" role="group" aria-label="金額のまるめ"><button type="button" data-v="1">1円</button><button type="button" data-v="10">10円</button><button type="button" data-v="100">100円</button><button type="button" data-v="500">500円</button></div></div>
+    </div>
+
+    <h3 class="sh" id="s-htitle">だれがだれに払うか <button type="button" class="i" data-tip="払ったら「まだ」を押して「払った」にします。もう一度押すと「まだ」にもどります。費用や負担を直して金額が変わったときは、自動で「まだ」にもどして知らせます。" aria-label="説明">i</button></h3>
+    <div id="s-list"></div>
+    <div class="ksh"><button type="button" class="ghost" id="s-copy">📋 コピー</button><button type="button" class="line" id="s-line">LINEで送る</button></div>
+    <label style="display:flex;align-items:center;gap:6px;font-size:.88rem;margin:-4px 0 8px"><input type="checkbox" id="s-only" data-nosave> まだの人だけ送る（催促用） <button type="button" class="i" data-tip="チェックすると、コピーやLINEの文に「まだ」のやりとりだけを入れます。払い忘れの人への催促に使えます。" aria-label="説明">i</button></label>
+    <p class="kmsg" id="s-msg" aria-live="polite"></p>
+
+    <h3 class="sh">1人ずつの明細 <button type="button" class="i" data-tip="名前を押すと、どの費用をいくらずつ負担しているかの内訳が出ます。「負担」から「立て替え」を引いたのが「差し引き」です。プラスなら払う、マイナスならもらう金額です。" aria-label="説明">i</button></h3>
+    <div id="s-per"></div>
+
+    <details class="ycfg" id="s-adj"><summary>⚖️ 負担の調整（先輩は多め・主役は0円など）</summary>
+      <p class="note" style="margin:8px 0">※入力しなかった項目は「0」として計算します。</p>
+      <p class="note" style="font-size:.85rem;color:var(--sub);margin:0 0 8px">「割合」はその人の負担を何倍にするかです（ふつう＝1倍）。「プラス・マイナス」は決まった金額を足したり引いたりし、その分はほかの人で同じように分けます。</p>
+      <div id="s-adjl"></div>
+      <button type="button" class="ghost" id="s-adjr" style="width:100%;min-height:44px;font-weight:700;margin-top:6px">調整を全部もとにもどす</button>
+    </details>
   </div>
   <div id="t-more" hidden>
     <h3 class="sh" style="margin-top:.2em">このイベントの設定 <button type="button" class="i" data-tip="イベントの情報を直したり、終わったイベントをアーカイブに移したり、消したりできます。" aria-label="説明">i</button></h3>
@@ -371,7 +435,8 @@ body.has-tab{padding-bottom:72px}
 <p>URLを使うときだけ、イベント名・日にち・場所・締め切り・質問と、参加者が入れた答えを、べんりツール箱の<mark class="t">中つぎサーバー</mark>に保存します。<mark class="k">予算・メモ・参加者の名簿は送りません</mark>。参加者用URLで見られるのはイベントの情報と自分の答えだけで、ほかの人の名前や答えは見えません。副幹事の別のスマホで回答を見たいときは、<mark class="t">幹事用URL</mark>を渡します。こちらは回答を全部見られるので、参加者には送らないでください。</p>
 <p>「<b>お金</b>」タブでは、交通費・宿泊費・飲食代・会場費・体験・買い出し・プレゼント・その他の<b>8つの項目</b>に分けて費用を入れます。金額が決まったものは<mark class="t">確定</mark>、まだ決まっていないものは<mark class="t">見込み</mark>にしておくと、予算と比べた<mark class="t">消化率</mark>がバーで出て、<mark class="k">予算を超えたら赤、超えそうなら黄色で知らせます</mark>。<mark class="t">警告ライン</mark>（例：予算の80%）や項目ごとの予算も決められます。費用ごとに払った人と「参加の人」「登録した全員」「選んだ人」のだれで割るかを選べるので、お酒代は飲む人だけで割る、といった分け方もでき、1人ずつの負担の合計も自動で出ます。</p>
 <p>車で行くときは「<b>🚗 交通費・ガソリン代を計算</b>」を開き、車ごとに<mark class="t">燃費</mark>と片道の距離を入れます。燃費がわからなければ、車の種類のボタン（ハイブリッド25km/L・ガソリン車12km/L・SUV10km/L）でめやすが入ります。ガソリンの値段（はじめは155.6円/L）、片道か往復か、高速代・駐車場代を入れると、<mark class="k">車ごとの合計と、乗る人で割った1人あたりの金額</mark>が出ます。「<b>＋ 費用に追加</b>」を押せば、交通費として費用の一覧と予算の計算に入ります。</p>
-<p>出欠がそろってきたら「<b>LINEで送る</b>」で参加・未定・不参加・未回答ごとの名前の一覧をグループに送れます。URLを使わないときは、<mark class="k">データはこの端末のブラウザの中だけに保存</mark>され、インターネットには送られません。終わったイベントは「その他」タブからアーカイブに移すと、一覧がすっきりします。立て替え精算と集金チェックは、このあとの更新で追加します。</p>
+<p>出欠がそろってきたら「<b>LINEで送る</b>」で参加・未定・不参加・未回答ごとの名前の一覧をグループに送れます。URLを使わないときは、<mark class="k">データはこの端末のブラウザの中だけに保存</mark>され、インターネットには送られません。終わったイベントは「その他」タブからアーカイブに移すと、一覧がすっきりします。</p>
+<p>イベントが終わったら「<b>精算</b>」タブを開きます。「お金」タブで入れた費用と「払った人」から、1人ずつの<mark class="t">負担</mark>と<mark class="t">立て替え</mark>の差し引きを出し、<mark class="k">だれがだれにいくら払えばよいかを、お金のやりとりがいちばん少なくなる組み合わせで表示</mark>します。全員が幹事にだけ払う形がよければ「<b>幹事がまとめて集金</b>」に切りかえます。10円・100円の<mark class="t">まるめ</mark>も選べます。払ってもらったら「<b>まだ</b>」を押して「払った」にすると、<mark class="t">集金の進み具合</mark>がバーで出ます。あとで費用を直して金額が変わったときは自動で知らせます。先輩は多め、送別会の主役は0円のように変えたいときは「<b>負担の調整</b>」で<mark class="t">割合</mark>（1.5倍・0.5倍など）や「1000円多く払う」のような金額を決められます。名前を押すと、どの費用をいくら負担しているかの<mark class="t">明細</mark>も見られ、まだの人だけを選んでLINEで催促することもできます。</p>
 </section>
 <div id="related"></div>
 </main>
@@ -384,7 +449,7 @@ body.has-tab{padding-bottom:72px}
 </nav>
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
-  <ol><li>「＋ 新しいイベントを作る」で、名前・日にち・場所・予算を入れて保存します。</li><li>「参加者」タブで名前を入れて追加するか、「🔗 URLを作る」で作ったURLをLINEで送って、みんなに答えてもらいます。</li><li>「お金」タブで費用を入れると、予算と比べて使いすぎを知らせ、1人ずつの負担も出ます。</li></ol>
+  <ol><li>「＋ 新しいイベントを作る」で、名前・日にち・場所・予算を入れて保存します。</li><li>「参加者」タブで名前を入れて追加するか、「🔗 URLを作る」で作ったURLをLINEで送って、みんなに答えてもらいます。</li><li>「お金」タブで費用と払った人を入れ、「精算」タブでだれがだれにいくら払うかを確かめて、払ったら「払った」にします。</li></ol>
   <div class="tips">💡 登録は不要です。データはこの端末の中に保存し、URLを作ったときだけイベント名・日にち・質問と届いた回答をサーバーに保存します（予算・メモ・名簿は送りません）。</div>
   <button class="close">閉じる</button>
 </dialog>
@@ -511,7 +576,7 @@ function renderPj(){
   $('p-sub').textContent=t[1]+'・'+range(p)+(p.place?'・'+p.place:'');
   document.querySelectorAll('#ktab button').forEach(b=>{const on=b.dataset.t===state.t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
   ['home','mem','money','pay','more'].forEach(k=>$('t-'+k).hidden=k!==state.t);
-  if(state.t==='home')renderHome(p);else if(state.t==='mem')renderMem(p);else if(state.t==='more')renderMore(p);else if(state.t==='money'){eEdit=null;fillE(p,null);renderMoney(p)}
+  if(state.t==='home')renderHome(p);else if(state.t==='mem')renderMem(p);else if(state.t==='more')renderMore(p);else if(state.t==='money'){eEdit=null;fillE(p,null);renderMoney(p)}else if(state.t==='pay')renderPay(p)
 }
 document.getElementById('ktab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!state.p)return;location.replace('#p='+state.p+'&t='+b.dataset.t)});
 $('b-back').addEventListener('click',()=>go(''));
@@ -532,6 +597,7 @@ function renderHome(p){
   {const t=sums(p.expenses),j=judge(p.budget||0,t.paid,t.all,cfg(p));
    if(j==='over')tips.push('費用が<b>予算を超えています</b>。「お金」タブで内訳を確かめましょう。');
    else if(j==='near')tips.push('費用が<b>予算を超えそう</b>です。「お金」タブで確かめましょう。');
+   {const r=calcPay(p),left=r.trs.filter(t=>t.st!=='ok');if(left.length&&(r.trs.length>left.length||(d&&d.k!=='before')))tips.push(`精算がまだのやりとりが<b>${left.length}件</b>（${yen(left.reduce((a,t)=>a+t.amt,0))}）あります。「精算」タブで確かめましょう。`)}
    if(p.budget&&!p.expenses.length&&p.members.length)tips.push('「お金」タブで費用を入れると、予算と比べて使いすぎを知らせます。');}
   if(!p.members.some(m=>m.role==='lead'||m.role==='sub')&&p.members.length)tips.push('主幹事・副幹事の役割をつけると、一覧の上に並びます。');
   const box=$('h-todo');
@@ -876,7 +942,7 @@ function renderMoney(p){
   const rows=sortM(p.members).map(m=>per.get(m.id)).filter(r=>r.owe||r.paid);
   $('e-per').innerHTML=rows.length?`<table class="per"><thead><tr><th>名前</th><th>負担</th><th>立て替え</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.m.name)}</td><td>${yen(r.owe)}</td><td>${r.paid?yen(r.paid):'—'}</td></tr>`).join('')}</tbody></table>`+
     (lost?`<p class="err" style="margin-top:6px">⚠ 割る人がいない費用が ${yen(lost)} あります（出欠が「参加」の人がいないなど）。</p>`:'')+
-    '<p class="note" style="font-size:.82rem;color:var(--sub);margin-top:6px">負担は1円未満を四捨五入して表示しています。だれがだれにいくら払うかは「精算」タブで出せるようにする予定です。</p>'
+    '<p class="note" style="font-size:.82rem;color:var(--sub);margin-top:6px">負担は1円未満を四捨五入して表示しています。だれがだれにいくら払うか（最少の回数）は「精算」タブで出せます。</p>'
     :'<div class="empty">費用と参加者を入れると、1人ずつの負担が出ます。</div>';
   // 設定
   if(document.activeElement&&!document.activeElement.closest('#y-cfg')){
@@ -997,6 +1063,171 @@ $('c-list').addEventListener('click',e=>{const b=e.target.closest('button');if(!
       m.textContent=`交通費「${vals.title}」${yen(r.total)}を費用の一覧に${b.textContent.includes('更新')?'更新':'追加'}しました（見込み）。${r.riders.length?'乗る人で割ります。':'参加の人みんなで割ります（乗る人を選ぶと、その人だけで割ります）。'}`}
     return}
   touch(p);save();carRes(p,c,card);carTotal(p)});
+
+// ===== 精算・集金（割り勘計算の「最少の送金回数」と同じ考え方） =====
+const PW=[['1','ふつう',1],['1.5','多め',1.5],['0.5','少なめ',0.5],['0','0円',0],['c','自分で',null]];
+const UNITS=[1,10,100,500];
+const pcfg=p=>{const c=Object.assign({mode:'direct',inc:false,unit:1,col:'',w:{},wk:{},adj:{},done:{}},p.pay||{});['w','wk','adj','done'].forEach(k=>{if(!c[k]||typeof c[k]!=='object')c[k]={}});if(!UNITS.includes(+c.unit))c.unit=1;return c};
+const wOf=(c,id)=>{const w=c.w[id];return w==null||w===''?1:Math.max(0,Math.min(100,parseFloat(w)||0))};
+// 差し引きを0にする組み合わせをできるだけ多く作る＝送金回数が最少（人数が多いときは大きい順に組み合わせる）
+function minPlan(bal){
+  const ids=bal.map((b,i)=>i).filter(i=>bal[i]!==0),n=ids.length,out=[];
+  if(n>1&&n<=14){
+    const N=1<<n,sum=new Float64Array(N),dp=new Int8Array(N);
+    for(let m=1;m<N;m++){const lb=m&-m,i=31-Math.clz32(lb);sum[m]=sum[m^lb]+bal[ids[i]]}
+    for(let m=1;m<N;m++){let best=0;for(let r=m;r;r&=r-1){const v=dp[m^(r&-r)];if(v>best)best=v}dp[m]=best+(sum[m]===0?1:0)}
+    const seq=[];let m=N-1;
+    while(m){const z=sum[m]===0?1:0;for(let r=m;r;r&=r-1){const lb=r&-r;if(dp[m^lb]+z===dp[m]){seq.push(31-Math.clz32(lb));m^=lb;break}}}
+    seq.reverse();
+    const groups=[];let g=[],acc=0;
+    for(const k of seq){g.push(ids[k]);acc+=bal[ids[k]];if(acc===0){groups.push(g);g=[]}}
+    if(g.length)groups.push(g);
+    groups.forEach(x=>greedyPlan(x,bal,out));return out;
+  }
+  greedyPlan(ids,bal,out);return out;
+}
+function greedyPlan(g,bal,out){
+  const pos=g.filter(i=>bal[i]>0).map(i=>({i,v:bal[i]})),neg=g.filter(i=>bal[i]<0).map(i=>({i,v:-bal[i]}));
+  while(pos.length&&neg.length){
+    pos.sort((a,b)=>b.v-a.v);neg.sort((a,b)=>b.v-a.v);
+    const a=pos[0],b=neg[0],x=Math.min(a.v,b.v);
+    out.push({from:b.i,to:a.i,amt:x});a.v-=x;b.v-=x;
+    if(!a.v)pos.shift();if(!b.v)neg.shift();
+  }
+}
+function calcPay(p){
+  const c=pcfg(p),ids=new Set(p.members.map(m=>m.id));
+  const owe=new Map(),paid=new Map(),items=new Map();
+  let noPayer=0,noTgt=0,allZero=false,total=0;
+  p.expenses.filter(e=>c.inc||e.state!=='plan').forEach(e=>{
+    if(!e.amount)return;
+    if(!ids.has(e.payer)){noPayer+=e.amount;return}
+    const ts=tgt(p,e);if(!ts.length){noTgt+=e.amount;return}
+    let ws=ts.map(m=>wOf(c,m.id)),sw=ws.reduce((a,b)=>a+b,0);
+    if(!sw){ws=ts.map(()=>1);sw=ts.length;allZero=true} // 全員0円にすると割れないので、同じ割合にもどす
+    total+=e.amount;
+    ts.forEach((m,i)=>{const v=e.amount*ws[i]/sw;owe.set(m.id,(owe.get(m.id)||0)+v);if(!items.has(m.id))items.set(m.id,[]);items.get(m.id).push({e,v})});
+    paid.set(e.payer,(paid.get(e.payer)||0)+e.amount);
+  });
+  const people=sortM(p.members).filter(m=>owe.has(m.id)||paid.has(m.id));
+  // 決まった金額の調整：足した（引いた）分は、調整していない人（0円の人以外）で同じように分ける
+  const raw=new Map(people.map(m=>[m.id,owe.get(m.id)||0]));
+  const adj=new Map();let A=0,adjErr='';
+  people.forEach(m=>{const a=Math.round(parseFloat(c.adj[m.id])||0);if(a&&owe.has(m.id)){adj.set(m.id,a);A+=a}});
+  if(adj.size){
+    const base=people.filter(m=>owe.has(m.id)&&!adj.has(m.id)&&raw.get(m.id)>0);
+    const t=new Map(raw);
+    if(A&&!base.length)adjErr='調整した分を受けもつ人がいません（全員を調整しているか、ほかの人が0円です）。調整を使わずに計算しています。';
+    else{adj.forEach((a,id)=>t.set(id,t.get(id)+a));if(A)base.forEach(m=>t.set(m.id,t.get(m.id)-A/base.length));
+      const bad=people.filter(m=>t.get(m.id)<-0.001);
+      if(bad.length)adjErr=`調整が大きすぎて、${bad.map(m=>m.name).slice(0,3).join('、')}さんの負担がマイナスになります。調整を使わずに計算しています。`;
+      else t.forEach((v,k)=>raw.set(k,v))}
+  }
+  // 1円単位にして、端数は大きい順に1円ずつ配る（合計がぴったり合うように）
+  const fl=people.map(m=>Math.floor(raw.get(m.id)+1e-9));let rest=total-fl.reduce((a,b)=>a+b,0);
+  people.map((m,i)=>({i,f:raw.get(m.id)-fl[i]})).sort((a,b)=>b.f-a.f||a.i-b.i).forEach(o=>{if(rest>0){fl[o.i]++;rest--}});
+  const share=new Map(people.map((m,i)=>[m.id,fl[i]]));
+  const bal=people.map(m=>(paid.get(m.id)||0)-share.get(m.id)); // プラス＝もらう、マイナス＝払う
+  const u=c.unit;let trs=[],col=null,diff=0;
+  if(c.mode==='collect'){
+    col=p.members.find(m=>m.id===c.col)||people.find(m=>m.role==='lead')||p.members.find(m=>m.role==='lead')||people[0]||null;
+    if(col){people.forEach((m,i)=>{if(m.id===col.id)return;const b=bal[i];
+      if(b<0)trs.push({from:m,to:col,amt:Math.ceil(-b/u)*u,exact:-b});
+      else if(b>0)trs.push({from:col,to:m,amt:Math.floor(b/u)*u,exact:b})});
+      trs=trs.filter(t=>t.amt>0);
+      diff=trs.reduce((a,t)=>a+(t.to===col?t.amt-t.exact:t.exact-t.amt),0); // プラス＝集める人の手元に多く残る
+      const ci=people.findIndex(m=>m.id===col.id);if(ci<0)people.push(col),share.set(col.id,0),bal.push(0);
+    }
+  }else{
+    trs=minPlan(bal.slice()).map(t=>({from:people[t.from],to:people[t.to],amt:Math.round(t.amt/u)*u,exact:t.amt})).filter(t=>t.amt>0);
+  }
+  trs.forEach(t=>{t.key=(c.mode==='collect'?'c:':'d:')+t.from.id+'>'+t.to.id;const d=c.done[t.key];t.st=d==null?'no':+d===t.amt?'ok':'chg';t.old=d});
+  return {c,people,share,paid,owe,items,adj,bal,trs,total,noPayer,noTgt,allZero,adjErr,col,diff};
+}
+function payText(p,r,only){
+  const list=r.trs.filter(t=>!only||t.st!=='ok');
+  let s=`【${p.name}】精算のお知らせ\n合計 ${yen(r.total)}（${r.people.length}人）\n`;
+  s+=r.c.mode==='collect'&&r.col?`\n${r.col.name}さんがまとめて集めます。\n`:'\n立て替えた人に直接払ってください。\n';
+  s+=list.length?list.map(t=>`・${t.from.name} → ${t.to.name}　${yen(t.amt)}${t.st==='ok'?' ✅払った':' （まだ）'}`).join('\n'):(only?'まだのやりとりはありません🎉':'やりとりはありません');
+  if(!only){s+='\n\n1人ずつの負担：\n'+r.people.filter(m=>r.share.get(m.id)).map(m=>`${m.name} ${yen(r.share.get(m.id))}`).join('、')}
+  if(list.some(t=>t.st!=='ok'))s+='\n\nまだの人はお願いします🙏';
+  return s;
+}
+let payR=null;
+function renderPay(p,keepAdj){
+  const r=payR=calcPay(p),c=r.c;
+  const need=r.trs.reduce((a,t)=>a+t.amt,0),got=r.trs.filter(t=>t.st==='ok').reduce((a,t)=>a+t.amt,0),okN=r.trs.filter(t=>t.st==='ok').length;
+  $('s-total').textContent=yen(r.total);
+  $('s-n').innerHTML=`${r.people.length}<small>人</small>`;
+  $('s-cnt').innerHTML=`${r.trs.length}<small>回</small>`;
+  $('s-done').innerHTML=`${okN}<small>／${r.trs.length}</small>`;
+  $('s-rate').textContent=need?`${Math.floor(got/need*100)}%（${yen(got)}／${yen(need)}）`:'—';
+  $('s-bar').style.width=(need?got/need*100:0)+'%';
+  const w=[];
+  if(r.noPayer)w.push(['near',`⚠ 「払った人」が決まっていない費用 ${yen(r.noPayer)} は精算に入れていません。「お金」タブで払った人を選んでください。`]);
+  if(r.noTgt)w.push(['near',`⚠ 割る人がいない費用 ${yen(r.noTgt)} は精算に入れていません（「参加」の人がいないなど）。`]);
+  if(r.allZero)w.push(['near','⚠ 割る人が全員「0円」の費用があったので、その費用は同じ割合で分けています。']);
+  if(r.adjErr)w.push(['over','⚠ '+esc(r.adjErr)]);
+  if(!c.inc&&p.expenses.some(e=>e.state==='plan'&&e.amount))w.push(['near',`💡 見込みの費用 ${yen(p.expenses.filter(e=>e.state==='plan').reduce((a,e)=>a+e.amount,0))} は入れていません。前もって集めたいときは「見込みも入れる」にしてください。`]);
+  if(r.trs.some(t=>t.st==='chg'))w.push(['over','⚠ 「払った」にしたあとで金額が変わったやりとりがあります。差額を確かめて、もう一度「払った」にしてください。']);
+  if(r.trs.length&&okN===r.trs.length)w.unshift(['ok','🎉 全員の精算が終わりました！']);
+  $('s-warn').innerHTML=w.map(x=>`<div class="yw ${x[0]}">${x[1]}</div>`).join('');
+  $('s-mode').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===c.mode));
+  $('s-inc').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.v==='1')===!!c.inc));
+  $('s-unit').querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.v===+c.unit));
+  $('l-col').hidden=c.mode!=='collect';
+  $('s-col').innerHTML=p.members.length?sortM(p.members).map(m=>`<option value="${esc(m.id)}">${esc(m.name)}</option>`).join(''):'<option value="">（参加者がいません）</option>';
+  if(r.col)$('s-col').value=r.col.id;
+  $('s-htitle').firstChild.textContent=c.mode==='collect'&&r.col?`${r.col.name}さんへの集金と返金 `:'だれがだれに払うか ';
+  $('s-list').innerHTML=r.trs.length?r.trs.map(t=>`<div class="tx ${t.st}" data-k="${esc(t.key)}" data-a="${t.amt}"><div class="who2"><b>${esc(t.from.name)}</b><span class="ar">→</span><b>${esc(t.to.name)}</b></div><b class="amt">${yen(t.amt)}</b>
+      <button type="button" class="ck" aria-pressed="${t.st==='ok'}">${t.st==='ok'?'✅ 払った':'まだ'}</button>
+      ${t.amt!==t.exact?`<span class="sm">ぴったりだと ${yen(t.exact)}</span>`:''}${t.st==='chg'?`<span class="sm bad">前に ${yen(t.old)} で「払った」にしていました（差 ${(t.amt-t.old>0?'+':'−')+yen(Math.abs(t.amt-t.old))}）</span>`:''}</div>`).join('')
+    :`<div class="empty">${r.total?'お金のやりとりはありません（みんなの立て替えと負担がぴったりです）。':'「お金」タブで費用と「払った人」を入れると、ここに精算のしかたが出ます。'}</div>`;
+  if(c.mode==='collect'&&r.diff)$('s-list').insertAdjacentHTML('beforeend',`<p class="note" style="font-size:.82rem;color:var(--sub);margin:4px 0 0">まるめたので、${esc(r.col.name)}さんの手元に ${yen(Math.abs(r.diff))} ${r.diff>0?'多く残ります（おつり）':'足りなくなります'}。</p>`);
+  else if(c.mode!=='collect'&&r.trs.some(t=>t.amt!==t.exact))$('s-list').insertAdjacentHTML('beforeend','<p class="note" style="font-size:.82rem;color:var(--sub);margin:4px 0 0">まるめたので、ぴったりの金額と少しずれています。</p>');
+  // 明細
+  $('s-per').innerHTML=r.people.length?`<table class="per"><thead><tr><th>名前</th><th>負担</th><th>立て替え</th><th>差し引き</th></tr></thead><tbody>${r.people.map((m,i)=>{const b=r.bal[i],its=r.items.get(m.id)||[],a=r.adj.get(m.id),wv=wOf(c,m.id);
+      return `<tr class="pr" data-id="${esc(m.id)}"><td><button type="button" class="pn" aria-expanded="false">▸ ${esc(m.name)}</button>${wv!==1?`<small class="tg">×${wv}</small>`:''}${a&&!r.adjErr?`<small class="tg">${a>0?'+':'−'}${yen(Math.abs(a))}</small>`:''}</td><td>${yen(r.share.get(m.id))}</td><td>${r.paid.get(m.id)?yen(r.paid.get(m.id)):'—'}</td><td class="${b<0?'m':b>0?'pl':''}">${b<0?'払う '+yen(-b):b>0?'もらう '+yen(b):'0円'}</td></tr>
+      <tr class="pd" hidden><td colspan="4"><ul>${its.map(x=>`<li>${cat(x.e.cat)[2]} ${esc(x.e.title||cat(x.e.cat)[1])}${x.e.state==='plan'?'（見込み）':''}<span>${yen(x.v)}</span></li>`).join('')}${a&&!r.adjErr?`<li>⚖️ 調整<span>${a>0?'+':'−'}${yen(Math.abs(a))}</span></li>`:''}${!a&&r.adj.size&&!r.adjErr&&r.share.get(m.id)?'<li>⚖️ ほかの人の調整の分<span>'+((r.share.get(m.id)-its.reduce((s,x)=>s+x.v,0))>=0?'+':'−')+yen(Math.abs(r.share.get(m.id)-its.reduce((s,x)=>s+x.v,0)))+'</span></li>':''}${p.expenses.filter(e=>e.payer===m.id&&(c.inc||e.state!=='plan')&&tgt(p,e).length&&e.amount).map(e=>`<li class="pv">💳 立て替え：${esc(e.title||cat(e.cat)[1])}<span>${yen(e.amount)}</span></li>`).join('')}</ul></td></tr>`}).join('')}</tbody></table>
+      <p class="note" style="font-size:.82rem;color:var(--sub);margin-top:6px">内訳は1円未満を四捨五入して表示しています。負担の合計は端数を1円ずつ配って、費用の合計とぴったり合わせています。</p>`
+    :'<div class="empty">費用と払った人を入れると、1人ずつの明細が出ます。</div>';
+  if(!keepAdj)renderAdj(p,r);
+}
+function renderAdj(p,r){
+  const c=r.c,ms=r.people.filter(m=>r.owe.has(m.id));
+  $('s-adjl').innerHTML=ms.length?ms.map(m=>{const k=c.wk[m.id]==='c'?'c':String(wOf(c,m.id)),pre=PW.some(x=>x[0]===k)?k:'c',a=Math.round(parseFloat(c.adj[m.id])||0);
+    return `<div class="adj" data-id="${esc(m.id)}"><div class="an">${esc(m.name)}</div>
+    <div class="ar1"><span class="lb">割合 ${tip('その人の負担を何倍にするかです。ふつう＝1倍、多め＝1.5倍、少なめ＝0.5倍、0円＝払わない（送別会の主役など）。「自分で」なら好きな倍率を入れられます（空欄は0倍）。')}</span><div class="seg">${PW.map(x=>`<button type="button" data-w="${x[0]}" class="${pre===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+      ${pre==='c'?`<label class="cw">×<input type="number" inputmode="decimal" min="0" max="100" step="0.1" data-k="w" value="${esc(c.w[m.id]==null?'':c.w[m.id])}" aria-label="${esc(m.name)}さんの倍率" data-nosave>倍</label>`:''}</div>
+    <div class="ar1"><span class="lb">プラス・マイナス ${tip('決まった金額を足したり引いたりします。例：先輩は1000円多く払う。足した分はほかの人（0円の人以外）の負担から同じように引きます。空欄は0円です。')}</span><select data-k="sg" aria-label="多く・少なく" data-nosave><option value="1"${a>=0?' selected':''}>多く払う</option><option value="-1"${a<0?' selected':''}>少なく払う</option></select><input type="number" inputmode="numeric" min="0" data-k="adj" value="${a?Math.abs(a):''}" aria-label="${esc(m.name)}さんの調整の金額" data-nosave><span class="u">円</span></div></div>`}).join('')
+    :'<div class="empty">費用を入れると、ここで1人ずつの負担を変えられます。</div>';
+  $('s-adjr').hidden=!ms.length;
+}
+const setPay=(p,f,keepAdj)=>{const c=pcfg(p);f(c);p.pay=c;touch(p);save();renderPay(p,keepAdj)};
+$('s-mode').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPay(cur(),c=>c.mode=b.dataset.v==='collect'?'collect':'direct')});
+$('s-inc').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPay(cur(),c=>c.inc=b.dataset.v==='1')});
+$('s-unit').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPay(cur(),c=>c.unit=+b.dataset.v)});
+$('s-col').addEventListener('change',()=>setPay(cur(),c=>c.col=$('s-col').value));
+$('s-list').addEventListener('click',e=>{const b=e.target.closest('.ck');if(!b)return;const row=b.closest('.tx'),k=row.dataset.k,a=+row.dataset.a;
+  setPay(cur(),c=>{if(+c.done[k]===a)delete c.done[k];else c.done[k]=a;
+    const live=new Set(payR.trs.map(t=>t.key));Object.keys(c.done).forEach(x=>{if(!live.has(x)&&x!==k)delete c.done[x]})},true)}); // 今は出ていない古い記録は消す
+$('s-per').addEventListener('click',e=>{const b=e.target.closest('.pn');if(!b)return;const d=b.closest('tr').nextElementSibling;d.hidden=!d.hidden;b.setAttribute('aria-expanded',!d.hidden);b.textContent=(d.hidden?'▸ ':'▾ ')+b.textContent.slice(2)});
+$('s-adjl').addEventListener('click',e=>{const b=e.target.closest('button[data-w]');if(!b)return;const id=b.closest('.adj').dataset.id;
+  setPay(cur(),c=>{if(b.dataset.w==='c'){c.wk[id]='c';if(c.w[id]==null)c.w[id]=''}else{delete c.wk[id];if(b.dataset.w==='1')delete c.w[id];else c.w[id]=+b.dataset.w}});
+  if(b.dataset.w==='c'){const i=$('s-adjl').querySelector(`.adj[data-id="${id}"] [data-k=w]`);if(i)i.focus()}});
+function adjIn(e){const row=e.target.closest('.adj');if(!row)return;const id=row.dataset.id;
+  setPay(cur(),c=>{if(e.target.dataset.k==='w')c.w[id]=e.target.value;
+    else{const v=Math.min(1e7,Math.max(0,Math.round(parseFloat(row.querySelector('[data-k=adj]').value)||0)))*(+row.querySelector('[data-k=sg]').value||1);if(v)c.adj[id]=v;else delete c.adj[id]}},true)}
+$('s-adjl').addEventListener('input',adjIn);
+$('s-adjl').addEventListener('change',e=>{if(e.target.dataset.k==='sg')adjIn(e)});
+$('s-adjr').addEventListener('click',()=>setPay(cur(),c=>{c.w={};c.wk={};c.adj={}}));
+const pmsg=t=>{$('s-msg').textContent=t;clearTimeout(pmsg.t);pmsg.t=setTimeout(()=>$('s-msg').textContent='',2500)};
+$('s-copy').addEventListener('click',async()=>{
+  const t=payText(cur(),payR,$('s-only').checked);
+  try{await navigator.clipboard.writeText(t);pmsg('コピーしました。LINEやメモに貼りつけられます');return}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();pmsg(ok?'コピーしました':'コピーできませんでした')}catch(e){pmsg('コピーできませんでした')}
+});
+$('s-line').addEventListener('click',()=>window.open('https://line.me/R/share?text='+encodeURIComponent(payText(cur(),payR,$('s-only').checked)),'_blank','noopener'));
 
 // --- その他 ---
 function renderMore(p){
