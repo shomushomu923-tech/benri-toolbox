@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>連番作成ツール｜第1回〜第20回・ゼロうめ・日付の連番をコピー | べんりツール箱</title>
+<meta name="description" content="「第1回〜第20回」「No.001〜No.100」「①〜⑳」のような数字の連番や、「2027/1/1(金)〜」「毎週月曜日」「毎月1日」などの日付の一覧、同じ文字のくり返しを一瞬で作れる無料ツール。ゼロうめ、全角・丸数字・ABC、区切り（改行・カンマ・読点・タブ）、平日だけ・曜日しぼりにも対応。できた一覧はコピーやテキスト保存ができ、Excel・スプレッドシート・Wordにそのまま貼れます。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:8px 4px;font-size:.88rem;line-height:1.35;min-height:52px}
+.tabs button small{font-weight:500;font-size:.72rem;color:var(--sub)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs button.on small{color:#dbeafe}
+.note{font-size:.85rem;color:var(--sub)}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.86rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.g2>div,.g3>div{min-width:0}
+.g3 .lbl{font-size:.8rem;gap:4px}
+.opts input[type=number],.opts input[type=text],.opts input[type=date],.opts select{width:100%;min-width:0}
+.opts select{padding:8px 6px;font-size:.92rem}
+.tm{display:flex;align-items:center;gap:6px}.tm span{flex:none;white-space:nowrap;font-size:.9rem}
+.quick{display:flex;flex-wrap:wrap;gap:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+.wk{display:flex;flex-wrap:wrap;gap:4px}
+.wk label{display:inline-flex!important;align-items:center;gap:3px!important;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:.9rem!important;background:#fff}
+.wk label.sun{color:#dc2626}.wk label.sat{color:#2563eb}
+.prev{background:#f8fafc;border:1px dashed #cbd5e1;border-radius:10px;padding:8px 10px;font-size:.92rem;line-height:1.6;word-break:break-all}
+.prev b{color:#1d4ed8}
+.res{background:var(--card);border:2px solid #bfdbfe;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700;margin-bottom:6px}
+#out{min-height:200px;font-size:.95rem;background:#fff;font-family:inherit}
+.btns{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:8px;margin-top:8px}
+.btns button{font-weight:700;padding:10px}
+#cmsg{font-size:.85rem;color:#047857;font-weight:700;min-height:1.4em;margin-top:4px}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.15rem;word-break:break-all}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>連番・日付の一覧・くり返しの作成</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">「第1回〜第20回」「No.001〜」のような連番や、「1/6(水)〜」「毎週月曜日」などの日付の一覧、同じ文字のくり返しをすぐに作ってコピーできます。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" data-t="n" class="on">数字の連番<br><small>第1回・001・①</small></button>
+  <button type="button" data-t="d">日付の一覧<br><small>毎日・毎週・毎月</small></button>
+  <button type="button" data-t="r">くり返し<br><small>同じ文字を〇回</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します（「増やす数」「間隔」だけは空欄なら1）。</p>
+
+<!-- 数字の連番 -->
+<div class="opts pane" data-p="n">
+  <div class="quick"><span class="note" style="align-self:center">例:</span><button type="button" data-q="dai">第1回〜第10回</button><button type="button" data-q="no">No.001〜</button><button type="button" data-q="maru">①〜⑳</button><button type="button" data-q="abc">A〜Z</button><button type="button" data-q="ten">10, 20, 30…</button></div>
+  <div class="g2">
+    <div><div class="lbl"><label for="n-pre">前につける文字</label> <button type="button" class="i" data-tip="数字の前につける文字です。「第1回」なら「第」、「No.001」なら「No.」を入れます。なにもつけないなら空欄のままでOKです。" aria-label="説明">i</button></div><input id="n-pre" type="text" placeholder="例: 第"></div>
+    <div><div class="lbl"><label for="n-suf">後ろにつける文字</label> <button type="button" class="i" data-tip="数字の後ろにつける文字です。「第1回」なら「回」、「1.」なら「.」を入れます。スペースも文字として入ります。" aria-label="説明">i</button></div><input id="n-suf" type="text" placeholder="例: 回"></div>
+  </div>
+  <div class="g3">
+    <div><div class="lbl"><label for="n-start">はじめ</label> <button type="button" class="i" data-tip="連番の1つ目の数です。空欄は0です。小数やマイナスも使えます。" aria-label="説明">i</button></div><input id="n-start" type="number" inputmode="decimal" placeholder="例: 1"></div>
+    <div><div class="lbl"><label for="n-step">増やす数</label> <button type="button" class="i" data-tip="1つごとにいくつ増やすかです。空欄のときは1。2なら1,3,5…、マイナスにすると10,9,8…のように減っていきます。" aria-label="説明">i</button></div><input id="n-step" type="number" inputmode="decimal" placeholder="空欄は1"></div>
+    <div><div class="lbl"><label for="n-by">どこまで</label> <button type="button" class="i" data-tip="何個作るかで決めるか、終わりの数で決めるかを選びます。「終わりの数」は、その数をこえない所までで止まります。" aria-label="説明">i</button></div><select id="n-by"><option value="count">個数で</option><option value="end">終わりの数で</option></select></div>
+  </div>
+  <div class="g2">
+    <div id="n-cw"><div class="lbl"><label for="n-count">個数</label> <button type="button" class="i" data-tip="いくつ作るかです。最大10,000個まで作れます。" aria-label="説明">i</button></div><input id="n-count" type="number" inputmode="numeric" min="0" placeholder="例: 20"></div>
+    <div id="n-ew" hidden><div class="lbl"><label for="n-end">終わりの数</label> <button type="button" class="i" data-tip="ここまで作ったら止める数です。「増やす数」で割り切れないときは、この数をこえない最後の数までになります。" aria-label="説明">i</button></div><input id="n-end" type="number" inputmode="decimal" placeholder="例: 20"></div>
+    <div><div class="lbl"><label for="n-pad">ゼロうめ</label> <button type="button" class="i" data-tip="数字のけた数をそろえるために、前に0をつけます。3にすると 1→001、12→012 になります。空欄か0ならつけません。" aria-label="説明">i</button></div><div class="tm"><input id="n-pad" type="number" inputmode="numeric" min="0" max="12" placeholder="例: 3"><span>けた</span></div></div>
+  </div>
+  <div><div class="lbl"><label for="n-form">数字の形</label> <button type="button" class="i" data-tip="半角（1,2,3）・全角（１,２,３）・丸数字（①〜㊿、0は⓪）・アルファベット（1→A、26→Z、27→AA）から選べます。丸数字は0〜50、アルファベットは1以上の整数だけです。" aria-label="説明">i</button></div>
+    <select id="n-form"><option value="h">半角（1, 2, 3）</option><option value="z">全角（１, ２, ３）</option><option value="m">丸数字（①, ②, ③）</option><option value="A">アルファベット大文字（A, B, C）</option><option value="a">アルファベット小文字（a, b, c）</option></select></div>
+</div>
+
+<!-- 日付の一覧 -->
+<div class="opts pane" data-p="d" hidden>
+  <div class="quick"><span class="note" style="align-self:center">例:</span><button type="button" data-q="daily">毎日（30日分）</button><button type="button" data-q="weekday">平日だけ</button><button type="button" data-q="mon">毎週月曜</button><button type="button" data-q="month">毎月1日</button></div>
+  <div class="g2">
+    <div><div class="lbl"><label for="d-start">はじめの日</label> <button type="button" class="i" data-tip="一覧の1つ目の日です。空欄のときは今日から作ります。曜日をしぼったときは、この日以降で合う日から始まります。" aria-label="説明">i</button></div><input id="d-start" type="date"></div>
+    <div><div class="lbl"><label for="d-by">どこまで</label> <button type="button" class="i" data-tip="何日分作るかで決めるか、終わりの日で決めるかを選びます。" aria-label="説明">i</button></div><select id="d-by"><option value="count">個数で</option><option value="end">終わりの日で</option></select></div>
+  </div>
+  <div class="g2">
+    <div id="d-cw"><div class="lbl"><label for="d-count">個数</label> <button type="button" class="i" data-tip="いくつの日付を作るかです。最大10,000個まで作れます。" aria-label="説明">i</button></div><input id="d-count" type="number" inputmode="numeric" min="0" placeholder="例: 30"></div>
+    <div id="d-ew" hidden><div class="lbl"><label for="d-end">終わりの日</label> <button type="button" class="i" data-tip="この日まで作ります（この日もふくみます）。" aria-label="説明">i</button></div><input id="d-end" type="date"></div>
+    <div><div class="lbl"><label for="d-step">間隔</label> <button type="button" class="i" data-tip="何日（週・か月・年）ごとにするかです。空欄のときは1。「2」と「週」なら2週間ごと、「1」と「か月」なら毎月同じ日です。31日など、その月にない日は月末になります。" aria-label="説明">i</button></div><div class="tm"><input id="d-step" type="number" inputmode="numeric" min="1" placeholder="1" style="width:3.6em;flex:none"><select id="d-unit" style="flex:1"><option value="d">日ごと</option><option value="w">週ごと</option><option value="m">か月ごと</option><option value="y">年ごと</option></select></div></div>
+  </div>
+  <div><div class="lbl">曜日をしぼる <button type="button" class="i" data-tip="チェックした曜日だけを一覧にします（間隔が「日ごと」のとき）。月〜金にチェックすると平日だけ、月にだけチェックすると毎週月曜日になります。どれにもチェックしなければ全部の曜日です。祝日は入っています。" aria-label="説明">i</button></div>
+    <div class="wk" id="wk"></div></div>
+  <div class="g2">
+    <div><div class="lbl"><label for="d-fmt">日付の形</label> <button type="button" class="i" data-tip="日付の書き方です。和暦は令和・平成・昭和に対応しています（令和元年は「令和元年」と書きます）。" aria-label="説明">i</button></div><select id="d-fmt"></select></div>
+    <div><div class="lbl"><label for="d-wd">曜日</label> <button type="button" class="i" data-tip="日付のあとに曜日をつけるかどうかと、その形です。" aria-label="説明">i</button></div><select id="d-wd"><option value="">つけない</option><option value="p" selected>(水)</option><option value="z">（水）</option><option value="f">（水曜日）</option><option value="e">(Wed)</option></select></div>
+  </div>
+  <div class="g2">
+    <div><div class="lbl"><label for="d-pre">前につける文字</label> <button type="button" class="i" data-tip="日付の前につける文字です。「{n}」と書くと、そこに1,2,3…の番号が入ります。たとえば「第{n}回 」で「第1回 1/6(水)」になります。" aria-label="説明">i</button></div><input id="d-pre" type="text" placeholder="例: 第{n}回 "></div>
+    <div><div class="lbl"><label for="d-suf">後ろにつける文字</label> <button type="button" class="i" data-tip="日付の後ろにつける文字です。「 ゼミ」「 18:00〜」などを入れると、全部の行につきます。ここでも「{n}」が番号になります。" aria-label="説明">i</button></div><input id="d-suf" type="text" placeholder="例:  18:00〜"></div>
+  </div>
+</div>
+
+<!-- くり返し -->
+<div class="opts pane" data-p="r" hidden>
+  <div><div class="lbl"><label for="r-text">くり返す文字</label> <button type="button" class="i" data-tip="くり返したい文字や文です。「{n}」と書くと、そこに番号が入ります。たとえば「問{n}．」で「問1．問2．…」、「{n}班」で「1班 2班 …」になります。" aria-label="説明">i</button></div><input id="r-text" type="text" placeholder="例: 問{n}．"></div>
+  <div class="g2">
+    <div><div class="lbl"><label for="r-count">くり返す回数</label> <button type="button" class="i" data-tip="何回くり返すかです。最大10,000回までです。" aria-label="説明">i</button></div><div class="tm"><input id="r-count" type="number" inputmode="numeric" min="0" placeholder="例: 10"><span>回</span></div></div>
+    <div><div class="lbl"><label for="r-start">番号のはじめ</label> <button type="button" class="i" data-tip="「{n}」に入る番号の1つ目です。空欄は0。1から始めたいときは1を入れます。「{n}」を使わないなら関係ありません。" aria-label="説明">i</button></div><input id="r-start" type="number" inputmode="numeric" placeholder="例: 1"></div>
+  </div>
+</div>
+
+<!-- 共通の出し方 -->
+<div class="opts">
+  <div class="g2">
+    <div><div class="lbl"><label for="sep">区切り</label> <button type="button" class="i" data-tip="1つずつの間に入れるものです。「改行」なら1行に1つで、Excelやスプレッドシートに貼ると縦に並びます。「タブ」で貼ると横に並びます。" aria-label="説明">i</button></div>
+      <select id="sep"><option value="nl">改行（1行に1つ）</option><option value="tou">読点「、」</option><option value="zc">全角カンマ「，」</option><option value="c">カンマ「,」</option><option value="cs">カンマとスペース「, 」</option><option value="sp">スペース</option><option value="zsp">全角スペース</option><option value="tab">タブ（横に並ぶ）</option><option value="none">なし（つなげる）</option></select></div>
+    <div><div class="lbl"><label for="rev">ならび順</label> <button type="button" class="i" data-tip="できた一覧を、最後から逆の順番にならべかえます。" aria-label="説明">i</button></div><select id="rev"><option value="">そのまま</option><option value="1">逆にする</option></select></div>
+  </div>
+  <div><div class="lbl">見本（はじめの3つ） <button type="button" class="i" data-tip="今の設定で、どんな形になるかの見本です。" aria-label="説明">i</button></div><div class="prev" id="prev">—</div></div>
+</div>
+
+<p id="msg" aria-live="polite"></p>
+<div class="res"><div class="lb">できた一覧 <button type="button" class="i" data-tip="できた連番や日付の一覧です。下の「コピー」でまとめてコピーできます。ここで文字を直してからコピーしてもOKです（設定を変えると作り直されます）。" aria-label="説明">i</button></div>
+  <textarea id="out" data-nosave spellcheck="false" placeholder="設定を入れると、ここに一覧ができます"></textarea>
+  <div class="btns"><button type="button" id="cp">📋 まとめてコピー</button><button type="button" class="ghost" id="dl">💾 保存（.txt）</button></div>
+  <div id="cmsg" aria-live="polite"></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-n">—</div><div class="l">できた数 <button type="button" class="i" data-tip="一覧にいくつ入っているかです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-f">—</div><div class="l">最初 <button type="button" class="i" data-tip="一覧のいちばん最初のものです（逆にしたときは逆の順で最初）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-l">—</div><div class="l">最後 <button type="button" class="i" data-tip="一覧のいちばん最後のものです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-c">—</div><div class="l">全部の文字数 <button type="button" class="i" data-tip="区切りの改行やスペースもふくめた、一覧全体の文字数です。" aria-label="説明">i</button></div></div>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、<mark class="t">連番</mark>（1, 2, 3…のように順番に増える番号）や日付の一覧を、手で打たずに一瞬で作るためのものです。「<b>数字の連番</b>」では、前につける文字・後ろにつける文字・はじめの数・個数を入れるだけで、「第1回」〜「第20回」や「問1.」〜「問50.」のような一覧ができます。<mark class="t">ゼロうめ</mark>のけた数を3にすると「001, 002…」のようにけた数がそろうので、ファイル名や会員番号、くじの番号に便利です。丸数字（①〜㊿）やアルファベット（A, B, C…）も選べます。</p>
+<p>「<b>日付の一覧</b>」では、はじめの日と個数（または終わりの日）から、毎日・〇週ごと・毎月・毎年の日付を作れます。曜日をしぼると「平日だけ」や「毎週月曜日」の一覧になるので、ゼミや部活の予定表、日記・家計簿の日付の列、シフト表の下書きに使えます。<mark class="k">前や後ろの文字に「{n}」と書くと番号が入る</mark>ので、「第1回 4/12(月)」のような回数つきの日程もすぐ作れます。毎月31日のように、その月にない日は月末の日になります。</p>
+<p>「<b>くり返し</b>」は、同じ文字を決まった回数だけならべます。テスト用の解答らんの「問{n}．」や、名札の「{n}班」などに使えます。できた一覧は<b>まとめてコピー</b>で、Excel・Googleスプレッドシート・Word・メモ帳にそのまま貼りつけられます。<mark class="k">区切りを「改行」にすると縦に1列、「タブ」にすると横に1行</mark>で貼りつきます。</p>
+<p>Excelやスプレッドシートにも、セルの角を下に引っぱって連番を作る「<mark class="t">オートフィル</mark>」がありますが、スマホでは操作しにくく、「第〇回」のような文字つきや曜日つきの日付はうまくいかないこともあります。このツールならスマホでも数タップで作れます。日数や曜日を調べたいときは「日数計算」「曜日・カレンダー計算」も使ってみてください。入力した内容はこのページの中だけで作られ、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「数字の連番」「日付の一覧」「くり返し」から選びます。</li><li>はじめの数（日）と個数、前・後ろにつける文字を入れます。</li><li>できた一覧を「まとめてコピー」して貼りつけます。</li></ol>
+  <div class="tips">💡 前・後ろの文字に「{n}」と書くと、そこに1, 2, 3…の番号が入ります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const MAX=10000;
+const num=id=>{const s=$(id).value.trim();if(s==='')return null;const n=parseFloat(s);return isFinite(n)?n:null};
+const decs=n=>{const s=String(n);if(/e/i.test(s))return 0;const i=s.indexOf('.');return i<0?0:s.length-i-1};
+const WD='日月火水木金土',WDE=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+let tab='n';
+// 曜日のチェック
+$('wk').innerHTML=[1,2,3,4,5,6,0].map(i=>`<label class="${i===0?'sun':i===6?'sat':''}"><input type="checkbox" id="wk${i}"> ${WD[i]}</label>`).join('');
+// 日付の形
+const FMTS=[['s','2027/1/6'],['s0','2027/01/06'],['h','2027-01-06'],['j','2027年1月6日'],['md','1/6'],['mdj','1月6日'],['w','令和9年1月6日'],['ws','R9.1.6'],['n','20270106']];
+$('d-fmt').innerHTML=FMTS.map(f=>`<option value="${f[0]}"${f[0]==='md'?' selected':''}>${f[1]}</option>`).join('');
+
+// ===== 数字の形 =====
+function circ(n){if(n===0)return'⓪';if(n>=1&&n<=20)return String.fromCharCode(0x2460+n-1);if(n>=21&&n<=35)return String.fromCharCode(0x3251+n-21);if(n>=36&&n<=50)return String.fromCharCode(0x32B1+n-36);return null}
+function alpha(n,lower){let s='';while(n>0){const r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=Math.floor((n-1)/26)}return lower?s.toLowerCase():s}
+const zen=s=>s.replace(/[0-9.\-]/g,c=>c==='-'?'－':c==='.'?'．':String.fromCharCode(c.charCodeAt(0)+0xFEE0));
+function fmtNum(v,d,pad,form,bad){
+  if(form==='m'){const c=Number.isInteger(v)?circ(v):null;if(c)return c;bad.m=1}
+  if(form==='A'||form==='a'){if(Number.isInteger(v)&&v>=1)return alpha(v,form==='a');bad.a=1}
+  let s=Math.abs(v).toFixed(d);
+  if(pad>0){const p=s.split('.');p[0]=p[0].padStart(pad,'0');s=p.join('.')}
+  if(v<0&&Number(s)!==0)s='-'+s;
+  return form==='z'?zen(s):s;
+}
+function genN(msgs){
+  const pre=$('n-pre').value,suf=$('n-suf').value,start=num('n-start')||0;let step=num('n-step');if(step===null)step=1;
+  const by=$('n-by').value,pad=Math.min(12,Math.max(0,Math.floor(num('n-pad')||0))),form=$('n-form').value;
+  const d=Math.min(10,Math.max(decs(start),decs(step)));
+  let n;
+  if(by==='end'){const end=num('n-end')||0;
+    if(step===0){msgs.push('「増やす数」が0なので、終わりの数までたどりつけません。');return[]}
+    if((end-start)/step<0){msgs.push(`はじめの数（${start}）から${step>0?'増やして':'減らして'}も終わりの数（${end}）にとどきません。${step>0?'増やす数をマイナスにするか、':''}数を見直してください。`);return[]}
+    n=Math.floor((end-start)/step+1e-9)+1}
+  else n=Math.floor(num('n-count')||0);
+  if(n<=0)return[];
+  if(n>MAX){msgs.push(`多すぎるので、はじめの${MAX.toLocaleString()}個だけ作りました。`);n=MAX}
+  if(step===0)msgs.push('「増やす数」が0なので、同じ数のくり返しになっています。');
+  const bad={},out=[];
+  for(let i=0;i<n;i++){const v=Number((start+step*i).toFixed(d));const k=i+1;out.push(pre.replace(/\{n\}/g,k)+fmtNum(v,d,pad,form,bad)+suf.replace(/\{n\}/g,k))}
+  if(bad.m)msgs.push('丸数字は0〜50の整数だけです。それ以外の数はふつうの数字で出しています。');
+  if(bad.a)msgs.push('アルファベットは1以上の整数だけです（1→A、26→Z、27→AA）。それ以外の数はふつうの数字で出しています。');
+  return out;
+}
+// ===== 日付 =====
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const today=()=>{const t=new Date();return new Date(t.getFullYear(),t.getMonth(),t.getDate())};
+function era(dt){const y=dt.getFullYear(),k=y*10000+(dt.getMonth()+1)*100+dt.getDate();
+  if(k>=20190501)return['令和','R',y-2018];if(k>=19890108)return['平成','H',y-1988];if(k>=19261225)return['昭和','S',y-1925];if(k>=19120730)return['大正','T',y-1911];return null}
+function fmtDate(dt,f){const y=dt.getFullYear(),m=dt.getMonth()+1,d=dt.getDate(),p=x=>String(x).padStart(2,'0');
+  switch(f){case's':return`${y}/${m}/${d}`;case's0':return`${y}/${p(m)}/${p(d)}`;case'h':return`${y}-${p(m)}-${p(d)}`;case'j':return`${y}年${m}月${d}日`;
+    case'md':return`${m}/${d}`;case'mdj':return`${m}月${d}日`;case'n':return`${y}${p(m)}${p(d)}`;
+    case'w':{const e=era(dt);return e?`${e[0]}${e[2]===1?'元':e[2]}年${m}月${d}日`:`${y}年${m}月${d}日`}
+    case'ws':{const e=era(dt);return e?`${e[1]}${e[2]}.${m}.${d}`:`${y}.${m}.${d}`}}}
+function fmtWd(dt,w){const i=dt.getDay();return w==='p'?`(${WD[i]})`:w==='z'?`（${WD[i]}）`:w==='f'?`（${WD[i]}曜日）`:w==='e'?`(${WDE[i]})`:''}
+function addM(base,months){const y=base.getFullYear(),m=base.getMonth()+months,last=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(base.getDate(),last))}
+function genD(msgs){
+  const st=pd($('d-start').value)||today();let step=Math.floor(num('d-step')||0);if(num('d-step')===null)step=1;
+  if(step<1){msgs.push('間隔は1以上にしてください。');return[]}
+  const unit=$('d-unit').value,by=$('d-by').value,days=[0,1,2,3,4,5,6].filter(i=>$('wk'+i).checked);
+  const filt=unit==='d'&&days.length>0&&days.length<7;
+  if(unit!=='d'&&days.length&&days.length<7)msgs.push('曜日をしぼるのは、間隔が「日ごと」のときだけです。今は曜日に関係なく作っています。');
+  const end=by==='end'?pd($('d-end').value):null;let want=by==='end'?Infinity:Math.floor(num('d-count')||0);
+  if(by==='end'){if(!end)return[];if(end<st){msgs.push('終わりの日が、はじめの日より前になっています。');return[]}}
+  if(want<=0)return[];
+  const pre=$('d-pre').value,suf=$('d-suf').value,f=$('d-fmt').value,w=$('d-wd').value,out=[];
+  let cut=false;
+  for(let i=0;out.length<want;i++){
+    if(i>400000)break;
+    const dt=unit==='d'?new Date(st.getFullYear(),st.getMonth(),st.getDate()+step*i):unit==='w'?new Date(st.getFullYear(),st.getMonth(),st.getDate()+7*step*i):addM(st,(unit==='m'?1:12)*step*i);
+    if(end&&dt>end)break;
+    if(dt.getFullYear()>9999)break;
+    if(filt&&!days.includes(dt.getDay()))continue;
+    if(out.length>=MAX){cut=true;break}
+    const k=out.length+1;
+    out.push(pre.replace(/\{n\}/g,k)+fmtDate(dt,f)+fmtWd(dt,w)+suf.replace(/\{n\}/g,k));
+  }
+  if(cut)msgs.push(`多すぎるので、はじめの${MAX.toLocaleString()}個だけ作りました。`);
+  if((unit==='m'||unit==='y')&&st.getDate()>28)msgs.push(`はじめの日が${st.getDate()}日なので、その日がない月は月末の日にしています。`);
+  return out;
+}
+// ===== くり返し =====
+function genR(msgs){
+  const t=$('r-text').value;let n=Math.floor(num('r-count')||0);const s=Math.floor(num('r-start')||0);
+  if(n<=0||t==='')return[];
+  if(n>MAX){msgs.push(`多すぎるので、はじめの${MAX.toLocaleString()}回だけ作りました。`);n=MAX}
+  const out=[];for(let i=0;i<n;i++)out.push(t.replace(/\{n\}/g,s+i));return out;
+}
+const SEP={nl:'\n',tou:'、',zc:'，',c:',',cs:', ',sp:' ',zsp:'　',tab:'\t',none:''};
+let list=[];
+function run(){
+  $('n-cw').hidden=$('n-by').value!=='count';$('n-ew').hidden=$('n-by').value!=='end';
+  $('d-cw').hidden=$('d-by').value!=='count';$('d-ew').hidden=$('d-by').value!=='end';
+  const msgs=[];list=({n:genN,d:genD,r:genR})[tab](msgs);
+  if($('rev').value==='1')list=list.slice().reverse();
+  const text=list.join(SEP[$('sep').value]);
+  $('out').value=text;$('cmsg').textContent='';
+  $('msg').textContent=msgs.join(' ');
+  $('prev').innerHTML=list.length?list.slice(0,3).map(x=>`<b>${esc(x)||'（空）'}</b>`).join(' ／ ')+(list.length>3?' ／ …':''):'—';
+  $('s-n').textContent=list.length?list.length.toLocaleString()+'個':'—';
+  $('s-f').textContent=list.length?list[0]:'—';$('s-l').textContent=list.length?list[list.length-1]:'—';
+  $('s-c').textContent=list.length?[...text].length.toLocaleString()+'字':'—';
+}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);run()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+document.querySelector('main').addEventListener('input',e=>{if(e.target.id!=='out'&&e.target.closest('.opts'))run()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.id!=='out'&&e.target.closest('.opts'))run()});
+// 例のボタン（押したときだけ入れる）
+function set(o){for(const k in o){const el=$(k);if(el.type==='checkbox')el.checked=o[k];else el.value=o[k];el.dispatchEvent(new Event('change',{bubbles:true}))}run()}
+const WK0={wk0:false,wk1:false,wk2:false,wk3:false,wk4:false,wk5:false,wk6:false};
+const Q={dai:{'n-pre':'第','n-suf':'回','n-start':1,'n-step':'','n-by':'count','n-count':10,'n-pad':'','n-form':'h'},
+  no:{'n-pre':'No.','n-suf':'','n-start':1,'n-step':'','n-by':'count','n-count':100,'n-pad':3,'n-form':'h'},
+  maru:{'n-pre':'','n-suf':'','n-start':1,'n-step':'','n-by':'count','n-count':20,'n-pad':'','n-form':'m'},
+  abc:{'n-pre':'','n-suf':'','n-start':1,'n-step':'','n-by':'count','n-count':26,'n-pad':'','n-form':'A'},
+  ten:{'n-pre':'','n-suf':'','n-start':10,'n-step':10,'n-by':'end','n-end':100,'n-pad':'','n-form':'h'},
+  daily:Object.assign({'d-by':'count','d-count':30,'d-step':'','d-unit':'d'},WK0),
+  weekday:Object.assign({'d-by':'count','d-count':20,'d-step':'','d-unit':'d'},WK0,{wk1:true,wk2:true,wk3:true,wk4:true,wk5:true}),
+  mon:Object.assign({'d-by':'count','d-count':15,'d-step':'','d-unit':'d','d-pre':'第{n}回 '},WK0,{wk1:true}),
+  month:Object.assign({'d-by':'count','d-count':12,'d-step':'','d-unit':'m','d-fmt':'j','d-start':(()=>{const t=today(),n=new Date(t.getFullYear(),t.getMonth()+1,1);return`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-01`})()},WK0)};
+document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>set(Q[b.dataset.q])));
+// コピー・保存
+$('cp').addEventListener('click',async()=>{const t=$('out').value;if(!t){$('cmsg').textContent='まだ一覧がありません';return}
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
+  if(!ok){$('out').focus();$('out').select();try{ok=document.execCommand('copy')}catch(e){}}
+  $('cmsg').textContent=ok?`コピーしました（${list.length.toLocaleString()}個）`:'コピーできませんでした。一覧を長押しして選んでコピーしてください'});
+$('dl').addEventListener('click',()=>{const t=$('out').value;if(!t){$('cmsg').textContent='まだ一覧がありません';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t.replace(/\n/g,'\r\n')],{type:'text/plain'}));a.download='renban.txt';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);$('cmsg').textContent='renban.txt を保存しました'});
+// 前回の入力が呼び出されたら、入力のあるタブを開く
+addEventListener('load',()=>{const has=ids=>ids.some(i=>$(i).value.trim()!=='');
+  if(!has(['n-pre','n-suf','n-start','n-count','n-end'])){if(has(['d-start','d-count','d-end','d-pre','d-suf']))show('d');else if(has(['r-text','r-count']))show('r')}});
+show('n');
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
