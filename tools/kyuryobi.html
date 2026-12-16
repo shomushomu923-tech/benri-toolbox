@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>給料日まで1日いくら使える？計算｜残金と支払い予定から1日・1週間の予算 | べんりツール箱</title>
+<meta name="description" content="今の残金と次の給料日、これから払う予定のお金（家賃・スマホ代・カードの引き落としなど）から、給料日まで1日・1週間にいくら使えるかを計算する無料ツール。毎日使った金額を記録すると、明日からの1日の予算を自動で立てなおし、使いすぎを知らせます。仕送り日・バイト代の振込日までのやりくりに。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tm{display:flex;align-items:center;gap:6px}
+.tm input{width:100%;min-width:0}
+.tm span{white-space:nowrap}
+.opts .tm input[type=number]{width:100%}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+.sec{font-size:.92rem;font-weight:800;margin:4px 0 0;display:flex;align-items:center;gap:6px}
+.chk{display:flex!important;align-items:center;gap:6px;font-size:.9rem!important}
+.pays{display:grid;gap:6px}
+.pay{display:grid;grid-template-columns:minmax(0,1fr) 8.5em auto;gap:6px;align-items:center}
+.pay input{min-width:0;width:100%}
+.pay .del,.lg .del{padding:6px 10px;background:#fff;color:#b91c1c;border:1px solid #fecaca;font-size:.85rem}
+.addb{justify-self:start;padding:6px 12px;font-size:.88rem}
+.sumline{font-size:.88rem;color:var(--sub);text-align:right}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res.bad{border-color:#fecaca;background:#fff7f7}
+.res.warn{border-color:#fde68a;background:#fffdf3}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.75rem;font-weight:800;color:#047857;line-height:1.35}
+.res.bad .big{color:#b91c1c}.res.warn .big{color:#b45309}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.meter{height:14px;background:#f1f5f9;border-radius:7px;overflow:hidden;margin:10px 0 2px;display:flex}
+.meter i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--sub)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.25rem}
+.stat .n.red{color:#b91c1c}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg.red{color:#b91c1c}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.logbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px}
+.login{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:6px}
+.login .full{grid-column:1/-1}
+.login input{min-width:0;width:100%}
+.today{font-size:.92rem;line-height:1.7;padding:8px 10px;border-radius:10px;background:#ecfdf5}
+.today.over{background:#fef2f2;color:#991b1b}
+.today:empty{display:none}
+.logs{display:grid;gap:4px;max-height:260px;overflow:auto}
+.lg{display:grid;grid-template-columns:7.2em minmax(0,1fr) auto auto;gap:6px;align-items:center;font-size:.88rem;border-bottom:1px solid var(--line);padding:4px 0}
+.lg .a{font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.lg .m{color:var(--sub);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logs:empty::before{content:"まだ記録はありません。";color:var(--sub);font-size:.88rem}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.past td{color:var(--sub)}
+.tw tr.now td{background:#ecfdf5;font-weight:700}
+.tw td.over{color:#b91c1c;font-weight:700}
+.tw td.ok{color:#047857}
+.tw .we{color:#dc2626}
+.tw tr.pd td{background:#eff6ff;font-weight:700;color:#1d4ed8}
+.more{margin-top:6px;font-size:.85rem;padding:6px 12px}
+@media(max-width:480px){.pay{grid-template-columns:minmax(0,1fr) 7em auto}.login{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>給料日まで1日いくら使える？</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">今の残金・次の給料日・これから払う予定のお金から、給料日まで1日・1週間にいくら使えるかを計算します。毎日使った金額を記録すると、予算を自動で立てなおします。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts" id="main-in">
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="zan">今の残金</label> <button type="button" class="i" data-tip="今、使えるお金の合計です。銀行口座の残高・財布の現金・電子マネーやPayPayの残高などを足して入れます。クレジットカードで使った分は、下の「払う予定のお金」に入れます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="zan" type="number" inputmode="numeric" min="0" placeholder="例: 50000" data-nosave><span>円</span></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="kdate">残金を確かめた日</label> <button type="button" class="i" data-tip="上の残金がいつの金額かです。空欄なら今日として計算します。この日から後に「毎日の記録」に入れた金額を、残金から引いていきます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="kdate" type="date" data-nosave></div>
+    </div>
+  </div>
+  <div>
+    <div class="lbl"><label for="pday">毎月の給料日（お金が入る日）</label> <button type="button" class="i" data-tip="給料・バイト代・仕送り・おこづかいなど、次にお金が入る日です。毎月25日なら25と入れます。月末なら「月末」ボタンを押します（その月にない日は月末にします）。今日が給料日なら、次の月の給料日まで計算します。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:10em"><span>毎月</span><input id="pday" type="number" inputmode="numeric" min="0" max="31" placeholder="例: 25" data-nosave><span>日</span></div>
+    <div class="quick" id="pq"><button type="button" data-d="10">10日</button><button type="button" data-d="15">15日</button><button type="button" data-d="20">20日</button><button type="button" data-d="25">25日</button><button type="button" data-d="31">月末</button></div>
+  </div>
+  <label class="chk"><input type="checkbox" id="shift" data-nosave> 給料日が土日なら前の金曜日にする <button type="button" class="i" data-tip="会社やバイト先によっては、給料日が土曜・日曜のとき前の金曜日に振り込まれます。祝日は計算に入れていないので、祝日と重なるときは日付を確かめてください。" aria-label="説明">i</button></label>
+  <label class="chk"><input type="checkbox" id="inctoday" checked data-nosave> 今日の分も入れて計算する <button type="button" class="i" data-tip="オンなら、今日も「使える日」に数えます。朝に計算するならオン、夜でもう今日は使わないならオフにします。どちらでも、給料日の当日は数えません（その日にお金が入るため）。" aria-label="説明">i</button></label>
+  <div class="sec">給料日までに払う予定のお金 <button type="button" class="i" data-tip="給料日までに残金から出ていくお金です。家賃・スマホ代・サブスク・クレジットカードの引き落とし・奨学金の返済などを入れます。すでに払って残金から減っているものは入れません。" aria-label="説明">i</button></div>
+  <div class="pays" id="pays"></div>
+  <button type="button" class="ghost addb" id="addpay">＋ 払う予定を追加</button>
+  <div class="sumline" id="paysum"></div>
+  <div>
+    <div class="lbl"><label for="keep">給料日に残しておきたいお金</label> <button type="button" class="i" data-tip="給料日の前日まで手をつけずに残しておきたい金額です。急な出費のための予備や、貯金にまわす分を入れます。この分は1日の予算に入れません。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:12em"><input id="keep" type="number" inputmode="numeric" min="0" placeholder="例: 5000" data-nosave><span>円</span></div>
+  </div>
+</div>
+
+<div class="res" id="res"><div class="lb">1日に使えるお金 <button type="button" class="i" data-tip="（残金 − 払う予定のお金 − 残しておきたいお金 − 今日より前に記録した金額）÷ 給料日までの日数です。1円未満は切り捨てています。食費・交際費・買い物など、毎日の自由に使えるお金のめやすです。" aria-label="説明">i</button></div>
+  <div class="big" id="rb">—</div><div class="sub" id="rs"></div>
+  <div class="meter" id="meter"></div><div class="legend" id="legend"></div></div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-days">—</div><div class="l">給料日まで <button type="button" class="i" data-tip="お金を使う日の数です。給料日の前日までを数えます（「今日の分も入れる」がオンなら今日もふくみます）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-free">0円</div><div class="l">自由に使えるお金 <button type="button" class="i" data-tip="残金から、払う予定のお金・残しておきたいお金・今日より前に使った記録を引いた金額です。これを日数で分けたのが1日の予算です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-week">0円</div><div class="l">1週間に使えるお金 <button type="button" class="i" data-tip="1日の予算×7日です。給料日まで7日ないときは、残りの日数分です。週末にまとめて使う人は、こちらで考えると便利です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-left">—</div><div class="l">今日あと使えるお金 <button type="button" class="i" data-tip="今日の予算から、今日「毎日の記録」に入れた金額を引いた残りです。マイナスなら使いすぎです。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">毎日の記録 <button type="button" class="i" data-tip="使った金額をその日ごとに記録します。記録すると、残りのお金と明日からの1日の予算が自動で変わります。記録はこの端末のブラウザの中だけに保存し、どこにも送りません。" aria-label="説明">i</button></h2>
+<div class="logbox">
+  <div class="login">
+    <div><div class="lbl"><label for="ld">日付</label> <button type="button" class="i" data-tip="使った日です。空欄なら今日として記録します。昨日の分をあとから入れることもできます。" aria-label="説明">i</button></div><input id="ld" type="date" data-nosave></div>
+    <div><div class="lbl"><label for="la">使った金額</label> <button type="button" class="i" data-tip="使った金額です。「500+380」のように足し算でも入れられます。" aria-label="説明">i</button></div><div class="tm"><input id="la" type="text" inputmode="decimal" placeholder="例: 850" data-nosave><span>円</span></div></div>
+    <div class="full"><div class="lbl"><label for="lm">メモ（なくてもOK）</label> <button type="button" class="i" data-tip="何に使ったかのメモです。「昼ごはん」「本」など。入れなくてもかまいません。" aria-label="説明">i</button></div><input id="lm" type="text" maxlength="30" placeholder="例: 昼ごはん" data-nosave></div>
+    <button type="button" class="full" id="addlog">記録する</button>
+  </div>
+  <div class="today" id="today" aria-live="polite"></div>
+  <div class="logs" id="logs"></div>
+  <button type="button" class="ghost more" id="clrold" hidden>給料日より前の古い記録を消す</button>
+</div>
+
+<h2 class="sub">給料日までの予定 <button type="button" class="i" data-tip="残金を確かめた日から給料日までの、毎日の予算と使った金額です。予算どおりに使ったときの、その日の終わりの残りのお金（自由に使える分）も出します。赤は予算オーバーの日です。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>日付</th><th>予算</th><th>使った</th><th>その日の終わりの残り</th></tr></thead><tbody id="tb"></tbody></table></div>
+<button type="button" class="ghost more" id="showall" hidden>すべての日を見る</button>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、次の<mark class="t">給料日</mark>まで<b>1日にいくら使えるか</b>を計算します。<b>今の残金</b>と<b>毎月の給料日</b>を入れ、家賃・スマホ代・<mark class="t">クレジットカードの引き落とし</mark>のように給料日までに出ていくお金を<b>払う予定のお金</b>に入れると、残りを日数で分けた<mark class="t">1日の予算</mark>と、1週間に使える金額がすぐにわかります。バイト代の振込日や仕送りの日、おこづかいの日を給料日として使ってもかまいません。</p>
+<p>大事なのは、<mark class="k">先に「出ていくことが決まっているお金」を引いてから、残りを日数で分ける</mark>ことです。たとえば残金が5万円でも、給料日までにスマホ代8,000円とカードの引き落とし12,000円があるなら、自由に使えるのは3万円です。給料日まで20日なら<b>1日1,500円</b>になります。急な出費にそなえたいときは<mark class="t">残しておきたいお金</mark>に予備の金額を入れると、その分を除いて計算します。</p>
+<p>毎日使った金額を<b>毎日の記録</b>に入れると、<mark class="k">使いすぎた日があれば、明日からの1日の予算が自動で少なくなります</mark>。反対に節約できた日があれば、そのぶん明日から使える金額がふえます。今日の予算をこえると赤い文字で知らせるので、「今月は飲み会が多くてピンチ」というときの見直しにも使えます。記録はこのスマホ（パソコン）のブラウザの中だけに保存され、外には送られません。共用のパソコンでは上の「この端末に入力を覚えておく」をオフにしてください。</p>
+<p>給料日が土曜・日曜のときは前の金曜日に振り込まれることが多いので、チェックを入れるとその日まで数えます。祝日は計算に入れていないため、連休前後は振込日を確かめてください。1か月の生活費の予算を立てたいときは「一人暮らしの生活費シミュレーション」、カードの分割払いやリボ払いの手数料は「分割払い・リボ払いの手数料計算」、目標の金額を貯めたいときは「貯金シミュレーション」も使うと便利です。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>今の残金と、毎月の給料日を入れます。</li><li>給料日までに払う予定のお金（家賃・スマホ代・カードなど）を入れます。</li><li>1日・1週間に使えるお金が出ます。毎日使った金額を記録すると、予算が自動で変わります。</li></ol>
+  <div class="tips">💡 記録はこの端末の中だけに保存されます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-kyuryobi-v1',MAXP=10;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n0=v=>{const x=parseFloat(String(v).replace(/,/g,''));return isFinite(x)&&x>0?x:0};
+const yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('ja-JP')+'円';
+const WD='日月火水木金土';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const md=d=>(d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')';
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const diff=(a,b)=>Math.round((b-a)/864e5);
+// 足し算の入力（500+380）
+function sumExpr(s){s=String(s||'').replace(/[０-９＋，、．]/g,c=>({'＋':'+','，':',','、':',','．':'.'}[c]||String.fromCharCode(c.charCodeAt(0)-0xFEE0))).replace(/[,円\s]/g,'');
+  if(!s)return 0;if(!/^[\d.+]+$/.test(s))return NaN;return s.split('+').filter(Boolean).reduce((a,b)=>a+(parseFloat(b)||0),0)}
+
+let state={zan:'',kdate:'',pday:'',shift:false,inc:true,keep:'',pays:[{id:uid(),nm:'',a:''}],logs:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&!memoOff()){state=Object.assign(state,s);if(!Array.isArray(state.pays)||!state.pays.length)state.pays=[{id:uid(),nm:'',a:''}];if(!Array.isArray(state.logs))state.logs=[]}}catch(e){}
+function save(){if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+// 静かな入力欄にもどす
+['zan','kdate','pday','keep'].forEach(k=>$(k).value=state[k]||'');
+$('shift').checked=!!state.shift;$('inctoday').checked=state.inc!==false;
+
+function renderPays(){
+  $('pays').innerHTML=state.pays.map(p=>`<div class="pay" data-id="${p.id}"><input type="text" data-k="nm" maxlength="20" value="${esc(p.nm)}" placeholder="例: スマホ代" aria-label="払うものの名前" data-nosave><div class="tm"><input type="number" inputmode="numeric" min="0" data-k="a" value="${esc(p.a)}" placeholder="例: 8000" aria-label="金額" data-nosave><span>円</span></div><button type="button" class="del" data-act="del" aria-label="この行を消す">✕</button></div>`).join('');
+  $('addpay').hidden=state.pays.length>=MAXP}
+
+function payday(today){
+  const want=Math.min(31,Math.max(0,Math.floor(n0(state.pday))));if(!want)return null;
+  const make=(y,m)=>{const last=new Date(y,m+1,0).getDate();let d=new Date(y,m,Math.min(want,last));
+    if(state.shift){if(d.getDay()===6)d=addD(d,-1);else if(d.getDay()===0)d=addD(d,-2)}return d};
+  for(let k=0;k<3;k++){const d=make(today.getFullYear(),today.getMonth()+k);if(d>today)return d}
+  return null}
+
+let showAll=false;
+function calc(){
+  const T=(()=>{const n=new Date();return new Date(n.getFullYear(),n.getMonth(),n.getDate())})(),tk=ymd(T);
+  let B=parse(state.kdate)||T;if(B>T)B=T;const bk=ymd(B);
+  const zan=n0(state.zan),keep=n0(state.keep),paySum=state.pays.reduce((a,p)=>a+n0(p.a),0);
+  $('paysum').textContent=paySum?'払う予定の合計: '+yen(paySum):'';
+  const P=payday(T);
+  const logsIn=state.logs.filter(l=>l.d>=bk);
+  const before=logsIn.filter(l=>l.d<tk).reduce((a,l)=>a+l.a,0);
+  const todaySp=state.logs.filter(l=>l.d===tk).reduce((a,l)=>a+l.a,0);
+  const touched=zan||keep||paySum||state.pday!==''||state.logs.length;
+  const msg=$('msg');msg.textContent='';msg.className='';
+  const res=$('res');res.className='res';
+  const reset=t=>{$('rb').textContent='—';$('rs').textContent=t;$('meter').innerHTML='';$('legend').innerHTML='';
+    $('s-days').textContent='—';$('s-free').textContent='0円';$('s-week').textContent='0円';$('s-left').textContent='—';$('s-left').className='n';
+    $('tb').innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--sub)">残金と給料日を入れると表が出ます</td></tr>';$('showall').hidden=true;$('today').textContent=todaySp?'今日使った金額: '+yen(todaySp):'';$('today').className='today'};
+  renderLogs(T,P);
+  if(!touched){reset('今の残金と給料日を入れると、ここに答えが出ます。');return}
+  if(!P){reset('');msg.textContent='毎月の給料日（1〜31日）を入れてください。月末なら「月末」ボタンを押します。';return}
+  const D=diff(T,P)-(state.inc?0:1); // 使える日数
+  const free=zan-paySum-keep-before-(state.inc?0:todaySp);  // 今日から（オフなら明日から）使える自由なお金
+  const daily=D>0?Math.floor(free/D):0;
+  const Pk=ymd(P);
+  $('s-days').textContent=D>0?'あと'+D+'日':'0日';
+  $('s-free').textContent=yen(free);$('s-free').className='n'+(free<0?' red':'');
+  $('s-week').textContent=yen(Math.max(0,daily)*Math.min(7,Math.max(D,0)));
+  // 結果
+  if(D<=0){$('rb').textContent='—';$('rs').innerHTML=`給料日（${md(P)}）は明日です。「今日の分も入れて計算する」をオンにすると、今日使えるお金がわかります。`}
+  else if(free<0){res.className='res bad';$('rb').innerHTML=`${yen(-free)} 足りません`;
+    $('rs').innerHTML=`給料日（<b>${md(P)}</b>）まであと <b>${D}日</b>。残金より、払う予定のお金${keep?'と残しておきたいお金':''}${before?'と使った分':''}のほうが多くなっています。`;
+    msg.className='red';msg.textContent='⚠ 払う予定のお金を払うと足りなくなります。'+(keep?'残しておきたいお金を減らすか、':'')+'支払いの時期を確かめたり、使うお金を見直したりしてください。'}
+  else{if(daily<1000)res.className='res warn';
+    $('rb').innerHTML=`1日 ${yen(daily)} <small>まで</small>`;
+    $('rs').innerHTML=`給料日（<b>${md(P)}</b>）まであと <b>${D}日</b>（${state.inc?'今日をふくむ':'明日から'}）。自由に使えるお金 ${yen(free)} ÷ ${D}日 です。`+(D>=7?`<br>1週間なら <b>${yen(daily*7)}</b> まで使えます。`:'');
+    if(daily<1000)msg.textContent='⚠ 1日1,000円未満です。食費が足りるか確かめて、払う予定のお金や残しておきたいお金を見直してください。'}
+  // メーター（残金の内訳）
+  const parts=[['払う予定',paySum,'#f59e0b'],['使った',before+todaySp,'#94a3b8'],['残しておく',keep,'#3b82f6'],['自由に使える',Math.max(0,free-(state.inc?todaySp:0)),'#10b981']];
+  const tot=Math.max(zan,parts.reduce((a,p)=>a+p[1],0),1);
+  $('meter').innerHTML=zan?parts.filter(p=>p[1]>0).map(p=>`<i style="width:${p[1]/tot*100}%;background:${p[2]}" title="${p[0]}"></i>`).join(''):'';
+  $('legend').innerHTML=zan?parts.filter(p=>p[1]>0).map(p=>`<span style="--c:${p[2]}">${p[0]} ${yen(p[1])}</span>`).join(''):'';
+  // 今日
+  const tl=$('today'),sl=$('s-left');
+  if(state.inc&&D>0&&free>=0){const left=daily-todaySp;sl.textContent=yen(left);sl.className='n'+(left<0?' red':'');
+    const rest=D-1,next=rest>0?Math.floor((free-todaySp)/rest):0;
+    if(todaySp>daily){tl.className='today over';tl.innerHTML=`今日は <b>${yen(todaySp)}</b> 使いました。予算より <b>${yen(todaySp-daily)}</b> 使いすぎです。`+(rest>0?`<br>明日からの1日の予算は <b>${yen(next)}</b> になります。`:'')}
+    else if(todaySp){tl.className='today';tl.innerHTML=`今日は <b>${yen(todaySp)}</b> 使いました。今日あと <b>${yen(daily-todaySp)}</b> 使えます。`+(rest>0?`<br>このままなら、明日からの1日は <b>${yen(next)}</b> です。`:'')}
+    else{tl.className='today';tl.textContent=''}}
+  else{sl.textContent=state.inc?'—':'明日から';sl.className='n';tl.className='today';tl.innerHTML=todaySp?`今日は <b>${yen(todaySp)}</b> 使いました。`+(!state.inc&&D>0?`明日からの1日の予算は <b>${yen(daily)}</b> です。`:''):''}
+  // 予定表
+  const rows=[];let run=zan-paySum-keep;
+  const byDay={};logsIn.forEach(l=>byDay[l.d]=(byDay[l.d]||0)+l.a);
+  const start=B,first=state.inc?T:addD(T,1);
+  for(let d=new Date(start);d<P;d=addD(d,1)){const k=ymd(d),sp=byDay[k]||0,isPast=d<T,isNow=k===tk;
+    const budget=d>=first&&free>=0?daily:null;
+    if(isPast||isNow&&!state.inc){run-=sp;}
+    else{run-=isNow?Math.max(sp,budget||0):(budget||0)}
+    const cls=isPast?'past':isNow?'now':'';
+    rows.push(`<tr class="${cls}"><td>${md(d).replace(/\((土|日)\)/,'<span class="we">($1)</span>')}${isNow?' 今日':''}</td><td>${budget!=null?yen(budget):'—'}</td><td class="${budget!=null&&sp>budget?'over':sp?'ok':''}">${sp?yen(sp):isPast?'0円':''}</td><td>${yen(run)}</td></tr>`)}
+  rows.push(`<tr class="pd"><td>${md(P)} 給料日</td><td colspan="3" style="text-align:center">💰 お金が入る日</td></tr>`);
+  const pastN=Math.max(0,diff(start,T));
+  let shown=rows;if(!showAll&&rows.length>16){shown=rows.slice(Math.max(0,pastN-2),Math.max(0,pastN-2)+14).concat(rows.slice(-1))}
+  $('tb').innerHTML=shown.join('');$('showall').hidden=showAll||shown.length===rows.length;
+}
+function renderLogs(T,P){
+  const tk=ymd(T),list=state.logs.slice().sort((a,b)=>a.d<b.d?1:a.d>b.d?-1:b.t-a.t);
+  $('logs').innerHTML=list.map(l=>{const d=parse(l.d);return `<div class="lg" data-id="${l.id}"><span>${d?md(d):esc(l.d)}${l.d===tk?' 今日':''}</span><span class="m">${esc(l.m||'')}</span><span class="a">${yen(l.a)}</span><button type="button" class="del" data-act="dellog" aria-label="この記録を消す">✕</button></div>`}).join('');
+  const bk=ymd(parse(state.kdate)||T);$('clrold').hidden=!state.logs.some(l=>l.d<bk&&l.d<tk)}
+
+$('main-in').addEventListener('input',e=>{const t=e.target,row=t.closest('.pay');
+  if(row){const p=state.pays.find(x=>x.id===row.dataset.id);if(p)p[t.dataset.k]=t.value}
+  else if(t.id==='inctoday')state.inc=t.checked;else if(t.id==='shift')state.shift=t.checked;
+  else if(['zan','kdate','pday','keep'].includes(t.id))state[t.id]=t.value;
+  save();calc()});
+$('main-in').addEventListener('change',e=>{if(e.target.type==='checkbox'){state.inc=$('inctoday').checked;state.shift=$('shift').checked;save();calc()}});
+$('pays').addEventListener('click',e=>{const b=e.target.closest('[data-act=del]');if(!b)return;const id=b.closest('.pay').dataset.id;
+  state.pays=state.pays.filter(p=>p.id!==id);if(!state.pays.length)state.pays=[{id:uid(),nm:'',a:''}];renderPays();save();calc()});
+$('addpay').addEventListener('click',()=>{if(state.pays.length>=MAXP)return;const p={id:uid(),nm:'',a:''};state.pays.push(p);renderPays();
+  const r=document.querySelector(`.pay[data-id="${p.id}"] input`);if(r)r.focus()});
+$('pq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('pday').value=b.dataset.d;$('pday').dispatchEvent(new Event('input',{bubbles:true}))});
+$('addlog').addEventListener('click',()=>{const a=sumExpr($('la').value);
+  if(!isFinite(a)){$('today').className='today over';$('today').textContent='金額は数字で入れてください（「500+380」のような足し算もOK）。';return}
+  if(!a){$('la').focus();return}
+  const n=new Date(),d=$('ld').value||ymd(new Date(n.getFullYear(),n.getMonth(),n.getDate()));
+  state.logs.push({id:uid(),d,a:Math.round(a),m:$('lm').value.trim().slice(0,30),t:Date.now()});
+  if(state.logs.length>500)state.logs=state.logs.slice(-500);
+  $('la').value='';$('lm').value='';save();calc()});
+$('la').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('addlog').click()}});
+$('logs').addEventListener('click',e=>{const b=e.target.closest('[data-act=dellog]');if(!b)return;const id=b.closest('.lg').dataset.id;
+  state.logs=state.logs.filter(l=>l.id!==id);save();calc()});
+$('clrold').addEventListener('click',()=>{const n=new Date(),T=new Date(n.getFullYear(),n.getMonth(),n.getDate()),bk=ymd(parse(state.kdate)||T),tk=ymd(T);
+  state.logs=state.logs.filter(l=>!(l.d<bk&&l.d<tk));save();calc()});
+$('showall').addEventListener('click',()=>{showAll=true;calc()});
+window.btShare=()=>{if($('rb').textContent==='—')return'';
+  return '給料日まで: '+$('s-days').textContent+'\n'+$('rb').innerText.replace(/\s+/g,' ')+'\n1週間に使えるお金: '+$('s-week').textContent+'\n自由に使えるお金: '+$('s-free').textContent};
+renderPays();calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
