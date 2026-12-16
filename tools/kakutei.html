@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>副業・バイトの確定申告チェック｜20万円ルールで申告が必要かわかる（2026年分） | べんりツール箱</title>
+<meta name="description" content="バイトの給料と副業の収入・経費を入れるだけで、確定申告が必要か、住民税の申告が必要か、申告すると税金が戻るかのめやすがわかる無料ツール。副業の20万円ルール、2か所のバイトの掛け持ち、年の途中でやめた人、2026年（令和8年分）の基礎控除104万円・給与所得控除74万円に対応。学生・会社員の副業に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tm{display:flex;align-items:center;gap:6px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.opts select{width:100%;padding:8px;font-size:.95rem;border:1px solid var(--line);border-radius:8px;background:#fff}
+.sec{font-size:.95rem;font-weight:800;margin:6px 0 0;display:flex;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:10px}
+.sec:first-child{border-top:0;padding-top:0;margin-top:0}
+.ck{display:flex;align-items:center;gap:8px;font-size:.92rem}
+.ck input{width:20px;height:20px}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+.res{background:var(--card);border:2px solid #e5e7eb;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.55rem;font-weight:800;line-height:1.35;color:#6b7280}
+.res.need{border-color:#fdba74}.res.need .big{color:#c2410c}
+.res.ok{border-color:#a7f3d0}.res.ok .big{color:#047857}
+.res.back{border-color:#bfdbfe}.res.back .big{color:#1d4ed8}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.why{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.why li{display:grid;grid-template-columns:1.6em minmax(0,1fr);gap:4px;font-size:.9rem;line-height:1.6;background:#f8fafc;border-radius:8px;padding:6px 8px}
+.why li b.y{color:#c2410c}.why li b.n{color:#047857}.why li b.q{color:#1d4ed8}
+.jumin{border-radius:12px;padding:10px 12px;margin:10px 0;font-size:.92rem;line-height:1.7;background:#fffbeb;border:1px solid #fde68a}
+.jumin:empty{display:none}
+.mt{margin:12px 0 4px}
+.mt .tx{display:flex;justify-content:space-between;font-size:.82rem;color:var(--sub);font-weight:700;margin-bottom:3px}
+.mt .tr{position:relative;background:#f1f5f9;border-radius:8px;height:18px;overflow:hidden}
+.mt .tr i{display:block;height:100%;background:#10b981;border-radius:8px}
+.mt .tr i.over{background:#f97316}
+.mt .tr s{position:absolute;top:0;bottom:0;width:2px;background:#334155;text-decoration:none}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.2rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.todo{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px 10px 30px;margin:0;font-size:.9rem;line-height:1.75}
+.dl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.75}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.78rem}
+.tw tr:last-child td{border-bottom:0}
+.tw td.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tw tr.me td{background:#ecfdf5;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>副業・バイトの確定申告チェック</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">給料と副業の収入・経費を入れると、確定申告が必要か、住民税の申告が必要か、申告すると税金が戻りそうかのめやすがわかります。2026年（令和8年分）のルールで判定します。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。金額はすべて1年分（2026年1月〜12月）です。</p>
+
+<div class="opts">
+  <div class="sec">💼 給料（バイト・パート・会社） <button type="button" class="i" data-tip="お店や会社に雇われてもらう「給料」です。給与明細や源泉徴収票に書いてある、引かれる前の金額（額面）を入れます。交通費（通勤手当）は入れません。" aria-label="説明">i</button></div>
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="main">いちばん多い給料（1年・額面）</label> <button type="button" class="i" data-tip="いちばん多くもらっているバイト先や会社の、1年の給料の合計（税金などが引かれる前）です。ふつうはこの会社で年末調整をしてもらいます。給料がないなら0のままにします。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="main" type="number" inputmode="numeric" min="0" placeholder="例: 1200000"><span>円</span></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="ya">その給料の年末調整</label> <button type="button" class="i" data-tip="年末調整は、12月に会社が1年の税金を計算しなおしてくれることです。12月にその会社で働いていて「扶養控除等申告書」を出していれば、ふつうは「してもらう」です。年の途中でやめた・申告書を出していない（乙欄）なら「してもらわない」を選びます。" aria-label="説明">i</button></div>
+      <select id="ya"><option value="yes">してもらう（12月も働いている）</option><option value="no">してもらわない（途中でやめた など）</option></select>
+    </div>
+  </div>
+  <div>
+    <div class="lbl"><label for="sub">ほかのバイト・会社の給料（1年・額面の合計）</label> <button type="button" class="i" data-tip="2か所目・3か所目のバイトなど、年末調整をしてもらわない給料の合計です。副業がバイト（雇われて給料をもらう）ならここに入れます。単発バイトやスキマバイトの給料もここです。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:16em"><input id="sub" type="number" inputmode="numeric" min="0" placeholder="例: 300000"><span>円</span></div>
+  </div>
+
+  <div class="sec">📱 副業・そのほかの収入 <button type="button" class="i" data-tip="雇われずに自分で稼いだお金です。たとえばWebライター・イラスト・動画編集・ブログやアフィリエイト・YouTube・せどり（仕入れて売る）・家庭教師の個人契約など。いらなくなった自分の服や本をフリマで売ったお金は、ふつう税金がかからないので入れません。" aria-label="説明">i</button></div>
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="sideIn">副業の収入（売上）</label> <button type="button" class="i" data-tip="副業で受け取ったお金の1年の合計です。手数料や経費を引く前の金額を入れます。報酬から税金（源泉徴収）が引かれていた場合は、引かれる前の金額です。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="sideIn" type="number" inputmode="numeric" min="0" placeholder="例: 350000"><span>円</span></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="sideEx">副業の経費</label> <button type="button" class="i" data-tip="副業のために使ったお金です。たとえば仕入れ代、販売手数料・送料、仕事用のソフトや本、通信費や家賃のうち仕事に使った分など。レシートや明細を残しておきましょう。生活のためのお金は経費になりません。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="sideEx" type="number" inputmode="numeric" min="0" placeholder="例: 80000"><span>円</span></div>
+    </div>
+  </div>
+  <div>
+    <div class="lbl"><label for="oth">そのほかの利益（FX・暗号資産など）</label> <button type="button" class="i" data-tip="FX（外国為替）や暗号資産（仮想通貨）の売買のもうけ、ポイントサイト以外の謝礼などの「所得」（もうけ）です。NISAや、特定口座（源泉徴収あり）の株・投資信託のもうけは入れません。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:16em"><input id="oth" type="number" inputmode="numeric" min="0" placeholder="例: 0"><span>円</span></div>
+  </div>
+
+  <div class="sec">🧾 控除・引かれた税金（わかれば） <button type="button" class="i" data-tip="わかる人だけ入れてください。入れると、税金がいくらかかるか・戻るかのめやすがくわしくなります。" aria-label="説明">i</button></div>
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="shaho">社会保険料（1年）</label> <button type="button" class="i" data-tip="給料から引かれた健康保険・厚生年金・雇用保険や、自分で払った国民健康保険・国民年金の1年の合計です。源泉徴収票の「社会保険料等の金額」に書いてあります。学生で親の保険に入っていて国民年金を払っていない（学生納付特例）なら0です。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="shaho" type="number" inputmode="numeric" min="0" placeholder="例: 0"><span>円</span></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="gen">引かれた所得税（年末調整されない分）</label> <button type="button" class="i" data-tip="年末調整をしてもらわない給料や、副業の報酬から先に引かれた所得税（源泉徴収税額）の合計です。2か所目のバイトの源泉徴収票や、報酬の支払明細に書いてあります。年末調整をしてもらう給料の分は入れません。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="gen" type="number" inputmode="numeric" min="0" placeholder="例: 0"><span>円</span></div>
+    </div>
+  </div>
+  <label class="ck"><input type="checkbox" id="gak"> 学生です（勤労学生控除を使う） <button type="button" class="i" data-tip="大学・短大・高校・専門学校などの学生で、働いて得た所得が85万円以下、給料以外の所得が10万円以下なら「勤労学生控除」27万円が使えます。条件に合うかはこのツールが自動で判定します。" aria-label="説明">i</button></label>
+</div>
+
+<div class="res" id="res"><div class="lb">確定申告（所得税） <button type="button" class="i" data-tip="2026年分（令和8年分）の所得税の確定申告が必要かどうかのめやすです。国税庁の「給与所得者で確定申告が必要な人」などの条件で判定しています。" aria-label="説明">i</button></div>
+  <div class="big" id="rb">—</div><div class="sub" id="rs"></div>
+  <ul class="why" id="why"></ul>
+  <div class="mt" id="mt"></div>
+</div>
+<div class="jumin" id="jumin"></div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-side">0円</div><div class="l">副業の所得 <button type="button" class="i" data-tip="副業の収入から経費を引いた「もうけ」です（赤字は0として判定）。20万円ルールはこの金額で考えます。収入が20万円をこえていても、経費を引いて20万円以下ならルールの対象です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-left">—</div><div class="l">20万円まで <button type="button" class="i" data-tip="20万円ルールでくらべる金額（副業の所得＋そのほかの利益、2か所目の給料があるときはその給料も）が、20万円まであといくらかです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-kyu">0円</div><div class="l">給与所得 <button type="button" class="i" data-tip="給料の合計から「給与所得控除」を引いた金額です。2026年分は給与所得控除が最低74万円なので、給料が74万円以下なら0円になります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-gou">0円</div><div class="l">合計所得 <button type="button" class="i" data-tip="給与所得と副業などの所得を足した金額です。親の扶養に入れるか、勤労学生控除が使えるかなどは、この金額で決まります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-tax">0円</div><div class="l">1年の所得税のめやす <button type="button" class="i" data-tip="合計所得から基礎控除（2026年分は合計所得489万円以下なら104万円）・社会保険料・勤労学生控除を引いて、税率（5%〜）をかけ、復興特別所得税2.1%を足したものです。医療費控除などは入れていません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-diff">—</div><div class="l">申告で払う／戻るめやす <button type="button" class="i" data-tip="確定申告をしたときに、追加で払う税金（プラス）か、戻ってくる税金（マイナス＝還付）のめやすです。年末調整してもらう給料の分の税金はそこで計算ずみとして、それ以外の分と引かれた所得税をくらべています。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">申告の期限（2026年分） <button type="button" class="i" data-tip="2026年（令和8年）の1年分を申告する期間です。土日の関係で、毎年少しずつ日付が変わります。" aria-label="説明">i</button></h2>
+<div class="dl">
+  📅 確定申告: <b>2027年2月16日（火）〜3月15日（月）</b><br>
+  💴 税金が戻る申告（還付申告）だけなら: <b>2027年1月1日から5年間</b>出せます<br>
+  🏢 住民税の申告（確定申告をしない人）: 住んでいる市区町村に <b>2027年3月15日（月）</b>まで
+</div>
+
+<h2 class="sub">申告するときにやること <button type="button" class="i" data-tip="確定申告をするときの、ざっくりした準備の流れです。" aria-label="説明">i</button></h2>
+<ol class="todo">
+  <li>すべてのバイト先・会社の<b>源泉徴収票</b>を集める（もらっていなければお願いする）。</li>
+  <li>副業の入金の記録と、<b>経費のレシート・明細</b>をまとめ、1年の収入と経費を計算する。</li>
+  <li>国税庁の「<b>確定申告書等作成コーナー</b>」で入力する。マイナンバーカードとスマホがあれば、そのままe-Taxで出せます。</li>
+  <li>税金を払う人は期限までに納める（戻る人は1〜2か月ほどで口座に入ります）。</li>
+</ol>
+
+<h2 class="sub">よくあるケースの早見表 <button type="button" class="i" data-tip="給料を1か所からもらい、年末調整をしてもらう人の場合のめやすです。行を押すと、その金額を副業の収入に入れて（経費0円で）判定します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>副業の所得（もうけ）</th><th>確定申告</th><th>住民税の申告</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、バイトや会社の給料に加えて副業をしている人が、<mark class="t">確定申告</mark>をしなければいけないかを調べるためのものです。いちばん多い給料（<b>額面</b>）、ほかのバイトの給料、副業の<b>収入</b>と<b>経費</b>を入れると、2026年（令和8年分）のルールで「申告が必要」「申告はいらない」「申告すると税金が戻るかも」のどれかが、理由といっしょに出ます。わかる人は社会保険料や、先に引かれた所得税も入れると、払う税金や戻る税金のめやすもわかります。</p>
+<p>いちばん有名なのが<mark class="t">20万円ルール</mark>です。給料を1か所からもらって<mark class="t">年末調整</mark>をしてもらっている人は、副業の<mark class="t">所得</mark>（収入から経費を引いたもうけ）が<b>20万円以下</b>なら、所得税の確定申告はいりません。ここでまちがえやすいのが、<mark class="k">20万円は「売上」ではなく「収入−経費」で考える</mark>ことと、<mark class="k">所得税の申告がいらなくても、住民税の申告は必要</mark>なことです。住民税の申告は、住んでいる市区町村の役所に出します。</p>
+<p>バイトを2か所以上かけもちしている人は、年末調整をしてもらわない給料と副業の所得を足して20万円をこえると、確定申告が必要です。ただし、給料の合計から社会保険料などを引いて<b>150万円以下</b>で、給料以外の所得が20万円以下なら申告はいりません。年の途中でバイトをやめた人や、給料がなく副業だけの人は、所得が<mark class="t">基礎控除</mark>（2026年分は合計所得489万円以下なら<b>104万円</b>）などをこえて所得税がかかるなら申告が必要です。<mark class="k">年の途中でやめた人は、引かれすぎた所得税が確定申告で戻ってくることが多い</mark>ので、源泉徴収票をもらっておきましょう。</p>
+<p>学生なら<mark class="t">勤労学生控除</mark>（27万円）が使える場合があります。また、副業でもうけが出ると、親の扶養や国民健康保険にも影響することがあります。扶養の条件は「バイト年収計算・年収の壁」、給料の手取りは「手取り計算」で確かめられます。このツールの結果はめやすで、医療費控除・ふるさと納税・青色申告などは計算に入れていません。<b>くわしくは国税庁のサイトや税務署、市区町村の窓口で確かめてください</b>。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>バイトや会社の給料（1年・額面）と、年末調整をしてもらうかを選びます。</li><li>副業の収入と経費を入れます（バイトのかけもちは「ほかのバイト」の欄へ）。</li><li>確定申告・住民税の申告が必要か、払う／戻る税金のめやすが出ます。</li></ol>
+  <div class="tips">💡 金額は源泉徴収票や、副業の入金の記録を見ながら入れると正確です。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($(id).value);return isFinite(x)&&x>0?Math.floor(x):0};
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const man=n=>(Math.round(n/1000)/10).toLocaleString('ja-JP')+'万円';
+const IDS=['main','sub','sideIn','sideEx','oth','shaho','gen'];
+const has=()=>IDS.some(id=>$(id).value.trim()!=='');
+// 2026年分（令和8年分）: 給与所得控除（最低保障額74万円＝69万円＋特例5万円）
+function kyuyoKojo(s){if(s<=0)return 0;let f;
+  if(s<=1900000)f=650000;else if(s<=3600000)f=s*.3+80000;else if(s<=6600000)f=s*.2+440000;else if(s<=8500000)f=s*.1+1100000;else f=1950000;
+  return Math.min(s,Math.max(740000,Math.floor(f)))}
+// 2026年分の基礎控除（合計所得489万円以下は104万円）
+function kiso(g){return g<=4890000?1040000:g<=6550000?670000:g<=23500000?620000:g<=24000000?480000:g<=24500000?320000:g<=25000000?160000:0}
+function shotokuzei(t){t=Math.floor(t/1000)*1000;if(t<=0)return 0;
+  const B=[[1950000,.05,0],[3300000,.1,97500],[6950000,.2,427500],[9000000,.23,636000],[18000000,.33,1536000],[40000000,.4,2796000],[Infinity,.45,4796000]];
+  const b=B.find(x=>t<=x[0]);return Math.floor(Math.floor(t*b[1]-b[2])*1.021/100)*100}
+// 給料・その他の所得から税金
+function tax(sal,other,shaho,gak){const ky=sal-kyuyoKojo(sal),g=ky+other;
+  const kinro=gak&&g<=850000&&other<=100000&&g>0?270000:0;
+  return {ky,g,kinro,t:shotokuzei(g-kiso(g)-shaho-kinro)}}
+function judge(v){
+  // v: main, ya, sub, side(所得), oth, shaho, gen, gak
+  let main=v.main,sub=v.sub,ya=v.ya,note='';
+  if(!main&&sub){main=sub;sub=0;ya='no';note='「いちばん多い給料」が0円なので、ほかのバイトの給料を「年末調整をしてもらわない給料」として計算しました。年末調整をしてもらうなら、上の欄に入れてください。';}
+  const S=main+sub,O=v.side+v.oth,r=[];
+  const all=tax(S,O,v.shaho,v.gak);
+  const adj=ya==='yes'&&main>0?tax(main,0,v.shaho,v.gak).t:0;
+  const diff=all.t-adj-v.gen;
+  let need=false,why=[];
+  if(S>20000000){need=true;why.push(['y','給料が<b>2,000万円</b>をこえているので、確定申告が必要です。'])}
+  else if(main>0&&ya==='yes'){
+    if(sub>0){const X=sub+O;
+      if(X>200000){
+        if(S-v.shaho<=1500000&&O<=200000)why.push(['n',`2か所目の給料と給料以外の所得の合計は<b>${yen(X)}</b>で20万円をこえていますが、給料の合計から社会保険料を引くと<b>${yen(S-v.shaho)}</b>（150万円以下）で、給料以外の所得も20万円以下なので、申告はいりません。`]);
+        else{need=true;why.push(['y',`年末調整されない給料（${yen(sub)}）と給料以外の所得（${yen(O)}）の合計が<b>${yen(X)}</b>で、<b>20万円</b>をこえています。`])}
+      }else why.push(['n',`年末調整されない給料と給料以外の所得の合計は<b>${yen(X)}</b>で、20万円以下です。`]);
+    }else{
+      if(O>200000){need=true;why.push(['y',`副業などの所得（収入−経費）が<b>${yen(O)}</b>で、<b>20万円</b>をこえています。`])}
+      else if(O>0)why.push(['n',`副業などの所得（収入−経費）は<b>${yen(O)}</b>で、20万円以下です（20万円ルール）。`]);
+      else why.push(['n','給料を1か所からもらい、年末調整をしてもらっていて、副業などの所得もありません。']);
+    }
+  }else{
+    // 年末調整なし・給料なし
+    const what=main>0?'年末調整をしてもらわない給料'+(O?'と副業などの所得':''):'副業などの所得';
+    if(all.t-v.gen>0){need=true;why.push(['y',`${what}に、所得税が<b>${yen(all.t)}</b>かかる計算です`+(v.gen?`（引かれた所得税 ${yen(v.gen)} では足りません）。`:'。')])}
+    else if(all.t>0)why.push(['n',`所得税は${yen(all.t)}かかりますが、もう引かれている所得税（${yen(v.gen)}）で足りています。`]);
+    else why.push(['n',`合計所得（${yen(all.g)}）が基礎控除などの合計より少ないので、所得税はかかりません。`]);
+    if(main>0&&!v.gen)why.push(['q','給料から所得税が引かれていたら、「引かれた所得税」に入れてください。確定申告で戻ってくることが多いです。']);
+  }
+  const back=!need&&diff<0;
+  if(back)why.push(['q',`申告しなくてもよいですが、申告すると<b>約${yen(-diff)}</b>戻るめやすです（20万円以下の所得もふくめて全部申告します）。`]);
+  // 住民税
+  let jumin='';
+  if(!need&&!back&&O>0)jumin=`🏢 <b>住民税の申告は必要です。</b>所得税の確定申告がいらなくても、副業などの所得（${yen(O)}）は、住んでいる市区町村の役所に「住民税の申告」をします。会社に知られたくない場合は、申告書の住民税の払い方で「自分で納付（普通徴収）」を選べることがあります（市区町村によります）。`;
+  else if(need||back)jumin=O>0?'🏢 確定申告をすれば、その内容が市区町村に伝わるので、住民税の申告を別にする必要はありません。':'';
+  return {need,back,why,jumin,note,all,diff,S,O,X:(main>0&&ya==='yes'?sub:0)+O,rule20:main>0&&ya==='yes'&&S<=20000000}
+}
+function vals(){const si=num('sideIn'),se=num('sideEx');
+  return {main:num('main'),ya:$('ya').value,sub:num('sub'),side:Math.max(0,si-se),loss:se>si,oth:num('oth'),shaho:num('shaho'),gen:num('gen'),gak:$('gak').checked}}
+function calc(){
+  $('msg').textContent='';
+  const v=vals(),j=judge(v);
+  // 早見表（給料1か所・年末調整あり）
+  const base=num('main')||1200000,rows=[50000,100000,150000,200000,200001,300000,500000,1000000];
+  $('tb').innerHTML=rows.map(x=>{const k=judge({main:base,ya:'yes',sub:0,side:x,oth:0,shaho:0,gen:0,gak:false});
+    const me=!v.sub&&!v.oth&&v.side===x&&v.ya==='yes';
+    return `<tr class="click${me?' me':''}" data-x="${x}" style="cursor:pointer"><td>${x===200001?'20万円を1円でもこえる':yen(x)}</td><td>${k.need?'<b style="color:#c2410c">必要</b>':'いらない'}</td><td>${k.need?'いらない（確定申告でOK）':'<b style="color:#b45309">必要</b>'}</td></tr>`}).join('');
+  $('s-side').textContent=yen(v.side);$('s-kyu').textContent=yen(j.all.ky);$('s-gou').textContent=yen(j.all.g);$('s-tax').textContent=yen(j.all.t);
+  const res=$('res');
+  if(!has()){res.className='res';$('rb').textContent='—';$('rs').textContent='給料や副業の金額を入れると、ここに判定が出ます。';$('why').innerHTML='';$('mt').innerHTML='';$('jumin').innerHTML='';
+    $('s-left').textContent='—';$('s-diff').textContent='—';return}
+  if(j.note)$('msg').textContent=j.note;
+  if(v.loss)$('msg').textContent+=(j.note?' ':'')+'副業は赤字なので、所得0円として判定しています（事業所得として認められる場合は、給料と差し引きできることもあります）。';
+  if(j.need){res.className='res need';$('rb').innerHTML='確定申告が必要です';$('rs').innerHTML='2027年2月16日〜3月15日に、2026年分の確定申告をしましょう。'}
+  else if(j.back){res.className='res back';$('rb').innerHTML='申告すると税金が戻るかも';$('rs').innerHTML='確定申告はしなくてもよいですが、出すと税金が戻ってくるめやすです（還付申告）。'}
+  else{res.className='res ok';$('rb').innerHTML='確定申告はいりません';$('rs').innerHTML=j.O>0?'ただし、<b>住民税の申告</b>は必要です（下の黄色の欄）。':'所得税の確定申告をしなくてよいめやすです。'}
+  $('why').innerHTML=j.why.map(w=>`<li><b class="${w[0]}">${w[0]==='y'?'⚠':w[0]==='n'?'✓':'💡'}</b><span>${w[1]}</span></li>`).join('');
+  if(j.rule20){const p=Math.min(100,j.X/300000*100);
+    $('mt').innerHTML=`<div class="tx"><span>20万円ルールでくらべる金額: ${yen(j.X)}</span><span>黒い線＝20万円</span></div><div class="tr"><i class="${j.X>200000?'over':''}" style="width:${Math.max(j.X?2:0,p)}%"></i><s style="left:${200000/300000*100}%"></s></div>`;
+    $('s-left').textContent=j.X>200000?yen(j.X-200000)+' オーバー':'あと '+yen(200000-j.X)}
+  else{$('mt').innerHTML='';$('s-left').textContent='—'}
+  $('s-diff').textContent=j.need||j.back?(j.diff>0?'払う 約'+yen(j.diff):j.diff<0?'戻る 約'+yen(-j.diff):'0円'):'—';
+  $('jumin').innerHTML=j.jumin;
+}
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('.opts'))calc()});
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-x]');if(!r)return;
+  $('sideIn').value=r.dataset.x;$('sideEx').value='';$('sub').value='';$('oth').value='';$('ya').value='yes';
+  $('sideIn').dispatchEvent(new Event('input',{bubbles:true}));$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+window.btShare=()=>{if($('rb').textContent==='—')return'';
+  return '確定申告チェック（2026年分）: '+$('rb').innerText+'\n副業の所得 '+$('s-side').textContent+'／所得税のめやす '+$('s-tax').textContent};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

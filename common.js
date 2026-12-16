@@ -61,6 +61,7 @@
     ['yakusu.html','最大公約数・最小公倍数・素因数分解','GCD・LCMをすだれ算と互除法の式つきで、約数の一覧、分数の約分・通分','univ','さいだいこうやくすう 最大公約数 さいしょうこうばいすう 最小公倍数 公約数 公倍数 gcd lcm 素因数分解 そいんすうぶんかい 約数 やくすう 素数 そすう すだれ算 連除法 互除法 約分 やくぶん 通分 つうぶん 分数 算数 数学 宿題 spi 中学受験'],
     ['subsc.html','サブスクの合計と見直し','動画・音楽・アプリの月額・年額から1か月・1年の合計、やめたら浮くお金、年払いの得','money','さぶすく サブスク サブスクリプション 定額 ていがく 月額 げつがく 年額 年払い 解約 かいやく 見直し みなおし 節約 せつやく 動画配信 音楽配信 固定費'],
     ['tsumitate.html','つみたて投資シミュレーション','毎月の金額・年利・年数から将来の金額と運用益、新NISAの枠、目標額から逆算、72の法則','money','つみたて 積立 積み立て 積立投資 投資 とうし nisa にーさ 新nisa しんにーさ つみたて投資枠 投資信託 とうししんたく インデックス 複利 ふくり 利回り りまわり 年利 運用益 資産運用 72の法則 老後 2000万'],
+    ['kakutei.html','副業・バイトの確定申告チェック','副業の20万円ルール、バイトのかけもち・途中でやめた人も。申告が必要か・税金が戻るか','money univ','かくていしんこく 確定申告 しんこく 副業 ふくぎょう 20万 20万円ルール 住民税 じゅうみんぜい 申告 還付 かんぷ 源泉徴収 げんせんちょうしゅう 経費 けいひ 掛け持ち かけもち ダブルワーク 雑所得 ざつしょとく 年末調整 ねんまつちょうせい'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -166,6 +167,7 @@
   'yakusu.html':['#3b82f6',`<path d="M24 17l-10 11M24 17l10 11M14 31l-5 6M14 31l5 6" stroke="#bfdbfe" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="13" r="8" fill="#fff"/><text x="24" y="16.5" font-size="9" font-weight="800" fill="#3b82f6" text-anchor="middle" font-family="Arial">12</text><circle cx="34" cy="30" r="6.5" fill="#fde68a" stroke="#fff" stroke-width="2"/><text x="34" y="33.5" font-size="9" font-weight="800" fill="#1e3a8a" text-anchor="middle" font-family="Arial">3</text><circle cx="14" cy="29" r="6" fill="#fff"/><text x="14" y="32.3" font-size="9" font-weight="800" fill="#3b82f6" text-anchor="middle" font-family="Arial">4</text><circle cx="9" cy="39" r="4.5" fill="#fde68a"/><circle cx="19" cy="39" r="4.5" fill="#fde68a"/><text x="9" y="42" font-size="7" font-weight="800" fill="#1e3a8a" text-anchor="middle" font-family="Arial">2</text><text x="19" y="42" font-size="7" font-weight="800" fill="#1e3a8a" text-anchor="middle" font-family="Arial">2</text>`],
   'subsc.html':['#10b981',`<rect x="7" y="9" width="34" height="31" rx="5" fill="#fff"/><path d="M7 17h34" stroke="#a7f3d0" stroke-width="3"/><path d="M15 6v6M33 6v6" ${S}/><path d="M21 23l7 4.5-7 4.5z" fill="#10b981"/><path d="M33 31a6 6 0 10-1.8 4.3" fill="none" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/><path d="M33.8 27.5l-.6 3.6-3.4-1.3" fill="none" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`],
   'tsumitate.html':['#10b981',`<rect x="8" y="30" width="7" height="10" rx="1.5" fill="#fff"/><rect x="19" y="24" width="7" height="16" rx="1.5" fill="#fff"/><rect x="30" y="16" width="7" height="24" rx="1.5" fill="#fff"/><rect x="30" y="16" width="7" height="9" rx="1.5" fill="#a7f3d0"/><rect x="19" y="24" width="7" height="5" rx="1.5" fill="#a7f3d0"/><path d="M8 24l11-7 9 3 12-11" ${S}/><path d="M34 9h6v6" ${S}/><circle cx="12" cy="13" r="5.5" fill="#fde68a" stroke="#fff" stroke-width="2"/><path d="M12 10.5v5M10 13h4" stroke="#b45309" stroke-width="1.6" stroke-linecap="round"/>`],
+  'kakutei.html':['#10b981',`<rect x="10" y="6" width="24" height="32" rx="3" fill="#fff"/><path d="M15 14h14M15 20h14M15 26h8" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round"/><circle cx="33" cy="33" r="9" fill="#fde68a" stroke="#fff" stroke-width="2"/><path d="M29 33l3 3 5-6" fill="none" stroke="#047857" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -268,6 +270,8 @@
           ['算数 数学 宿題 分数 spi 中学受験 わり切れる 倍数',1,'約数や倍数の計算を、式つきでたしかめられます']],
         'subsc.html':[['サブスク さぶすく サブスクリプション 定額 月額 年額 年払い 月払い 解約 見直し 固定費 動画配信 音楽配信 ネトフリ アマプラ プライム 会員費 毎月かかる 引き落とし',3,'サブスクの1か月・1年の合計と、やめたら浮くお金がわかります'],
           ['節約 せつやく 毎月 使ってない アプリ',1,'毎月かかっている定額サービスを洗い出して見直せます']],
+        'kakutei.html':[['確定申告 かくていしんこく 申告 副業 ふくぎょう 20万 20万円 住民税の申告 還付 かんぷ 戻ってくる 源泉徴収 年末調整 かけもち 掛け持ち ダブルワーク 2か所 途中でやめた 退職 経費 雑所得 せどり ぶろぐ あふぃりえいと らいたー ふりーらんす 税務署 e-tax ばれる',3,'副業やバイトのかけもちで、確定申告が必要かどうかがわかります'],
+          ['税金 ぜいきん 所得税 申告',1,'確定申告が必要か、税金が戻るかのめやすがわかります']],
         'tsumitate.html':[['つみたて 積立投資 積み立て投資 つみたて投資 nisa 新nisa にーさ つみたて投資枠 成長投資枠 投資信託 インデックス オルカン s&p500 複利 利回り 年利 運用 資産運用 72の法則 2倍になる 将来いくら 老後',3,'毎月の積立額と年利から、将来いくらになるかと新NISAの枠がわかります'],
           ['投資 とうし 増やす お金を増やし 1000万 2000万 毎月 年',1,'つみたて投資で将来いくらになるかのめやすを計算できます']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
@@ -351,6 +355,7 @@
           if(/約分|やくぶん/.test(t)&&fm){const b=/分の/.test(fm[0]);return [['tab','t-3',''],['ya',b?+fm[2]:+fm[1],''],['yb',b?+fm[1]:+fm[2],'分数']]}
           if(/素因数|約数|素数/.test(t)&&!/公約数/.test(t)&&ns.length)return [['tab','t-2',''],['p',ns[0],String(ns[0])]];
           if(ns.length>=2&&!/\//.test(t))return ns.slice(0,10).map((n,i)=>['n'+(i+1),n,i?'':ns.slice(0,10).join('と')]);return[]},
+        'kakutei.html':t=>{const y=yens(t).find(x=>!x.off);return y&&/副業|ふくぎょう|せどり|ぶろぐ|らいたー|ふりーらんす|ねっと/.test(t)?[['sideIn',y.v,'副業の収入'+y.v.toLocaleString()+'円']]:[]},
         'tsumitate.html':t=>{const r=[],y=yens(t).find(x=>!x.off),yr=one(t,/(\d+)\s*年(?!利)/),pc=one(t,/(\d+(?:\.\d+)?)\s*(?:%|％)/);
           if(/72の法則|2倍/.test(t)){if(pc!=null&&pc<=100)r.push(['tab','t-3',''],['r3',pc,'年利'+pc+'%']);return r}
           if(y&&y.v<=1000000)r.push(['m1',y.v,'毎月'+y.v.toLocaleString()+'円']);if(yr&&yr<=60)r.push(['y1',yr,yr+'年']);if(pc!=null&&pc<=30)r.push(['r1',pc,'年利'+pc+'%']);return r},
