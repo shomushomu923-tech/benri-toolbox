@@ -214,11 +214,11 @@
       const ct=document.createElement('div');ct.className='ct';while(a.firstChild)ct.appendChild(a.firstChild);
       a.classList.add('has-ic');a.insertAdjacentHTML('afterbegin',icon(f));a.appendChild(ct)});
     const sw=document.createElement('div');sw.className='viewsw';sw.setAttribute('role','group');sw.setAttribute('aria-label','ツールの並べかた');
-    sw.innerHTML='<button type="button" data-v="list">☰ 1列</button><button type="button" data-v="two">▦ 2列</button>';
+    sw.innerHTML='<button type="button" data-v="list">☰ 1列</button><button type="button" data-v="two">▦ 2列</button><button type="button" data-v="three">⠿ 3列</button>';
     home.before(sw);
-    const setV=v=>{document.querySelectorAll('main .grid').forEach(g=>{g.classList.toggle('two',v==='two');g.classList.toggle('list',v!=='two')});
+    const setV=v=>{document.querySelectorAll('main .grid').forEach(g=>{g.classList.toggle('two',v==='two');g.classList.toggle('three',v==='three');g.classList.toggle('list',v==='list')});
       sw.querySelectorAll('button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
-    let v='list';try{v=localStorage.getItem('bt-view')==='two'?'two':'list'}catch(e){}
+    let v='list';try{const s=localStorage.getItem('bt-view');if(s==='two'||s==='three')v=s}catch(e){}
     setV(v);
     sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setV(b.dataset.v);try{localStorage.setItem('bt-view',b.dataset.v)}catch(e){}});
 
