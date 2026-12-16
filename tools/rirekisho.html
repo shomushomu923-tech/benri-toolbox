@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>履歴書の学歴・職歴 年表作成｜生年月日から入学・卒業年を自動計算（西暦・和暦・早生まれ・浪人・留年） | べんりツール箱</title>
+<meta name="description" content="生年月日を入れるだけで、小学校・中学校・高校・大学の入学と卒業の年月を西暦・和暦で自動計算し、履歴書の学歴・職歴欄にそのまま写せる一覧を作る無料ツール。早生まれ・浪人・留年・短大・専門学校・大学院・卒業見込みにも対応。入力は送信されません。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts>div{min-width:0}
+.opts input[type=text],.opts input[type=date],.opts select{width:100%;min-width:0;font-size:16px}
+.opts .tm{display:flex;align-items:center;gap:6px}.opts .tm input{width:100%;min-width:0}.opts .tm span{white-space:nowrap;font-size:.9rem}
+.sec{font-weight:800;font-size:.95rem;color:#1e40af;margin:4px 0 -2px;display:flex;align-items:center;gap:6px}
+.jobs{display:grid;gap:8px}
+.job{display:grid;grid-template-columns:8.6em minmax(0,1fr) auto;gap:6px;align-items:center}
+.job input{min-width:0;width:100%;font-size:16px}
+.job .del{padding:6px 10px;background:#fff;color:#b91c1c;border:1px solid #fca5a5}
+@media(max-width:420px){.job{grid-template-columns:minmax(0,1fr) auto}.job .tx{grid-column:1/-1;grid-row:2}}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.9rem}
+.chk{align-items:center}.chk label{display:flex;flex-wrap:nowrap;align-items:flex-start;gap:6px;flex:1 1 0;min-width:0}.chk label input{margin-top:.35em;flex:none}
+.res{background:var(--card);border:2px solid #93c5fd;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res h2{display:flex;align-items:center;gap:6px;font-size:1rem;margin:0 0 8px}
+.tw{overflow-x:auto}
+table.rk{width:100%;border-collapse:collapse;font-size:.92rem}
+table.rk th,table.rk td{border:1px solid #cbd5e1;padding:6px 7px;vertical-align:top}
+table.rk th{background:#f1f5f9;font-size:.78rem;color:var(--sub)}
+table.rk td.y,table.rk td.m{white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+table.rk td.m{width:2.6em}
+table.rk tr.h td{text-align:center;font-weight:800;letter-spacing:.4em}
+table.rk tr.end td{text-align:right}
+table.rk tr.fut td{background:#fffbeb}
+table.rk tr.blank td.c{color:#b45309}
+.cbtn{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.cbtn button{flex:1 1 9em;min-height:46px;font-weight:700}
+#cmsg{font-size:.85rem;color:#047857;margin:6px 0 0;font-weight:700}
+#cmsg:empty{display:none}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.25rem}
+.stat .n small{font-size:.75rem;color:var(--sub);font-weight:600}
+.empty{color:var(--sub);font-size:.9rem;text-align:center}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>履歴書の学歴・職歴の年表</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">生年月日を入れると、小学校から大学までの入学・卒業の年月を西暦と和暦で計算し、履歴書の学歴・職歴欄にそのまま写せる一覧を作ります。早生まれ・浪人・留年にも対応。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します（浪人・留年の年数が空欄なら0年。学校名が空欄なら「（高校名）」のように表示します）。</p>
+
+<div class="opts">
+  <div class="g2">
+    <div><div class="lbl"><label for="bd">生年月日</label> <button type="button" class="i" data-tip="あなたの生まれた日です。4月2日〜翌年4月1日生まれが同じ学年になるので、1月1日〜4月1日生まれ（早生まれ）は、同じ年の4月以降に生まれた人より1年早く入学します。自動で計算します。" aria-label="説明">i</button></div>
+      <input type="date" id="bd" min="1940-01-01" max="2030-12-31"></div>
+    <div><div class="lbl"><label for="fm">年の書き方</label> <button type="button" class="i" data-tip="履歴書は、西暦か和暦のどちらかにそろえて書くのが決まりです。提出日・生年月日の欄と同じ書き方にしてください。和暦は、その月の1日の元号で書きます（2019年4月は平成31年、5月からは令和元年）。" aria-label="説明">i</button></div>
+      <select id="fm"><option value="ad">西暦（2024年）</option><option value="jp">和暦（令和6年）</option><option value="both">両方（確認用）</option></select></div>
+  </div>
+  <div><div class="lbl"><label for="from">学歴をどこから書くか</label> <button type="button" class="i" data-tip="履歴書では「中学校卒業」から書くのがいちばん多い形です。高校卒業の人や、指定がある会社では「小学校入学」から書くこともあります。大学生の就活なら「中学校卒業」か「高校入学」からがおすすめです。" aria-label="説明">i</button></div>
+    <select id="from"><option value="chu2">中学校卒業から（いちばん多い）</option><option value="kou1">高校入学から</option><option value="chu1">中学校入学から</option><option value="sho1">小学校入学から</option></select></div>
+
+  <div class="sec">学校の名前</div>
+  <div><div class="lbl"><label for="n-sho">小学校</label> <button type="button" class="i" data-tip="正式な名前で書きます（例: 〇〇市立〇〇小学校）。「市立」「私立」までふくめます。書く範囲に入らないときは使いません。" aria-label="説明">i</button></div>
+    <input type="text" id="n-sho" placeholder="例: 〇〇市立〇〇小学校"></div>
+  <div><div class="lbl"><label for="n-chu">中学校</label> <button type="button" class="i" data-tip="正式な名前で書きます（例: 〇〇市立〇〇中学校）。「中学」ではなく「中学校」です。" aria-label="説明">i</button></div>
+    <input type="text" id="n-chu" placeholder="例: 〇〇市立〇〇中学校"></div>
+  <div><div class="lbl"><label for="n-kou">高校（学科まで）</label> <button type="button" class="i" data-tip="「高校」と略さず「高等学校」と書き、学科もつけます（例: 〇〇県立〇〇高等学校 普通科）。" aria-label="説明">i</button></div>
+    <input type="text" id="n-kou" placeholder="例: 〇〇県立〇〇高等学校 普通科"></div>
+  <div class="g2">
+    <div><div class="lbl"><label for="go">高校のあと</label> <button type="button" class="i" data-tip="高校を出たあとに進んだ学校です。医学部・薬学部（6年制）・歯学部・獣医学部は「大学（6年）」を選びます。" aria-label="説明">i</button></div>
+      <select id="go"><option value="none">進学しない</option><option value="u4" selected>大学（4年）</option><option value="u6">大学（6年）</option><option value="tan">短期大学（2年）</option><option value="sen2">専門学校（2年）</option><option value="sen3">専門学校（3年）</option><option value="sen4">専門学校（4年）</option></select></div>
+    <div><div class="lbl"><label for="grad">大学院</label> <button type="button" class="i" data-tip="大学のあとに大学院へ進むときに選びます。修士課程は2年、博士課程（後期）は修士のあとに3年です。" aria-label="説明">i</button></div>
+      <select id="grad"><option value="none">行かない</option><option value="m">修士課程（2年）</option><option value="d">修士＋博士課程（2年＋3年）</option></select></div>
+  </div>
+  <div id="w-uni"><div class="lbl"><label for="n-uni">大学・短大・専門学校（学部・学科まで）</label> <button type="button" class="i" data-tip="学部・学科（コース）まで書きます（例: 〇〇大学 法学部 法律学科）。" aria-label="説明">i</button></div>
+    <input type="text" id="n-uni" placeholder="例: 〇〇大学 法学部 法律学科"></div>
+  <div id="w-gs"><div class="lbl"><label for="n-gs">大学院（研究科・専攻まで）</label> <button type="button" class="i" data-tip="研究科・専攻・課程まで書きます（例: 〇〇大学大学院 法学研究科 法学専攻 修士課程）。博士課程も選んだときは、「修士課程」を「博士課程」に自動で読みかえて2行目を作ります。" aria-label="説明">i</button></div>
+    <input type="text" id="n-gs" placeholder="例: 〇〇大学大学院 法学研究科 法学専攻 修士課程"></div>
+
+  <div class="sec">浪人・留年など</div>
+  <div class="g2">
+    <div><div class="lbl"><label for="y-kou">高校での留年・留学</label> <button type="button" class="i" data-tip="高校を卒業するのが3年より何年おそくなったかです。1年間の海外留学で卒業が1年のびた場合も、ここに1を入れます。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" id="y-kou" inputmode="numeric" min="0" max="5" placeholder="0"><span>年</span></div></div>
+    <div><div class="lbl"><label for="y-ro">浪人</label> <button type="button" class="i" data-tip="高校を卒業してから大学などに入るまでの年数です。1浪なら1、現役（すぐに進学）なら0か空欄です。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" id="y-ro" inputmode="numeric" min="0" max="10" placeholder="0"><span>年</span></div></div>
+    <div><div class="lbl"><label for="y-uni">大学での留年・休学・留学</label> <button type="button" class="i" data-tip="大学（短大・専門学校）を卒業するのが、ふつうより何年おそくなったかです。休学や留学でのびた分も入れます。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" id="y-uni" inputmode="numeric" min="0" max="10" placeholder="0"><span>年</span></div></div>
+    <div><div class="lbl"><label for="gm">卒業の月</label> <button type="button" class="i" data-tip="ふつうは3月です。9月卒業（秋卒業）のときは9月にします。大学（大学院）の最後の卒業・修了の月だけが変わります。" aria-label="説明">i</button></div>
+      <select id="gm"><option value="3">3月（ふつう）</option><option value="9">9月（秋卒業）</option></select></div>
+  </div>
+  <div class="chk"><label><input type="checkbox" id="mikomi" checked>まだ卒業していなければ「卒業見込み」と書く</label><button type="button" class="i" data-tip="就活では、まだ卒業していない学校は「卒業見込み」（大学院は「修了見込み」）と書きます。今日の日付でまだ卒業していないかを判定します。" aria-label="説明">i</button></div>
+
+  <div class="sec">職歴 <button type="button" class="i" data-tip="正社員・契約社員などで働いた会社を書きます。アルバイトは、ふつうは書きません（応募先の指定や、長く続けて仕事に関係があるときは書くこともあります）。職歴がなければ「なし」と書きます。" aria-label="説明">i</button></div>
+  <div class="jobs" id="jobs"></div>
+  <div><button type="button" class="ghost" id="addjob">＋ 職歴の行を足す</button></div>
+  <div class="chk"><label><input type="checkbox" id="now">今もいちばん下の会社で働いている（「現在に至る」）</label><button type="button" class="i" data-tip="今もその会社で働いているときは、最後の職歴の下に「現在に至る」と書きます。" aria-label="説明">i</button></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="res"><h2>履歴書に写す一覧 <button type="button" class="i" data-tip="履歴書の「学歴・職歴」欄と同じ形です。上から順にそのまま写してください。黄色の行は、まだ先の予定（見込み）です。学校名が空欄のところはオレンジの字で出ます。" aria-label="説明">i</button></h2>
+  <div class="tw"><table class="rk"><thead><tr><th>年</th><th>月</th><th>学歴・職歴</th></tr></thead><tbody id="tb"><tr><td colspan="3" class="empty">生年月日を入れると、ここに出ます。</td></tr></tbody></table></div>
+  <div class="cbtn"><button type="button" id="cp">📋 一覧をコピー</button><button type="button" class="ghost" id="cpt">表の形でコピー（Excel・Word）</button></div>
+  <p id="cmsg" aria-live="polite"></p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-age">—</div><div class="l">今の年齢 <button type="button" class="i" data-tip="今日の時点の満年齢です。履歴書の生年月日の横の「満〇歳」は、提出する日の年齢を書きます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-haya">—</div><div class="l">早生まれ <button type="button" class="i" data-tip="1月1日〜4月1日生まれを「早生まれ」といいます。4月1日生まれも早生まれです（法律では誕生日の前の日に年をとるため）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-sho">—</div><div class="l">小学校入学 <button type="button" class="i" data-tip="小学校に入学した年月です。すべての年は、この年から計算しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-last">—</div><div class="l">最後の卒業（予定） <button type="button" class="i" data-tip="最後の学校を卒業（修了）する年月です。就活では、この年月の翌月から働きはじめるのがふつうです。" aria-label="説明">i</button></div></div>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>履歴書の学歴の書き方</h2>
+<p>履歴書の<mark class="t">学歴</mark>欄は、1行目のまん中に「学歴」と書き、そのあと学校ごとに入学と卒業の年月を1行ずつ書きます。入学・卒業の年は、自分で数えるとまちがえやすいところです。このツールでは<mark class="k">生年月日を入れるだけで、すべての年月を自動で計算</mark>します。学年は4月2日生まれから翌年4月1日生まれまでが同じなので、<mark class="t">早生まれ</mark>（1月1日〜4月1日生まれ）の人は、生まれた年が同じ人より1年早く入学します。</p>
+<p>年の書き方は<mark class="t">西暦</mark>か<mark class="t">和暦</mark>のどちらかにそろえます。<mark class="k">提出日や生年月日の欄と同じ書き方にする</mark>のが決まりです。学校名は「高校」と略さず「〇〇県立〇〇高等学校」のように正式な名前で書き、大学は学部・学科まで書きます。まだ卒業していない学校は「<b>卒業見込み</b>」です。</p>
+<h2>浪人・留年と職歴</h2>
+<p><mark class="t">浪人</mark>した年は、履歴書には何も書かず、高校卒業から大学入学までの年があくだけです。<mark class="t">留年</mark>や休学・留学で卒業がのびたときは、「留年」「休学」の欄に年数を入れると卒業の年がずれます。留学や休学は、学歴の行の下に短く理由を書いておくと、面接で聞かれたときに説明しやすくなります。</p>
+<p><mark class="t">職歴</mark>は学歴の下に1行あけて「職歴」と書き、会社に入った年月と会社名、やめた年月を書きます。学生の<mark class="k">アルバイトはふつうは書かず、職歴がなければ「なし」</mark>と書きます。最後に、右よせで「<b>以上</b>」と書いて終わりです。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>生年月日と、年の書き方（西暦・和暦）を選びます。</li><li>学校の名前と、浪人・留年があれば年数を入れます。</li><li>出てきた一覧を、履歴書の学歴・職歴欄に写します（コピーもできます）。</li></ol>
+  <div class="tips">💡 早生まれは自動で計算します。職歴の行は「＋」で足せます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const JKEY='benri-rireki-jobs';
+// [元号, はじまった年, 1日がその元号になる最初の年と月]（1989年1月は1日が昭和64年、2019年4月は平成31年）
+const ERAS=[['令和',2019,2019,5],['平成',1989,1989,2],['昭和',1926,1927,1],['大正',1912,1912,8]];
+function wa(y,m){
+  const e=ERAS.find(e=>y>e[2]||(y===e[2]&&m>=e[3]));if(!e)return '明治'+(y-1867)+'年';
+  const n=y-e[1]+1;return e[0]+(n===1?'元':n)+'年';
+}
+const yfmt=(y,m,f)=>f==='ad'?y+'年':f==='jp'?wa(y,m):`${y}年<br><small>${wa(y,m)}</small>`;
+const yplain=(y,m,f)=>f==='ad'?y+'年':f==='jp'?wa(y,m):`${y}年（${wa(y,m)}）`;
+const int=id=>Math.max(0,Math.min(10,parseInt($(id).value)||0));
+// 職歴の行
+let jobs=[];
+try{jobs=JSON.parse(localStorage.getItem(JKEY))||[]}catch(e){}
+if(!Array.isArray(jobs))jobs=[];
+function saveJobs(){try{if(localStorage.getItem('bt-memo-off')!=='1')localStorage.setItem(JKEY,JSON.stringify(jobs))}catch(e){}}
+function drawJobs(){
+  $('jobs').innerHTML=jobs.length?jobs.map((j,i)=>`<div class="job"><input type="month" data-nosave data-i="${i}" data-k="ym" value="${esc(j.ym||'')}" aria-label="年月"><input type="text" class="tx" data-nosave data-i="${i}" data-k="tx" value="${esc(j.tx||'')}" placeholder="例: 株式会社〇〇 入社" aria-label="内容"><button type="button" class="del" data-del="${i}" aria-label="この行を消す">×</button></div>`).join('')
+    :'<p class="note" style="margin:0;font-size:.88rem;color:var(--sub)">職歴がなければ、このままで「なし」と書きます。</p>';
+}
+$('jobs').addEventListener('input',e=>{const t=e.target;if(t.dataset.i==null)return;jobs[+t.dataset.i][t.dataset.k]=t.value;saveJobs();calc()});
+$('jobs').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;jobs.splice(+b.dataset.del,1);saveJobs();drawJobs();calc()});
+$('addjob').addEventListener('click',()=>{if(jobs.length>=15)return;jobs.push({ym:'',tx:''});saveJobs();drawJobs();calc();
+  const ins=$('jobs').querySelectorAll('input[type=month]');ins[ins.length-1].focus()});
+let rows=[];
+function calc(){
+  const bd=$('bd').value,f=$('fm').value,go=$('go').value,grad=$('grad').value;
+  $('w-uni').hidden=go==='none';$('w-gs').hidden=go==='none'||go==='tan'||go.startsWith('sen');
+  const msg=$('msg');msg.textContent='';
+  const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(bd);
+  if(!m){$('tb').innerHTML='<tr><td colspan="3" class="empty">生年月日を入れると、ここに出ます。</td></tr>';['s-age','s-haya','s-sho','s-last'].forEach(id=>$(id).textContent='—');rows=[];return}
+  const by=+m[1],bm=+m[2],bdd=+m[3];
+  const haya=bm<4||(bm===4&&bdd===1);
+  const s0=by+(haya?6:7); // 小学校に入学する年（4月）
+  const now=new Date(),ty=now.getFullYear(),tm=now.getMonth()+1,td=now.getDate();
+  let age=ty-by-((tm<bm||(tm===bm&&td<bdd))?1:0);
+  $('s-age').innerHTML=age>=0?`${age}<small> 歳</small>`:'—';
+  $('s-haya').textContent=haya?'はい':'いいえ';
+  $('s-sho').innerHTML=`${s0}年4月<br><small>${wa(s0,4)}</small>`;
+  const nm=(id,d)=>($(id).value.trim()||d);
+  const kouY=int('y-kou'),roY=int('y-ro'),uniY=int('y-uni'),gm=+$('gm').value,mik=$('mikomi').checked;
+  const past=(y,mo)=>y<ty||(y===ty&&mo<tm); // 卒業の月が終わったら「卒業」
+  const started=(y,mo)=>y<ty||(y===ty&&mo<=tm);
+  const L=[];// [y,m,text,fut,blank]
+  const add=(y,mo,name,word,isBlank,grad)=>{
+    let w=word,fut=false;
+    if(word==='入学'&&!started(y,mo)){w='入学予定';fut=true}
+    if((word==='卒業'||word==='修了')&&!past(y,mo)){fut=true;if(mik)w=word+'見込み'}
+    L.push([y,mo,name+'　'+w,fut,isBlank]);
+  };
+  const from=$('from').value,order=['sho1','chu1','chu2','kou1'],fi=order.indexOf(from);
+  const sho=nm('n-sho',''),chu=nm('n-chu',''),kou=nm('n-kou','');
+  if(fi<=0){add(s0,4,sho||'（小学校名）','入学',!sho);add(s0+6,3,sho||'（小学校名）','卒業',!sho)}
+  if(fi<=1)add(s0+6,4,chu||'（中学校名）','入学',!chu);
+  if(fi<=2)add(s0+9,3,chu||'（中学校名）','卒業',!chu);
+  add(s0+9,4,kou||'（高校名）','入学',!kou);
+  const kG=s0+12+kouY;add(kG,3,kou||'（高校名）','卒業',!kou);
+  let last=[kG,3,'高校'];
+  if(go!=='none'){
+    const yrs={u4:4,u6:6,tan:2,sen2:2,sen3:3,sen4:4}[go],uni=nm('n-uni','');
+    const def=go==='tan'?'（短期大学名・学科）':go.startsWith('sen')?'（専門学校名・学科）':'（大学名・学部・学科）';
+    const uIn=kG+roY,uOut=uIn+yrs+uniY;
+    const noGS=go==='tan'||go.startsWith('sen')||grad==='none';
+    add(uIn,4,uni||def,'入学',!uni);add(uOut,noGS?gm:3,uni||def,'卒業',!uni);last=[uOut,noGS?gm:3];
+    if(!noGS){
+      const gs=nm('n-gs','');const gsd=gs||'（大学院・研究科・専攻）';
+      add(uOut,4,gsd+(gs||grad!=='d'?'':' 修士課程'),'入学',!gs);
+      const mOut=uOut+2;add(mOut,grad==='m'?gm:3,gsd+(gs||grad!=='d'?'':' 修士課程'),'修了',!gs);last=[mOut,grad==='m'?gm:3];
+      if(grad==='d'){const dn=gs?(/修士課程/.test(gs)?gs.replace('修士課程','博士課程'):gs+' 博士課程'):'（大学院・研究科・専攻） 博士課程';
+        add(mOut,4,dn,'入学',!gs);add(mOut+3,gm,dn,'修了',!gs);last=[mOut+3,gm]}
+    }
+  }
+  $('s-last').innerHTML=`${last[0]}年${last[1]}月<br><small>${wa(last[0],last[1])}</small>`;
+  // 職歴
+  const J=jobs.filter(j=>j.ym||(j.tx||'').trim()).map(j=>{const mm=/^(\d{4})-(\d{2})$/.exec(j.ym||'');return [mm?+mm[1]:null,mm?+mm[2]:null,(j.tx||'').trim()||'（会社名）',false,!(j.tx||'').trim()]});
+  rows=[['h','学歴']].concat(L).concat([['h','職歴']]).concat(J.length?J:[[null,null,'なし']]);
+  if(J.length&&$('now').checked)rows.push([null,null,'現在に至る']);
+  rows.push(['e','以上']);
+  $('tb').innerHTML=rows.map(r=>{
+    if(r[0]==='h')return `<tr class="h"><td></td><td></td><td>${r[1]}</td></tr>`;
+    if(r[0]==='e')return `<tr class="end"><td></td><td></td><td>以上</td></tr>`;
+    return `<tr class="${r[3]?'fut':''}${r[4]?' blank':''}"><td class="y">${r[0]?yfmt(r[0],r[1],f):''}</td><td class="m">${r[1]||''}</td><td class="c">${esc(r[2])}</td></tr>`}).join('');
+  // 注意
+  const w=[];
+  if(by<1940||by>ty)w.push('生年月日をたしかめてください。');
+  if(J.some(j=>j[0]===null))w.push('職歴の年月が空欄の行があります。');
+  const lastAll=L[L.length-1];if(J.some(j=>j[0]&&(j[0]<lastAll[0]||(j[0]===lastAll[0]&&j[1]<lastAll[1]))))w.push('最後の学校を卒業する前の職歴があります。正社員として働いていた期間でなければ、職歴には書かないのがふつうです。');
+  msg.textContent=w.join(' ');
+}
+function plain(tab){
+  const f=$('fm').value;
+  return rows.map(r=>{
+    if(r[0]==='h')return tab?`\t\t${r[1]}`:`　　　　　${r[1]}`;
+    if(r[0]==='e')return tab?'\t\t以上':'　　　　　　　　　　以上';
+    const y=r[0]?yplain(r[0],r[1],f):'',mo=r[1]?r[1]+'月':'';
+    return tab?`${y}\t${r[1]||''}\t${r[2]}`:`${y}${y?' ':''}${mo}${mo?'　':''}${r[2]}`;
+  }).join('\n');
+}
+async function copy(t){const c=$('cmsg');if(!rows.length){c.textContent='生年月日を入れてください。';return}
+  try{await navigator.clipboard.writeText(t);c.textContent='コピーしました。'}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');c.textContent='コピーしました。'}catch(_){c.textContent='コピーできませんでした。'}ta.remove()}
+  setTimeout(()=>c.textContent='',2500)}
+$('cp').addEventListener('click',()=>copy(plain(false)));
+$('cpt').addEventListener('click',()=>copy(plain(true)));
+['bd','fm','from','n-sho','n-chu','n-kou','go','grad','n-uni','n-gs','y-kou','y-ro','y-uni','gm','mikomi','now'].forEach(id=>{$(id).addEventListener('input',calc);$(id).addEventListener('change',calc)});
+window.btShare=()=>rows.length?'履歴書の学歴・職歴\n'+plain(false):'';
+drawJobs();calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

@@ -53,6 +53,7 @@
     ['eigo-words.html','英文ワードカウント','英作文の単語数（words）・文の数・よく使う単語、英検・IELTSの語数まであと何語','moji univ','えいご 英語 英文 ワードカウント わーど words 単語数 語数 英作文 エッセイ 英検 えいけん ielts toefl ライティング'],
     ['counter.html','数取りカウンター','タップで人数・回数・交通量を数える、複数のカウンター・合計と割合','other','かずとり 数取り カウンター かうんたー 数える かぞえる 数取り器 人数 交通量 調査 カチカチ 回数 集計'],
     ['sankou.html','参考文献リストの作成','本・論文・Webページ・判例を、レポート・卒論でよく使う書き方に整えて五十音順に','univ moji','さんこうぶんけん 参考文献 引用文献 文献リスト 書き方 レポート 卒論 そつろん 論文 出典 しゅってん 判例 はんれい 法学部'],
+    ['rirekisho.html','履歴書の学歴・職歴の年表','生年月日から入学・卒業の年月を西暦・和暦で、早生まれ・浪人・留年も','univ date','りれきしょ 履歴書 学歴 がくれき 職歴 しょくれき 入学 卒業 年表 早見表 何年卒 卒業見込み 早生まれ 浪人 留年 就活 しゅうかつ 和暦'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -150,6 +151,7 @@
   'eigo-words.html':['#8b5cf6',`<rect x="7" y="9" width="34" height="30" rx="4" fill="#fff"/><text x="13" y="24" font-size="11" font-weight="800" fill="#8b5cf6" font-family="Arial">ABC</text><path d="M13 30h22M13 35h14" stroke="#c4b5fd" stroke-width="2.6" stroke-linecap="round"/><circle cx="38" cy="37" r="8" fill="#fde68a" stroke="#fff" stroke-width="2.4"/><path d="M34.5 37l2.5 2.5 4.5-5" fill="none" stroke="#8b5cf6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`],
   'counter.html':['#64748b',`<rect x="10" y="6" width="28" height="36" rx="7" fill="#fff"/><rect x="14" y="11" width="20" height="11" rx="2.5" fill="#cbd5e1"/><text x="24" y="20.5" font-size="9" font-weight="800" fill="#334155" text-anchor="middle" font-family="Arial">128</text><circle cx="24" cy="32" r="6.5" fill="#fde68a" stroke="#64748b" stroke-width="1.5"/><path d="M24 29v6M21 32h6" stroke="#64748b" stroke-width="2.2" stroke-linecap="round"/><path d="M38 14h4M38 20h4" ${S}/>`],
   'sankou.html':['#3b82f6',`<path d="M9 10h11a4 4 0 014 4v26a3 3 0 00-3-3H9z" fill="#fff"/><path d="M39 10H28a4 4 0 00-4 4v26a3 3 0 013-3h12z" fill="#dbeafe"/><path d="M13 17h7M13 22h7M13 27h5M28 17h7M28 22h7M28 27h5" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round"/><circle cx="37" cy="36" r="7.5" fill="#fde68a" stroke="#fff" stroke-width="2.2"/><path d="M34 34h6M34 37h6M34 40h3" stroke="#3b82f6" stroke-width="1.6" stroke-linecap="round"/>`],
+  'rirekisho.html':['#3b82f6',`<rect x="9" y="6" width="30" height="36" rx="3" fill="#fff"/><rect x="28" y="11" width="7" height="9" rx="1" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.4"/><path d="M13 12h11M13 17h11M13 25h22M13 30h22M13 35h14" stroke="#3b82f6" stroke-width="2.2" stroke-linecap="round"/><path d="M17 25v10" stroke="#93c5fd" stroke-width="1.4"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -241,6 +243,8 @@
           ['人数 回数 何回',1,'タップで人数や回数を数えられます']],
         'sankou.html':[['参考文献 さんこうぶんけん 引用文献 文献リスト 参考資料 出典 しゅってん 書き方 卒論 卒業論文 そつろん 論文 引用 判例の書き方 判例 はんれい 民集 判時 apa 五十音順',3,'本・論文・Webページ・判例の情報を入れると、参考文献の書き方に整えて並べます'],
           ['レポート ゼミ 文献 本 webページ url',1,'レポートの最後に書く参考文献リストを作れます']],
+        'rirekisho.html':[['履歴書 りれきしょ 学歴 がくれき 職歴 入学年 卒業年 入学 卒業 何年卒 何年に卒業 卒業見込み 早生まれ はやうまれ 浪人 留年 年表 学歴の書き方 エントリーシート',3,'生年月日から、履歴書に書く入学・卒業の年月を西暦・和暦で出します'],
+          ['就活 しゅうかつ 転職 応募 西暦 和暦 平成 令和',1,'履歴書の学歴の年を自動で計算できます']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
         'chokin.html':[['貯金 ちょきん 貯める 貯めたい ためる 積立 積み立て つみたて 目標額 毎月いくら いつ貯まる 貯まる 留学費 nisa 利息 複利 へそくり',3,'毎月いくら貯めればいつ目標に届くか、期限から毎月の金額を逆算できます']],
         'bunkatsu.html':[['分割 分割払い 分割手数料 リボ リボ払い リボルビング 手数料 実質年率 クレジットカード クレカ カード払い 何回払い 回払い 毎月の支払い ローン 金利',3,'カードの分割払い・リボ払いで、毎月の支払額と手数料の合計を出せます']],
@@ -384,7 +388,7 @@
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
   const OWN={'benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1'};
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
-  const EXTRA={'nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab','jikan-keisan.html':'benri-jikan-rows','gaika.html':'benri-gaika-v1','kinenbi.html':'benri-kinenbi-v1'};
+  const EXTRA={'rirekisho.html':'benri-rireki-jobs','nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab','jikan-keisan.html':'benri-jikan-rows','gaika.html':'benri-gaika-v1','kinenbi.html':'benri-kinenbi-v1'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
   if(isTool&&head&&me!=='ai.html'&&me!=='kanji.html'&&me!=='anki.html'&&me!=='sankou.html'){ // ツール箱AIは入力を保存しない。幹事ツールは自分で保存する（「入力を消す」で全イベントが消えないように）
     const KEY='bt-in:'+me,OFF='bt-memo-off';
