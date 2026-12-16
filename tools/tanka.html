@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>どっちが安い？単価比較｜100gあたり・1個あたりの値段を計算（まとめ買い・割引・ポイント） | べんりツール箱</title>
+<meta name="description" content="値段と内容量（g・kg・ml・L・個・枚・本・回）を入れるだけで、100gあたり・100mlあたり・1個あたりの値段を計算して、どれがいちばん安いかがわかる無料の単価比較ツール。大容量とふつうサイズ、まとめ買い、〇%引き・〇円引き、ポイント還元もふくめて最大8つまで比べられます。スーパーやドラッグストア、ネット通販の買い物に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tm{display:flex;align-items:center;gap:6px}
+.tm input,.opts .tm input[type=number],.it .tm input[type=number]{width:100%;min-width:0}
+.it input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.items{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:10px 0}
+.it{background:var(--card);border:1px solid var(--line);border-left:6px solid #cbd5e1;border-radius:14px;padding:10px 12px}
+.it.best{border-left-color:#10b981;border-color:#a7f3d0;background:#f6fffb}
+.it.na{border-left-color:#e2e8f0}
+.it .hd{display:flex;gap:8px;align-items:center}
+.it .hd .no{flex:none;width:28px;height:28px;border-radius:50%;background:#e0e7ff;color:#4338ca;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.it.best .hd .no{background:#10b981;color:#fff}
+.it .hd input{flex:1;min-width:0;font-weight:700}
+.it .hd button.del{background:#fff;color:#94a3b8;border:1px solid var(--line);padding:6px 10px;font-size:.8rem;flex:none}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;align-items:end}
+.dsc{display:flex;gap:6px}
+.dsc select{flex:none;width:5.6em;padding:8px 4px}
+.g2 select{max-width:100%}
+.tm select.un{flex:none;width:4.8em;padding:8px 4px}
+select.qt{width:100%}
+.dsc input{flex:1;min-width:0}
+.out{margin-top:8px;padding:7px 10px;border-radius:10px;background:#f8fafc;font-size:.9rem;line-height:1.6}
+.out b.u{font-size:1.15rem}
+.it.best .out b.u{color:#047857}
+.out .crown{color:#047857;font-weight:800}
+.out .ng{color:#b45309}
+button.add{width:100%;background:#fff;color:var(--accent);border:2px dashed #c7d2fe;font-weight:800;min-height:48px}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.5rem;font-weight:800;color:#047857;line-height:1.4;word-break:break-word}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.bars{display:grid;gap:8px;margin:12px 0 2px}
+.br{display:grid;grid-template-columns:minmax(0,7em) minmax(0,1fr) 7.2em;gap:8px;align-items:center;font-size:.84rem}
+.br .nm{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.br .tr{background:#f1f5f9;border-radius:6px;height:16px;overflow:hidden}
+.br .tr i{display:block;height:100%;border-radius:6px;background:#94a3b8}
+.br.best .tr i{background:#10b981}.br.best .nm,.br.best .v{color:#047857;font-weight:800}
+.br .v{text-align:right;font-variant-numeric:tabular-nums}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.2rem;word-break:break-word}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+.opt1{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.9rem}
+.opt1 label{display:flex;align-items:center;gap:6px;font-weight:700}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.best td{background:#ecfdf5;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>どっちが安い？単価比較</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">値段と内容量から100gあたり・1個あたりの値段を出して、どれがいちばん安いかをくらべます。まとめ買い・割引・ポイント還元もふくめられます。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。値段か内容量が0の商品は、くらべません。</p>
+
+<div class="opts">
+  <div class="opt1">
+    <label><input type="checkbox" id="usept" data-nosave> ポイント還元もふくめる</label>
+    <button type="button" class="i" data-tip="オンにすると、もらえるポイントの分を値段から引いた「実質の値段」でくらべます。ポイントを使い切れないときや、使うお店が決まっていないときはオフのほうが正確です。" aria-label="説明">i</button>
+  </div>
+</div>
+
+<div class="items" id="items"></div>
+<button type="button" class="add" id="add">＋ くらべる商品を追加（8つまで）</button>
+
+<div class="res"><div class="lb">いちばん安いのは <button type="button" class="i" data-tip="同じ量あたりの値段（単価）がいちばん安い商品です。割引やポイントを入れたときは、それもふくめた値段で計算しています。" aria-label="説明">i</button></div>
+  <div class="big" id="rb">—</div><div class="sub" id="rs"></div>
+  <div class="bars" id="bars"></div></div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-u">—</div><div class="l" id="s-ul">いちばん安い単価 <button type="button" class="i" data-tip="いちばん安い商品の、100gあたり（100mlあたり・1個あたりなど）の値段です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-d">—</div><div class="l">2番目との差 <button type="button" class="i" data-tip="2番目に安い商品と、同じ量あたりで何円ちがうかです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-p">—</div><div class="l">何%安い？ <button type="button" class="i" data-tip="2番目に安い商品とくらべて、単価が何%安いかです。（2番目の単価−いちばん安い単価）÷2番目の単価×100で出しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-x">—</div><div class="l" id="s-xl">同じ量なら得する金額 <button type="button" class="i" data-tip="2番目に安い商品と同じ量を、いちばん安い商品の単価で買ったときに、いくら安くなるかのめやすです。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">くらべた結果の一覧 <button type="button" class="i" data-tip="安い順に並べた表です。「実際に払う」は割引をふくめた金額、「実質」はポイントも引いた金額です。「差」はいちばん安い商品と同じ量あたりの値段の差です。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>順位・商品</th><th>実際に払う</th><th>全部の量</th><th id="th-u">単価</th><th>差</th></tr></thead><tbody id="tb"><tr><td colspan="5" style="text-align:center;color:var(--sub)">値段と内容量を入れると出ます</td></tr></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、スーパーやドラッグストア、ネット通販で「どっちが安い？」と迷ったときに、同じ量あたりの値段＝<mark class="t">単価</mark>をくらべるツールです。商品ごとに<b>値段</b>と<b>内容量</b>（1つあたりのg・ml・個など）、<b>個数</b>を入れると、<b>100gあたり</b>・<b>100mlあたり</b>・<b>1個あたり</b>の値段を出して、いちばん安いものに👑の印を付けます。大きいサイズと小さいサイズ、6個パックと1個売り、つめかえ用と本体など、量がちがうものどうしでもすぐにくらべられます。</p>
+<p>大事なのは、<mark class="k">値段の安さではなく「同じ量あたりの値段」でくらべること</mark>です。たとえば500gで398円のお米と2kgで1,380円のお米なら、100gあたりは79.6円と69円で、大きいほうが安くなります。単位は<b>g と kg</b>、<b>ml と L</b>なら自動でそろえて計算します。ただし、gとmlや、gと個のように<mark class="t">単位の種類</mark>がちがうものはくらべられないので、同じ種類の単位で入れてください。トイレットペーパーなら「m」、洗剤なら「回分」のように、使う量に近い単位でくらべると、より正確です。</p>
+<p><mark class="t">割引</mark>は「〇%引き」と「〇円引き」をえらべます。<mark class="t">ポイント還元</mark>は、上の「ポイント還元もふくめる」をオンにすると、もらえるポイントを引いた実質の値段でくらべます。<mark class="k">大容量やまとめ買いは単価が安くても、使い切る前に古くなったり、置き場所がなかったりすると、かえって損</mark>になります。安さだけでなく、使い切れる量かどうかも考えて選びましょう。</p>
+<p>値段は、くらべる商品どうしで<b>税込なら税込</b>、<b>税抜なら税抜</b>にそろえて入れてください。お店の値札に書いてある「100gあたり〇円」と同じ考え方なので、値札に単価が書いていないお店やネット通販で特に役立ちます。税込と税抜の計算は「消費税計算」、〇%オフのあとの値段は「割引計算」も使えます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>くらべる商品ごとに、値段と内容量（1つあたり）、個数を入れます。</li><li>割引やポイント還元があれば入れます（なければ空欄でOK）。</li><li>100gあたり・1個あたりの値段と、いちばん安い商品に👑が出ます。</li></ol>
+  <div class="tips">💡 g と kg、ml と L はまぜて入れても自動でそろえます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-tanka-v1',MAX=8;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+// 単位: [表示, 種類, 基本の単位への倍率, くらべる量]
+const UNITS={g:['g','w',1,100],kg:['kg','w',1000,100],ml:['ml','v',1,100],L:['L','v',1000,100],ko:['個','c',1,1],mai:['枚','c',1,1],hon:['本','c',1,1],kai:['回分','c',1,1],m:['m','m',1,1],tsubu:['粒・錠','c',1,1]};
+const BASE={w:['g',100,'100gあたり'],v:['ml',100,'100mlあたり'],m:['m',1,'1mあたり']};
+const QTY=[1,2,3,4,5,6,8,10,12,15,16,18,20,24,30,36,48,50,100];
+const blank=()=>({id:uid(),name:'',price:'',amt:'',unit:'g',qty:'1',dt:'pct',dv:'',pt:''});
+let state={items:[blank(),blank()]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.items)&&s.items.length&&!memoOff())state=s}catch(e){}
+function save(){if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+const n0=v=>{const x=parseFloat(String(v).replace(/[,，円]/g,''));return isFinite(x)&&x>0?x:0};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const yen=(n,d)=>{if(d==null)d=n<10?2:n<100?1:0;return n.toLocaleString('ja-JP',{minimumFractionDigits:d,maximumFractionDigits:d})+'円'};
+const fmt=n=>n.toLocaleString('ja-JP',{maximumFractionDigits:2});
+const label=(it,i)=>it.name.trim()||('商品'+'ABCDEFGH'[i]);
+function unitInfo(it){const u=UNITS[it.unit]||UNITS.g;const t=u[1];
+  if(t==='c'){return{type:'c:'+it.unit,base:u[0],per:1,lab:'1'+u[0]+'あたり'}}
+  const b=BASE[t];return{type:t,base:b[0],per:b[1],lab:b[2]}}
+function calcItem(it){
+  const price=n0(it.price),amt=n0(it.amt),qty=Math.max(1,parseInt(it.qty)||1),u=UNITS[it.unit]||UNITS.g,ui=unitInfo(it);
+  let pay=price;const dv=n0(it.dv);let dErr='';
+  if(it.dt==='pct'){if(dv>=100)dErr='割引が100%以上です。';else pay=price*(1-dv/100)}
+  else if(it.dt==='yen'){if(dv>price&&price)dErr='値引きが値段より大きいです。';else pay=price-dv}
+  const pt=Math.min(100,n0(it.pt)),ptv=pay*pt/100;
+  const real=$('usept').checked?pay-ptv:pay;
+  const total=amt*qty*u[2]; // 基本の単位（g・ml・個）での全部の量
+  const ok=price>0&&amt>0&&!dErr;
+  return{price,amt,qty,pay,ptv,real,total,ui,ok,dErr,unitPrice:ok&&total>0?real/total*ui.per:0,u}
+}
+function render(){
+  $('items').innerHTML=state.items.map((it,i)=>`<div class="it" data-id="${it.id}" id="it-${it.id}">
+  <div class="hd"><span class="no">${'ABCDEFGH'[i]}</span><input type="text" data-k="name" value="${esc(it.name)}" placeholder="商品名（例: 大きいサイズ）" aria-label="商品名" maxlength="30" data-nosave>
+  ${state.items.length>2?'<button type="button" class="del" data-act="del">消す</button>':''}</div>
+  <div class="g2">
+    <div><div class="lbl">値段 <button type="button" class="i" data-tip="お店で払う値段です（まとめ買いならセット全部の値段）。くらべる商品どうしで、税込か税抜かをそろえてください。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" inputmode="decimal" min="0" data-k="price" value="${esc(it.price)}" placeholder="例: 398" aria-label="値段" data-nosave><span>円</span></div></div>
+    <div><div class="lbl">内容量（1つ） <button type="button" class="i" data-tip="1つ（1袋・1本・1箱）に入っている量と、その単位です。g と kg、ml と L はまぜても自動でそろえます。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" inputmode="decimal" min="0" data-k="amt" value="${esc(it.amt)}" placeholder="例: 500" aria-label="内容量" data-nosave>
+      <select class="un" data-k="unit" aria-label="単位" data-nosave>${Object.keys(UNITS).map(k=>`<option value="${k}"${it.unit===k?' selected':''}>${UNITS[k][0]}</option>`).join('')}</select></div></div>
+  </div>
+  <div class="g2">
+    <div><div class="lbl">個数 <button type="button" class="i" data-tip="値段の中に入っている数です。3袋セットで598円なら「3こ」にします。1つだけ買うときは「1こ」のままです。" aria-label="説明">i</button></div>
+      <select class="qt" data-k="qty" aria-label="個数" data-nosave>${QTY.map(q=>`<option value="${q}"${String(it.qty)===String(q)?' selected':''}>${q}こ</option>`).join('')}</select></div>
+    <div><div class="lbl">割引 <button type="button" class="i" data-tip="レジで引かれる割引です。左で「%引き」か「円引き」をえらんで、数を入れます。割引がなければ空欄のままで大丈夫です。" aria-label="説明">i</button></div>
+      <div class="dsc"><select data-k="dt" aria-label="割引の種類" data-nosave><option value="pct"${it.dt==='pct'?' selected':''}>%引き</option><option value="yen"${it.dt==='yen'?' selected':''}>円引き</option></select>
+      <input type="number" inputmode="decimal" min="0" data-k="dv" value="${esc(it.dv)}" placeholder="20" aria-label="割引" data-nosave></div></div>
+  </div>
+  <div class="g2">
+    <div><div class="lbl">ポイント還元 <button type="button" class="i" data-tip="買ったときにもらえるポイントの割合です。1ポイント＝1円として、割引のあとの値段にかけて計算します。上の「ポイント還元もふくめる」がオンのときだけ単価に入ります。" aria-label="説明">i</button></div>
+      <div class="tm"><input type="number" inputmode="decimal" min="0" max="100" data-k="pt" value="${esc(it.pt)}" placeholder="例: 10" aria-label="ポイント還元" data-nosave><span>%</span></div></div>
+  </div>
+  <div class="out" id="o-${it.id}"></div>
+</div>`).join('');
+  $('add').hidden=state.items.length>=MAX;
+  calc();
+}
+function calc(){
+  const rs=state.items.map((it,i)=>({it,i,nm:label(it,i),...calcItem(it)}));
+  const ok=rs.filter(r=>r.ok);
+  // いちばん多い種類の単位でくらべる（種類のちがうものはくらべない）
+  const cnt={};ok.forEach(r=>cnt[r.ui.type]=(cnt[r.ui.type]||0)+1);
+  const typ=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||ok.findIndex(r=>r.ui.type===a)-ok.findIndex(r=>r.ui.type===b))[0];
+  const cmp=ok.filter(r=>r.ui.type===typ).sort((a,b)=>a.unitPrice-b.unitPrice);
+  const best=cmp[0],second=cmp[1];
+  const msgs=[];
+  rs.forEach(r=>{
+    const o=$('o-'+r.it.id),box=$('it-'+r.it.id);if(!o)return;
+    box.classList.toggle('best',!!best&&cmp.length>1&&r===best);box.classList.toggle('na',!r.ok);
+    if(r.dErr){o.innerHTML=`<span class="ng">⚠ ${r.dErr}</span>`;return}
+    if(!r.ok){o.innerHTML=r.price||r.amt?`<span class="ng">${!r.price?'値段':'内容量'}を入れると単価が出ます。</span>`:'値段と内容量を入れると、単価が出ます。';return}
+    let h=`${r.ui.lab} <b class="u">${yen(r.unitPrice)}</b>`;
+    if(best&&cmp.length>1&&r===best)h+=' <span class="crown">👑 いちばん安い</span>';
+    else if(best&&r.ui.type===typ&&cmp.length>1){const d=r.unitPrice-best.unitPrice;h+=d<1e-9?' <span class="crown">（いちばん安いのと同じ）</span>':` <span class="ng">（+${yen(d)}・${fmt(Math.round(d/best.unitPrice*1000)/10)}%高い）</span>`}
+    else if(r.ui.type!==typ)h+=' <span class="ng">（単位の種類がちがうので、くらべていません）</span>';
+    const parts=[];
+    if(r.pay!==r.price)parts.push(`払うのは ${yen(r.pay,0)}`);
+    if(r.ptv>0)parts.push(`ポイント ${fmt(Math.floor(r.ptv))}pt${$('usept').checked?'（引いて計算）':'（単価には入れていません）'}`);
+    parts.push(`全部で ${fmt(r.total)}${r.ui.base}`);
+    o.innerHTML=h+'<br><span style="font-size:.82rem;color:var(--sub)">'+parts.join('・')+'</span>';
+  });
+  if(ok.some(r=>r.ui.type!==typ))msgs.push('⚠ 単位の種類（g・ml・個など）がちがう商品はくらべられません。同じ種類の単位にそろえてください。');
+  $('msg').textContent=msgs.join(' ');
+  $('th-u').textContent=best?best.ui.lab:'単価';
+  if(!best){$('rb').textContent='—';$('rs').textContent=ok.length?'':'2つ以上の商品に値段と内容量を入れると、くらべられます。';$('bars').innerHTML='';
+    ['s-u','s-d','s-p','s-x'].forEach(k=>$(k).textContent='—');
+    $('tb').innerHTML='<tr><td colspan="5" style="text-align:center;color:var(--sub)">値段と内容量を入れると出ます</td></tr>';window.btShare=null;return}
+  const tie=second&&Math.abs(second.unitPrice-best.unitPrice)<1e-9;
+  if(cmp.length<2){$('rb').innerHTML=`${esc(best.nm)} <small>${best.ui.lab} ${yen(best.unitPrice)}</small>`;$('rs').textContent='もう1つ以上の商品を入れると、どちらが安いかくらべられます。'}
+  else if(tie){$('rb').innerHTML=`${esc(best.nm)} と ${esc(second.nm)} は同じ <small>${best.ui.lab} ${yen(best.unitPrice)}</small>`;$('rs').textContent='同じ単価です。使い切れる量や置き場所で選びましょう。'}
+  else{$('rb').innerHTML=`👑 ${esc(best.nm)} <small>${best.ui.lab} ${yen(best.unitPrice)}</small>`;
+    const big=best.total>second.total;
+    $('rs').innerHTML=`2番目の${esc(second.nm)}より、${best.ui.lab} <b>${yen(second.unitPrice-best.unitPrice)}</b> 安いです。`+(big?'<br>💡 量が多いほうが安くなっています。使い切れるかも考えて選びましょう。':'')}
+  const mx=Math.max(...cmp.map(r=>r.unitPrice));
+  $('bars').innerHTML=cmp.length>1?cmp.map(r=>`<div class="br${r===best&&!tie?' best':''}"><span class="nm">${esc(r.nm)}</span><span class="tr"><i style="width:${Math.max(2,r.unitPrice/mx*100)}%"></i></span><span class="v">${yen(r.unitPrice)}</span></div>`).join(''):'';
+  $('s-u').textContent=yen(best.unitPrice);$('s-ul').firstChild.textContent=best.ui.lab+'（いちばん安い） ';
+  if(second){const d=second.unitPrice-best.unitPrice;$('s-d').textContent=yen(d);$('s-p').textContent=fmt(Math.round(d/second.unitPrice*1000)/10)+'%';
+    const save=d*second.total/best.ui.per;$('s-x').textContent=yen(save,save<10?1:0);$('s-xl').firstChild.textContent=`${fmt(second.total)}${best.ui.base}買うなら得する金額 `}
+  else{['s-d','s-p','s-x'].forEach(k=>$(k).textContent='—');$('s-xl').firstChild.textContent='同じ量なら得する金額 '}
+  $('tb').innerHTML=cmp.map((r,k)=>`<tr class="${r===best&&!tie&&cmp.length>1?'best':''}"><td>${k+1}. ${esc(r.nm)}</td><td>${yen(r.pay,0)}${r.ptv>0&&$('usept').checked?`<br><small>実質 ${yen(r.real,0)}</small>`:''}</td><td>${fmt(r.total)}${r.ui.base}</td><td>${yen(r.unitPrice)}</td><td>${k?'+'+yen(r.unitPrice-best.unitPrice):'—'}</td></tr>`).join('');
+  window.btShare=()=>'【単価比較】\n'+cmp.map((r,k)=>`${k+1}. ${r.nm}: ${r.ui.lab}${yen(r.unitPrice)}（${yen(r.pay,0)}・${fmt(r.total)}${r.ui.base}）`).join('\n')+(cmp.length>1&&!tie?`\nいちばん安いのは「${best.nm}」`:'');
+}
+$('items').addEventListener('input',e=>{const el=e.target,box=el.closest('.it');if(!box||!el.dataset.k)return;
+  const it=state.items.find(x=>x.id===box.dataset.id);it[el.dataset.k]=el.value;save();calc()});
+$('items').addEventListener('change',e=>{if(e.target.tagName==='SELECT')$('items').dispatchEvent(new Event('input'))});
+$('items').addEventListener('click',e=>{const b=e.target.closest('[data-act=del]');if(!b)return;const id=b.closest('.it').dataset.id;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='本当に消す？';b.style.background='#fee2e2';b.style.color='#b91c1c';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='消す';b.style.background='';b.style.color=''}},3000);return}
+  state.items=state.items.filter(x=>x.id!==id);save();render()});
+$('add').onclick=()=>{if(state.items.length>=MAX)return;const it=blank();const last=state.items[state.items.length-1];if(last)it.unit=last.unit;state.items.push(it);save();render();
+  const el=document.querySelector(`#it-${it.id} [data-k=price]`);el&&el.focus()};
+$('usept').checked=!!state.pt;
+$('usept').addEventListener('change',()=>{state.pt=$('usept').checked;save();calc()});
+render();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
