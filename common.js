@@ -28,7 +28,9 @@
   ];
   // ツール箱AIの中つぎ（Cloudflare Workers）のURL。空のあいだは「準備中」で、何も送らない（worker/README.md）
   const AI_ENDPOINT='';
-  window.btAI={endpoint:AI_ENDPOINT,tools:TOOLS.filter(t=>t[0]!=='ai.html').map(t=>[t[0],t[1],t[2]])};
+  // 「AI機能がほしい？」投票の集計先（同じ Worker の /vote）。APIキーなしで先に公開できる。空のあいだは端末に覚えておき、URLが入ったら送る
+  const VOTE_ENDPOINT='';
+  window.btAI={endpoint:AI_ENDPOINT,vote:VOTE_ENDPOINT,tools:TOOLS.filter(t=>t[0]!=='ai.html').map(t=>[t[0],t[1],t[2]])};
 
   // 項目ごとのⓘ: <button type="button" class="i" data-tip="説明">i</button>
   let box=null,owner=null;

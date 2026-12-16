@@ -21,7 +21,7 @@ const SYSTEM = `あなたは無料Webツール集「べんりツール箱」の�
 function cors(origin) {
   return {
     "Access-Control-Allow-Origin": origin === ORIGIN ? ORIGIN : "null",
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
@@ -60,10 +60,44 @@ function cleanMessages(list) {
   return out;
 }
 
+// 「AI機能がほしい？」の投票（APIキーがなくても動く。KV の LIMITS だけ使う）
+// - 送られるのは want（ほしい）か ok（今のままでいい）だけ。1端末（IPのハッシュ）1票で、あとから選びなおせる
+// - GET /vote は集計を見るだけ（ブラウザで直接ひらいてもOK）
+const CHOICES = ["want", "ok"];
+async function counts(env) {
+  const out = {};
+  for (const c of CHOICES) out[c] = parseInt(await env.LIMITS.get("v:" + c)) || 0;
+  return out;
+}
+async function vote(request, env, origin) {
+  if (!env.LIMITS) return json({ error: "集計の準備中です。" }, 503, origin);
+  if (request.method === "GET") return json(await counts(env), 200, origin, { "Cache-Control": "no-store" });
+  if (origin !== ORIGIN) return json({ error: "このページからは使えません。" }, 403, origin);
+  if (request.method !== "POST") return json({ error: "POSTで送ってください。" }, 405, origin);
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "送られた内容が読めませんでした。" }, 400, origin); }
+  const choice = body && CHOICES.includes(body.choice) ? body.choice : null;
+  if (!choice) return json({ error: "えらんだ答えが読めませんでした。" }, 400, origin);
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const key = "vd:" + (await sha256(ip + ":vote:" + (env.SALT || "benri")));
+  const before = await env.LIMITS.get(key);
+  if (before !== choice) {
+    if (CHOICES.includes(before)) {
+      const n = parseInt(await env.LIMITS.get("v:" + before)) || 0;
+      await env.LIMITS.put("v:" + before, String(Math.max(0, n - 1)));
+    }
+    const n = parseInt(await env.LIMITS.get("v:" + choice)) || 0;
+    await env.LIMITS.put("v:" + choice, String(n + 1));
+    await env.LIMITS.put(key, choice, { expirationTtl: 60 * 60 * 24 * 365 });
+  }
+  return json(await counts(env), 200, origin);
+}
+
 export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors(origin) });
+    if (new URL(request.url).pathname === "/vote") return vote(request, env, origin);
     if (origin !== ORIGIN) return json({ error: "このページからは使えません。" }, 403, origin);
     if (request.method !== "POST") return json({ error: "POSTで送ってください。" }, 405, origin);
     if (!env.ANTHROPIC_API_KEY) return json({ error: "準備中です（APIキーが設定されていません）。" }, 503, origin);

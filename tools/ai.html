@@ -29,6 +29,20 @@
 .ask .cnt{font-size:.85rem;color:var(--sub);display:flex;align-items:center;gap:4px}
 .ask .cnt.over{color:#dc2626;font-weight:700}
 .ask .send{margin-left:auto;min-width:6.5em}
+.vote{margin-top:10px;padding-top:10px;border-top:1px dashed #fdba74}
+.vote .vq{display:flex;align-items:center;gap:6px;font-weight:700}
+.vote .vnote{font-size:.8rem;color:var(--sub);margin:2px 0 8px}
+.vbtns{display:flex;flex-direction:column;gap:8px}
+.vbtns .vb{display:flex;align-items:center;gap:6px}
+.vbtns .vb button[data-v]{flex:1;min-height:46px;font-size:.95rem;background:#fff;color:var(--text);border:2px solid #fdba74;border-radius:12px}
+.vbtns .vb button[data-v][aria-pressed="true"]{background:#f97316;border-color:#f97316;color:#fff}
+.vmsg{font-size:.88rem;margin:8px 0 0;font-weight:700;color:#c2410c}
+.vres{margin-top:8px;font-size:.85rem}
+.vres .vr{display:flex;align-items:center;gap:6px;margin:4px 0}
+.vres .vl{width:6.5em;flex:none}
+.vres .vbar{flex:1;height:12px;background:#ffedd5;border-radius:6px;overflow:hidden}
+.vres .vbar i{display:block;height:100%;background:#f97316;border-radius:6px}
+.vres .vn{width:5.5em;text-align:right;flex:none}
 .left{font-size:.85rem;color:var(--sub);display:flex;align-items:center;gap:4px;margin:8px 0 0}
 </style>
 </head>
@@ -38,7 +52,22 @@
 <div class="h1row"><h1>ツール箱AI（AIに相談）</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
 <p class="lead">やりたいことを文で書くと、AIがこのサイトの合うツールと、計算のめやすを短く教えてくれます。登録は不要です。</p>
 
-<div class="prep" id="prep" hidden><b>🛠 ただいま準備中です</b>AIとつなぐ準備をしています。それまでは、送信ボタンを押すと、トップページの「やりたいことで、ツールをさがす」（AIを使わない相談検索）で探します。</div>
+<div class="prep" id="prep" hidden><b>🛠 ただいま準備中です</b>AIとつなぐ準備をしています。それまでは、送信ボタンを押すと、トップページの「やりたいことで、ツールをさがす」（AIを使わない相談検索）で探します。
+  <div class="vote" id="vote">
+    <div class="vq">🗳 AIに相談できる機能、ほしいですか？ <button type="button" class="i" data-tip="本物のAIを動かすには、使った分だけ料金がかかります。ほしい人がどれくらいいるかを知るためのアンケートです。押した答えはあとから変えられます。" aria-label="説明">i</button></div>
+    <p class="vnote">押すと、えらんだ答え（2つのどちらか）だけを集計用のサーバーに送ります。名前などは送りません。</p>
+    <div class="vbtns">
+      <div class="vb"><button type="button" data-v="want" aria-pressed="false">🙋 AI機能を追加してほしい</button><button type="button" class="i" data-tip="AIに文で相談できる機能を使ってみたい人は、こちらを押してください。ほしい人が多ければ、準備を進めます。" aria-label="説明">i</button></div>
+      <div class="vb"><button type="button" data-v="ok" aria-pressed="false">👌 今のままでいい</button><button type="button" class="i" data-tip="トップページの、AIを使わない相談検索で十分な人は、こちらを押してください。" aria-label="説明">i</button></div>
+    </div>
+    <p class="vmsg" id="vmsg" hidden></p>
+    <div class="vres" id="vres" hidden>
+      <div class="vr"><span class="vl">🙋 ほしい</span><span class="vbar"><i id="vbw"></i></span><span class="vn" id="vnw"></span></div>
+      <div class="vr"><span class="vl">👌 今のまま</span><span class="vbar"><i id="vbo"></i></span><span class="vn" id="vno"></span></div>
+      <div class="vr">いまの集計（みんなの票） <button type="button" class="i" data-tip="これまでに押された数と、その割合（%）です。1つの端末で1票として数えます。" aria-label="説明">i</button></div>
+    </div>
+  </div>
+</div>
 
 <div class="warn">⚠️ <b>送る前に読んでください</b>：入力した文は、答えを作るために<b>AIの会社（Anthropic）</b>に送られます。<b>名前・住所・電話番号・学籍番号・パスワードなどは入れないでください</b>。会話はこのサイトのサーバーに保存しません（ページを閉じると消えます）。AIの答えはまちがうこともあるので、大事なことはツールや公式の情報で確かめてください。
   <label><input type="checkbox" id="agree" data-nosave> 読みました。個人情報は入れません <button type="button" class="i" data-tip="はじめて送るときだけ、ここにチェックを入れてください。チェックしたことはこの端末に覚えておくので、次からは入れなくても大丈夫です。" aria-label="説明">i</button></label>
@@ -70,6 +99,7 @@
 <p>「ツール箱AI」は、このサイトのどのツールを使えばいいか迷ったときの相談窓口です。下の入力欄に「3人で12000円の飲み会、1人いくら？」のように<mark class="k">やりたいことをそのまま文で書いて「送る」を押すだけ</mark>で、AIが合うツールを1〜3個えらび、緑色のボタンで案内します。ボタンを押すとそのツールが開きます。数字が入っていれば、<b>1人4000円</b>のような計算のめやすと、計算のしかたも短く教えてくれます。</p>
 <p>答えのあとに「じゃあ4人なら？」「交通費も入れたら？」のように続けて聞くこともできます。ここで使っている<mark class="t">AI</mark>は、Anthropic社の<mark class="t">Claude（クロード）</mark>です。入力した文は答えを作るためにAIの会社へ送られますが、<mark class="k">このサイトのサーバーには会話を保存しません</mark>。そのため、名前・住所・電話番号・学籍番号・パスワードなどの<mark class="t">個人情報</mark>は書かないでください。ページを閉じたり「会話を消す」を押したりすると、画面の会話も消えます。</p>
 <p>たくさんの人が使えるように、1つの端末で送れるのは<b>1日10回</b>まで、1回に書けるのは<b>500字</b>までです。AIの答えはまちがえることもあります。税金・社会保険・法律・健康のことは一般的なめやすとして受けとり、<mark class="k">大事な判断は勤め先・役所・学校・専門家に確認してください</mark>。ツールで実際に計算して確かめるのもおすすめです。AIを使わずに探したいときは、トップページの「やりたいことで、ツールをさがす」も使えます。こちらは入力がどこにも送られません。</p>
+<p>いまは準備中のため、ページの上に<mark class="t">アンケート</mark>を置いています。AIに相談できる機能を使ってみたい人は<b>🙋 AI機能を追加してほしい</b>、今の相談検索で十分な人は<b>👌 今のままでいい</b>を押してください。送るのは<mark class="k">えらんだ答えだけで、名前などは送りません</mark>。1つの端末で1票として数え、押した答えはあとから変えられます。</p>
 </section>
 <div id="related"></div>
 </main>
@@ -87,6 +117,29 @@ const $=id=>document.getElementById(id);
 const AI=window.btAI||{endpoint:'',tools:[]},MAX=500,LIMIT=10;
 const ready=/^https:\/\//.test(AI.endpoint||'');
 $('prep').hidden=ready;
+// 「AI機能、ほしい？」の投票（送るのは want / ok だけ。集計先のURLが空のあいだは端末に覚えておき、入ったら送る）
+(function(){
+  const VK='bt-vote-ai',SK='bt-vote-ai-sent',url=/^https:\/\//.test(AI.vote||'')?AI.vote:'';
+  const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  const btns=[...document.querySelectorAll('#vote button[data-v]')];
+  const mark=v=>btns.forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v?'true':'false'));
+  const msg=t=>{$('vmsg').textContent=t;$('vmsg').hidden=!t};
+  const show=c=>{const w=+c.want||0,o=+c.ok||0,t=w+o;if(!t)return;
+    const pw=Math.round(w/t*100),po=100-pw;
+    $('vbw').style.width=pw+'%';$('vbo').style.width=po+'%';
+    $('vnw').textContent=`${w}票 ${pw}%`;$('vno').textContent=`${o}票 ${po}%`;$('vres').hidden=false};
+  async function send(v){
+    if(!url){msg('ありがとうございます！集計の準備ができしだい、この票も数に入ります。');return}
+    try{const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({choice:v})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok)throw 0;
+      st.set(SK,v);msg('ありがとうございます！票を受けつけました。');show(j);
+    }catch(e){msg('ありがとうございます！いまはつながらないので、次にこのページを開いたときに送ります。')}
+  }
+  const mine=st.get(VK);
+  if(mine){mark(mine);if(url&&st.get(SK)!==mine)send(mine);else if(url)fetch(url).then(r=>r.ok?r.json():null).then(j=>j&&show(j)).catch(()=>{});else msg('投票ありがとうございます。答えはあとから変えられます。')}
+  btns.forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.v;st.set(VK,v);mark(v);send(v)}));
+})();
 const names={};AI.tools.forEach(t=>names[t[0]]=t[1]);
 let hist=[],busy=false;
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
