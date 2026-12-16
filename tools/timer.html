@@ -267,8 +267,8 @@ swBtns();tmBtns();
 const VW=220,VH=320,CX=110,vz=$('vz'),vc=vz.getContext('2d');
 let look='num';
 (function(){const d=Math.min(3,window.devicePixelRatio||1);vz.width=VW*d;vz.height=VH*d;vc.setTransform(d,0,0,d,0,0)})();
-/* 時間 → 量（0〜0.95）。1分で約3割、25分で約7割、2時間でいっぱい */
-const vAmt=T=>T>0?Math.min(.95,.18+.77*Math.log10(1+T/60000)/Math.log10(121)):0;
+/* 時間 → 量（0〜0.95）。1分で約4割、25分で約7割、2時間でいっぱい */
+const vAmt=T=>T>0?Math.min(.95,.3+.65*Math.log10(1+T/60000)/Math.log10(121)):0;
 function vLen(ms){const t=Math.round(ms/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),s=t%60;
   return (h?h+'時間':'')+(m?m+'分':'')+(s&&!h?s+'秒':'')||'0秒'}
 /* 砂時計の形：s=0がくびれ、1が端。くびれからの面積表を作っておく */
@@ -291,7 +291,7 @@ function drawSand(f,r,run,el){
   if(top>.5){const ys=MID-gS(top)*GL,dip=run?Math.min(12,(MID-ys)*.35):0;
     c.beginPath();c.moveTo(0,ys);c.lineTo(CX-34,ys);c.quadraticCurveTo(CX,ys+dip*2,CX+34,ys);c.lineTo(VW,ys);c.lineTo(VW,MID+1);c.lineTo(0,MID+1);c.fill()}
   let yb=G1;
-  if(bot>.5){yb=MID+(1-gS(GCAP-bot))*GL;const mh=Math.min(14,(G1-yb)*.7);yb+=mh*.4;
+  if(bot>.5){yb=MID+gS(GCAP-bot)*GL;const mh=Math.min(14,(G1-yb)*.7);yb+=mh*.4;
     c.beginPath();c.moveTo(0,G1);c.lineTo(0,yb);c.lineTo(CX-56,yb);c.quadraticCurveTo(CX,yb-mh*2,CX+56,yb);c.lineTo(VW,yb);c.lineTo(VW,G1);c.fill();yb-=mh}
   if(run&&top>.5){c.fillRect(CX-1.2,MID-2,2.4,yb-MID+2);c.fillStyle='#b7791f';
     for(let i=0;i<6;i++){const y=MID+((el/4+i*(yb-MID)/6)%(yb-MID));c.fillRect(CX-1.5+(i%2),y,2,2)}}
