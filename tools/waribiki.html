@@ -15,6 +15,9 @@ table.hy{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:6px}
 table.hy th,table.hy td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
 table.hy th:first-child,table.hy td:first-child{text-align:left}
 #hy-wrap[hidden],.sec[hidden]{display:none}
+.hand{display:flex;gap:6px;align-items:center;margin-top:10px}
+.hand a{flex:1;display:block;text-align:center;padding:12px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;text-decoration:none}
+.hand[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -58,6 +61,8 @@ table.hy th:first-child,table.hy td:first-child{text-align:left}
   <div class="stat"><div class="n" id="o-rate">0%</div><div class="l">実質の割引率 <button type="button" class="i" data-tip="全部合わせて、元の値段から何%安くなったかです。2点目半額や重ね割引のときに、本当は何%オフなのかがわかります。" aria-label="説明">i</button></div></div>
 </div>
 <p id="detail" class="sm"></p>
+<div class="hand" id="hand" hidden><a id="tozei" href="shohizei.html">割引後の値段を「消費税計算」で見る →</a>
+  <button type="button" class="i" data-tip="割引後の値段を、消費税計算のページにそのまま入れて開きます。税抜・税込の内訳や消費税がいくらかを確かめたり、ほかの商品と合わせた合計を出したりできます。" aria-label="説明">i</button></div>
 
 <div id="hy-wrap" hidden>
 <h2>早見表 <button type="button" class="i" data-tip="元の値段が10%〜90%オフになったときの値段の一覧です。値札の割引を見くらべるときに使えます。" aria-label="説明">i</button></h2>
@@ -71,6 +76,7 @@ table.hy th:first-child,table.hy td:first-child{text-align:left}
 <p>「30%オフからさらに10%オフ」のような<mark class="t">重ね割引</mark>は、「さらに」の欄に10を入れてください。重ね割引は、割引したあとの値段からもう一度割り引くので、<mark class="k">合わせて40%オフではなく37%オフ</mark>になります。下の「実質の割引率」で本当の割引率がわかります。</p>
 <p>「2点目半額」は、2つ買うと2点目が50%オフになるセールです。<mark class="k">2つ合わせると実質25%オフ</mark>なので、1つだけほしいときは25%オフ以上のほかのセールのほうがお得かもしれません。値段が税抜で書かれているお店では、「値段の表示」で税抜を選ぶと、消費税をふくめた<b>支払う金額</b>も計算します。食べ物・飲み物（お酒と外食をのぞく）は<mark class="t">軽減税率</mark>の8%です。</p>
 <p>1円未満の端数は、多くのお店で切り捨てですが、お店によっては四捨五入や切り上げのこともあるので、レジの金額とずれるときは「端数の処理」を変えてみてください。入力した数字はこのページの中だけで計算し、どこにも送信しません。</p>
+<p>割引後の値段の<mark class="t">消費税</mark>がいくらかを知りたいときや、ほかの商品と合わせた合計を出したいときは、<b>割引後の値段を「消費税計算」で見る</b>ボタンを押してください。<mark class="k">割引後の値段が入った状態で消費税計算のページが開きます</mark>。消費税計算のページからも、計算した金額をこのページの「元の値段」に引きつげます。</p>
 </section>
 <div id="related"></div>
 </main>
@@ -122,6 +128,9 @@ function calc(){
     det.push(`実質 ${Math.round(eff*10)/100}割引（定価の${Math.round((100-eff)*10)/10}%を払う）`);
   }
   $('detail').textContent=det.concat(warn).join('／');
+  // 消費税計算へ引きつぐ
+  $('hand').hidden=!(after>0);
+  if(after>0)$('tozei').href='shohizei.html?price='+after+'&tax='+(rate?'ex'+rate:'in')+'&rnd='+m;
   // 早見表
   $('hy-wrap').hidden=!(p>0);
   if(p>0){
@@ -135,6 +144,19 @@ function calc(){
 $('kind').addEventListener('change',setKind);
 $('same').onclick=()=>{$('p2').value=$('p').value;calc()};
 setKind();
+// 「消費税計算」から来たとき（?price=金額&tax=in|ex10|ex8）。前回の入力を呼び出したあとで上書きする
+document.addEventListener('DOMContentLoaded',()=>{
+  const q=new URLSearchParams(location.search);if(!q.has('price'))return;
+  const set=(id,v)=>{$(id).value=v;$(id).dispatchEvent(new Event('input',{bubbles:true}));$(id).dispatchEvent(new Event('change',{bubbles:true}))};
+  const t=q.get('tax');
+  set('p',Math.max(0,Math.floor(+q.get('price')||0))||'');
+  set('tax',['in','ex10','ex8'].includes(t)?t:'in');
+  if(['floor','round','ceil'].includes(q.get('rnd')))set('rnd',q.get('rnd'));
+  const p=document.createElement('p');p.className='note';
+  p.textContent='「消費税計算」で出した金額を「元の値段」に入れました。割引の種類と数字を入れてください。';
+  $('p').closest('label').before(p);
+  history.replaceState(null,'',location.pathname);
+});
 </script>
 <script src="../common.js"></script>
 </body>
