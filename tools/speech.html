@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>スピーチ・発表の時間計算｜原稿は何分？〇分で何文字？1分300字のめやす | べんりツール箱</title>
+<meta name="description" content="原稿を貼りつけるだけで、読み上げにかかる時間がわかる無料のスピーチ時間計算ツール。「3分スピーチは何文字？」「5分の発表に収まる文字数は？」も逆算できます。話す速さ（1分250〜400字）、段落の間、制限時間との差、段落ごとのタイムテーブル、スライド1枚あたりの文字数も。ゼミ発表・面接の自己紹介・結婚式のスピーチに。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 12px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:10px 6px;font-size:.9rem;line-height:1.35;min-height:52px}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts textarea{min-height:170px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row2 input{width:100%}
+.tm{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.opts .tm input[type=number]{width:5.2em}
+.opts #nchar{width:7em}
+@media(max-width:480px){.row2{grid-template-columns:1fr}}
+.spd{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:6px}
+.spd label{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 4px;font-weight:700;font-size:.9rem;cursor:pointer;line-height:1.3;gap:0;text-align:center}
+.spd label small{font-weight:500;color:var(--sub);font-size:.75rem}
+.spd input{position:absolute;opacity:0;pointer-events:none}
+.spd label:has(input:checked){background:#eef2ff;color:var(--accent);border-color:var(--accent)}
+.spd label:has(input:checked) small{color:var(--accent)}
+.own{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.9rem}
+.opts .own input{width:6em}
+.res{background:var(--card);border:2px solid #fed7aa;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:2rem;font-weight:800;color:#c2410c;line-height:1.3}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.res .judge{margin:8px 0 0;padding:8px 10px;border-radius:8px;font-weight:700;font-size:.92rem;line-height:1.6}
+.judge.ok{background:#ecfdf5;color:#047857}.judge.ng{background:#fef2f2;color:#b91c1c}.judge.warn{background:#fffbeb;color:#b45309}
+.bar{position:relative;height:14px;background:#f1f5f9;border-radius:7px;margin:10px 0 2px;overflow:visible}
+.bar i{display:block;height:100%;border-radius:7px;background:#fb923c}
+.bar i.over{background:#ef4444}
+.bar .lim{position:absolute;top:-4px;bottom:-4px;width:0;border-left:2px dashed #1f2328}
+.barcap{display:flex;justify-content:space-between;font-size:.75rem;color:var(--sub)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.3rem}
+#msg,#msg2{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty,#msg2:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.78rem}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.me td{background:#fff7ed;font-weight:700}
+.tw td.ok{color:#047857}.tw td.ng{color:#b91c1c}
+.tw td.tx{white-space:normal;text-align:left;color:var(--sub);min-width:9em}
+.tw tr.click{cursor:pointer}
+.more{width:100%;margin-top:6px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>スピーチ・発表の時間計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">原稿を読み上げると何分かかるか、〇分のスピーチなら何文字くらい書けばいいかを計算します。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" data-t="1" class="on">原稿は何分？<br><small>文字数→時間</small></button>
+  <button type="button" data-t="2">〇分で何文字？<br><small>時間→文字数</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div>
+    <div class="lbl">話す速さ <button type="button" class="i" data-tip="1分間に何文字くらい読むかです。ふつうに話すと1分300字くらいがめやすと言われます。緊張すると早口になりやすいので、本番は少しゆっくりめで考えると安心です。" aria-label="説明">i</button></div>
+    <div class="spd">
+      <label><input type="radio" name="spd" value="250">ゆっくり<small>1分250字</small></label>
+      <label><input type="radio" name="spd" value="300" checked>ふつう<small>1分300字</small></label>
+      <label><input type="radio" name="spd" value="350">少し速め<small>1分350字</small></label>
+      <label><input type="radio" name="spd" value="400">速い<small>1分400字</small></label>
+      <label><input type="radio" name="spd" value="own">自分で<small>字数を入れる</small></label>
+    </div>
+    <div class="own" id="own-w" hidden><label for="own" style="font-weight:700">1分に</label><input id="own" type="number" inputmode="numeric" min="0" placeholder="例: 320"><span>字</span>
+      <button type="button" class="i" data-tip="自分の話す速さがわかっているときに入れます。1分間タイマーで原稿を声に出して読み、どこまで読めたかの文字数を数えると、自分の速さがわかります。" aria-label="説明">i</button></div>
+  </div>
+</div>
+
+<!-- タブ1: 原稿は何分？ -->
+<div class="pane" data-p="1">
+<div class="opts">
+  <div>
+    <div class="lbl"><label for="gen">原稿</label> <button type="button" class="i" data-tip="スピーチや発表の原稿を貼りつけます。空白と改行は数えません。空行（何も書いていない行）で区切ったまとまりを1つの段落として数えます。" aria-label="説明">i</button></div>
+    <textarea id="gen" placeholder="ここに原稿を貼りつけます。&#10;&#10;空行で区切ると、段落ごとの時間も出ます。"></textarea>
+  </div>
+  <div>
+    <div class="lbl"><label for="nchar">原稿がないときは文字数</label> <button type="button" class="i" data-tip="原稿をまだ貼りつけていないときに、文字数だけで計算できます。上の原稿欄に文字があるときは、原稿の文字数を使います。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="nchar" type="number" inputmode="numeric" min="0" placeholder="例: 900"><span>字</span></div>
+  </div>
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="pause">段落の間</label> <button type="button" class="i" data-tip="段落と段落のあいだに、息つぎや間（ま）を何秒とるかです。スライドを切りかえる時間もここに入れられます。最後の段落のあとには足しません。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="pause" type="number" inputmode="numeric" min="0" placeholder="例: 2"><span>秒</span></div>
+    </div>
+    <div>
+      <div class="lbl">制限時間 <button type="button" class="i" data-tip="「3分以内」「5分間」など、決められた時間があれば入れます。収まるかどうかと、あと何文字足せるか・けずるかを出します。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="lm" type="number" inputmode="numeric" min="0" placeholder="例: 3"><span>分</span><input id="ls" type="number" inputmode="numeric" min="0" max="59" placeholder="0"><span>秒</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="res" id="res1"><div class="lb">読み上げにかかる時間 <button type="button" class="i" data-tip="文字数を話す速さでわり、段落の間を足した時間です。人によって速さはちがうので、めやすとして使い、本番前に一度声に出して計ってみてください。" aria-label="説明">i</button></div>
+  <div class="big" id="r1">—</div><div class="sub" id="r1s"></div><div id="r1j"></div><div id="r1b"></div></div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats" id="st1">
+  <div class="stat"><div class="n" id="s-ch">0</div><div class="l">文字数 <button type="button" class="i" data-tip="空白と改行をのぞいた文字の数です。句読点（、。）やかっこも1文字として数えます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-pa">0</div><div class="l">段落の数 <button type="button" class="i" data-tip="空行で区切ったまとまりの数です。段落の間の秒数は「段落の数−1」回ぶん足します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-ps">0秒</div><div class="l">間の合計 <button type="button" class="i" data-tip="段落と段落のあいだにとる間（ま）を合計した時間です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-gn">0枚</div><div class="l">原稿用紙 <button type="button" class="i" data-tip="400字づめの原稿用紙で何枚ぶんかのめやすです（文字数÷400、改行の空きマスは数えません）。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">話す速さごとの時間 <button type="button" class="i" data-tip="同じ原稿を、速さを変えて読んだときの時間です。制限時間を入れていると、収まるかどうかも出ます。行を押すと、その速さで計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>速さ</th><th>時間</th><th id="th-lim">制限時間</th></tr></thead><tbody id="t-spd"></tbody></table></div>
+
+<div id="tt-w" hidden>
+<h2 class="sub">段落ごとのタイムテーブル <button type="button" class="i" data-tip="段落ごとに、何分何秒から話しはじめるかと、その段落にかかる時間です。本番で「この段落の時点で〇分なら順調」と確かめるのに使えます。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>段落</th><th>話しはじめ</th><th>時間</th><th>字数</th><th>書き出し</th></tr></thead><tbody id="t-tt"></tbody></table></div>
+<button type="button" class="ghost more" id="tt-more" hidden>すべての段落を見る</button>
+</div>
+</div>
+
+<!-- タブ2: 〇分で何文字？ -->
+<div class="pane" data-p="2" hidden>
+<div class="opts">
+  <div>
+    <div class="lbl">話す時間 <button type="button" class="i" data-tip="スピーチや発表の長さです。「3分スピーチ」なら 3分0秒 です。質問の時間などはのぞいて入れます。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="tm" type="number" inputmode="numeric" min="0" placeholder="例: 3"><span>分</span><input id="ts" type="number" inputmode="numeric" min="0" max="59" placeholder="例: 0"><span>秒</span></div>
+  </div>
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="slide">スライドの枚数</label> <button type="button" class="i" data-tip="発表でスライドを使うときの枚数です。入れると、1枚あたりの時間と文字数のめやすを出します。使わないときは空欄でかまいません。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="slide" type="number" inputmode="numeric" min="0" placeholder="例: 8"><span>枚</span></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="pause2">話さない時間</label> <button type="button" class="i" data-tip="あいさつの前の間、スライドの切りかえ、動画を流す時間など、話さない時間の合計です。話す時間から引いて文字数を出します。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="pause2" type="number" inputmode="numeric" min="0" placeholder="例: 15"><span>秒</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="res" id="res2"><div class="lb">原稿の文字数のめやす <button type="button" class="i" data-tip="話す時間（話さない時間をのぞく）に、1分あたりの文字数をかけた数です。少しゆっくり話せるように、このくらいか少し少なめに書くと安心です。" aria-label="説明">i</button></div>
+  <div class="big" id="r2">—</div><div class="sub" id="r2s"></div></div>
+<p id="msg2" aria-live="polite"></p>
+
+<div class="stats" id="st2">
+  <div class="stat"><div class="n" id="s2-rng">—</div><div class="l">速さの差を入れた範囲 <button type="button" class="i" data-tip="1分250字（ゆっくり）〜350字（少し速め）で話したときの文字数のはばです。この中に入っていれば、だいたい時間どおりに話せます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s2-gn">0枚</div><div class="l">原稿用紙 <button type="button" class="i" data-tip="400字づめの原稿用紙で何枚ぶんかのめやすです。" aria-label="説明">i</button></div></div>
+  <div class="stat" id="s2-sl-w" hidden><div class="n" id="s2-sl">—</div><div class="l">スライド1枚あたり <button type="button" class="i" data-tip="話す時間と文字数を、スライドの枚数で同じだけ分けたときのめやすです。表紙やまとめのスライドは短めにして、その分を大事なスライドに回すのがおすすめです。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">よく使う時間の文字数早見表 <button type="button" class="i" data-tip="話す時間ごとの文字数のめやすです。オレンジの列が、いま選んでいる速さです。行を押すと、その時間で計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>時間</th><th>250字/分</th><th>300字/分</th><th>350字/分</th><th>400字/分</th></tr></thead><tbody id="t-hy"></tbody></table></div>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、スピーチや発表の原稿が<b>何分</b>になるか、決められた時間なら<b>何文字</b>くらい書けばいいかを計算します。上のタブで<b>原稿は何分？</b>を選んで原稿を貼りつけると、読み上げにかかる時間がすぐに出ます。原稿がまだないときは、文字数だけを入れても計算できます。<b>〇分で何文字？</b>のタブでは、「3分スピーチ」「発表10分」のような時間から、原稿の文字数のめやすを逆算します。ゼミの発表、授業のプレゼン、就活の面接で聞かれる1分間の自己紹介、結婚式やサークルのあいさつの準備に使えます。</p>
+<p>計算のもとになるのは<mark class="t">話す速さ</mark>（1分間に読む文字数）です。ふつうの速さで話すと<b>1分300字</b>くらいがめやすと言われ、ゆっくり話すと250字、早口だと400字ほどになります。<mark class="k">人前では緊張して早口になりやすいので、原稿は少し少なめに作り、ゆっくり話すくらいがちょうどいい</mark>です。自分の速さを知りたいときは、1分間タイマーで原稿を声に出して読み、読めた文字数を<b>自分で</b>に入れてください。</p>
+<p>原稿を<mark class="t">空行</mark>（何も書かない行）で区切ると、まとまりごとに<mark class="t">段落</mark>として数え、<b>段落ごとのタイムテーブル</b>が出ます。「2段落目は1分10秒から」のように、本番で時間どおりに進んでいるかを確かめる目印になります。段落の間に息つぎやスライドの切りかえで何秒か休むなら、<b>段落の間</b>に秒数を入れると、その分も時間に足します。</p>
+<p><mark class="t">制限時間</mark>を入れると、収まるかどうかと、<b>あと何文字</b>足せるか・けずればいいかがわかります。<mark class="k">発表の時間は「ぴったり」より、1〜2割の余裕を残すと安心</mark>です。言いまちがいや、スライドの操作で時間がのびることがあるからです。数字や英語は読むと文字数より長くなることがある（「2026年」は「にせんにじゅうろくねん」）ので、計算はめやすとして使い、最後は声に出して計ってみましょう。文字数をくわしく数えたいときは「文字数カウント」、時間を計るときは「ストップウォッチ・タイマー」も便利です。入力した原稿はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>話す速さを選びます（ふつうは1分300字）。</li><li>「原稿は何分？」なら原稿を貼りつけ、「〇分で何文字？」なら話す時間を入れます。</li><li>時間や文字数のめやす、段落ごとのタイムテーブルが出ます。</li></ol>
+  <div class="tips">💡 制限時間を入れると、あと何文字足せるか・けずるかもわかります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($(id).value);return isFinite(x)&&x>0?x:0};
+const has=id=>$(id).value.trim()!=='';
+const nf=n=>Math.round(n).toLocaleString('ja-JP');
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// 秒 → 「2分30秒」
+function mmss(sec){sec=Math.round(sec);const m=Math.floor(sec/60),s=sec%60;return m?(s?m+'分'+s+'秒':m+'分'):s+'秒'}
+function clock(sec){sec=Math.round(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')}
+const SPEEDS=[250,300,350,400];
+let tab='1',ttAll=false;
+function speed(){const r=document.querySelector('input[name=spd]:checked');if(!r)return 300;return r.value==='own'?num('own'):+r.value}
+// 空白・改行を除いた文字数（サロゲートペア・絵文字も1文字）
+const count=s=>[...s.replace(/\s/g,'')].length;
+function paras(s){return s.split(/\n[ \t　]*\n+/).map(p=>p.trim()).filter(p=>count(p)>0)}
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);calc()}
+
+function calc1(){
+  const sp=speed(),text=$('gen').value,useText=count(text)>0;
+  const ps=useText?paras(text):[],ch=useText?count(text):Math.round(num('nchar'));
+  const np=useText?ps.length:(ch?1:0),pause=num('pause'),pauseAll=Math.max(0,np-1)*pause;
+  const lim=num('lm')*60+num('ls'),hasLim=lim>0;
+  $('s-ch').textContent=nf(ch);$('s-pa').textContent=np;$('s-ps').textContent=mmss(pauseAll);
+  $('s-gn').textContent=(Math.round(ch/400*10)/10).toLocaleString('ja-JP')+'枚';
+  $('msg').textContent='';$('r1j').innerHTML='';$('r1b').innerHTML='';
+  $('th-lim').textContent=hasLim?'制限時間 '+mmss(lim):'制限時間';
+  // 速さごとの表
+  const cur=speed();
+  $('t-spd').innerHTML=SPEEDS.map(v=>{const t=ch/v*60+pauseAll;const ok=t<=lim;
+    return `<tr class="click${v===cur?' me':''}" data-v="${v}"><td>1分${v}字</td><td>${ch?mmss(t):'—'}</td><td class="${hasLim&&ch?(ok?'ok':'ng'):''}">${hasLim&&ch?(ok?'◯ 収まる（あと'+mmss(lim-t)+'）':'✕ '+mmss(t-lim)+'オーバー'):'—'}</td></tr>`}).join('');
+  if(!ch){$('r1').textContent='—';$('r1s').textContent='原稿を貼りつけるか、文字数を入れると、ここに時間が出ます。';$('tt-w').hidden=true;return}
+  if(!sp){$('r1').textContent='—';$('r1s').textContent='';$('msg').textContent='話す速さが0なので計算できません。「自分で」の字数を入れてください。';$('tt-w').hidden=true;return}
+  const talk=ch/sp*60,total=talk+pauseAll;
+  $('r1').innerHTML='約'+mmss(total)+` <small>（1分${nf(sp)}字）</small>`;
+  $('r1s').innerHTML=`話す時間 <b>${mmss(talk)}</b>`+(pauseAll?`＋段落の間 <b>${mmss(pauseAll)}</b>`:'')+`<br>${nf(ch)}字 ÷ ${nf(sp)}字 × 60秒`+(pauseAll?` ＋ ${np-1}回 × ${pause}秒`:'');
+  if(hasLim){
+    const room=lim-pauseAll,maxCh=Math.max(0,Math.floor(room/60*sp+1e-9)),diff=maxCh-ch;
+    let cls,t;
+    if(room<=0){cls='ng';t=`段落の間だけで制限時間（${mmss(lim)}）をこえています。`}
+    else if(diff<0){cls='ng';t=`✕ 制限時間 ${mmss(lim)} を <b>${mmss(total-lim)}</b> オーバー。あと <b>${nf(-diff)}字</b> けずると収まります（${nf(maxCh)}字まで）。`+
+      `<br>このままの原稿なら、1分 <b>${nf(Math.ceil(ch/room*60))}字</b> の速さで話す必要があります。`}
+    else if(total>lim*0.9){cls='warn';t=`△ 収まりますが、余裕は <b>${mmss(lim-total)}</b> だけです（あと${nf(diff)}字まで足せます）。少しゆっくり話すと時間をこえるかもしれません。`}
+    else{cls='ok';t=`◯ 制限時間 ${mmss(lim)} に収まります。あと <b>${mmss(lim-total)}</b>、文字数で <b>${nf(diff)}字</b> まで足せます。`}
+    $('r1j').innerHTML=`<div class="judge ${cls}">${t}</div>`;
+    const mx=Math.max(total,lim)*1.05,w=Math.min(100,total/mx*100),lp=lim/mx*100;
+    $('r1b').innerHTML=`<div class="bar"><i class="${total>lim?'over':''}" style="width:${w}%"></i><span class="lim" style="left:${lp}%"></span></div><div class="barcap"><span>0:00</span><span>点線＝制限時間 ${clock(lim)}</span></div>`;
+  }
+  // 段落ごとのタイムテーブル
+  if(useText&&ps.length>1){
+    $('tt-w').hidden=false;let t=0;const rows=[];
+    ps.forEach((p,i)=>{const c=count(p),d=c/sp*60;const head=[...p.replace(/\s+/g,' ')].slice(0,14).join('');
+      rows.push(`<tr><td>${i+1}</td><td>${clock(t)}</td><td>${mmss(d)}</td><td>${nf(c)}字</td><td class="tx">${esc(head)}${[...p].length>14?'…':''}</td></tr>`);
+      t+=d+(i<ps.length-1?pause:0)});
+    rows.push(`<tr><td>おわり</td><td>${clock(t)}</td><td></td><td></td><td class="tx"></td></tr>`);
+    const lim2=12;$('t-tt').innerHTML=(ttAll||rows.length<=lim2+1?rows:rows.slice(0,lim2).concat(rows.slice(-1))).join('');
+    $('tt-more').hidden=ttAll||rows.length<=lim2+1;
+  }else $('tt-w').hidden=true;
+}
+
+function calc2(){
+  const sp=speed(),sec=num('tm')*60+num('ts'),pz=num('pause2'),talk=Math.max(0,sec-pz),sl=Math.round(num('slide'));
+  $('msg2').textContent='';
+  const cur=speed();
+  // 早見表
+  const H=[[30,'30秒'],[60,'1分'],[90,'1分30秒'],[120,'2分'],[180,'3分'],[300,'5分'],[420,'7分'],[600,'10分'],[900,'15分'],[1200,'20分'],[1800,'30分']];
+  $('t-hy').innerHTML=H.map(h=>`<tr class="click${h[0]===sec?' me':''}" data-s="${h[0]}"><td>${h[1]}</td>${SPEEDS.map(v=>`<td${v===cur?' style="background:#fff7ed;font-weight:700"':''}>${nf(h[0]/60*v)}字</td>`).join('')}</tr>`).join('');
+  if(!sec){$('r2').textContent='—';$('r2s').textContent='話す時間を入れると、ここに文字数のめやすが出ます。';$('s2-rng').textContent='—';$('s2-gn').textContent='0枚';$('s2-sl-w').hidden=true;return}
+  if(!sp){$('r2').textContent='—';$('r2s').textContent='';$('msg2').textContent='話す速さが0なので計算できません。「自分で」の字数を入れてください。';return}
+  if(pz>=sec){$('r2').textContent='0字';$('r2s').textContent='';$('msg2').textContent='間・切りかえの合計が、話す時間と同じか長いので、話す時間が残りません。';return}
+  const ch=Math.floor(talk/60*sp);
+  $('r2').innerHTML='約'+nf(ch)+`字 <small>（1分${nf(sp)}字）</small>`;
+  $('r2s').innerHTML=`${mmss(sec)}`+(pz?` − 話さない時間 ${mmss(pz)} ＝ 話す時間 <b>${mmss(talk)}</b>`:'')+`<br>少し余裕をもたせるなら <b>${nf(Math.floor(ch*0.9))}字</b> くらい（9割）がおすすめです。`;
+  $('s2-rng').textContent=nf(talk/60*250)+'〜'+nf(talk/60*350)+'字';
+  $('s2-gn').textContent=(Math.round(ch/400*10)/10).toLocaleString('ja-JP')+'枚';
+  $('s2-sl-w').hidden=!sl;
+  if(sl)$('s2-sl').textContent=mmss(talk/sl)+'・約'+nf(ch/sl)+'字';
+}
+function calc(){$('own-w').hidden=(document.querySelector('input[name=spd]:checked')||{}).value!=='own';if(tab==='1')calc1();else calc2()}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+const mainEl=document.querySelector('main');
+mainEl.addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+mainEl.addEventListener('change',e=>{if(e.target.name==='spd')calc()});
+$('t-spd').addEventListener('click',e=>{const r=e.target.closest('tr[data-v]');if(!r)return;const x=document.querySelector(`input[name=spd][value="${r.dataset.v}"]`);if(x){x.checked=true;x.dispatchEvent(new Event('change',{bubbles:true}))}});
+$('t-hy').addEventListener('click',e=>{const r=e.target.closest('tr[data-s]');if(!r)return;const s=+r.dataset.s;$('tm').value=Math.floor(s/60);$('ts').value=s%60;
+  ['tm','ts'].forEach(id=>$(id).dispatchEvent(new Event('input',{bubbles:true})));$('res2').scrollIntoView({behavior:'smooth',block:'center'})});
+$('tt-more').addEventListener('click',()=>{ttAll=true;calc1()});
+// 前回の入力が「〇分で何文字？」だけなら、そのタブを開く
+setTimeout(()=>{if(!has('gen')&&!has('nchar')&&(has('tm')||has('ts')))show('2')},0);
+window.btShare=()=>{
+  if(tab==='1'){if($('r1').textContent==='—')return'';const j=$('r1j').innerText.trim();
+    return '読み上げ時間：'+$('r1').textContent+'\n文字数：'+$('s-ch').textContent+'字'+(j?'\n'+j:'')}
+  if($('r2').textContent==='—')return'';
+  return 'スピーチ '+mmss(num('tm')*60+num('ts'))+'の原稿：'+$('r2').textContent+'\n範囲：'+$('s2-rng').textContent+(!$('s2-sl-w').hidden?'\nスライド1枚あたり：'+$('s2-sl').textContent:'')};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
