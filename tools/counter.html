@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数取りカウンター｜タップで数える無料カウンター（複数・人数・交通量調査・合計と割合） | べんりツール箱</title>
+<meta name="description" content="スマホの大きなボタンをタップして人数・回数・交通量を数える無料の数取りカウンター（数取り器）。カウンターを12個まで作って名前を付けられ、合計・割合・1時間あたりの数も自動で計算。ひとつもどす、端末への保存、結果のコピーにも対応。アプリのインストール不要です。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.tpl{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:thin}
+.tpl button{flex:none;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 11px;font-size:.82rem;min-height:38px;white-space:nowrap}
+.bar1{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:.88rem}
+.bar1 .g{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.bar1 label{display:flex!important;align-items:center;gap:6px}
+.bar1 select{padding:6px 8px}
+.ctrs{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:10px 0}
+.ctrs.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.ct{background:var(--card);border:1px solid var(--line);border-top:6px solid var(--c);border-radius:14px;padding:8px 10px 10px;overflow:hidden;display:flex;flex-direction:column;gap:6px}
+.ct .hd{display:flex;gap:6px;align-items:center}
+.ct .hd input{flex:1;min-width:0;font-weight:700;padding:6px 8px;font-size:.95rem}
+.ct .hd .del{flex:none;background:#fff;color:#94a3b8;border:1px solid var(--line);padding:5px 8px;font-size:.78rem}
+.ct .num{font-size:2.6rem;font-weight:800;text-align:center;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--c)}
+.ct .pc{text-align:center;font-size:.8rem;color:var(--sub);min-height:1.2em}
+.ct .plus{width:100%;min-height:96px;font-size:2rem;font-weight:800;border-radius:14px;background:var(--c);color:#fff;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.ct .plus:active{filter:brightness(.88);transform:scale(.985)}
+.ct .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.ct .row2 button{min-height:44px;background:#fff;color:var(--text);border:1px solid var(--line);font-weight:700;touch-action:manipulation}
+.ctrs.two .ct .num{font-size:2.1rem}
+.ctrs.two .ct .plus{min-height:84px}
+.ctrs.two .row2 button{font-size:.82rem;padding:8px 4px}
+.ct.flash .num{animation:fl .25s}
+@keyframes fl{from{transform:scale(1.18)}to{transform:scale(1)}}
+button.add{width:100%;background:#fff;color:#475569;border:2px dashed #cbd5e1;font-weight:800;min-height:48px}
+.res{background:var(--card);border:2px solid #cbd5e1;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.9rem;font-weight:800;color:#334155;line-height:1.3}
+.res .big small{font-size:.95rem;font-weight:600;color:var(--sub)}
+.stack{display:flex;height:18px;border-radius:9px;overflow:hidden;background:#f1f5f9;margin:10px 0 6px}
+.stack i{display:block;height:100%}
+.lg{display:grid;gap:4px;font-size:.88rem}
+.lg div{display:grid;grid-template-columns:12px minmax(0,1fr) auto 4.2em;gap:8px;align-items:center}
+.lg .dot{width:12px;height:12px;border-radius:3px}
+.lg .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lg .v,.lg .p{text-align:right;font-variant-numeric:tabular-nums}
+.lg .p{color:var(--sub)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.3rem}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.acts button{flex:1 1 9em;min-height:46px;font-weight:700}
+.acts button.warn{background:#fff;color:#b91c1c;border:1px solid #fecaca}
+.acts button.warn.armed{background:#b91c1c;color:#fff}
+.acts .msg{flex-basis:100%;font-size:.85rem;color:#047857}
+.acts .msg:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>数取りカウンター</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">大きなボタンをタップして、人数・回数・車の台数などを数えます。カウンターは12個まで、合計と割合も自動で出ます。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します（数はすべて0から始まります）。</p>
+
+<div class="opts">
+  <div>
+    <div class="lbl">ひな形 <button type="button" class="i" data-tip="よく使う組み合わせのカウンターを一度に作ります。いまのカウンターと数は入れかわるので、数えている途中のときは先に「結果をコピー」してください。" aria-label="説明">i</button></div>
+    <div class="tpl" id="tpl"></div>
+  </div>
+  <div class="bar1">
+    <span class="g"><label>1回で <select id="step"><option value="1">1</option><option value="2">2</option><option value="5">5</option><option value="10">10</option></select> ずつ</label><button type="button" class="i" data-tip="＋を1回押したときに増える数です。2人組や5個入りの箱を数えるときなどに変えます。−も同じ数だけ減ります。" aria-label="説明">i</button></span>
+    <span class="g"><label><input type="checkbox" id="two">2列でならべる</label><button type="button" class="i" data-tip="カウンターを2列にして、1画面にたくさん出します。片手で数えるときは1列のほうがボタンが大きく押しやすいです。" aria-label="説明">i</button></span>
+    <span class="g"><label><input type="checkbox" id="vib">押したらふるえる</label><button type="button" class="i" data-tip="ボタンを押したときにスマホを短くふるわせて、押せたことを画面を見ずにわかるようにします（Androidのみ。iPhoneのブラウザはふるえません）。" aria-label="説明">i</button></span>
+  </div>
+</div>
+
+<div class="ctrs" id="ctrs"></div>
+<button type="button" class="add" id="add">＋ カウンターを追加（12個まで）</button>
+
+<div class="acts">
+  <button type="button" class="ghost" id="undo">↩ ひとつもどす</button>
+  <button type="button" class="warn" id="reset">全部0にする</button>
+  <button type="button" class="i" data-tip="「ひとつもどす」は、最後に押した＋や−を取り消します（100回前までもどせます）。「全部0にする」は2回押すと、名前はそのままで数だけを0にします。" aria-label="説明">i</button>
+  <span class="msg" id="msg" aria-live="polite"></span>
+</div>
+
+<div class="res"><div class="lb">合計 <button type="button" class="i" data-tip="すべてのカウンターの数を足した合計です。下の帯は、それぞれのカウンターが合計の何%かを色で表しています。" aria-label="説明">i</button></div>
+  <div class="big" id="tot">0 <small>回</small></div>
+  <div class="stack" id="stack"></div>
+  <div class="lg" id="lg"></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-max">—</div><div class="l">いちばん多い <button type="button" class="i" data-tip="数がいちばん多いカウンターです。同じ数のときは、どちらも出します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-avg">—</div><div class="l">1つあたりの平均 <button type="button" class="i" data-tip="合計÷カウンターの数です（小数第1位まで）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-time">—</div><div class="l">数えはじめてから <button type="button" class="i" data-tip="最初に＋を押してから、最後に押したときまでの時間です。「全部0にする」でリセットされます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-rate">—</div><div class="l">1時間あたり <button type="button" class="i" data-tip="合計÷数えた時間で出した、1時間あたりの数のめやすです。交通量調査などで使います。数えた時間が1分未満のときは出しません。" aria-label="説明">i</button></div></div>
+</div>
+
+<div class="acts">
+  <button type="button" class="ghost" id="cp">📋 結果をコピー</button>
+  <button type="button" class="ghost" id="csv">⬇ CSVで保存</button>
+  <button type="button" class="i" data-tip="「結果をコピー」は、名前・数・割合・合計を文章にしてコピーします。「CSVで保存」は、Excelやスプレッドシートで開けるファイル（counter.csv）にします。" aria-label="説明">i</button>
+  <span class="msg" id="msg2" aria-live="polite"></span>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>数取りカウンターの使い方</h2>
+<p>このツールは、スマホを<mark class="t">数取り器（カウンター）</mark>として使えるようにしたものです。色のついた大きな<b>＋</b>ボタンを押すたびに1つ増え、まちがえたときは<b>−</b>で減らせます。<mark class="k">カウンターに名前を付けて、いくつも同時に数えられる</mark>ので、男女別の来場者数、車・バイク・自転車の交通量、アンケートの「はい・いいえ」、野鳥の観察、練習の回数など、いろいろな場面で使えます。</p>
+<p>数えた結果は、自動で<mark class="t">合計</mark>と<mark class="t">割合</mark>（%）になり、色の帯で見くらべられます。数えはじめてからの時間と<b>1時間あたり</b>の数も出るので、交通量調査や店の前の通行量のめやすにも便利です。</p>
+<h2>うっかりを防ぐ機能</h2>
+<p>数はこの端末のブラウザの中に自動で保存されるので、<mark class="k">画面を閉じたり、まちがえてページを戻したりしても続きから数えられます</mark>。押しまちがえたときは「ひとつもどす」で取り消せます。「全部0にする」は、まちがって押さないように2回押したときだけ動きます。</p>
+<p>パソコンでは、キーボードの<b>1</b>〜<b>9</b>で1〜9番目のカウンターを増やせます。結果はコピーしてLINEやメモに貼りつけたり、CSVで保存してExcelで集計したりできます。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>ひな形を選ぶか、「＋ カウンターを追加」で数えたいものを作り、名前を付けます。</li><li>大きな＋ボタンをタップして数えます（まちがえたら−か「ひとつもどす」）。</li><li>合計・割合・1時間あたりの数を見て、必要ならコピーやCSVで保存します。</li></ol>
+  <div class="tips">💡 数は自動で保存されるので、ページを閉じても続きから数えられます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-counter-v1',MAX=12;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nf=n=>n.toLocaleString('ja-JP');
+const COLORS=['#2563eb','#ef4444','#10b981','#f59e0b','#8b5cf6','#ec4899','#0891b2','#65a30d','#ea580c','#64748b','#4f46e5','#be123c'];
+const TPL=[['1つだけ',['']],['2つ（はい・いいえ）',['はい','いいえ']],['交通量（車・バイク・自転車・歩行者）',['車','バイク','自転車','歩行者']],['車の種類（乗用車・トラック・バス）',['乗用車','トラック','バス']],['男女（男性・女性）',['男性','女性']],['年代（子ども・大人・高齢の人）',['子ども','大人','高齢の人']],['〇×△',['〇','×','△']],['A〜Dの4つ',['A','B','C','D']]];
+const mk=(name,i)=>({id:uid(),name,n:0,c:COLORS[i%COLORS.length]});
+let st={cs:[mk('',0)],step:1,two:false,vib:false,t0:0,t1:0},hist=[];
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.cs)&&v.cs.length&&!memoOff()){st=Object.assign(st,v);st.cs=st.cs.slice(0,MAX)}}catch(e){}
+function save(){if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+const label=(c,i)=>c.name.trim()||'カウンター'+(i+1);
+$('tpl').innerHTML=TPL.map((t,i)=>`<button type="button" data-i="${i}">${t[0]}</button>`).join('');
+function render(){
+  $('ctrs').className='ctrs'+(st.two?' two':'');
+  $('ctrs').innerHTML=st.cs.map((c,i)=>`<div class="ct" data-id="${c.id}" style="--c:${c.c}">
+    <div class="hd"><input type="text" value="${esc(c.name)}" maxlength="20" placeholder="カウンター${i+1}の名前" aria-label="カウンター${i+1}の名前" data-nosave>${st.cs.length>1?'<button type="button" class="del" data-act="del">消す</button>':''}</div>
+    <div class="num" aria-live="polite">${nf(c.n)}</div><div class="pc"></div>
+    <button type="button" class="plus" data-act="plus" aria-label="${esc(label(c,i))}を増やす">＋${st.step>1?st.step:''}</button>
+    <div class="row2"><button type="button" data-act="minus" aria-label="${esc(label(c,i))}を減らす">−${st.step>1?st.step:''}</button><button type="button" data-act="zero">0にする</button></div></div>`).join('');
+  $('add').hidden=st.cs.length>=MAX;
+  $('step').value=String(st.step);$('two').checked=st.two;$('vib').checked=st.vib;
+  sum();
+}
+function sum(){
+  const tot=st.cs.reduce((a,c)=>a+c.n,0);
+  $('tot').innerHTML=`${nf(tot)} <small>回</small>`;
+  document.querySelectorAll('.ct').forEach((el,i)=>{const c=st.cs[i];if(!c)return;el.querySelector('.num').textContent=nf(c.n);
+    el.querySelector('.pc').textContent=tot&&st.cs.length>1?`合計の${(c.n/tot*100).toFixed(1)}%`:''});
+  $('stack').innerHTML=tot?st.cs.filter(c=>c.n>0).map(c=>`<i style="width:${c.n/tot*100}%;background:${c.c}"></i>`).join(''):'';
+  $('lg').innerHTML=st.cs.map((c,i)=>`<div><span class="dot" style="background:${c.c}"></span><span class="nm">${esc(label(c,i))}</span><span class="v">${nf(c.n)}</span><span class="p">${tot?(c.n/tot*100).toFixed(1)+'%':'—'}</span></div>`).join('');
+  const mx=Math.max(...st.cs.map(c=>c.n));
+  $('s-max').textContent=tot?st.cs.map((c,i)=>c.n===mx?label(c,i):null).filter(Boolean).join('・')+`（${nf(mx)}）`:'—';
+  $('s-avg').textContent=tot?(Math.round(tot/st.cs.length*10)/10).toLocaleString('ja-JP')+'回':'—';
+  const sec=st.t0&&st.t1?Math.round((st.t1-st.t0)/1000):0;
+  $('s-time').textContent=st.t0?(sec<60?sec+'秒':sec<3600?Math.floor(sec/60)+'分'+(sec%60?sec%60+'秒':''):Math.floor(sec/3600)+'時間'+Math.floor(sec%3600/60)+'分'):'—';
+  $('s-rate').textContent=sec>=60&&tot?nf(Math.round(tot/sec*3600))+'回':'—';
+}
+function bump(i,d){const c=st.cs[i];if(!c)return;const v=Math.max(0,c.n+d);if(v===c.n)return;
+  hist.push([c.id,c.n]);if(hist.length>100)hist.shift();c.n=v;
+  const now=Date.now();if(d>0){if(!st.t0)st.t0=now;st.t1=now}
+  if(st.vib&&navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
+  const el=document.querySelectorAll('.ct')[i];if(el){el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+  save();sum()}
+const say=(id,t)=>{$(id).textContent=t;clearTimeout(say[id]);say[id]=setTimeout(()=>$(id).textContent='',3000)};
+$('ctrs').addEventListener('click',e=>{const b=e.target.closest('button[data-act]');if(!b)return;
+  const el=b.closest('.ct'),i=[...$('ctrs').children].indexOf(el),c=st.cs[i],a=b.dataset.act;
+  if(a==='plus')bump(i,st.step);else if(a==='minus')bump(i,-st.step);
+  else if(a==='zero'){if(c.n){hist.push([c.id,c.n]);c.n=0;save();sum();say('msg',`${label(c,i)}を0にしました（「ひとつもどす」で戻せます）`)}}
+  else if(a==='del'){st.cs.splice(i,1);hist=hist.filter(h=>h[0]!==c.id);save();render()}});
+$('ctrs').addEventListener('input',e=>{const el=e.target.closest('.ct');if(!el)return;const c=st.cs.find(x=>x.id===el.dataset.id);if(c){c.name=e.target.value;save();sum()}});
+$('add').addEventListener('click',()=>{if(st.cs.length>=MAX)return;const used=st.cs.map(c=>c.c);
+  st.cs.push(mk('',0));st.cs[st.cs.length-1].c=COLORS.find(x=>!used.includes(x))||COLORS[st.cs.length%COLORS.length];save();render();
+  const l=$('ctrs').lastElementChild;l.querySelector('input').focus();l.scrollIntoView({block:'nearest'})});
+$('tpl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  st.cs=TPL[b.dataset.i][1].map((n,i)=>mk(n,i));st.t0=st.t1=0;hist=[];save();render();say('msg','「'+TPL[b.dataset.i][0]+'」のカウンターを作りました')});
+$('step').addEventListener('change',()=>{st.step=parseInt($('step').value)||1;save();render()});
+$('two').addEventListener('change',()=>{st.two=$('two').checked;save();render()});
+$('vib').addEventListener('change',()=>{st.vib=$('vib').checked;save()});
+$('undo').addEventListener('click',()=>{const h=hist.pop();if(!h){say('msg','もどせる操作がありません');return}
+  const c=st.cs.find(x=>x.id===h[0]);if(c){c.n=h[1];save();sum();say('msg','ひとつもどしました')}});
+let armT=0;
+$('reset').addEventListener('click',()=>{const b=$('reset');
+  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='もう一度押すと0に';clearTimeout(armT);armT=setTimeout(()=>{b.classList.remove('armed');b.textContent='全部0にする'},3000);return}
+  clearTimeout(armT);b.classList.remove('armed');b.textContent='全部0にする';
+  st.cs.forEach(c=>c.n=0);st.t0=st.t1=0;hist=[];save();sum();say('msg','全部0にしました')});
+// パソコン: 1〜9キーで1〜9番目を増やす（入力欄に文字を入れているときは動かさない）
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement&&document.activeElement.tagName))return;
+  const k=parseInt(e.key);if(k>=1&&k<=9&&st.cs[k-1]){e.preventDefault();bump(k-1,st.step)}});
+function text(){const tot=st.cs.reduce((a,c)=>a+c.n,0);if(!tot)return'';
+  return st.cs.map((c,i)=>`${label(c,i)}：${nf(c.n)}（${(c.n/tot*100).toFixed(1)}%）`).join('\n')+`\n合計：${nf(tot)}`+($('s-time').textContent!=='—'?`\n数えた時間：${$('s-time').textContent}`:'')}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}}
+$('cp').addEventListener('click',async()=>{const t=text();if(!t){say('msg2','まだ数えていません');return}
+  say('msg2',await copyText('【数取りカウンター】\n'+t)?'コピーしました。LINEやメモに貼りつけられます':'コピーできませんでした')});
+$('csv').addEventListener('click',()=>{const tot=st.cs.reduce((a,c)=>a+c.n,0);if(!tot){say('msg2','まだ数えていません');return}
+  const q=s=>{s=String(s);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'};
+  const rows=[['名前','数','割合(%)']].concat(st.cs.map((c,i)=>[label(c,i),c.n,(c.n/tot*100).toFixed(1)]),[['合計',tot,'100.0']]);
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+rows.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));
+  a.download='counter.csv';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);say('msg2','counter.csv を保存しました')});
+window.btShare=()=>text();
+render();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
