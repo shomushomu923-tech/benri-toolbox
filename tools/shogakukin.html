@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奨学金の返済シミュレーション｜毎月の返済額・総額・利息、繰り上げ返済の効果 | べんりツール箱</title>
+<meta name="description" content="借りた奨学金の総額・利率・返す年数から、毎月の返済額、返済総額、利息の合計、返し終わる年月を計算する無料ツール。JASSO（日本学生支援機構）の返還年数のめやすを自動で出せて、繰り上げ返済でへる利息と期間もわかります。第一種（無利子）・第二種（有利子）に対応。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.opts .u{color:var(--sub);font-size:.9rem}
+.opts input[type=number]{width:9em}
+.fld{display:flex;flex-direction:column;gap:6px;padding:0 0 10px;border-bottom:1px dashed var(--line)}
+.fld:last-child{border-bottom:0;padding-bottom:0}
+.fld>label,.fld>.lb{font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.qb{display:flex;flex-wrap:wrap;gap:6px}
+.qb button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.85rem;min-height:36px;font-weight:600}
+.qb button.on{background:#eef2ff;border-color:var(--accent);color:var(--accent)}
+.seg{display:flex;gap:6px}
+.seg label{flex:1;display:flex;align-items:center;justify-content:center;gap:4px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 6px;font-weight:700;font-size:.92rem;cursor:pointer;text-align:center;line-height:1.3}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+.seg small{display:block;font-weight:400;font-size:.75rem}
+.help2{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.88rem;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.help2 input[type=number]{width:6.5em}
+.help2 button{padding:6px 12px;font-size:.85rem}
+.fld .sub{font-size:.85rem;color:var(--sub)}
+.fld .sub b{color:var(--text)}
+.sec-t{display:flex;align-items:center;gap:6px;font-weight:700;margin:16px 0 6px;font-size:.98rem}
+.stat .n{font-size:1.35rem}
+.stat .n small{font-size:.8rem;font-weight:400;color:var(--sub)}
+.stat.big .n{color:#2563eb}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:var(--sub)}
+#msg.warn{color:#b45309}
+.cmp{background:#ecfdf5;border:1px solid #a7f3d0;border-radius:12px;padding:10px 14px;margin:10px 0}
+.cmp-t{font-weight:700;color:#047857;display:flex;align-items:center;gap:6px}
+.cmp ul{margin:6px 0 0;padding-left:1.2em}.cmp li{margin:.25em 0}
+.cmp b{color:#047857}
+.pbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#e5e7eb;margin:8px 0 4px}
+.pbar span{display:block;height:100%}
+.legend{display:flex;gap:12px;font-size:.8rem;color:var(--sub);flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:middle}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.84rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.78rem}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.pp td{background:#fffbeb}
+.tw .bar{display:inline-block;height:8px;border-radius:4px;background:#60a5fa;vertical-align:middle;margin-right:4px}
+.note2{font-size:.82rem;color:var(--sub);margin:6px 0 0}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>奨学金の返済シミュレーション</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">借りた奨学金の総額・利率・返す年数から、毎月の返済額と返済総額、利息の合計を計算します。繰り上げ返済でへる利息もわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="sec-t">🎓 借りた奨学金</div>
+<div class="opts">
+  <div class="fld"><span class="lb">奨学金の種類 <button type="button" class="i" data-tip="日本学生支援機構（JASSO）の奨学金は、利息のない「第一種」と、利息がある「第二種」があります。両方借りた人は、1つずつ計算して足してください。" aria-label="説明">i</button></span>
+    <div class="seg"><label><input type="radio" name="kind" value="2" checked>第二種<small>利息あり</small></label><label><input type="radio" name="kind" value="1">第一種<small>利息なし</small></label></div></div>
+  <div class="fld"><label for="total">借りた総額 <button type="button" class="i" data-tip="卒業までに借りたお金の合計（貸与総額）です。卒業前にもらう「貸与奨学金返還確認票」や、スカラネット・パーソナルで確かめられます。下の「毎月の額 × 月数」からも入れられます。" aria-label="説明">i</button></label>
+    <div><input id="total" type="number" inputmode="numeric" min="0" placeholder="例: 2400000"> <span class="u">円</span></div>
+    <div class="help2">毎月 <input id="mon" type="number" inputmode="numeric" min="0" placeholder="例: 50000" data-nosave aria-label="毎月借りた額"> 円 × <input id="cnt" type="number" inputmode="numeric" min="0" placeholder="例: 48" data-nosave aria-label="借りた月数"> か月 <button type="button" id="mul">総額に入れる</button>
+      <button type="button" class="i" data-tip="毎月借りた金額と、借りた月数（4年間なら48か月）をかけて、総額に入れます。入学時特別増額などがあれば、あとで足してください。" aria-label="説明">i</button></div></div>
+  <div class="fld" id="f-rate"><label for="rate">利率（年） <button type="button" class="i" data-tip="第二種の利息の割合（1年あたり）です。貸与が終わったときに決まり、返還確認票に書いてあります。法律で年3%が上限です。わからないときは、ボタンで近い数字を入れてみてください。" aria-label="説明">i</button></label>
+    <div><input id="rate" type="number" inputmode="decimal" min="0" max="3" step="0.001" placeholder="例: 1.0"> <span class="u">%</span></div>
+    <div class="qb" data-for="rate"><button type="button" data-v="0.5">0.5%</button><button type="button" data-v="1">1.0%</button><button type="button" data-v="1.5">1.5%</button><button type="button" data-v="3">3.0%（上限）</button></div></div>
+  <div class="fld"><label for="years">返す年数 <button type="button" class="i" data-tip="何年かけて返すかです。JASSOの定額返還方式では、借りた総額で年数が決まります。「JASSOのめやす」を押すと、総額から年数を自動で入れます（最長20年）。" aria-label="説明">i</button></label>
+    <div><input id="years" type="number" inputmode="numeric" min="0" max="30" placeholder="例: 15"> <span class="u">年</span></div>
+    <div class="qb"><button type="button" id="auto">JASSOのめやすを入れる</button><button type="button" data-y="10">10年</button><button type="button" data-y="15">15年</button><button type="button" data-y="20">20年</button></div>
+    <div class="sub" id="auto-s"></div></div>
+  <div class="fld"><label for="start">返し始める年月 <button type="button" class="i" data-tip="1回目の返済の年月です。JASSOでは、貸与が終わった月の7か月後から返済が始まります（3月に卒業なら10月から）。入れると、返し終わる年月がわかります。空欄でも計算できます。" aria-label="説明">i</button></label>
+    <div><input id="start" type="month" placeholder="例: 2027-10"></div></div>
+</div>
+
+<div class="sec-t">⏩ 繰り上げ返済（する場合）</div>
+<div class="opts">
+  <div class="fld"><label for="ppy">返し始めてから何年後 <button type="button" class="i" data-tip="何年分を返したあとに、まとめて多めに返すかです。たとえば「3」なら、36回払ったあとに繰り上げ返済します。" aria-label="説明">i</button></label>
+    <div><input id="ppy" type="number" inputmode="numeric" min="0" placeholder="例: 3"> <span class="u">年後</span></div></div>
+  <div class="fld"><label for="ppa">まとめて返す金額 <button type="button" class="i" data-tip="毎月の返済とは別に、一度に多めに返す金額です。JASSOの繰上返還では、毎月の額はそのままで、返す期間が短くなります。第二種なら、そのぶん利息がへります。" aria-label="説明">i</button></label>
+    <div><input id="ppa" type="number" inputmode="numeric" min="0" placeholder="例: 300000"> <span class="u">円</span></div></div>
+</div>
+
+<div class="stats">
+  <div class="stat big"><div class="n" id="o-mon">—</div><div class="l">毎月の返済額 <button type="button" class="i" data-tip="毎月返す金額です（1円未満は切り捨て、最後の回で調整）。第二種は、利息と元金を合わせて毎月同じ額になる「元利均等」で計算しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-cnt">—</div><div class="l">返す回数 <button type="button" class="i" data-tip="返し終わるまでの回数（月の数）です。繰り上げ返済を入れたときは、短くなったあとの回数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-sum">—</div><div class="l">返済総額 <button type="button" class="i" data-tip="借りたお金と利息を合わせて、全部で返す金額です。繰り上げ返済の金額もふくみます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-int">—</div><div class="l">利息の合計 <button type="button" class="i" data-tip="返済総額から借りた総額を引いた、利息として払う金額です。第一種なら0円です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-end">—</div><div class="l">返し終わる年月 <button type="button" class="i" data-tip="「返し始める年月」を入れたときに、最後の返済の年月を出します。そのときの年齢も考えておくと、人生の計画が立てやすくなります。" aria-label="説明">i</button></div></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+<div id="pb" hidden><div class="pbar"><span id="pb-a" style="background:#60a5fa"></span><span id="pb-b" style="background:#f59e0b"></span></div>
+<div class="legend"><span><i style="background:#60a5fa"></i>借りたお金</span><span><i style="background:#f59e0b"></i>利息</span></div></div>
+
+<div class="cmp" id="cmp" hidden><div class="cmp-t">⏩ 繰り上げ返済の効果 <button type="button" class="i" data-tip="繰り上げ返済をしなかったときと、したときをくらべた結果です。毎月の返済額は同じまま、返す期間が短くなります。" aria-label="説明">i</button></div><ul id="cmp-l"></ul></div>
+
+<h2 class="sub" id="h-y" hidden>1年ごとの返済表 <button type="button" class="i" data-tip="1年ごと（12回ごと）に、返した金額・そのうちの利息・残りの借金（残高）をまとめた表です。黄色の行は繰り上げ返済をした年です。青いバーは残高です。" aria-label="説明">i</button></h2>
+<div class="tw" id="w-y" hidden><table><thead><tr><th>年目</th><th>返した額</th><th>うち利息</th><th>残高</th></tr></thead><tbody id="t-y"></tbody></table></div>
+<p class="note2">※めやすの計算です。実際の毎月の額は、JASSOから届く返還額（スカラネット・パーソナル）で確認してください。所得連動返還方式は、この計算とはちがいます。</p>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、大学や専門学校で借りた<mark class="t">奨学金</mark>を、毎月いくらずつ何年で返すことになるのかを計算します。まず<b>奨学金の種類</b>を選び、<b>借りた総額</b>を入れてください。「毎月5万円を4年間（48か月）」のように覚えている人は、下の欄に入れて<b>総額に入れる</b>を押すと計算できます。第二種なら<b>利率</b>も入れます。<b>JASSOのめやすを入れる</b>を押すと、借りた総額から返す年数を自動で入れます。</p>
+<p>日本学生支援機構（JASSO）の<mark class="t">定額返還方式</mark>では、返す年数は借りた総額で決まります。総額を「割賦金の基礎額」でわって、小数点以下を切り捨てた数が年数です。たとえば144万円なら基礎額は11万円で、144÷11＝13.09なので<b>13年（156回）</b>になります。<mark class="k">総額が340万円をこえると基礎額は総額の20分の1になるので、いちばん長くて20年</mark>です。第二種の<mark class="t">利息</mark>は、毎月の返済額が同じになる<mark class="t">元利均等</mark>で計算しています。</p>
+<p>たとえば第二種で240万円を年1.0%で15年かけて返すと、毎月の返済額は<b>14,363円</b>、利息の合計は<b>約18.5万円</b>です。<mark class="k">繰り上げ返済をすると、毎月の額はそのままで期間が短くなり、そのぶん利息もへります</mark>。下の繰り上げ返済の欄に「何年後に・いくら」を入れると、へる利息と早く終わる期間がわかります。第一種は利息がないので、繰り上げ返済でへるのは期間だけです。</p>
+<p>返済は、貸与が終わった月の7か月後から始まります（3月卒業なら10月から）。<b>返し始める年月</b>を入れると、返し終わる年月もわかります。収入が少ないときは<mark class="t">減額返還</mark>や<mark class="t">返還期限猶予</mark>という制度もあるので、困ったときはJASSOに相談しましょう。就職前の生活費の計画や、手取りの中でいくら返済にまわせるかを考えるときに使ってください。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>奨学金の種類（第一種・第二種）を選んで、借りた総額を入れます。</li><li>第二種なら利率を入れ、返す年数を入れます（「JASSOのめやす」で自動）。</li><li>毎月の返済額・返済総額・利息が出ます。繰り上げ返済の欄で、へる利息も見られます。</li></ol>
+  <div class="tips">💡 「毎月〇円 × 〇か月」の欄を使うと、総額がわからなくても計算できます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($(id).value);return x>0?x:0};
+const yen=v=>Math.round(v).toLocaleString()+'円';
+const kind=()=>(document.querySelector('input[name=kind]:checked')||{}).value==='1'?1:2;
+// JASSO 定額返還方式の「割賦金の基礎額」（奨学金返還年数算出表より）
+const BASE=[[200000,30000],[400000,40000],[500000,50000],[600000,60000],[700000,70000],[900000,80000],[1100000,90000],[1300000,100000],[1500000,110000],[1700000,120000],[1900000,130000],[2100000,140000],[2300000,150000],[2500000,160000],[3400000,170000]];
+function jassoYears(t){if(!t)return 0;const b=BASE.find(x=>t<=x[0]);const base=b?b[1]:t/20;return {y:Math.max(1,Math.floor(t/base+1e-9)),base}}
+const ym=(n,s)=>{if(!s)return'';const m=s.match(/^(\d{4})-(\d{2})$/);if(!m)return'';const d=new Date(+m[1],+m[2]-1+n,1);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'};
+const span=n=>{const y=Math.floor(n/12),m=n%12;return (y?y+'年':'')+(m?m+'か月':'')||'0か月'};
+// 毎月の返済をシミュレーション（ppAt回払ったあとに pp円を繰り上げ返済。毎月の額はそのまま＝期間が短くなる）
+function sim(P,rate,n,ppAt,pp){
+  const r=rate/100/12;
+  let pay=r?Math.floor(P*r/(1-Math.pow(1+r,-n))):Math.floor(P/n);
+  if(pay<=0)pay=1;
+  let bal=P,k=0,totI=0,totP=0,ppDone=0;const yrs=[];let yP=0,yI=0;
+  while(bal>0.0001&&k<1200){
+    const it=bal*r;let p=pay;
+    if(bal+it<=p+0.5||k===n-1&&!ppDone&&!pp)p=bal+it; // 最後の回で調整
+    bal=bal+it-p;totI+=it;totP+=p;yP+=p;yI+=it;k++;
+    let ppNow=0;
+    if(pp&&!ppDone&&k===ppAt&&bal>0){ppNow=Math.min(pp,bal);bal-=ppNow;totP+=ppNow;yP+=ppNow;ppDone=ppNow}
+    if(k%12===0||bal<=0.0001){yrs.push({y:Math.ceil(k/12),p:yP,i:yI,b:Math.max(0,bal),pp:ppNow>0});yP=0;yI=0}
+  }
+  return {pay,k,totI,totP,ppDone,yrs};
+}
+function calc(){
+  const k1=kind()===1;
+  $('f-rate').style.opacity=k1?.45:1;$('rate').disabled=k1;
+  document.querySelectorAll('.qb[data-for]').forEach(q=>{const v=$(q.dataset.for).value;q.querySelectorAll('button').forEach(b=>b.classList.toggle('on',v!==''&&parseFloat(v)===parseFloat(b.dataset.v)))});
+  const P=Math.floor(num('total')),rate=k1?0:Math.min(num('rate'),20),Y=Math.floor(num('years'));
+  document.querySelectorAll('.qb button[data-y]').forEach(b=>b.classList.toggle('on',Y===+b.dataset.y));
+  const j=jassoYears(P);
+  $('auto-s').innerHTML=P?`JASSOのめやす：<b>${j.y}年（${j.y*12}回）</b>（基礎額 ${yen(j.base)}${P>3400000?'＝総額の20分の1':''}）`:'';
+  const show=v=>{['h-y','w-y','pb'].forEach(i=>$(i).hidden=!v);if(!v)$('cmp').hidden=true};
+  if(!P||!Y){['o-mon','o-cnt','o-sum','o-int','o-end'].forEach(i=>$(i).textContent='—');show(false);
+    $('msg').className='';$('msg').textContent=!P?'借りた総額を入れてください。':'返す年数を入れてください（「JASSOのめやすを入れる」で自動で入ります）。';return}
+  const n=Y*12,ppAt=Math.floor(num('ppy'))*12,pp=Math.floor(num('ppa'));
+  const base=sim(P,rate,n,0,0);
+  const usePP=pp>0&&ppAt>0&&ppAt<base.k;
+  const s=usePP?sim(P,rate,n,ppAt,pp):base;
+  $('o-mon').textContent=yen(s.pay);
+  $('o-cnt').innerHTML=s.k+'<small> 回（'+span(s.k)+'）</small>';
+  $('o-sum').textContent=yen(s.totP);
+  $('o-int').textContent=yen(s.totI);
+  const st=$('start').value;
+  $('o-end').textContent=st?ym(s.k-1,st):'—';
+  const W=[];
+  if(!k1&&!rate)W.push('第二種なのに利率が空欄なので、利息0円で計算しています。');
+  if(rate>3)W.push('JASSOの第二種の利率は年3%が上限です。数字を確かめてください。');
+  if(Y!==j.y)W.push(`JASSOの定額返還方式なら${j.y}年です（いまは${Y}年で計算しています）。`);
+  if(pp>0&&!usePP)W.push(ppAt?'繰り上げ返済の時期が、返し終わったあとになっています。':'繰り上げ返済の「何年後」を入れてください。');
+  $('msg').className=W.length?'warn':'';
+  $('msg').textContent=W.length?W.join(' '):`1年で${yen(s.pay*12)}、1日あたり約${yen(s.pay*12/365)}の返済です。`;
+  $('pb-a').style.width=(P/(P+s.totI)*100)+'%';$('pb-b').style.width=(s.totI/(P+s.totI)*100)+'%';
+  if(usePP){
+    const L=[`利息が <b>${yen(base.totI-s.totI)}</b> へります（${yen(base.totI)} → ${yen(s.totI)}）`,
+      `返し終わるのが <b>${span(base.k-s.k)}</b> 早くなります（${base.k}回 → ${s.k}回）`+(st?`（${ym(base.k-1,st)} → ${ym(s.k-1,st)}）`:'')];
+    if(s.ppDone<pp)L.push(`残りが${yen(s.ppDone)}だったので、それで全部返し終わります`);
+    if(k1)L.push('第一種は利息がないので、へるのは期間だけです');
+    $('cmp-l').innerHTML=L.map(x=>'<li>'+x+'</li>').join('');$('cmp').hidden=false;
+  }else $('cmp').hidden=true;
+  const mx=P;
+  $('t-y').innerHTML=s.yrs.map(r=>`<tr${r.pp?' class="pp"':''}><td>${r.y}年目</td><td>${yen(r.p)}</td><td>${yen(r.i)}</td><td><span class="bar" style="width:${Math.max(r.b?2:0,r.b/mx*50)}px"></span>${yen(r.b)}</td></tr>`).join('');
+  show(true);
+}
+// 「JASSOのめやす」で入れた年数は、総額を変えたら一緒に変える（自分で年数を入れたらそのまま）
+let autoY=false;
+$('total').addEventListener('input',e=>{if(autoY&&e.isTrusted!==false){const P=num('total');if(P)$('years').value=jassoYears(P).y}});
+$('years').addEventListener('input',e=>{if(e.isTrusted)autoY=false});
+['total','rate','years','start','ppy','ppa'].forEach(id=>$(id).addEventListener('input',calc));
+$('start').addEventListener('change',calc);
+document.querySelectorAll('input[name=kind]').forEach(r=>r.addEventListener('change',calc));
+const fire=el=>el.dispatchEvent(new Event('input',{bubbles:true}));
+document.querySelectorAll('.qb[data-for]').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const el=$(q.dataset.for);if(el.disabled)return;el.value=b.dataset.v;fire(el)}));
+document.querySelectorAll('.qb button[data-y]').forEach(b=>b.addEventListener('click',()=>{$('years').value=b.dataset.y;fire($('years'))}));
+$('auto').addEventListener('click',()=>{const P=num('total');if(!P){$('msg').className='warn';$('msg').textContent='先に借りた総額を入れてください。';$('total').focus();return}
+  $('years').value=jassoYears(P).y;fire($('years'));autoY=true});
+$('mul').addEventListener('click',()=>{const v=Math.round(num('mon')*num('cnt'));if(!v){$('msg').className='warn';$('msg').textContent='毎月の額と月数を入れてから押してください。';return}
+  $('total').value=v;if(autoY){$('years').value=jassoYears(v).y;fire($('years'))}fire($('total'))});
+window.btShare=()=>{const P=Math.floor(num('total')),Y=Math.floor(num('years'));if(!P||!Y)return'';
+  const k1=kind()===1,rate=k1?0:num('rate');const L=[`${k1?'第一種（利息なし）':'第二種 年'+rate+'%'}・借りた総額 ${yen(P)}・${Y}年`,
+  `毎月の返済額：${$('o-mon').textContent}`,`返す回数：${$('o-cnt').textContent}`,`返済総額：${$('o-sum').textContent}（利息 ${$('o-int').textContent}）`];
+  if($('start').value)L.push(`返し終わる年月：${$('o-end').textContent}`);
+  if(!$('cmp').hidden)L.push('繰り上げ返済：'+$('cmp-l').innerText.replace(/\n+/g,' ／ '));return L.join('\n')};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
