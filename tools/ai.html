@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ツール箱AI｜AIに無料で相談して合う便利ツールを探す | べんりツール箱</title>
+<meta name="description" content="「3人で12000円の飲み会」「年末までにあといくら働ける？」のように、やりたいことを書くだけで、AIが合う無料ツールと計算のめやすを短く教えてくれるチャット。登録不要、1日10回まで、会話はサーバーに保存しません。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.prep{background:#fff7ed;border:1px solid #fdba74;border-radius:12px;padding:12px 14px;margin:0 0 12px;font-size:.92rem;line-height:1.6}
+.prep b{display:block;margin-bottom:2px}
+.warn{background:#fefce8;border:1px solid #fde68a;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:.88rem;line-height:1.6}
+.warn label{display:flex;align-items:center;gap:8px;margin-top:6px;font-weight:700}
+.warn input{width:22px;height:22px;flex:none}
+.log{display:flex;flex-direction:column;gap:10px;margin:0 0 12px}
+.msg{max-width:88%;padding:10px 13px;border-radius:16px;line-height:1.65;font-size:.95rem;word-break:break-word}
+.msg.me{align-self:flex-end;background:var(--accent);color:#fff;border-bottom-right-radius:4px;white-space:pre-wrap}
+.msg.ai{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.ai a.tl{display:inline-block;margin:4px 2px;padding:4px 10px;border-radius:999px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-weight:700;text-decoration:none}
+.msg.err{align-self:flex-start;background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.msg.wait{color:var(--sub)}
+.empty{color:var(--sub);font-size:.9rem;text-align:center;padding:18px 8px;border:1px dashed var(--line);border-radius:12px}
+.exs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.exs button{background:#f1f5f9;color:var(--text);border:1px dashed var(--line);border-radius:999px;padding:6px 11px;font-size:.85rem;font-weight:400;min-height:36px}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ask .row{display:flex;align-items:center;gap:6px;font-weight:700;font-size:.92rem;margin:0 0 6px}
+.ask textarea{width:100%;min-height:88px;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;resize:vertical;box-sizing:border-box;font-family:inherit}
+.ask .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.ask .cnt{font-size:.85rem;color:var(--sub);display:flex;align-items:center;gap:4px}
+.ask .cnt.over{color:#dc2626;font-weight:700}
+.ask .send{margin-left:auto;min-width:6.5em}
+.left{font-size:.85rem;color:var(--sub);display:flex;align-items:center;gap:4px;margin:8px 0 0}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>ツール箱AI（AIに相談）</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">やりたいことを文で書くと、AIがこのサイトの合うツールと、計算のめやすを短く教えてくれます。登録は不要です。</p>
+
+<div class="prep" id="prep" hidden><b>🛠 ただいま準備中です</b>AIとつなぐ準備をしています。それまでは、送信ボタンを押すと、トップページの「やりたいことで、ツールをさがす」（AIを使わない相談検索）で探します。</div>
+
+<div class="warn">⚠️ <b>送る前に読んでください</b>：入力した文は、答えを作るために<b>AIの会社（Anthropic）</b>に送られます。<b>名前・住所・電話番号・学籍番号・パスワードなどは入れないでください</b>。会話はこのサイトのサーバーに保存しません（ページを閉じると消えます）。AIの答えはまちがうこともあるので、大事なことはツールや公式の情報で確かめてください。
+  <label><input type="checkbox" id="agree" data-nosave> 読みました。個人情報は入れません <button type="button" class="i" data-tip="はじめて送るときだけ、ここにチェックを入れてください。チェックしたことはこの端末に覚えておくので、次からは入れなくても大丈夫です。" aria-label="説明">i</button></label>
+</div>
+
+<div class="log" id="log" aria-live="polite"><div class="empty" id="empty">💬 下の例をタップするか、聞きたいことを書いて「送る」を押してください。</div></div>
+
+<div class="exs" id="exs">
+  <button type="button">3人で12000円の飲み会、1人いくら？</button>
+  <button type="button">時給1100円で週15時間、扶養は大丈夫？</button>
+  <button type="button">レポートの締め切りまでの計画を立てたい</button>
+  <button type="button">3980円の30%オフはいくら？</button>
+</div>
+
+<div class="ask">
+  <div class="row"><label for="q">聞きたいこと</label><button type="button" class="i" data-tip="やりたいことや、困っていることを文で書きます。「〇人で〇円」「時給〇円で週〇時間」のように数字を入れると、計算のめやすも答えます。1回に500字まで書けます。" aria-label="説明">i</button></div>
+  <textarea id="q" data-nosave maxlength="600" placeholder="例: 3人で12000円の飲み会、1人いくら？" enterkeyhint="send"></textarea>
+  <div class="bar">
+    <span class="cnt" id="cnt"><span id="cn">0</span> / 500字 <button type="button" class="i" data-tip="いま書いた文字数です。500字をこえると送れないので、短くしてください。" aria-label="説明">i</button></span>
+    <button type="button" class="ghost" id="clr">会話を消す</button><button type="button" class="i" data-tip="ここまでの会話を画面から消して、はじめから相談します。AIは前の話を覚えていない状態にもどります。" aria-label="説明">i</button>
+    <button type="button" class="send" id="send">送る</button><button type="button" class="i" data-tip="書いた文をAIに送ります。答えが出るまで数秒〜十数秒かかります。前の会話の流れもいっしょに送るので「じゃあ4人なら？」のように続けて聞けます。" aria-label="説明">i</button>
+  </div>
+  <p class="left"><span id="left">1日10回まで使えます</span> <button type="button" class="i" data-tip="たくさんの人が使えるように、1つの端末で1日に送れるのは10回までです。日本時間の0時になると、また10回使えます。" aria-label="説明">i</button></p>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>「ツール箱AI」は、このサイトのどのツールを使えばいいか迷ったときの相談窓口です。下の入力欄に「3人で12000円の飲み会、1人いくら？」のように<mark class="k">やりたいことをそのまま文で書いて「送る」を押すだけ</mark>で、AIが合うツールを1〜3個えらび、緑色のボタンで案内します。ボタンを押すとそのツールが開きます。数字が入っていれば、<b>1人4000円</b>のような計算のめやすと、計算のしかたも短く教えてくれます。</p>
+<p>答えのあとに「じゃあ4人なら？」「交通費も入れたら？」のように続けて聞くこともできます。ここで使っている<mark class="t">AI</mark>は、Anthropic社の<mark class="t">Claude（クロード）</mark>です。入力した文は答えを作るためにAIの会社へ送られますが、<mark class="k">このサイトのサーバーには会話を保存しません</mark>。そのため、名前・住所・電話番号・学籍番号・パスワードなどの<mark class="t">個人情報</mark>は書かないでください。ページを閉じたり「会話を消す」を押したりすると、画面の会話も消えます。</p>
+<p>たくさんの人が使えるように、1つの端末で送れるのは<b>1日10回</b>まで、1回に書けるのは<b>500字</b>までです。AIの答えはまちがえることもあります。税金・社会保険・法律・健康のことは一般的なめやすとして受けとり、<mark class="k">大事な判断は勤め先・役所・学校・専門家に確認してください</mark>。ツールで実際に計算して確かめるのもおすすめです。AIを使わずに探したいときは、トップページの「やりたいことで、ツールをさがす」も使えます。こちらは入力がどこにも送られません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>注意書きを読んで、チェックを入れます（はじめの1回だけ）。</li><li>やりたいことを文で書いて「送る」を押します。例のボタンでもOK。</li><li>AIの答えに出る緑のボタンから、合うツールを開きます。</li></ol>
+  <div class="tips">💡 名前や住所などの個人情報は書かないでください。1日10回・1回500字まで使えます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script src="../common.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const AI=window.btAI||{endpoint:'',tools:[]},MAX=500,LIMIT=10;
+const ready=/^https:\/\//.test(AI.endpoint||'');
+$('prep').hidden=ready;
+const names={};AI.tools.forEach(t=>names[t[0]]=t[1]);
+let hist=[],busy=false;
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+if(ls.get('bt-ai-ok')==='1')$('agree').checked=true;
+$('agree').addEventListener('change',()=>ls.set('bt-ai-ok',$('agree').checked?'1':'0'));
+const today=()=>new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+const usedKey=()=>'bt-ai-n:'+today();
+const showLeft=n=>{const l=n==null?LIMIT-(parseInt(ls.get(usedKey()))||0):n;$('left').textContent=ready?`今日はあと ${Math.max(0,l)} 回送れます`:'準備中のあいだは、AIには送りません'};
+showLeft();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// AIの答えを安全に表示（文字はすべてエスケープし、[[ファイル名]]だけを、このサイトのツールへのリンクにする）
+const fmt=t=>esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>')
+  .replace(/\[\[([a-z0-9-]+\.html)\]\]/g,(m,f)=>names[f]?`<a class="tl" href="${f}">▶ ${esc(names[f])}</a>`:'')
+  .replace(/\n/g,'<br>');
+const add=(cls,html)=>{$('empty').hidden=true;if(cls!=='err')$('exs').hidden=true;const d=document.createElement('div');d.className='msg '+cls;d.innerHTML=html;$('log').appendChild(d);d.scrollIntoView({block:'nearest',behavior:'smooth'});return d};
+const count=()=>{const n=[...$('q').value].length;$('cn').textContent=n;$('cnt').classList.toggle('over',n>MAX);return n};
+$('q').addEventListener('input',count);
+$('exs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('q').value=b.textContent;count();$('q').focus()});
+$('clr').addEventListener('click',()=>{hist=[];[...$('log').querySelectorAll('.msg')].forEach(m=>m.remove());$('empty').hidden=false;$('exs').hidden=false;$('q').value='';count()});
+async function send(){
+  if(busy)return;
+  const text=$('q').value.trim(),n=count();
+  if(!text){add('err','聞きたいことを書いてから「送る」を押してください。');return}
+  if(n>MAX){add('err',`500字をこえています（いま${n}字）。短くしてから送ってください。`);return}
+  if(!ready){location.href='../index.html?q='+encodeURIComponent(text.slice(0,100));return}
+  if(!$('agree').checked){add('err','先に上の注意書きを読んで、「読みました」にチェックを入れてください。');$('agree').focus();return}
+  const used=parseInt(ls.get(usedKey()))||0;
+  if(used>=LIMIT){add('err','今日はもう10回使いました。日本時間の0時をすぎると、また使えます。');return}
+  busy=true;$('send').disabled=true;
+  add('me',esc(text));$('q').value='';count();
+  hist.push({role:'user',content:text});
+  const w=add('ai wait','考えています…');
+  try{
+    const r=await fetch(AI.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:hist.slice(-8),tools:AI.tools})});
+    const j=await r.json().catch(()=>({}));
+    w.remove();
+    if(!r.ok||!j.reply){hist.pop();add('err',esc(j.error||'うまくつながりませんでした。少し待ってからもう一度ためしてください。'));if(r.status===429){ls.set(usedKey(),String(LIMIT));showLeft(0)}}
+    else{hist.push({role:'assistant',content:j.reply});add('ai',fmt(j.reply));ls.set(usedKey(),String(used+1));showLeft(typeof j.left==='number'?j.left:null)}
+  }catch(e){w.remove();hist.pop();add('err','インターネットにつながっていないか、AIが混み合っています。少し待ってからもう一度ためしてください。')}
+  busy=false;$('send').disabled=false;
+}
+$('send').addEventListener('click',send);
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}});
+})();
+</script>
+</body>
+</html>

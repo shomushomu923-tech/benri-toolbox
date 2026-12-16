@@ -1,0 +1,12 @@
+# ツール箱AI の中つぎ。公開: npx wrangler deploy（くわしくは README.md）
+name = "benri-toolbox-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+MODEL = "claude-opus-5-5"
+
+# 1端末1日10回を数えるための保存場所（無料のKV）。README の手順2で作ったIDに書きかえる
+# [[kv_namespaces]]
+# binding = "LIMITS"
+# id = "ここにKVのID"
