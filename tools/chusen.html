@@ -22,6 +22,16 @@
 .grp p{margin:0 0 .3em;word-break:break-all}
 .msg{color:#b45309;font-size:.95rem}
 .opts label[hidden]{display:none}
+.saved{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 14px}
+.saverow{display:flex;gap:8px;flex-wrap:wrap}
+.saverow input{flex:1;min-width:140px}
+.lists{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.lists:empty{display:none}
+.chip{display:inline-flex;align-items:stretch;border:1px solid var(--accent);border-radius:999px;overflow:hidden}
+.chip button{background:transparent;color:var(--accent);border:0;border-radius:0;padding:8px 12px;font-size:.95rem;min-height:40px}
+.chip .del{border-left:1px solid var(--accent);padding:8px 10px;color:var(--sub)}
+.chip .del.warn{background:#fee2e2;color:#b91c1c}
+.smsg{color:var(--sub);font-size:.9rem;margin:6px 0 0;min-height:1.2em}
 </style>
 </head>
 <body>
@@ -34,6 +44,18 @@
 <p class="lbl">参加者の名前 <button type="button" class="i" data-tip="くじに参加する人の名前を入れます。1行に1人、またはカンマ（,）・読点（、）で区切ってもOK。1行だけのときはスペース区切りでも読み取ります（「さとう たろう」のように名字と名前の間にスペースを入れたいときは、1行に1人で書いてください）。LINEやメモからそのまま貼り付けられます。番号でも大丈夫です。" aria-label="説明">i</button></p>
 <textarea id="names" placeholder="例&#10;さとう&#10;すずき&#10;たかはし&#10;たなか"></textarea>
 <p class="cnt">参加者：<b id="num">0</b> 人 <button type="button" class="i" data-tip="読み取った名前の数です。空の行は数えません。同じ名前が2回あると、別の人として2人に数えます（くじの本数を増やしたいときに使えます）。" aria-label="説明">i</button></p>
+
+<div class="saved">
+  <p class="lbl">保存したメンバー <button type="button" class="i" data-tip="よく使うメンバー（ゼミの班、サークル、家族など）を名前つきで保存しておき、次からはボタンをワンタップするだけで参加者の欄に呼び出せます。保存先はこのスマホ（パソコン）のブラウザの中だけで、インターネットには送りません。最大20組まで。" aria-label="説明">i</button></p>
+  <div class="saverow">
+    <input class="lname" type="text" maxlength="20" placeholder="例 ゼミの班" aria-label="メンバーの名前">
+    <button type="button" class="ghost save">💾 今のメンバーを保存</button>
+    <button type="button" class="i" data-tip="左の欄にメンバーの呼び名（例：ゼミの班）を入れて押すと、いま参加者の欄にある名前をまとめて保存します。呼び名を空にすると「メンバー1」のように自動で名前を付けます。同じ呼び名で保存すると、新しい内容に上書きします。" aria-label="説明">i</button>
+  </div>
+  <div class="lists" aria-label="保存したメンバーの一覧"></div>
+  <p class="smsg" aria-live="polite"></p>
+  <p class="cnt" style="margin:4px 0 0">ボタンをタップで呼び出し、✕で削除 <button type="button" class="i" data-tip="「ゼミの班（5人）」のようなボタンをタップすると、参加者の欄がそのメンバーに入れかわります（今の欄の内容は消えるので注意）。✕を1回押すと赤くなり、もう1回押すと削除します。" aria-label="説明">i</button></p>
+</div>
 
 <div class="opts">
   <label>決めかた
@@ -64,14 +86,16 @@
 <p>「決めかた」を<b>全員の順番を決める</b>にすると、参加者全員を1番から最後まで並べかえます。プレゼンや面接練習の順番決めに便利です。<b>グループに分ける</b>にすると、班やチームをできるだけ同じ人数になるように分けます。人数が割り切れないときは、いくつかのグループが1人多くなります。</p>
 <h2>公平さについて</h2>
 <p>くじには、ブラウザに組み込まれている<mark class="t">暗号用の乱数</mark>（crypto.getRandomValues）を使っています。ふつうの乱数よりかたよりが少なく、だれが何番目に書かれていても<mark class="k">当たる確率は全員同じ</mark>です。同じ人が2回当たる<mark class="t">重複当選</mark>もありません。</p>
+<h2>メンバーを保存してワンタップで呼び出し</h2>
+<p>毎週のゼミの発表順や、いつものサークルのチーム分けなど、<mark class="k">同じメンバーで何度も抽選するときは「保存したメンバー」が便利</mark>です。参加者の欄に名前を入れたら、呼び名（例：ゼミの班）を付けて<b>💾 今のメンバーを保存</b>を押します。次からは<b>ゼミの班（5人）</b>のようなボタンをタップするだけで、名前を入れ直さずにすぐ抽選できます。保存は最大<b>20</b>組までで、同じ呼び名で保存すると上書きされます。保存先はこの端末のブラウザの中（<mark class="t">ローカルストレージ</mark>）だけなので、ほかの人のスマホからは見えません。</p>
 <p>1等・2等・3等のように何回か続けて抽選するときは、<b>当たった人を次の抽選から外す</b>にチェックを入れてください。当たった人が一覧から消えるので、そのまま次の抽選ができます。逆に、くじの本数を人によって変えたいとき（例：2口応募した人）は、その人の名前を2回書けば当たる確率が2倍になります。結果は<b>結果をコピー</b>でLINEなどにそのまま貼り付けられます。</p>
 </section>
 <div id="related"></div>
 </main>
 <dialog id="howto" class="help">
   <h2>かんたん使い方</h2>
-  <ol><li>参加者の名前を1行に1人ずつ入れます（貼り付けOK）。</li><li>「決めかた」と当選人数（またはグループの数）を決めます。</li><li>「🎲 抽選する」を押すと結果が出ます。「結果をコピー」でLINEに貼れます。</li></ol>
-  <div class="tips">💡 続けて抽選するときは「当たった人を次の抽選から外す」をオンにすると便利です。</div>
+  <ol><li>参加者の名前を1行に1人ずつ入れます（貼り付けOK）。保存したメンバーがあれば、ボタンをタップで呼び出せます。</li><li>「決めかた」と当選人数（またはグループの数）を決めます。</li><li>「🎲 抽選する」を押すと結果が出ます。「結果をコピー」でLINEに貼れます。</li></ol>
+  <div class="tips">💡 続けて抽選するときは「当たった人を次の抽選から外す」をオンにすると便利です。いつものメンバーは「💾 今のメンバーを保存」で次から一瞬で呼び出せます。</div>
   <button class="close">閉じる</button>
 </dialog>
 <footer>© べんりツール箱</footer>
@@ -137,6 +161,39 @@ $('copy').onclick=async()=>{const b=$('copy');if(!lastText){b.textContent='ま�
   setTimeout(()=>b.textContent='結果をコピー',1500)};
 $('names').addEventListener('input',upd);$('mode').addEventListener('change',()=>{upd();$('roll').textContent='―';show('','')});
 $('draw').onclick=draw;upd();
+// 保存したメンバー（この端末のブラウザの中だけに保存。外部には送らない）
+(()=>{
+  const K='benri-chusen-lists',box=document.querySelector('.saved'),q=c=>box.querySelector(c);
+  const lists=q('.lists'),msg=q('.smsg'),nm=q('.lname');
+  const load=()=>{try{const a=JSON.parse(localStorage.getItem(K));return Array.isArray(a)?a:[]}catch(e){return[]}};
+  const store=a=>{try{localStorage.setItem(K,JSON.stringify(a));return true}catch(e){return false}};
+  const say=t=>{msg.textContent=t};
+  function render(){
+    const a=load();lists.innerHTML='';
+    a.forEach((it,i)=>{
+      const c=document.createElement('span');c.className='chip';
+      const b=document.createElement('button');b.type='button';b.textContent=`${it.n}（${it.m.length}人）`;
+      b.onclick=()=>{$('names').value=it.m.join('\n');upd();$('names').dispatchEvent(new Event('input',{bubbles:true}));
+        $('roll').textContent='―';show('','');say(`「${it.n}」の${it.m.length}人を呼び出しました`)};
+      const d=document.createElement('button');d.type='button';d.className='del';d.textContent='✕';d.setAttribute('aria-label',it.n+'を削除');
+      d.onclick=()=>{if(!d.classList.contains('warn')){lists.querySelectorAll('.del.warn').forEach(x=>{x.classList.remove('warn');x.textContent='✕'});
+          d.classList.add('warn');d.textContent='消す？';say('もう一度押すと「'+it.n+'」を削除します');return}
+        const all=load();all.splice(i,1);store(all);render();say(`「${it.n}」を削除しました`)};
+      c.append(b,d);lists.append(c);
+    });
+  }
+  q('.save').onclick=()=>{
+    const m=names();if(!m.length){say('先に参加者の名前を入れてください');return}
+    const a=load();let n=nm.value.trim().slice(0,20);
+    if(!n){let k=1;while(a.some(x=>x.n==='メンバー'+k))k++;n='メンバー'+k}
+    const j=a.findIndex(x=>x.n===n);
+    if(j<0&&a.length>=20){say('保存できるのは20組までです。いらないものを✕で消してください');return}
+    if(j>=0)a[j].m=m;else a.push({n,m});
+    if(!store(a)){say('保存できませんでした（ブラウザの設定で保存が止められているかもしれません）');return}
+    nm.value='';render();say(j>=0?`「${n}」を上書き保存しました（${m.length}人）`:`「${n}」として${m.length}人を保存しました`);
+  };
+  render();
+})();
 window.btShare=()=>lastText;
 </script>
 <script src="../common.js"></script>
