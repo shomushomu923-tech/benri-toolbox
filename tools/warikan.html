@@ -130,7 +130,7 @@ function render(){
   $('total').value=st.total;$('unit').value=st.unit;$('mode').value=st.mode;
   $('groups').innerHTML=st.groups.map((g,i)=>`<div class="grp" data-i="${i}">
     <input class="nm" value="${esc(g.name)}" placeholder="名前（例: 先輩）">
-    <label class="u"><input class="n" type="number" inputmode="numeric" min="0" placeholder="例: 4" value="${g.n}"> 人</label>
+    <label class="u"><input class="n" type="number" inputmode="numeric" min="0" placeholder="例: 4" value="${g.n}"${i===0?' id="g0n"':''}> 人</label>
     <label class="u">比率 <input class="w" type="number" inputmode="decimal" min="0" step="0.1" placeholder="例: 1" value="${g.w}"></label>
     <button class="ghost del" ${st.groups.length<2?'disabled':''}>×</button></div>`).join('');
   calc();

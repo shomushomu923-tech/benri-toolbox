@@ -122,21 +122,86 @@
     setV(v);
     sw.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setV(b.dataset.v);try{localStorage.setItem('bt-view',b.dataset.v)}catch(e){}});
 
-    // ツールの検索ボックスとカテゴリ分け（入力はこの端末の中だけで使い、どこにも送らない）
+    // 「やりたいこと」で探す相談検索とカテゴリ分け（AIや外部送信は使わず、下の言葉の辞書だけで判定。入力はどこにも送らない）
     const all=document.querySelector('main > .grid');
     if(all){
       const CATS=[['','すべて','🧰'],['money','お金','💰'],['univ','大学・勉強','🎓'],['date','日付・時間','📅'],['moji','文字','✏️'],['other','その他','🧩']];
       // 全角→半角、大文字→小文字、カタカナ→ひらがな にそろえて、「ワリカン」「わりかん」「ＧＰＡ」でも見つかるようにする
       const norm=x=>(x||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/\s+/g,' ').trim();
-      const cards=[...all.querySelectorAll('a.card[href^="tools/"]')].map(a=>{
-        const t=TOOLS.find(x=>x[0]===a.getAttribute('href').slice(6))||[];
+      // 言葉の辞書: [ふくまれていたら合う言葉（空白区切り）, 合う強さ, なぜ合うかの1行]
+      const HINT={
+        'warikan.html':[['割り勘 割勘 わりかん 飲み会 のみかい 打ち上げ 宴会 会費 集金 幹事 1人いくら 一人いくら ひとりいくら 1人あたり 一人あたり 人で 人の 等分 分ける',3,'合計金額を人数で分けて、1人いくら集めればいいかがわかります'],
+          ['立て替え 立替 精算 せいさん 旅行 送金 返す 払った',3,'だれがだれにいくら返せばいいかを、少ない送金回数で出せます']],
+        'nenshu-kabe.html':[['年収の壁 壁 103万 106万 123万 130万 150万 160万 178万 扶養 年末まで あといくら 働ける 稼げる 稼いで 上限 超えない 親の 勤労学生 所得税 税金がかから',4,'今年あといくら働けるか、扶養や税金の「壁」までの残りがわかります'],
+          ['バイト 年収 月収 稼ぎ 時給 週',1.5,'バイトの年収を出して、年収の壁まであといくらか確かめられます']],
+        'jikyu-gekkyu.html':[['時給 月給 日給 年収 月収 給料 給与 換算 求人 残業代 割増',3,'時給から月給・年収を、月給から時給を計算できます']],
+        'kinmu-jikan.html':[['勤務時間 シフト 実働 休憩 出勤 退勤 何時から 何時まで 何時間働 深夜 夜勤 残業 給料計算 今月の給料',3,'出勤・退勤の時刻から実働時間と給料、1か月のシフトから月給を出せます'],
+          ['バイト 時から 時まで',1.5,'バイトの勤務時間と給料を計算できます']],
+        'shohizei.html':[['消費税 税込 税抜 税込み 税抜き 内税 外税 軽減税率 8% 10% 税金いくら',3,'税込⇔税抜の計算や、10%と8%がまざった合計を出せます']],
+        'waribiki.html':[['割引 わりびき 割り引 オフ off セール 値引 半額 割引き 何割 %引 円引 クーポン 値下げ 特価 安く 2点目',3,'〇%オフ・〇割引・〇円引きのあとの値段と、いくら得かがわかります']],
+        'nissu.html':[['何日 あと何日 締め切り しめきり 〆切 期限 日後 日前 カウントダウン 記念日 までの日数 期間 営業日 提出日 試験日 テストまで 日まで',3,'〇日後の日付や、締め切り・試験まであと何日かを数えられます']],
+        'nenrei.html':[['年齢 何歳 なんさい 干支 えと 誕生日 生まれ 数え年 厄年 年男 年女 入学年 卒業年 何年卒',3,'生年月日から満年齢・干支・入学や卒業の年がわかります']],
+        'wareki.html':[['和暦 西暦 令和 平成 昭和 大正 明治 元号 年号 何年生まれ 年は何年 早見表',3,'西暦と令和・平成・昭和をすぐ変換できます']],
+        'gpa.html':[['gpa 成績 単位 卒業 進級 履修 評定 秀 優 良 可 留年 必修',3,'成績からGPAと、卒業・進級まであと何単位かがわかります']],
+        'heikin.html':[['平均 平均点 合計 偏差値 点数 何点 目標点 得点 中央値 テスト 試験の点 標準偏差 順位',3,'点数の合計・平均・偏差値と、目標の平均まであと何点かがわかります']],
+        'moji-count.html':[['文字数 字数 何文字 何字 文字 レポート 作文 感想文 小論文 エントリーシート es 志望動機 自己pr 原稿用紙 投稿 ツイート 字以内 字程度',3,'レポートやESの文字数、原稿用紙の枚数を数えられます']],
+        'zenkaku.html':[['全角 半角 ぜんかく はんかく 英数字 カタカナを半角 半角に 全角に 文字化け',3,'英数字・記号・カタカナの全角と半角をまとめて変換できます']],
+        'romaji.html':[['ローマ字 パスポート ヘボン 英語表記 名前を英語 アルファベット 英字 ローマ字表記',3,'名前をパスポートと同じヘボン式のローマ字にできます']],
+        'password.html':[['パスワード 暗証 pass セキュリティ ログイン アカウント 推測されない',3,'推測されにくいパスワードを作ったり、強さを確かめたりできます']],
+        'qr.html':[['qr qrコード wi-fi wifi わいふぁい 連絡先 名刺 url 二次元コード',3,'URL・Wi-Fi・連絡先をQRコードにして、読み取ってもらえます']],
+        'bmi.html':[['bmi 体重 身長 ダイエット 痩せ やせ 太り 肥満 適正体重 標準体重 健康診断 kg cm 何キロ',3,'身長と体重からBMIと適正体重、目標まであと何kgかがわかります']],
+        'tani-henkan.html':[['単位 インチ inch センチ ポンド フィート マイル ヤード 華氏 摂氏 ℉ 坪 畳 平米 ㎡ オンス リットル 合 何センチ 換算',2.5,'cm・インチ・kg・ポンド・℃・℉・坪・畳などを一度に変換できます']],
+        'chusen.html':[['抽選 くじ くじ引き ランダム 順番 グループ分け チーム分け 班分け 席替え 当選 当たり だれが 誰が 決める ルーレット',3,'名前を入れて、当選者・順番・グループをくじ引きで決められます']],
+        'timer.html':[['タイマー ストップウォッチ ポモドーロ 集中 勉強時間 計測 測る はかる ラップ アラーム 分後に 分計',3,'タイマーやストップウォッチで時間を計れます。勉強時間の記録も'],
+          ['勉強 休憩',1,'集中と休けいをくり返すポモドーロで勉強できます']],
+      };
+      const DICT={};
+      Object.keys(HINT).forEach(f=>{DICT[f]=HINT[f].map(h=>({w:norm(h[0]).split(' ').filter(Boolean),p:h[1],r:h[2]}))});
+      // 文の中の数字をツールに引きつぐ（ツールの入力欄のidに入れて開く。合わなければ何もしない）
+      const N=s=>parseFloat(String(s).replace(/,/g,''));
+      const yens=t=>[...t.matchAll(/(\d[\d,]*(?:\.\d+)?)\s*(万)?\s*円(引)?/g)].map(m=>({v:Math.round(N(m[1])*(m[2]?10000:1)),off:!!m[3]}));
+      const one=(t,re)=>{const m=t.match(re);return m?N(m[1]):null};
+      const FILL={
+        'warikan.html':t=>{const r=[],y=yens(t).find(x=>!x.off),p=one(t,/(\d+)\s*人/);
+          if(y||p)r.push(['tab','t-collect','']);if(y)r.push(['total',y.v,y.v.toLocaleString()+'円']);if(p)r.push(['g0n',p,p+'人']);return r},
+        'waribiki.html':t=>{const r=[],y=yens(t).find(x=>!x.off),off=yens(t).find(x=>x.off),pc=one(t,/(\d+(?:\.\d+)?)\s*(?:%|％|ぱーせんと)/),wr=one(t,/(\d+(?:\.\d+)?)\s*割(?!り勘)/);
+          if(y)r.push(['p',y.v,y.v.toLocaleString()+'円']);
+          if(pc!=null&&pc<100)r.push(['kind','pct',''],['d1',pc,pc+'%オフ']);
+          else if(wr!=null&&wr<10)r.push(['kind','wari',''],['d1',wr,wr+'割引']);
+          else if(off)r.push(['kind','yen',''],['d1',off.v,off.v.toLocaleString()+'円引き']);
+          return r},
+        'bmi.html':t=>{const r=[],h=one(t,/(\d{2,3}(?:\.\d+)?)\s*(?:cm|せんち)/),w=one(t,/(\d{2,3}(?:\.\d+)?)\s*(?:kg|きろ)/);
+          if(h&&h>=50&&h<=250)r.push(['h',h,h+'cm']);if(w&&w>=10&&w<=300)r.push(['w',w,w+'kg']);return r},
+        'jikyu-gekkyu.html':t=>{const r=[],p=one(t,/時給\s*(\d[\d,]*)/)||one(t,/(\d[\d,]*)\s*円?の時給/),h=one(t,/(\d+(?:\.\d+)?)\s*時間/),d=one(t,/週\s*(\d(?:\.\d+)?)\s*(?:日|回)/);
+          if(p)r.push(['pay',p,'時給'+p.toLocaleString()+'円']);if(h&&h<=24&&!/週\s*\d+(?:\.\d+)?\s*時間/.test(t))r.push(['hrs',h,'1日'+h+'時間']);
+          if(d&&d<=7)r.push(['unit','w',''],['days',d,'週'+d+'日']);return r},
+        'nenshu-kabe.html':t=>{const r=[],p=one(t,/時給\s*(\d[\d,]*)/)||one(t,/(\d[\d,]*)\s*円?の時給/),h=one(t,/週\s*(\d+(?:\.\d+)?)\s*時間/);
+          if(p||h)r.push(['tab','t-est',''],['mode','hour','']);if(p)r.push(['wage',p,'時給'+p.toLocaleString()+'円']);if(h)r.push(['hours',h,'週'+h+'時間']);return r},
+        'nissu.html':t=>{const m=t.match(/(\d+)\s*日\s*(後|ご|たったら|前|まえ)/);if(!m)return[];const b=/前|まえ/.test(m[2]);
+          return [['a-dir',b?-1:1,''],['a-n',N(m[1]),m[1]+'日'+(b?'前':'後')]]},
+        'moji-count.html':t=>{const n=one(t,/(\d[\d,]*)\s*(?:字|文字)/);return n?[['goal',n,'目標'+n.toLocaleString()+'字']]:[]},
+        'wareki.html':t=>{const n=one(t,/((?:18|19|20)\d\d)\s*年/);return n?[['sy',n,n+'年']]:[]},
+      };
+      const cards=[...all.querySelectorAll('a.card[href^="tools/"]')].map((a,i)=>{
+        const f=a.getAttribute('href').slice(6),t=TOOLS.find(x=>x[0]===f)||[];
         const cs=(t[3]||'other').split(' ');
         const label=CATS.filter(c=>cs.includes(c[0])).map(c=>c[1]).join(' ');
-        return {a,cs,hay:norm([t[1],t[2],t[4],label,a.textContent].join(' '))}});
+        const hay=norm([t[1],t[2],t[4],label,a.textContent].join(' '));
+        const ct=a.querySelector('.ct')||a;const why=document.createElement('small');why.className='why';why.hidden=true;ct.appendChild(why);
+        return {a,f,i,cs,why,desc:t[2]||'',hay,toks:norm([t[1],t[2],t[4]].join(' ')).split(/[\s・、（）()?？⇔]+/).filter(w=>w.length>=2)}});
+      const score=(x,text,words)=>{
+        let s=0,r='',best=0;
+        (DICT[x.f]||[]).forEach(h=>{const hit=h.w.filter(w=>text.includes(w)).length;
+          if(hit){s+=h.p+Math.min(hit-1,2)*0.5;if(h.p>best){best=h.p;r=h.r}}});
+        let m=0;words.forEach(w=>{if(x.hay.includes(w))m+=2});            // 「わりかん」のような短い言葉
+        let k=0;x.toks.forEach(w=>{if(text.includes(w))k++});s+=m+Math.min(k,3)*0.5; // 文の中にツールの名前・よみがなが出てくる
+        return {s:s>=1?s:0,r:r||x.desc}};
       const fd=document.createElement('div');fd.className='finder';
-      fd.innerHTML='<div class="find-t"><label for="find-q">🔍 ツールをさがす</label>'+
-        '<button type="button" class="i" data-tip="ツールの名前や、やりたいことを入れると、合うツールだけが下に残ります。「わりかん」「ぜいこみ」「締め切り」「バイト」のように、ひらがな・カタカナ・漢字のどれでも探せます。言葉を空白で区切ると、全部をふくむツールだけにしぼります。">i</button></div>'+
-        '<input type="search" id="find-q" placeholder="例: わりかん、税込、締め切り、バイト" autocomplete="off" enterkeyhint="search">'+
+      const EX=['3人で12000円の飲み会','年末までにあといくら働ける？','3980円の30%オフはいくら？','レポート2000字','テストまであと何日？'];
+      fd.innerHTML='<div class="find-t"><label for="find-q">🔍 やりたいことで、ツールをさがす</label>'+
+        '<button type="button" class="i" data-tip="ツールの名前だけでなく「3人で12000円の飲み会」「年末までにあといくら働ける？」のように、やりたいことを文で入れても大丈夫です。合いそうなツールを、合う順に上から並べて、なぜ合うかを1行で出します。文の中の金額や人数などは、そのツールに入れた状態で開きます。入れた文はこの端末の中だけで調べ、どこにも送りません。">i</button></div>'+
+        '<input type="search" id="find-q" placeholder="例: 3人で12000円の飲み会" autocomplete="off" enterkeyhint="search">'+
+        '<div class="find-ex"><span>例をタップ <button type="button" class="i" data-tip="押すと、その文で探した結果が出ます。使い方の見本です。">i</button></span>'+EX.map(e=>`<button type="button" class="ex">${e}</button>`).join('')+'</div>'+
         '<div class="find-t"><span>カテゴリ</span><button type="button" class="i" data-tip="使いみちごとにツールを分けています。ボタンを押すと、そのなかまのツールだけが出ます。「すべて」で全部にもどります。1つのツールが2つのカテゴリに入っていることもあります（例: タイマーは「日付・時間」と「大学・勉強」）。">i</button></div>'+
         '<div class="chips" role="group" aria-label="カテゴリ">'+CATS.map(c=>{
           const n=c[0]?cards.filter(x=>x.cs.includes(c[0])).length:cards.length;
@@ -144,22 +209,38 @@
         '<p class="find-st" aria-live="polite"></p>';
       sw.before(fd);
       const nores=document.createElement('p');nores.className='note find-none';nores.hidden=true;
-      nores.innerHTML='合うツールが見つかりませんでした。言葉を短くするか、ひらがなで入れてみてください。 <button type="button" class="find-reset">条件を消す</button>';
+      nores.innerHTML='合うツールが見つかりませんでした。「割り勘」「締め切り」「バイト」のように、短い言葉にしてみてください。 <button type="button" class="find-reset">条件を消す</button>';
       all.after(nores);
       const q=fd.querySelector('#find-q'),st=fd.querySelector('.find-st');
+      const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       let cat='';
       const run=()=>{
-        const words=norm(q.value).split(' ').filter(Boolean);
+        const text=norm(q.value),words=text.split(' ').filter(Boolean),on=!!(cat||words.length);
+        let list=cards.map(x=>{const r=words.length?score(x,text,words):{s:1,r:''};return {x,s:r.s,r:r.r}});
+        list.forEach(o=>{o.ok=(!cat||o.x.cs.includes(cat))&&o.s>=1});
+        if(words.length)list.sort((a,b)=>b.s-a.s||a.x.i-b.x.i);else list.sort((a,b)=>a.x.i-b.x.i);
         let n=0;
-        cards.forEach(x=>{const ok=(!cat||x.cs.includes(cat))&&words.every(w=>x.hay.includes(w));x.a.hidden=!ok;if(ok)n++});
-        const on=!!(cat||words.length);
+        list.forEach(o=>{const x=o.x,base='tools/'+x.f;all.appendChild(x.a);x.a.hidden=!o.ok;x.a.classList.remove('best');
+          let href=base,why='';
+          if(o.ok&&words.length){
+            n++;why=o.r;
+            const fl=FILL[x.f]?FILL[x.f](text):[];
+            if(fl.length){href+='?'+fl.map(v=>'f.'+v[0]+'='+encodeURIComponent(v[1])).join('&');
+              const lab=fl.map(v=>v[2]).filter(Boolean);if(lab.length)why+=`（${lab.join('・')}を入れて開きます）`}
+          }
+          x.a.setAttribute('href',href);x.why.textContent=why;x.why.hidden=!why});
+        if(words.length&&n){const top=list.find(o=>o.ok);if(top&&(list.filter(o=>o.ok)[1]||{s:0}).s<top.s)top.x.a.classList.add('best')}
         fd.querySelectorAll('.chips button').forEach(b=>{const s=b.dataset.c===cat;b.classList.toggle('on',s);b.setAttribute('aria-pressed',s)});
         home.hidden=on; // しぼりこみ中は、お気に入り・最近使ったを隠して結果を見やすく
-        st.innerHTML=on?`<b>${n}</b> 件のツールが見つかりました`+(n?' <button type="button" class="find-reset">すべて表示</button>':''):`全 <b>${cards.length}</b> ツール`;
+        st.innerHTML=on?(words.length?`「${esc(q.value.trim().slice(0,30))}」に合いそうなツール <b>${n}</b> 件（合う順）`:`<b>${n}</b> 件のツール`)+(n?' <button type="button" class="find-reset">すべて表示</button>':''):`全 <b>${cards.length}</b> ツール`;
         nores.hidden=n>0;
       };
       q.addEventListener('input',run);
-      q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q.blur()}});
+      // 結果の先頭が見えるところまで動かす（スマホでは検索ボックスの下に隠れやすいため）
+      const toRes=()=>{const f=all.querySelector('a.card:not([hidden])')||nores;const r=f.getBoundingClientRect();
+        if(r.top>innerHeight*0.45||r.top<0)scrollTo({top:scrollY+r.top-90,behavior:'smooth'})};
+      q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();q.blur();toRes()}});
+      fd.querySelector('.find-ex').addEventListener('click',e=>{const b=e.target.closest('button.ex');if(!b)return;q.value=b.textContent;run();toRes()});
       fd.querySelector('.chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.c;run()});
       document.addEventListener('click',e=>{if(e.target.closest('.find-reset')){q.value='';cat='';run()}});
       run();
@@ -270,6 +351,23 @@
       const t=collect();if(!t){say('まだ結果がありません。先に数字や文字を入れてください');return}
       window.open('https://line.me/R/share?text='+encodeURIComponent(t),'_blank','noopener');
     });
+  }
+
+  // トップの相談検索から来たとき、文の中の数字を入力欄に入れる（?f.入力欄のid=値。このサイトのページの中だけで使う）
+  if(isTool&&main&&/[?&]f\./.test(location.search)){
+    const ps=new URLSearchParams(location.search);let n=0;
+    ps.forEach((v,k)=>{
+      if(k.slice(0,2)!=='f.')return;const id=k.slice(2);
+      if(id==='tab'){const b=document.getElementById(v);if(b&&b.closest('.tabs'))b.click();return}
+      const el=document.getElementById(id);
+      if(!el||!main.contains(el)||!/^(INPUT|SELECT)$/.test(el.tagName))return;
+      if(el.tagName==='INPUT'&&!/^(number|text|date|time)$/.test(el.type))return;
+      if(el.tagName==='SELECT'&&![...el.options].some(o=>o.value===v))return;
+      if(el.type==='number'&&!isFinite(parseFloat(v)))return;
+      el.value=v.slice(0,30);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
+      if(el.tagName==='INPUT')n++;
+    });
+    if(n){const m=document.querySelector('.memo-msg');if(m)m.textContent='さがした文の数字を入れました';}
   }
 
   // 関連ツール: <div id="related"></div>

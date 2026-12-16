@@ -124,3 +124,9 @@ h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5e
 .chips button.on small{color:#dbeafe}
 .find-st{font-size:.85rem;color:var(--sub);margin:10px 0 6px}
 .find-st button,.find-none button{padding:3px 10px;font-size:.82rem;margin-left:6px}
+.find-ex{display:flex;flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:6px;align-items:center;margin:-4px -14px 12px;padding:0 14px;font-size:.82rem;color:var(--sub)}
+.find-ex span{flex:none;display:flex;align-items:center;gap:4px;font-weight:700}
+.find-ex button.ex{background:#f1f5f9;color:var(--text);border:1px dashed var(--line);border-radius:999px;padding:5px 10px;font-size:.82rem;min-height:34px;font-weight:400;flex:none;white-space:nowrap}
+.card .why{display:block;margin-top:4px;font-size:.82rem;color:#047857;line-height:1.45}
+.card.best{border:2px solid #10b981;position:relative}
+.card.best::before{content:"いちばん合いそう";position:absolute;top:-10px;right:10px;background:#10b981;color:#fff;font-size:.7rem;font-weight:700;padding:1px 8px;border-radius:999px}
