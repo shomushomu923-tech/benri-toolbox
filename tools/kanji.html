@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>幹事ツール｜飲み会・旅行・合宿の参加者と出欠をスマホで管理 | べんりツール箱</title>
+<meta name="description" content="飲み会・旅行・合宿・BBQ・送別会の幹事さん向けの無料ツール。イベントごとにプロジェクトを作り、開催日・場所・予算と、参加者の名前・役割（主幹事・副幹事）・出欠（参加・不参加・未定・未回答）・グループを登録。参加人数や未回答の人数、1人あたりの予算を自動で集計し、出欠の一覧はLINEに送れます。登録不要、データはスマホの中だけに保存。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.kv-list .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem;min-height:38px;font-weight:600}
+.seg button small{color:var(--sub);font-weight:400;margin-left:2px}
+.seg button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.seg button.on small{color:#dbeafe}
+button.big{width:100%;padding:12px;font-size:1rem;font-weight:700;min-height:48px}
+.pj{display:block;width:100%;text-align:left;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;font-size:1rem}
+.pj:hover{border-color:var(--accent)}
+.pj .t{display:flex;align-items:center;gap:8px;font-weight:700;font-size:1.05rem;line-height:1.4}
+.pj .t .e{font-size:1.4rem}
+.pj .m{display:flex;flex-wrap:wrap;gap:4px 12px;color:var(--sub);font-size:.85rem;margin-top:4px}
+.pj .soon{color:#c2410c;font-weight:700}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:18px;text-align:center;color:var(--sub);font-size:.92rem}
+.opts .req{color:#b91c1c;font-size:.8rem}
+.opts input[type=text],.opts input[type=date],.opts select,.opts textarea{flex:1 1 12em;min-width:0}
+.opts input[type=number]{width:9em}
+.opts textarea{min-height:70px;font-size:1rem;padding:8px 10px}
+.opts .u{color:var(--sub);font-size:.9rem}
+.typ{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;width:100%}
+.typ button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:8px 4px;font-size:.85rem;font-weight:600;min-height:52px;line-height:1.3}
+.typ button span{display:block;font-size:1.3rem}
+.typ button.on{background:#eef2ff;border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.err{color:#b91c1c;font-weight:700;font-size:.9rem;min-height:1em;margin:0 0 8px}
+.err:empty{display:none}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btns button{flex:1 1 8em;padding:11px;font-weight:700;min-height:46px}
+.ph{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 12px}
+.ph .t{display:flex;align-items:center;gap:8px;font-weight:800;font-size:1.15rem;line-height:1.4}
+.ph .t .e{font-size:1.5rem}
+.ph .m{color:var(--sub);font-size:.88rem;margin-top:2px}
+.ph .back{background:none;color:var(--accent);padding:0;font-size:.9rem;margin:0 0 6px}
+.arch{display:inline-block;background:#f1f5f9;color:var(--sub);font-size:.75rem;border-radius:999px;padding:0 8px;margin-left:4px;font-weight:600}
+.stat .n small{font-size:.8rem;font-weight:400;color:var(--sub)}
+.stat .n{font-size:1.35rem}
+.todo{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:.92rem}
+.todo>b{display:flex;align-items:center;gap:6px}
+.todo ul{margin:4px 0 0;padding-left:1.2em}
+.todo.ok{background:#ecfdf5;border-color:#a7f3d0}
+.info{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 14px;margin:0 0 12px}
+.info div{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.93rem}
+.info div:last-child{border-bottom:0}
+.info dt,.info .k{color:var(--sub);flex:none;width:5.5em;display:flex;align-items:center;gap:4px}
+.info .v{white-space:pre-wrap;word-break:break-word;min-width:0}
+.mem{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.mem .top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mem .nm{font-weight:700;font-size:1rem;word-break:break-all}
+.mem .rl{font-size:.72rem;font-weight:700;border-radius:999px;padding:1px 8px;background:#f1f5f9;color:var(--sub)}
+.mem .rl.r1{background:#fef3c7;color:#b45309}.mem .rl.r2{background:#e0f2fe;color:#0369a1}
+.mem .gp{font-size:.75rem;color:var(--sub);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.mem .ed{margin-left:auto;background:none;color:var(--accent);border:1px solid var(--line);padding:4px 10px;font-size:.82rem}
+.mem .mmemo{display:block;color:var(--sub);font-size:.83rem;margin:4px 0 0;white-space:pre-wrap;word-break:break-word}
+.att{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
+.att button{background:#fff;color:var(--sub);border:1px solid var(--line);padding:7px 2px;font-size:.82rem;font-weight:700;border-radius:8px;min-height:38px}
+.att button.on.s-yes{background:#10b981;border-color:#10b981;color:#fff}
+.att button.on.s-no{background:#64748b;border-color:#64748b;color:#fff}
+.att button.on.s-maybe{background:#f59e0b;border-color:#f59e0b;color:#fff}
+.att button.on.s-none{background:#e5e7eb;border-color:#cbd5e1;color:#374151}
+.grp{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;font-size:.85rem}
+.grp span{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:3px 10px}
+.ksh{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.ksh button{flex:1 1 9em;padding:10px;font-weight:700}
+.ksh .line{background:#06c755}
+.kmsg{font-size:.85rem;color:#047857;min-height:1em;margin:-6px 0 10px}
+.kmsg:empty{display:none}
+.soonbox{background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:16px;color:var(--sub);font-size:.92rem;line-height:1.8}
+.soonbox b{color:var(--text)}
+button.danger{background:#fff;color:#b91c1c;border:1px solid #fca5a5}
+button.danger.sure{background:#b91c1c;color:#fff}
+h3.sh{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.2em 0 .5em}
+/* 下のタブ（親指で押しやすいように画面の下に固定） */
+nav.ktab{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+nav.ktab button{background:none;color:var(--sub);padding:4px 0;border-radius:8px;font-size:.72rem;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:50px}
+nav.ktab button span{font-size:1.25rem;line-height:1.2}
+nav.ktab button.on{color:var(--accent);background:#eef2ff}
+body.has-tab{padding-bottom:72px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>幹事ツール</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">飲み会・旅行・合宿などのイベントごとに、日程・場所・予算と参加者の出欠をまとめて管理します。データはこの端末の中だけに保存し、どこにも送りません。</p>
+
+<!-- 1. プロジェクト一覧 -->
+<section id="v-list" class="kv-list">
+  <button type="button" class="big" id="b-new">＋ 新しいイベントを作る</button>
+  <div class="bar" style="margin-top:12px">
+    <div class="seg" id="seg-list" role="group" aria-label="表示するイベント">
+      <button type="button" data-a="0" class="on">進行中 <small id="c-act">0</small></button>
+      <button type="button" data-a="1">アーカイブ <small id="c-arc">0</small></button>
+    </div>
+    <button type="button" class="i" data-tip="「進行中」は準備中・開催前のイベントです。終わったイベントは「その他」タブの「アーカイブする」でこちらに移すと、一覧がすっきりします。アーカイブからいつでも戻せます。" aria-label="説明">i</button>
+  </div>
+  <div id="pj-list"></div>
+</section>
+
+<!-- 2. イベントの作成・編集 -->
+<section id="v-form" hidden>
+  <h2 id="f-title" style="margin-top:.6em">新しいイベント</h2>
+  <p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+  <div class="opts">
+    <label>イベントの名前 <span class="req">必須</span> <button type="button" class="i" data-tip="一覧に出る名前です。例：「ゼミの忘年会」「夏の沖縄旅行」。40文字まで。" aria-label="説明">i</button>
+      <input id="f-name" type="text" maxlength="40" placeholder="例: ゼミの忘年会" data-nosave></label>
+    <div><div style="display:flex;align-items:center;gap:6px;margin:0 0 6px">種類 <button type="button" class="i" data-tip="イベントの種類です。一覧のマークが変わります。あとで費用の項目や持ち物のひな形にも使う予定です。" aria-label="説明">i</button></div>
+      <div class="typ" id="f-type" role="group" aria-label="種類"></div></div>
+    <label>開催日 <button type="button" class="i" data-tip="イベントの日（旅行なら出発の日）です。決まっていなければ空欄でOK。ホームに「あと何日」が出ます。" aria-label="説明">i</button>
+      <input id="f-start" type="date" data-nosave></label>
+    <label>終わる日 <button type="button" class="i" data-tip="旅行や合宿のように何日かかけるときの最後の日です。日帰りや1日だけのイベントなら空欄のままでOK。" aria-label="説明">i</button>
+      <input id="f-end" type="date" data-nosave></label>
+    <label>場所 <button type="button" class="i" data-tip="お店の名前や行き先です。例：「〇〇駅前の居酒屋」「沖縄・那覇」。60文字まで。" aria-label="説明">i</button>
+      <input id="f-place" type="text" maxlength="60" placeholder="例: 渋谷駅前の居酒屋" data-nosave></label>
+    <label>予算（全体） <button type="button" class="i" data-tip="イベント全体で使うつもりの金額の合計です。参加人数で割った「1人あたりの予算」をホームに出します。空欄は0円として扱います。" aria-label="説明">i</button>
+      <input id="f-budget" type="number" inputmode="numeric" min="0" placeholder="例: 50000" data-nosave> <span class="u">円</span></label>
+    <label id="l-me">あなた（主幹事）の名前 <button type="button" class="i" data-tip="入れると、参加者の一覧に「主幹事・参加」として最初から入ります。あとから直せます。空欄なら入れません。" aria-label="説明">i</button>
+      <input id="f-me" type="text" maxlength="30" placeholder="例: 田中" data-nosave></label>
+    <label>メモ <button type="button" class="i" data-tip="集合時間、持ち物、お店の電話番号など、自由に書けます。300文字まで。" aria-label="説明">i</button>
+      <textarea id="f-memo" maxlength="300" placeholder="例: 18:30 改札前に集合" data-nosave></textarea></label>
+  </div>
+  <p class="err" id="f-err" aria-live="polite"></p>
+  <div class="btns"><button type="button" class="ghost" id="f-cancel">やめる</button><button type="button" id="f-save">保存する</button></div>
+</section>
+
+<!-- 3. イベントの中（下のタブで切りかえ） -->
+<section id="v-pj" hidden>
+  <div class="ph"><button type="button" class="back" id="b-back">‹ イベント一覧へ</button>
+    <div class="t"><span class="e" id="p-emoji"></span><span id="p-name"></span></div><div class="m" id="p-sub"></div></div>
+
+  <div id="t-home">
+    <div class="stats">
+      <div class="stat"><div class="n" id="o-days">—</div><div class="l">開催日まで <button type="button" class="i" data-tip="今日から開催日までの日数です。開催日を入れていないときは「—」になります。" aria-label="説明">i</button></div></div>
+      <div class="stat"><div class="n" id="o-yes">—</div><div class="l">参加 <button type="button" class="i" data-tip="出欠が「参加」の人数です。参加者タブで出欠を変えると自動で変わります。" aria-label="説明">i</button></div></div>
+      <div class="stat"><div class="n" id="o-none">—</div><div class="l">未回答・未定 <button type="button" class="i" data-tip="まだ返事をもらっていない人（未回答）と、行けるかわからない人（未定）の合計です。0人になれば人数が確定です。" aria-label="説明">i</button></div></div>
+      <div class="stat"><div class="n" id="o-per">—</div><div class="l">1人あたりの予算 <button type="button" class="i" data-tip="全体の予算を「参加」の人数で割った金額です（1円未満は切り上げ）。参加が0人のときは出ません。" aria-label="説明">i</button></div></div>
+    </div>
+    <div class="todo" id="h-todo"></div>
+    <h3 class="sh">イベントの情報 <button type="button" class="i" data-tip="作ったときに入れた内容です。直すときは下の「情報を直す」か、「その他」タブから。" aria-label="説明">i</button></h3>
+    <div class="info" id="h-info"></div>
+    <div class="btns"><button type="button" class="ghost" id="b-edit">✏️ 情報を直す</button><button type="button" id="b-tomem">👥 参加者を見る</button></div>
+  </div>
+
+  <div id="t-mem" hidden>
+    <h3 class="sh" id="m-ftitle" style="margin-top:.2em">参加者を追加 <button type="button" class="i" data-tip="名前だけ入れれば追加できます。役割や出欠はあとからでも変えられます。1つのイベントに200人まで。" aria-label="説明">i</button></h3>
+    <div class="opts">
+      <label>名前 <span class="req">必須</span> <button type="button" class="i" data-tip="参加者の名前やニックネームです。同じ名前の人がいても大丈夫です（中では別の人として区別します）。30文字まで。" aria-label="説明">i</button>
+        <input id="m-name" type="text" maxlength="30" placeholder="例: 佐藤" enterkeyhint="done" data-nosave></label>
+      <label>役割 <button type="button" class="i" data-tip="主幹事＝中心になって準備する人、副幹事＝手伝ってくれる人、参加者＝それ以外の人です。一覧では主幹事・副幹事が上に並びます。" aria-label="説明">i</button>
+        <select id="m-role" data-nosave><option value="member">参加者</option><option value="sub">副幹事</option><option value="lead">主幹事</option></select></label>
+      <label>出欠 <button type="button" class="i" data-tip="参加＝来る、不参加＝来ない、未定＝まだわからない、未回答＝まだ返事がない、です。一覧のボタンでもすぐ変えられます。" aria-label="説明">i</button>
+        <select id="m-status" data-nosave><option value="none">未回答</option><option value="yes">参加</option><option value="no">不参加</option><option value="maybe">未定</option></select></label>
+      <label>グループ <button type="button" class="i" data-tip="「3年生」「Aチーム」「1号車」など、分けたいときに使います。同じ文字を入れた人がまとまって数えられます。空欄でOK。20文字まで。" aria-label="説明">i</button>
+        <input id="m-group" type="text" maxlength="20" list="m-groups" placeholder="例: 3年生" data-nosave><datalist id="m-groups"></datalist></label>
+      <label>メモ <button type="button" class="i" data-tip="「遅れて参加」「お酒なし」など、その人についてのメモです。100文字まで。" aria-label="説明">i</button>
+        <input id="m-memo" type="text" maxlength="100" placeholder="例: 20時から参加" data-nosave></label>
+    </div>
+    <p class="err" id="m-err" aria-live="polite"></p>
+    <div class="btns"><button type="button" class="ghost" id="m-cancel" hidden>やめる</button><button type="button" class="danger" id="m-del" hidden>この人を消す</button><button type="button" id="m-save">＋ 追加する</button></div>
+
+    <h3 class="sh">参加者の一覧 <span id="m-count" style="color:var(--sub);font-weight:400;font-size:.9rem"></span> <button type="button" class="i" data-tip="名前の下の4つのボタンを押すと、その人の出欠がすぐ変わります。名前や役割を直すときは「直す」を押します。" aria-label="説明">i</button></h3>
+    <div class="seg" id="seg-st" role="group" aria-label="出欠でしぼりこみ" style="margin:0 0 10px"></div>
+    <div class="grp" id="m-grp" hidden></div>
+    <div id="m-list"></div>
+    <h3 class="sh">出欠の一覧を送る <button type="button" class="i" data-tip="参加・未定・不参加・未回答ごとの名前を文章にまとめます。グループLINEに貼って「まだの人は返事してね」と送るのに便利です。メモは入れません。" aria-label="説明">i</button></h3>
+    <div class="ksh"><button type="button" class="ghost" id="b-copy">📋 一覧をコピー</button><button type="button" class="line" id="b-line">LINEで送る</button></div>
+    <p class="kmsg" id="k-msg" aria-live="polite"></p>
+  </div>
+
+  <div id="t-money" hidden>
+    <div class="soonbox">💰 <b>お金のタブは次の更新で使えるようになります。</b><br>交通費・宿泊費・飲食代などの費用と予算の比較（予算を超えそうなら警告）、車のガソリン代・高速代の計算を、ここに追加する予定です。</div>
+  </div>
+  <div id="t-pay" hidden>
+    <div class="soonbox">🧾 <b>精算のタブは準備中です。</b><br>だれがいくら立て替えたかから「だれがだれにいくら払うか」を出す割り勘・立て替え精算と、集金の「払った／まだ」チェックをここに追加する予定です。今すぐ使うなら <a href="warikan.html">割り勘計算・立て替え精算</a> をどうぞ。</div>
+  </div>
+  <div id="t-more" hidden>
+    <h3 class="sh" style="margin-top:.2em">このイベントの設定 <button type="button" class="i" data-tip="イベントの情報を直したり、終わったイベントをアーカイブに移したり、消したりできます。" aria-label="説明">i</button></h3>
+    <div class="btns" style="flex-direction:column">
+      <button type="button" class="ghost" id="b-edit2">✏️ イベントの情報を直す</button>
+      <button type="button" class="ghost" id="b-arch">📦 アーカイブする（終わったイベント）</button>
+      <button type="button" class="danger" id="b-del">🗑 このイベントを消す</button>
+    </div>
+    <p class="note" style="font-size:.85rem;color:var(--sub);margin-top:12px">💡 データはこのスマホ（パソコン）のブラウザの中だけに保存しています。ブラウザの履歴やデータを消すと、イベントも消えます。データの書き出し・読みこみ（機種変更用）、テンプレート・複製は、このあとの更新で追加します。</p>
+  </div>
+</section>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>飲み会・旅行・合宿・BBQ・送別会などの<mark class="t">幹事</mark>を引き受けたときに、イベントの情報と参加者の出欠をスマホ1つでまとめておけるツールです。まず「<b>＋ 新しいイベントを作る</b>」を押し、イベントの名前・種類・開催日・場所・予算を入れて保存します。名前のほかは空欄のままでもかまいません。旅行や合宿のように何日かかけるときは「終わる日」も入れておくと、一覧に「12/20〜12/22」のように期間が出ます。</p>
+<p>イベントを開くと、画面の下に<b>ホーム・参加者・お金・精算・その他</b>の5つのタブが出ます。「参加者」タブでは名前を入れて「<b>＋ 追加する</b>」を押すだけで1人ずつ登録できます。<mark class="t">出欠</mark>は、名前の下の「参加・不参加・未定・未回答」のボタンを押すだけで切りかわり、<mark class="k">参加人数や未回答の人数はホームに自動で集計</mark>されます。だれが返事をしていないかは「未回答」でしぼりこむとすぐわかります。</p>
+<p><mark class="t">主幹事</mark>は中心になって準備する人、<mark class="t">副幹事</mark>はお店選びや集金を手伝ってくれる人です。役割をつけておくと一覧の上にまとまって並びます。「3年生」「1号車」のように<mark class="t">グループ</mark>を入れると、グループごとの参加人数も出ます。ホームには開催日までの日数と、全体の予算を参加人数で割った<mark class="t">1人あたりの予算</mark>も表示されるので、会費を決めるときの目安になります。</p>
+<p>出欠がそろってきたら「<b>LINEで送る</b>」で参加・未定・不参加・未回答ごとの名前の一覧をグループに送れます。<mark class="k">データはこの端末のブラウザの中だけに保存</mark>され、インターネットには送られません。そのため、ほかのスマホとは自動で同じにはなりません。終わったイベントは「その他」タブからアーカイブに移すと、一覧がすっきりします。費用・予算の管理、ガソリン代の計算、立て替え精算、出欠の共有URLは、このあとの更新で順に追加していきます。</p>
+</section>
+<div id="related"></div>
+</main>
+<nav class="ktab" id="ktab" hidden aria-label="イベントの画面">
+  <button type="button" data-t="home"><span>🏠</span>ホーム</button>
+  <button type="button" data-t="mem"><span>👥</span>参加者</button>
+  <button type="button" data-t="money"><span>💰</span>お金</button>
+  <button type="button" data-t="pay"><span>🧾</span>精算</button>
+  <button type="button" data-t="more"><span>⚙️</span>その他</button>
+</nav>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「＋ 新しいイベントを作る」で、名前・日にち・場所・予算を入れて保存します。</li><li>「参加者」タブで名前を入れて追加し、出欠のボタンを押していきます。</li><li>ホームで参加人数・未回答・1人あたりの予算を確認し、一覧はLINEで送れます。</li></ol>
+  <div class="tips">💡 データはこの端末の中だけに保存され、どこにも送りません。登録も不要です。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const KEY='bt-kanji-v1',SCHEMA=1,MAXM=200,MAXP=100;
+const TYPES=[['trip','旅行','✈️'],['party','飲み会','🍻'],['camp','合宿','🏕️'],['bbq','BBQ・外遊び','🍖'],['event','イベント','🎉'],['farewell','送別・歓迎会','💐'],['other','その他','📌']];
+const ROLES={lead:['主幹事','r1',0],sub:['副幹事','r2',1],member:['参加者','',2]};
+const ST=[['yes','参加'],['no','不参加'],['maybe','未定'],['none','未回答']];
+const stName=s=>(ST.find(x=>x[0]===s)||ST[3])[1];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>Math.round(n).toLocaleString()+'円';
+// 推測できないランダムなid（名前で結びつけないので、同じ名前・名前の変更でも壊れない）
+const rid=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(b=>b.toString(36).padStart(2,'0')).join('').slice(0,16)};
+const typ=t=>TYPES.find(x=>x[0]===t)||TYPES[6];
+const clip=(s,n)=>String(s||'').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').trim().slice(0,n);
+
+// ===== 保存（1イベント＝1つのまとまり。あとでそのままサーバーに移せる形） =====
+let db={schemaVersion:SCHEMA,projects:[]};
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.projects))db=migrate(d)}catch(e){}
+}
+function migrate(d){
+  d.schemaVersion=SCHEMA;
+  d.projects=d.projects.filter(p=>p&&typeof p==='object'&&p.id).map(p=>Object.assign({schemaVersion:SCHEMA,name:'',type:'other',start:'',end:'',place:'',budget:0,memo:'',archived:false,members:[],expenses:[],cars:[],payments:[]},p,{schemaVersion:SCHEMA}));
+  return d;
+}
+let saveOk=true;
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(db));saveOk=true}catch(e){saveOk=false;alertSave()}
+}
+function alertSave(){const m=$('k-msg');if(m)m.textContent='⚠ 保存できませんでした（プライベートブラウズ中か、保存できる量がいっぱいです）'}
+const cur=()=>db.projects.find(p=>p.id===state.p);
+const touch=p=>{p.updatedAt=new Date().toISOString()};
+
+// ===== 日付 =====
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const W='日月火水木金土';
+const md=s=>{const d=pd(s);return d?`${d.getMonth()+1}/${d.getDate()}(${W[d.getDay()]})`:''};
+const ymd=s=>{const d=pd(s);return d?`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日(${W[d.getDay()]})`:''};
+const range=p=>p.start?(md(p.start)+(p.end&&p.end!==p.start?'〜'+md(p.end):'')):'日にち未定';
+const daysTo=p=>{const s=pd(p.start);if(!s)return null;const e=pd(p.end)||s,t=today();
+  if(t<s)return {k:'before',n:Math.round((s-t)/864e5)};if(t<=e)return {k:'now',n:0};return {k:'after',n:Math.round((t-e)/864e5)}};
+const cnt=p=>{const c={yes:0,no:0,maybe:0,none:0};p.members.forEach(m=>{c[m.status in c?m.status:'none']++});return c};
+
+// ===== 画面の切りかえ（#p=イベントid&t=タブ。戻るボタンでも戻れる） =====
+let state={v:'list',p:null,t:'home',arc:false,edit:null,flt:'all',mEdit:null};
+function parseHash(){
+  const h=new URLSearchParams(location.hash.slice(1));
+  const p=h.get('p'),t=h.get('t')||'home',v=h.get('v');
+  if(v==='new'){state.v='form';state.edit=null;return}
+  if(p&&db.projects.some(x=>x.id===p)){state.p=p;state.t=['home','mem','money','pay','more'].includes(t)?t:'home';state.v=v==='edit'?'form':'pj';state.edit=v==='edit'?p:null;return}
+  state.v='list';state.p=null;
+}
+const go=h=>{if(location.hash.slice(1)===h)render();else location.hash=h};
+addEventListener('hashchange',()=>{parseHash();state.mEdit=null;render();scrollTo(0,0)});
+
+function render(){
+  $('v-list').hidden=state.v!=='list';$('v-form').hidden=state.v!=='form';$('v-pj').hidden=state.v!=='pj';
+  $('ktab').hidden=state.v!=='pj';document.body.classList.toggle('has-tab',state.v==='pj');
+  if(state.v==='list')renderList();else if(state.v==='form')renderForm();else renderPj();
+}
+
+// ===== 1. 一覧 =====
+function renderList(){
+  const act=db.projects.filter(p=>!p.archived),arc=db.projects.filter(p=>p.archived);
+  $('c-act').textContent=act.length;$('c-arc').textContent=arc.length;
+  $('seg-list').querySelectorAll('button').forEach(b=>b.classList.toggle('on',(b.dataset.a==='1')===state.arc));
+  const list=(state.arc?arc:act).slice().sort((a,b)=>state.arc?(b.start||'').localeCompare(a.start||''):((a.start||'9999').localeCompare(b.start||'9999')||(b.createdAt||'').localeCompare(a.createdAt||'')));
+  if(!list.length){$('pj-list').innerHTML=`<div class="empty">${state.arc?'アーカイブしたイベントはまだありません。':'まだイベントがありません。<br>上の「＋ 新しいイベントを作る」から始めましょう。'}</div>`;return}
+  $('pj-list').innerHTML=list.map(p=>{
+    const c=cnt(p),d=daysTo(p),t=typ(p.type);
+    let when=esc(range(p));
+    if(d&&!p.archived)when+=d.k==='before'?` <span class="${d.n<=7?'soon':''}">あと${d.n}日</span>`:d.k==='now'?' <span class="soon">開催中</span>':' （終わりました）';
+    return `<button type="button" class="pj" data-id="${esc(p.id)}"><span class="t"><span class="e">${t[2]}</span>${esc(p.name)}</span>
+      <span class="m"><span>📅 ${when}</span>${p.place?`<span>📍 ${esc(p.place)}</span>`:''}<span>👥 参加 ${c.yes}人／${p.members.length}人${c.none+c.maybe?`（未回答・未定 ${c.none+c.maybe}）`:''}</span>${p.budget?`<span>💴 予算 ${yen(p.budget)}</span>`:''}</span></button>`}).join('');
+}
+$('seg-list').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.arc=b.dataset.a==='1';renderList()});
+$('pj-list').addEventListener('click',e=>{const b=e.target.closest('.pj');if(b)go('p='+b.dataset.id+'&t=home')});
+$('b-new').addEventListener('click',()=>{if(db.projects.length>=MAXP){$('pj-list').insertAdjacentHTML('afterbegin','<p class="err">イベントは'+MAXP+'個までです。使わないイベントを消してください。</p>');return}go('v=new')});
+
+// ===== 2. 作成・編集 =====
+let fType='party';
+$('f-type').innerHTML=TYPES.map(t=>`<button type="button" data-t="${t[0]}" aria-pressed="false"><span>${t[2]}</span>${t[1]}</button>`).join('');
+const drawType=()=>$('f-type').querySelectorAll('button').forEach(b=>{const on=b.dataset.t===fType;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+$('f-type').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;fType=b.dataset.t;drawType()});
+function renderForm(){
+  const p=state.edit?db.projects.find(x=>x.id===state.edit):null;
+  $('f-title').textContent=p?'イベントの情報を直す':'新しいイベント';
+  $('f-name').value=p?p.name:'';$('f-start').value=p?p.start:'';$('f-end').value=p?p.end:'';
+  $('f-place').value=p?p.place:'';$('f-budget').value=p&&p.budget?p.budget:'';$('f-memo').value=p?p.memo:'';$('f-me').value='';
+  $('l-me').hidden=!!p;fType=p?p.type:'party';drawType();$('f-err').textContent='';
+  $('f-save').textContent=p?'保存する':'作成する';
+}
+$('f-cancel').addEventListener('click',()=>location.replace(state.edit?'#p='+state.edit+'&t=home':'#'));
+$('f-save').addEventListener('click',()=>{
+  const name=clip($('f-name').value,40),start=$('f-start').value,end=$('f-end').value;
+  const budget=Math.min(1e10,Math.max(0,Math.floor(parseFloat($('f-budget').value)||0)));
+  const err=$('f-err');
+  if(!name){err.textContent='イベントの名前を入れてください。';$('f-name').focus();return}
+  if(end&&!start){err.textContent='終わる日を入れるときは、開催日も入れてください。';$('f-start').focus();return}
+  if(start&&end&&end<start){err.textContent='終わる日が開催日より前になっています。';$('f-end').focus();return}
+  const now=new Date().toISOString();
+  let p=state.edit?db.projects.find(x=>x.id===state.edit):null;
+  const vals={name,type:fType,start,end:end&&end!==start?end:'',place:clip($('f-place').value,60),budget,memo:clip($('f-memo').value,300)};
+  if(p){Object.assign(p,vals);touch(p);save();location.replace('#p='+p.id+'&t=home');return}
+  p=Object.assign({id:rid(),schemaVersion:SCHEMA},vals,{archived:false,createdAt:now,updatedAt:now,members:[],expenses:[],cars:[],payments:[]});
+  const me=clip($('f-me').value,30);
+  if(me)p.members.push({id:rid(),name:me,role:'lead',status:'yes',group:'',memo:'',createdAt:now});
+  db.projects.push(p);save();
+  location.replace('#p='+p.id+'&t=mem');
+});
+
+// ===== 3. イベントの中 =====
+function renderPj(){
+  const p=cur();if(!p){go('');return}
+  const t=typ(p.type);
+  $('p-emoji').textContent=t[2];$('p-name').innerHTML=esc(p.name)+(p.archived?'<span class="arch">アーカイブ</span>':'');
+  $('p-sub').textContent=t[1]+'・'+range(p)+(p.place?'・'+p.place:'');
+  document.querySelectorAll('#ktab button').forEach(b=>{const on=b.dataset.t===state.t;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false')});
+  ['home','mem','money','pay','more'].forEach(k=>$('t-'+k).hidden=k!==state.t);
+  if(state.t==='home')renderHome(p);else if(state.t==='mem')renderMem(p);else if(state.t==='more')renderMore(p);
+}
+document.getElementById('ktab').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!state.p)return;location.replace('#p='+state.p+'&t='+b.dataset.t)});
+$('b-back').addEventListener('click',()=>go(''));
+
+function renderHome(p){
+  const c=cnt(p),d=daysTo(p);
+  $('o-days').innerHTML=!d?'—':d.k==='before'?(d.n===0?'今日':`あと${d.n}<small>日</small>`):d.k==='now'?'開催中':'終了';
+  $('o-yes').innerHTML=`${c.yes}<small>人／${p.members.length}人</small>`;
+  $('o-none').innerHTML=`${c.none+c.maybe}<small>人</small>`;
+  $('o-per').innerHTML=c.yes?`${Math.ceil((p.budget||0)/c.yes).toLocaleString()}<small>円</small>`:'—';
+  // やることのヒント
+  const tips=[];
+  if(!p.members.length)tips.push('参加者をまだ登録していません。「参加者」タブから追加しましょう。');
+  if(c.none)tips.push(`まだ返事がない人が<b>${c.none}人</b>います（${p.members.filter(m=>m.status==='none').slice(0,5).map(m=>esc(m.name)).join('、')}${c.none>5?' ほか':''}）。`);
+  if(c.maybe)tips.push(`未定の人が<b>${c.maybe}人</b>います。締め切りを伝えて確定させましょう。`);
+  if(!p.start)tips.push('開催日が決まったら「情報を直す」で入れると、あと何日かが出ます。');
+  if(!p.budget&&p.members.length)tips.push('予算を入れると、1人あたりの金額のめやすが出ます。');
+  if(!p.members.some(m=>m.role==='lead'||m.role==='sub')&&p.members.length)tips.push('主幹事・副幹事の役割をつけると、一覧の上に並びます。');
+  const box=$('h-todo');
+  box.className='todo'+(tips.length?'':' ok');
+  box.innerHTML=tips.length?`<b>📝 次にやること <button type="button" class="i" data-tip="登録した内容から、幹事が次にやるとよいことを自動で出しています。" aria-label="説明">i</button></b><ul>${tips.map(x=>'<li>'+x+'</li>').join('')}</ul>`:'<b>✅ 全員の出欠がそろいました！</b>';
+  const row=(k,v,tip)=>`<div><span class="k">${k} <button type="button" class="i" data-tip="${tip}" aria-label="説明">i</button></span><span class="v">${v}</span></div>`;
+  $('h-info').innerHTML=row('種類',esc(typ(p.type)[2]+' '+typ(p.type)[1]),'作ったときに選んだイベントの種類です。')+
+    row('日にち',p.start?esc(ymd(p.start)+(p.end?' 〜 '+ymd(p.end):'')):'未定','開催日（と終わる日）です。')+
+    row('場所',p.place?esc(p.place)+` <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.place)}" target="_blank" rel="noopener">地図</a>`:'未定','お店の名前や行き先です。「地図」を押すとGoogleマップで検索します（押したときだけ、場所の文字がGoogleに渡ります）。')+
+    row('予算',p.budget?yen(p.budget):'0円（未入力）','イベント全体で使うつもりの金額です。')+
+    row('出欠の内訳',`参加 ${c.yes}・不参加 ${c.no}・未定 ${c.maybe}・未回答 ${c.none}（全${p.members.length}人）`,'参加者タブの出欠を数えたものです。')+
+    (p.memo?row('メモ',esc(p.memo),'作ったときに書いたメモです。'):'');
+}
+$('b-edit').addEventListener('click',()=>go('p='+state.p+'&v=edit'));
+$('b-edit2').addEventListener('click',()=>go('p='+state.p+'&v=edit'));
+$('b-tomem').addEventListener('click',()=>location.replace('#p='+state.p+'&t=mem'));
+
+// --- 参加者 ---
+const sortM=a=>a.slice().sort((x,y)=>(ROLES[x.role]||ROLES.member)[2]-(ROLES[y.role]||ROLES.member)[2]);
+function renderMem(p){
+  const c=cnt(p);
+  $('m-count').textContent=`（全${p.members.length}人）`;
+  $('seg-st').innerHTML=[['all','すべて',p.members.length]].concat(ST.map(s=>[s[0],s[1],c[s[0]]])).map(s=>`<button type="button" data-f="${s[0]}" class="${state.flt===s[0]?'on':''}">${s[1]} <small>${s[2]}</small></button>`).join('');
+  const groups=[...new Set(p.members.map(m=>m.group).filter(Boolean))];
+  $('m-groups').innerHTML=groups.map(g=>`<option value="${esc(g)}">`).join('');
+  const gb=$('m-grp');gb.hidden=!groups.length;
+  gb.innerHTML=groups.length?'<b style="width:100%;display:flex;align-items:center;gap:6px">グループごとの参加 <button type="button" class="i" data-tip="グループごとに「参加の人数／登録した人数」を出しています。" aria-label="説明">i</button></b>'+groups.map(g=>{const ms=p.members.filter(m=>m.group===g);return `<span>${esc(g)}：${ms.filter(m=>m.status==='yes').length}／${ms.length}人</span>`}).join('')+(p.members.some(m=>!m.group)?`<span>グループなし：${p.members.filter(m=>!m.group&&m.status==='yes').length}／${p.members.filter(m=>!m.group).length}人</span>`:''):'';
+  const list=sortM(p.members).filter(m=>state.flt==='all'||m.status===state.flt);
+  $('m-list').innerHTML=list.length?list.map(m=>{const r=ROLES[m.role]||ROLES.member;
+    return `<div class="mem" data-id="${esc(m.id)}"><div class="top"><span class="nm">${esc(m.name)}</span><span class="rl ${r[1]}">${r[0]}</span>${m.group?`<span class="gp">${esc(m.group)}</span>`:''}<button type="button" class="ed">直す</button></div>
+    ${m.memo?`<span class="mmemo">📝 ${esc(m.memo)}</span>`:''}
+    <div class="att" role="group" aria-label="${esc(m.name)}さんの出欠">${ST.map(s=>`<button type="button" data-s="${s[0]}" class="s-${s[0]}${m.status===s[0]?' on':''}" aria-pressed="${m.status===s[0]}">${s[1]}</button>`).join('')}</div></div>`}).join('')
+    :`<div class="empty">${p.members.length?'この出欠の人はいません。':'まだ参加者がいません。上の「名前」に入れて「＋ 追加する」を押してください。'}</div>`;
+  memForm(p);
+}
+function memForm(p){
+  const m=state.mEdit?p.members.find(x=>x.id===state.mEdit):null;
+  $('m-ftitle').firstChild.textContent=m?'参加者を直す ':'参加者を追加 ';
+  $('m-save').textContent=m?'保存する':'＋ 追加する';$('m-cancel').hidden=!m;$('m-del').hidden=!m;
+  $('m-del').classList.remove('sure');$('m-del').textContent='この人を消す';
+}
+function fillMem(m){$('m-name').value=m?m.name:'';$('m-role').value=m?m.role:'member';$('m-status').value=m?m.status:'none';$('m-group').value=m?m.group:'';$('m-memo').value=m?m.memo:'';$('m-err').textContent=''}
+$('seg-st').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;state.flt=b.dataset.f;renderMem(cur())});
+$('m-list').addEventListener('click',e=>{
+  const card=e.target.closest('.mem');if(!card)return;const p=cur(),m=p.members.find(x=>x.id===card.dataset.id);if(!m)return;
+  const sb=e.target.closest('.att button');
+  if(sb){m.status=sb.dataset.s;touch(p);save();renderMem(p);return}
+  if(e.target.closest('.ed')){state.mEdit=m.id;fillMem(m);memForm(p);$('m-ftitle').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('m-name').focus({preventScroll:true}),300)}
+});
+function addMem(){
+  const p=cur(),name=clip($('m-name').value,30),err=$('m-err');
+  if(!name){err.textContent='名前を入れてください。';$('m-name').focus();return}
+  const vals={name,role:$('m-role').value in ROLES?$('m-role').value:'member',status:ST.some(s=>s[0]===$('m-status').value)?$('m-status').value:'none',group:clip($('m-group').value,20),memo:clip($('m-memo').value,100)};
+  const m=state.mEdit?p.members.find(x=>x.id===state.mEdit):null;
+  if(m){Object.assign(m,vals);state.mEdit=null}
+  else{
+    if(p.members.length>=MAXM){err.textContent='1つのイベントに登録できるのは'+MAXM+'人までです。';return}
+    const dup=p.members.some(x=>x.name===name);
+    p.members.push(Object.assign({id:rid(),createdAt:new Date().toISOString()},vals));
+    if(dup)setTimeout(()=>{$('m-err').textContent=`※「${name}」さんがもう1人いるので、2人とも登録しました。見分けるにはメモやグループを使ってください。`},0);
+  }
+  touch(p);save();
+  // 続けて入れやすいように、役割・出欠・グループはそのまま、名前とメモだけ空にする
+  const keep=[$('m-role').value,$('m-status').value,$('m-group').value];
+  fillMem(null);
+  if(!m){$('m-role').value=keep[0]==='lead'?'member':keep[0];$('m-status').value=keep[1];$('m-group').value=keep[2];$('m-name').focus()}
+  renderMem(p);
+}
+$('m-save').addEventListener('click',addMem);
+$('m-name').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addMem()}});
+$('m-cancel').addEventListener('click',()=>{state.mEdit=null;fillMem(null);memForm(cur())});
+$('m-del').addEventListener('click',()=>{
+  const b=$('m-del');
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='本当に消す（もう一度押す）';return}
+  const p=cur();p.members=p.members.filter(x=>x.id!==state.mEdit);state.mEdit=null;touch(p);save();fillMem(null);renderMem(p);
+});
+
+// 出欠の一覧を文章に（メモは入れない）
+function listText(p){
+  const c=cnt(p),s=sortM(p.members);
+  let t=`【${p.name}】${range(p)}${p.place?' '+p.place:''}\n`;
+  ST.forEach(st=>{const ms=s.filter(m=>m.status===st[0]);if(ms.length)t+=`\n${st[1]}（${ms.length}人）：${ms.map(m=>m.name).join('、')}`});
+  if(!p.members.length)t+='\n（まだ参加者がいません）';
+  if(c.none||c.maybe)t+='\n\nまだの人は返事をお願いします🙏';
+  return t;
+}
+const kmsg=t=>{$('k-msg').textContent=t;clearTimeout(kmsg.t);kmsg.t=setTimeout(()=>$('k-msg').textContent='',2500)};
+$('b-copy').addEventListener('click',async()=>{
+  const t=listText(cur());
+  try{await navigator.clipboard.writeText(t);kmsg('コピーしました。LINEやメモに貼りつけられます');return}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();kmsg(ok?'コピーしました':'コピーできませんでした')}catch(e){kmsg('コピーできませんでした')}
+});
+$('b-line').addEventListener('click',()=>window.open('https://line.me/R/share?text='+encodeURIComponent(listText(cur())),'_blank','noopener'));
+
+// --- その他 ---
+function renderMore(p){
+  $('b-arch').textContent=p.archived?'↩️ 進行中にもどす':'📦 アーカイブする（終わったイベント）';
+  const d=$('b-del');d.classList.remove('sure');d.textContent='🗑 このイベントを消す';
+}
+$('b-arch').addEventListener('click',()=>{const p=cur();p.archived=!p.archived;touch(p);save();state.arc=p.archived;go('')});
+$('b-del').addEventListener('click',()=>{
+  const b=$('b-del'),p=cur();
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=`本当に「${p.name}」を消す（もう一度押す）`;return}
+  db.projects=db.projects.filter(x=>x.id!==p.id);save();state.arc=false;go('');
+});
+
+load();parseHash();render();
+})();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
