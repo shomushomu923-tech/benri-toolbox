@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>外貨の換算・旅行の予算計算｜ドル・ユーロ・ウォンを円に、手数料・チップも | べんりツール箱</title>
+<meta name="description" content="自分で入れた為替レートで、ドル・ユーロ・ウォン・台湾ドルなどを円に（円を外貨に）換算する無料ツール。カードや両替の手数料をのせた金額、宿泊・食事・交通など旅行の予算をまとめて円と外貨で計算、1人・1日あたりの金額、チップと割り勘の計算もできます。海外旅行・留学の準備に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:4px 0 10px}
+.tabs label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.86rem;line-height:1.35;cursor:pointer;color:var(--text)!important}
+.tabs input{position:absolute;opacity:0;pointer-events:none}
+.tabs label:has(input:checked){background:var(--accent);color:#fff!important;border-color:var(--accent)}
+.tabs label:has(input:focus-visible){outline:3px solid #a5b4fc}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tm{display:flex;align-items:center;gap:6px}
+.tm input,.tm select{width:100%;min-width:0}
+.tm span{white-space:nowrap}
+.opts .tm input[type=number]{width:100%}
+select{font-size:16px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+.quick button.on{background:var(--accent);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.seg label{display:flex!important;justify-content:center;border:1px solid var(--line);border-radius:8px;padding:8px 4px;font-weight:700;font-size:.88rem!important;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#eef2ff;border-color:var(--accent);color:var(--accent)}
+.rate{background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.items{display:grid;gap:8px}
+.it{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}
+.it input,.it select{min-width:0;width:100%}
+.it .nm{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+.it .per{grid-column:1/-1}
+.it .del{padding:6px 10px;background:#fff;color:#b91c1c;border:1px solid #fecaca;font-size:.85rem}
+.addb{justify-self:start;padding:6px 12px;font-size:.88rem}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.6rem;font-weight:800;color:#047857;line-height:1.35;word-break:break-all}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.2rem;word-break:break-all}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.tot td{font-weight:800;background:#ecfdf5}
+.tw tr.click{cursor:pointer}
+.tw tr.me td{background:#ecfdf5;font-weight:700}
+.bar{height:14px;background:#f1f5f9;border-radius:7px;overflow:hidden;display:flex;margin:10px 0 4px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--sub)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+@media(max-width:480px){.tabs label{font-size:.8rem}}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>外貨の換算・旅行の予算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">自分で入れた為替レートで、外貨⇔円の換算、旅行の予算、チップの計算をします。手数料ものせられます。入力内容は送信されません。</p>
+
+<div class="tabs" role="radiogroup" aria-label="計算のしかた">
+  <label><input type="radio" name="mode" value="a" id="mode-a">💱 外貨⇔円<br>の換算</label>
+  <label><input type="radio" name="mode" value="b" id="mode-b">🧳 旅行の<br>予算</label>
+  <label><input type="radio" name="mode" value="c" id="mode-c">💁 チップ<br>・割り勘</label>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts" id="common-in">
+  <div>
+    <div class="lbl"><label for="cur">通貨</label> <button type="button" class="i" data-tip="換算したい国のお金です。リストにない通貨は「その他」を選び、レートだけ入れれば計算できます。" aria-label="説明">i</button></div>
+    <div class="tm"><select id="cur"></select></div>
+  </div>
+  <div class="rate">
+    <div class="lbl"><label for="rate">為替レート</label> <button type="button" class="i" data-tip="いまの為替レートを、銀行・ニュース・検索などで調べて入れます。「1ドル＝150円」なら150です。ウォン・ドンなどは100あたりの円で入れます。レートは毎日変わるので、使う前に確かめてください。通貨ごとに覚えておきます。" aria-label="説明">i</button></div>
+    <div class="tm"><span id="rate-pre">1ドル ＝</span><input id="rate" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 150" data-nosave><span>円</span></div>
+  </div>
+  <div>
+    <div class="lbl"><label for="fee">手数料</label> <button type="button" class="i" data-tip="外貨を使うときに、レートに上乗せされる手数料です。クレジットカードの海外利用はおよそ1.6〜3%、空港や街の両替所はもっと高いことがあります。カード会社や両替所の案内で確かめて入れます。円で払う金額が、この%だけ多くなります。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:10em"><input id="fee" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 2"><span>%</span></div>
+    <div class="quick" id="feeq"><button type="button" data-v="0">なし</button><button type="button" data-v="1.6">1.6%</button><button type="button" data-v="2.2">2.2%</button><button type="button" data-v="3">3%</button><button type="button" data-v="5">5%</button></div>
+  </div>
+</div>
+
+<div class="opts" id="f-a">
+  <div class="seg" role="radiogroup" aria-label="換算の向き">
+    <label><input type="radio" name="dir" value="f2j" id="dir-f">外貨 → 円</label>
+    <label><input type="radio" name="dir" value="j2f" id="dir-j">円 → 外貨</label>
+  </div>
+  <div>
+    <div class="lbl"><label for="amt" id="amt-l">金額（外貨）</label> <button type="button" class="i" data-tip="換算したい金額です。「外貨 → 円」なら現地の値段、「円 → 外貨」なら手もとの円の金額を入れます。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 25"><span id="amt-u">ドル</span></div>
+  </div>
+</div>
+
+<div class="opts" id="f-b" hidden>
+  <div class="row2">
+    <div><div class="lbl"><label for="days">日数</label> <button type="button" class="i" data-tip="旅行の日数です。「1日あたり」にした項目に、この日数をかけます。3泊4日なら、食事は4日、宿泊は3泊なので、宿泊は「1回」にして3泊分の金額を入れるか、日数を分けて考えます。" aria-label="説明">i</button></div><div class="tm"><input id="days" type="number" inputmode="numeric" min="0" placeholder="例: 4"><span>日</span></div></div>
+    <div><div class="lbl"><label for="ppl">人数</label> <button type="button" class="i" data-tip="いっしょに行く人数です。「1人あたり」にした項目に、この人数をかけます。合計を人数で分けた1人あたりの金額も出します。" aria-label="説明">i</button></div><div class="tm"><input id="ppl" type="number" inputmode="numeric" min="0" placeholder="例: 2"><span>人</span></div></div>
+  </div>
+  <div class="lbl" style="margin-top:4px">予算の項目 <button type="button" class="i" data-tip="宿泊・食事・交通・観光・おみやげなどを1つずつ入れます。金額は外貨でも円でも入れられます。外貨の項目には上の手数料がかかります。航空券のように日本で円で払うものは「円」にします。" aria-label="説明">i</button></div>
+  <div class="items" id="items"></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="ghost addb" id="additem">＋ 項目を追加</button><button type="button" class="ghost addb" id="tmpl">よく使う項目を入れる</button></div>
+</div>
+
+<div class="opts" id="f-c" hidden>
+  <div>
+    <div class="lbl"><label for="bill">お会計（外貨）</label> <button type="button" class="i" data-tip="レシートの合計金額（チップの前）です。税金がふくまれているかは国やお店によってちがいます。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="bill" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 84.5"><span id="bill-u">ドル</span></div>
+  </div>
+  <div>
+    <div class="lbl"><label for="tip">チップの割合</label> <button type="button" class="i" data-tip="アメリカのレストランでは15〜20%くらいがめやすと言われます。国やお店、サービス料がすでに入っているかでちがうので、旅行先の案内を確かめてください。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:10em"><input id="tip" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 15"><span>%</span></div>
+    <div class="quick" id="tipq"><button type="button" data-v="10">10%</button><button type="button" data-v="15">15%</button><button type="button" data-v="18">18%</button><button type="button" data-v="20">20%</button><button type="button" data-v="22">22%</button></div>
+  </div>
+  <div class="row2">
+    <div><div class="lbl"><label for="split">割り勘の人数</label> <button type="button" class="i" data-tip="何人で分けるかです。空欄なら1人で払うとして計算します。" aria-label="説明">i</button></div><div class="tm"><input id="split" type="number" inputmode="numeric" min="0" placeholder="例: 3"><span>人</span></div></div>
+    <div><div class="lbl"><label for="rnd">合計のまるめ</label> <button type="button" class="i" data-tip="チップを足した合計を、きりのいい金額に切り上げます。チップが少し多くなります。" aria-label="説明">i</button></div><div class="tm"><select id="rnd"><option value="0">まるめない</option><option value="1">1単位に切り上げ</option><option value="5">5単位に切り上げ</option><option value="10">10単位に切り上げ</option></select></div></div>
+  </div>
+</div>
+
+<div class="res"><div class="lb" id="res-lb">換算の結果 <button type="button" class="i" data-tip="入れたレートと手数料で計算した金額です。実際の金額は、カード会社や両替所のその日のレートで決まります。" aria-label="説明">i</button></div>
+  <div class="big" id="rb">—</div><div class="sub" id="rs"></div><div class="bar" id="bar" hidden></div><div class="legend" id="legend"></div></div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats" id="stats"></div>
+
+<h2 class="sub" id="tbl-h">早見表 <button type="button" class="i" data-tip="よく使う金額の換算表です。手数料をのせた円も出します。行を押すと、その金額で計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、海外旅行や留学、海外通販のときに外国のお金を円になおして考えるためのものです。通貨を選び、銀行やニュースで調べた<mark class="t">為替レート</mark>を「1ドル＝150円」のように入れると、<b>外貨→円</b>・<b>円→外貨</b>の換算ができます。レートは通貨ごとにこの端末に覚えておくので、ドルとウォンを行ったり来たりしても入れなおす必要はありません。ウォンやベトナムドンのようにけたの大きい通貨は、<b>100ウォンあたり〇円</b>で入れます。</p>
+<p>海外でクレジットカードを使ったり、空港で両替したりすると、レートに<mark class="t">手数料</mark>が上乗せされます。カードの海外利用ならおよそ1.6〜3%が多く、空港の両替所はさらに高いことがあります。<mark class="k">同じ25ドルの買い物でも、手数料が3%なら約100円多く払うことになる</mark>ので、手数料を入れて「実際に払う円」で考えるのがおすすめです。</p>
+<p><b>旅行の予算</b>では、日数と人数を入れ、宿泊・食事・交通・観光・おみやげなどの項目を外貨か円で入れます。「1日あたり」「1人あたり」「1人1日あたり」を選ぶと、日数や人数をかけて合計します。<mark class="k">外貨で払う分の合計は「現地で使うお金」として外貨でも表示するので、両替やカードの準備の目安にできます</mark>。航空券のように日本で円で払うものは「円」で入れると、手数料をかけずに合計します。</p>
+<p><b>チップ・割り勘</b>では、お会計の金額と<mark class="t">チップ</mark>の割合から、チップの金額・合計・1人あたりを外貨と円で出します。チップの習慣は国やお店によってちがい、サービス料がすでに入っていることもあるので、旅行先の案内を確かめてください。為替レートは毎日変わり、このツールは入れたレートだけで計算します。<b>実際の金額はカード会社や両替所の案内で確かめて</b>ください。時差は「時差計算・世界時計」、日本での割り勘は「割り勘計算・立て替え精算」も使えます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のボタンで「換算」「旅行の予算」「チップ」を選びます。</li><li>通貨を選び、調べた為替レートと手数料を入れます。</li><li>金額や予算の項目を入れると、円と外貨の金額が出ます。</li></ol>
+  <div class="tips">💡 レートは通貨ごとにこの端末に覚えておきます。毎日変わるので、使う前に確かめてください。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-gaika-v1',MAXI=12;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9);
+const n0=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:0};
+// [コード, 名前, 単位, レートの基準の量, 小数のけた, 早見表の金額]
+const CUR=[
+ ['USD','アメリカ ドル','ドル',1,2,[1,5,10,20,50,100,200,500]],['EUR','ユーロ','ユーロ',1,2,[1,5,10,20,50,100,200,500]],
+ ['KRW','韓国 ウォン','ウォン',100,0,[1000,5000,10000,20000,50000,100000,300000]],['TWD','台湾 ドル','台湾ドル',1,0,[10,50,100,200,500,1000,2000]],
+ ['CNY','中国 元','元',1,2,[1,10,50,100,200,500,1000]],['HKD','香港 ドル','香港ドル',1,2,[1,10,50,100,200,500,1000]],
+ ['GBP','イギリス ポンド','ポンド',1,2,[1,5,10,20,50,100,200]],['AUD','オーストラリア ドル','豪ドル',1,2,[1,5,10,20,50,100,200]],
+ ['CAD','カナダ ドル','カナダドル',1,2,[1,5,10,20,50,100,200]],['SGD','シンガポール ドル','シンガポールドル',1,2,[1,5,10,20,50,100,200]],
+ ['THB','タイ バーツ','バーツ',1,0,[10,50,100,500,1000,2000,5000]],['VND','ベトナム ドン','ドン',100,0,[10000,50000,100000,200000,500000,1000000]],
+ ['PHP','フィリピン ペソ','ペソ',1,0,[10,50,100,500,1000,2000,5000]],['MYR','マレーシア リンギット','リンギット',1,2,[1,10,50,100,200,500]],
+ ['IDR','インドネシア ルピア','ルピア',100,0,[10000,50000,100000,500000,1000000]],['NZD','ニュージーランド ドル','NZドル',1,2,[1,5,10,20,50,100,200]],
+ ['CHF','スイス フラン','フラン',1,2,[1,5,10,20,50,100,200]],['XXX','その他の通貨','外貨',1,2,[1,5,10,20,50,100,500,1000]]];
+let state={rates:{},items:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&!memoOff()){if(s.rates&&typeof s.rates==='object')state.rates=s.rates;if(Array.isArray(s.items))state.items=s.items}}catch(e){}
+if(!state.items.length)state.items=[{id:uid(),nm:'',a:'',c:'f',per:'1'}];
+function save(){if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+$('cur').innerHTML=CUR.map((c,i)=>`<option value="${c[0]}">${c[1]}${c[0]!=='XXX'?'（'+c[0]+'）':''}</option>`).join('');
+const cur=()=>CUR.find(c=>c[0]===$('cur').value)||CUR[0];
+const rate=()=>{const c=cur();return n0(state.rates[c[0]])/c[3]}; // 1単位あたりの円
+const fee=()=>n0($('fee').value)/100;
+const fx=(v,c=cur())=>{const d=c[4];return v.toLocaleString('ja-JP',{minimumFractionDigits:d&&v%1?d:0,maximumFractionDigits:d})+' '+c[2]};
+const yen=v=>Math.round(v).toLocaleString('ja-JP')+'円';
+const mode=()=>$('mode-c').checked?'c':$('mode-b').checked?'b':'a';
+function syncCur(){const c=cur();$('rate-pre').textContent=(c[3]>1?c[3].toLocaleString():'1')+c[2]+' ＝';$('rate').value=state.rates[c[0]]||'';
+  $('rate').placeholder=({USD:'例: 150',EUR:'例: 165',KRW:'例: 11',TWD:'例: 4.8',THB:'例: 4.5',VND:'例: 0.6',IDR:'例: 0.95'})[c[0]]||'例: 100';
+  $('bill-u').textContent=c[2];renderItems()}
+function renderItems(){const c=cur();
+  $('items').innerHTML=state.items.map(it=>`<div class="it" data-id="${it.id}"><div class="nm"><input type="text" data-k="nm" maxlength="20" value="${esc(it.nm)}" placeholder="項目（例: ホテル）" aria-label="項目の名前" data-nosave><button type="button" class="del" data-act="del" aria-label="この項目を消す">✕</button></div>
+  <input type="number" inputmode="decimal" min="0" step="any" data-k="a" value="${esc(it.a)}" placeholder="金額" aria-label="金額" data-nosave>
+  <select data-k="c" aria-label="通貨" data-nosave><option value="f"${it.c!=='j'?' selected':''}>${esc(c[2])}</option><option value="j"${it.c==='j'?' selected':''}>円</option></select>
+  <select data-k="per" aria-label="かける数" data-nosave>${[['1','1回'],['d','×日'],['p','×人'],['dp','×人×日']].map(o=>`<option value="${o[0]}"${it.per===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select></div>`).join('');
+  $('additem').hidden=state.items.length>=MAXI}
+function stats(list){$('stats').innerHTML=list.map(s=>`<div class="stat"><div class="n">${s[1]}</div><div class="l">${s[0]} <button type="button" class="i" data-tip="${esc(s[2])}" aria-label="説明">i</button></div></div>`).join('')}
+function calc(){
+  const m=mode();$('f-a').hidden=m!=='a';$('f-b').hidden=m!=='b';$('f-c').hidden=m!=='c';
+  if(!$('dir-f').checked&&!$('dir-j').checked)$('dir-f').checked=true;
+  const c=cur(),r=rate(),f=fee();$('msg').textContent='';$('bar').hidden=true;$('legend').innerHTML='';
+  $('amt-u').textContent=$('dir-j').checked?'円':c[2];$('amt-l').textContent=$('dir-j').checked?'金額（円）':'金額（'+c[2]+'）';
+  if(f>0.1)$('msg').textContent='手数料が10%をこえています。数字を確かめてください。';
+  if(m==='a')calcA(c,r,f);else if(m==='b')calcB(c,r,f);else calcC(c,r,f);
+  if(!r){$('msg').textContent='為替レートを入れてください（「'+(c[3]>1?c[3]:1)+c[2]+'＝〇円」の〇）。レートは銀行やニュースで調べられます。'}
+}
+function table(c,r,f,cb){
+  $('tbl-h').firstChild.textContent='早見表（'+c[2]+' → 円） ';
+  $('th').innerHTML='<tr><th>'+esc(c[2])+'</th><th>円</th><th>手数料こみ</th></tr>';
+  $('tb').innerHTML=r?c[5].map(v=>`<tr class="click${cb===v?' me':''}" data-v="${v}"><td>${fx(v,c)}</td><td>${yen(v*r)}</td><td>${yen(v*r*(1+f))}</td></tr>`).join(''):'<tr><td colspan="3" style="text-align:center;color:var(--sub)">為替レートを入れると表が出ます</td></tr>'}
+function calcA(c,r,f){
+  const a=n0($('amt').value),j=$('dir-j').checked;$('res-lb').firstChild.textContent='換算の結果 ';
+  table(c,r,f,j?null:a);
+  if(!a||!r){$('rb').textContent='—';$('rs').textContent='為替レートと金額を入れると、ここに結果が出ます。';stats([]);return}
+  if(!j){const y=a*r,yf=y*(1+f);
+    $('rb').innerHTML=yen(yf)+(f?' <small>手数料こみ</small>':'');
+    $('rs').innerHTML=`${fx(a,c)} × ${r.toLocaleString('ja-JP',{maximumFractionDigits:4})}円 = <b>${yen(y)}</b>`+(f?`<br>手数料 ${(f*100).toLocaleString('ja-JP',{maximumFractionDigits:2})}% で <b>${yen(yf-y)}</b> 多くなります。`:'');
+    stats([['手数料なし',yen(y),'レートだけで計算した円の金額です。'],['手数料の金額',yen(yf-y),'円で払う金額のうち、手数料の分です。'],['100円は',fx(100/r,c),'100円が外貨でいくらかです（手数料なし）。']])}
+  else{const v=a/(r*(1+f)),v0=a/r;
+    $('rb').innerHTML=fx(v,c)+(f?' <small>手数料をのせると</small>':'');
+    $('rs').innerHTML=`${yen(a)} ÷ ${r.toLocaleString('ja-JP',{maximumFractionDigits:4})}円`+(f?` ÷ ${(1+f).toFixed(4).replace(/0+$/,'')}（手数料）`:'')+` = <b>${fx(v,c)}</b>`+(f?`<br>手数料がなければ ${fx(v0,c)} です。`:'')+'<br>この円で使える外貨のめやすです。';
+    stats([['手数料なし',fx(v0,c),'レートだけで計算した外貨の金額です。'],[(c[3]>1?c[3]:1)+c[2]+'は',(r*c[3]*(1+f)).toLocaleString('ja-JP',{maximumFractionDigits:2})+'円','手数料をのせた円の金額です。']])}
+}
+function calcB(c,r,f){
+  const d=n0($('days').value),p=n0($('ppl').value);$('res-lb').firstChild.textContent='旅行の予算の合計 ';
+  let tf=0,tj=0;const rows=[];
+  state.items.forEach(it=>{const a=n0(it.a);if(!a)return;const k=it.per==='d'?d:it.per==='p'?p:it.per==='dp'?d*p:1;const v=a*k;
+    const y=it.c==='j'?v:v*r*(1+f);if(it.c==='j')tj+=v;else tf+=v;
+    rows.push([it.nm||'（項目）',it.c==='j'?yen(a):fx(a,c),k,y,it.c,it.per])});
+  const total=tf*r*(1+f)+tj;
+  $('tbl-h').firstChild.textContent='予算の内訳 ';
+  $('th').innerHTML='<tr><th>項目</th><th>金額</th><th>×</th><th>円（手数料こみ）</th></tr>';
+  $('tb').innerHTML=rows.length?rows.map(x=>`<tr><td>${esc(x[0])}</td><td>${x[1]}</td><td>${x[5]==='1'?'1回':x[2].toLocaleString('ja-JP')+(x[5]==='d'?'日':x[5]==='p'?'人':'人日')}</td><td>${x[4]==='f'&&!r?'—':yen(x[3])}</td></tr>`).join('')+`<tr class="tot"><td>合計</td><td></td><td></td><td>${yen(total)}</td></tr>`:'<tr><td colspan="4" style="text-align:center;color:var(--sub)">項目と金額を入れると表が出ます</td></tr>';
+  if(!rows.length){$('rb').textContent='—';$('rs').textContent='日数・人数と、予算の項目を入れると、ここに合計が出ます。';stats([]);return}
+  if((state.items.some(it=>(it.per==='d'||it.per==='dp')&&n0(it.a))&&!d)||(state.items.some(it=>(it.per==='p'||it.per==='dp')&&n0(it.a))&&!p))$('msg').textContent='「×日」「×人」の項目があります。日数と人数を入れてください（空欄は0として計算します）。';
+  $('rb').innerHTML=yen(total)+(f&&tf?' <small>手数料こみ</small>':'');
+  $('rs').innerHTML=(tf?`現地で使うお金: <b>${fx(tf,c)}</b>（${r?yen(tf*r*(1+f)):'レート未入力'}）`:'')+(tf&&tj?'<br>':'')+(tj?`日本で円で払うお金: <b>${yen(tj)}</b>`:'');
+  if(r&&tf&&tj){$('bar').hidden=false;const a=tf*r*(1+f);$('bar').innerHTML=`<i style="width:${a/total*100}%;background:#10b981"></i><i style="width:${tj/total*100}%;background:#3b82f6"></i>`;
+    $('legend').innerHTML=`<span style="--c:#10b981">現地で使う ${Math.round(a/total*100)}%</span><span style="--c:#3b82f6">日本で払う ${Math.round(tj/total*100)}%</span>`}
+  stats([['1人あたり',p?yen(total/p):'—','合計を人数で分けた金額です。'],['1日あたり',d?yen(total/d):'—','合計を日数で分けた金額です。'],['1人1日あたり',p&&d?yen(total/p/d):'—','合計を人数と日数で分けた金額です。'],['手数料の分',yen(tf*r*f),'外貨で払う分にかかる手数料のめやすです。']]);
+}
+function calcC(c,r,f){
+  const b=n0($('bill').value),t=n0($('tip').value)/100,s=Math.max(1,Math.floor(n0($('split').value))),rd=+$('rnd').value;$('res-lb').firstChild.textContent='チップこみの合計 ';
+  let total=b*(1+t);if(rd)total=Math.ceil(total/rd-1e-9)*rd;const tipA=total-b;
+  $('tbl-h').firstChild.textContent='チップの割合ごとの金額 ';
+  $('th').innerHTML='<tr><th>チップ</th><th>チップの金額</th><th>合計</th><th>1人あたり</th></tr>';
+  $('tb').innerHTML=b?[10,12,15,18,20,22,25].map(x=>{const tt=b*(1+x/100);return `<tr class="click${Math.abs(x/100-t)<1e-9?' me':''}" data-tip="${x}"><td>${x}%</td><td>${fx(b*x/100,c)}</td><td>${fx(tt,c)}</td><td>${fx(tt/s,c)}</td></tr>`}).join(''):'<tr><td colspan="4" style="text-align:center;color:var(--sub)">お会計を入れると表が出ます</td></tr>';
+  if(!b){$('rb').textContent='—';$('rs').textContent='お会計とチップの割合を入れると、ここに結果が出ます。';stats([]);return}
+  $('rb').innerHTML=fx(total,c)+(r?' <small>約'+yen(total*r*(1+f))+'</small>':'');
+  $('rs').innerHTML=`お会計 ${fx(b,c)} ＋ チップ <b>${fx(tipA,c)}</b>（${(tipA/b*100).toLocaleString('ja-JP',{maximumFractionDigits:1})}%）`+(s>1?`<br>${s}人で割ると、1人 <b>${fx(total/s,c)}</b>`+(r?`（約${yen(total/s*r*(1+f))}）`:'')+'です。':'');
+  stats([['チップの金額',fx(tipA,c),'お会計にのせるチップです。まるめたときは、まるめた分もふくみます。'],['1人あたり',fx(total/s,c),'チップこみの合計を人数で分けた金額です。'],['円にすると（合計）',r?yen(total*r*(1+f)):'—','入れたレートと手数料で円にした金額です。'],['1人あたり（円）',r?yen(total/s*r*(1+f)):'—','1人あたりを円にした金額です。']]);
+}
+document.querySelector('main').addEventListener('input',e=>{const t=e.target,it=t.closest('.it');
+  if(it){const x=state.items.find(i=>i.id===it.dataset.id);if(x){x[t.dataset.k]=t.value;save()}}
+  if(t.id==='rate'){state.rates[cur()[0]]=t.value;save()}
+  if(t.closest('.opts,.tabs'))calc()});
+document.querySelector('main').addEventListener('change',e=>{const t=e.target,it=t.closest('.it');
+  if(it){const x=state.items.find(i=>i.id===it.dataset.id);if(x){x[t.dataset.k]=t.value;save()}}
+  if(t.id==='cur')syncCur();if(t.closest('.opts,.tabs'))calc()});
+$('items').addEventListener('click',e=>{const b=e.target.closest('[data-act=del]');if(!b)return;const id=b.closest('.it').dataset.id;
+  state.items=state.items.filter(i=>i.id!==id);if(!state.items.length)state.items=[{id:uid(),nm:'',a:'',c:'f',per:'1'}];renderItems();save();calc()});
+$('additem').addEventListener('click',()=>{if(state.items.length>=MAXI)return;const it={id:uid(),nm:'',a:'',c:'f',per:'1'};state.items.push(it);renderItems();save();
+  const el=document.querySelector(`.it[data-id="${it.id}"] input`);if(el)el.focus()});
+$('tmpl').addEventListener('click',()=>{const have=new Set(state.items.map(i=>i.nm));
+  const T=[['航空券','j','p'],['ホテル（全部の泊の合計）','f','1'],['食事','f','dp'],['交通費','f','dp'],['観光・入場料','f','p'],['おみやげ','f','p'],['通信（Wi-Fi・SIM）','j','p']];
+  state.items=state.items.filter(i=>i.nm||n0(i.a));
+  T.forEach(t=>{if(!have.has(t[0])&&state.items.length<MAXI)state.items.push({id:uid(),nm:t[0],a:'',c:t[1],per:t[2]})});renderItems();save();calc()});
+[['feeq','fee'],['tipq','tip']].forEach(([q,id])=>$(q).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).value=b.dataset.v;$(id).dispatchEvent(new Event('input',{bubbles:true}))}));
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr.click');if(!r)return;
+  if(r.dataset.v){$('dir-f').checked=true;$('amt').value=r.dataset.v;$('dir-f').dispatchEvent(new Event('change',{bubbles:true}));$('amt').dispatchEvent(new Event('input',{bubbles:true}))}
+  else if(r.dataset.tip){$('tip').value=r.dataset.tip;$('tip').dispatchEvent(new Event('input',{bubbles:true}))}
+  $('rb').scrollIntoView({behavior:'smooth',block:'center'})});
+window.btShare=()=>{if($('rb').textContent==='—')return'';const c=cur();
+  return $('res-lb').innerText.trim()+'：'+$('rb').innerText.replace(/\s+/g,' ')+'\n'+$('rs').innerText+'\n（レート 1'+c[2]+'＝'+(rate()?rate().toLocaleString('ja-JP',{maximumFractionDigits:4}):'?')+'円'+(fee()?'・手数料'+(fee()*100)+'%':'')+'）'};
+if(!$('mode-a').checked&&!$('mode-b').checked&&!$('mode-c').checked)$('mode-a').checked=true;
+syncCur();calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
