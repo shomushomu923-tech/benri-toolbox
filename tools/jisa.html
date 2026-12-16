@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時差計算・世界時計｜日本時間⇔海外の時間をサマータイム対応で変換 | べんりツール箱</title>
+<meta name="description" content="日本時間と海外の時間を変換する時差計算・世界時計の無料ツール。ニューヨーク・ロンドン・パリ・シドニーなど40都市の今の時刻、日本時間〇時は現地の何時か、サマータイムにも自動で対応。オンライン会議の時間合わせ表つき。登録不要・入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.opts input[type=date],.opts input[type=time]{min-width:9.5em}
+.opts select{max-width:100%}
+.qb{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.qb button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.85rem;min-height:36px;font-weight:600}
+.cities{display:flex;flex-wrap:wrap;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 12px}
+.cities .t{flex-basis:100%;display:flex;align-items:center;gap:6px;font-size:.92rem;font-weight:700}
+.cities .rg{flex-basis:100%;font-size:.78rem;color:var(--sub);margin-top:4px}
+.cities button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:.84rem;min-height:34px}
+.cities button.on{background:#ffedd5;border-color:#f97316;color:#9a3412;font-weight:700}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.88rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;white-space:nowrap}
+.tw td:first-child{white-space:normal;min-width:5.5em}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.78rem}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.src td{background:#fff7ed}
+.tw td.big{font-size:1.05rem;font-weight:700}
+.tw .tag{display:inline-block;font-size:.7rem;font-weight:700;border-radius:999px;padding:0 6px;margin-left:4px;vertical-align:1px}
+.tag.prev{background:#e0e7ff;color:#3730a3}.tag.next{background:#fee2e2;color:#991b1b}.tag.dst{background:#fef3c7;color:#92400e}
+.tw td small.df{display:block;font-size:.76rem;font-weight:400;color:var(--sub)}
+.tw td.now{color:var(--sub);font-size:.82rem}
+#msg{font-weight:700;line-height:1.6;margin:8px 0 10px;color:var(--sub)}
+#msg.warn{color:#b45309}
+.grid24{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 0}
+.grid24 table{border-collapse:separate;border-spacing:2px;font-size:.8rem}
+.grid24 th{position:sticky;left:0;background:var(--card);text-align:left;padding:2px 8px;font-weight:700;white-space:nowrap;z-index:1;max-width:7.5em;overflow:hidden;text-overflow:ellipsis}
+.grid24 td{min-width:30px;height:30px;text-align:center;border-radius:5px;cursor:pointer;font-weight:600}
+.grid24 td.w{background:#bbf7d0;color:#14532d}.grid24 td.e{background:#fef9c3;color:#713f12}.grid24 td.s{background:#e5e7eb;color:#6b7280}
+.grid24 td.d0{box-shadow:inset 2px 0 0 #f97316}
+.grid24 td.cur{outline:3px solid #f97316;outline-offset:-1px}
+.grid24 td.ok{position:relative}
+.lg{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;color:var(--sub);margin:6px 0 0}
+.lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+#best{font-size:.9rem;line-height:1.7;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:8px 12px;margin:8px 0 0}
+#best:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>時差計算・世界時計</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">日本時間〇時は、海外の何時？を一度に計算します。サマータイムにも自動で対応。いまの世界の時刻と、オンライン会議の時間合わせ表もあります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します（時刻が空欄なら0:00、日付が空欄なら今日）。</p>
+<div class="opts">
+  <label>どこの時間？ <button type="button" class="i" data-tip="入れる日時が、どの都市の時刻かを選びます。日本の時刻を海外に直すなら「東京」、海外から言われた時刻を日本時間に直すなら、その都市を選びます。" aria-label="説明">i</button>
+    <select id="from"></select></label>
+  <label>日付 <button type="button" class="i" data-tip="変換したい日です。サマータイムは日付で決まるので、旅行や会議の日を入れると正確になります。空欄なら今日として計算します。" aria-label="説明">i</button>
+    <input id="date" type="date"></label>
+  <div><label>時刻 <button type="button" class="i" data-tip="変換したい時刻です（24時間で、午後3時なら15:00）。空欄なら0:00として計算します。" aria-label="説明">i</button>
+    <input id="time" type="time"></label>
+    <div class="qb" style="margin-top:6px"><button type="button" id="now">🕒 今の日時にする</button><button type="button" data-t="09:00">9:00</button><button type="button" data-t="12:00">12:00</button><button type="button" data-t="18:00">18:00</button><button type="button" data-t="21:00">21:00</button></div></div>
+</div>
+
+<div class="cities" id="cities"><span class="t">表示する都市 <button type="button" class="i" data-tip="下の表に出す都市をえらびます（オレンジが表示中）。押すたびに表示する・しないが切りかわります。12都市まで。" aria-label="説明">i</button></span></div>
+
+<p id="msg" aria-live="polite"></p>
+<h2 class="sub">変換した時刻 <button type="button" class="i" data-tip="上で入れた日時が、それぞれの都市で何日の何時になるかです。「前日」「翌日」は、入れた日付とくらべて日付がずれるという意味です。「サマータイム」は夏の間だけ時計を1時間進めている期間です。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>都市</th><th>その時刻 <button type="button" class="i" data-tip="下の小さい字は、その日の日本（東京）とのちがいです。−8時間なら、日本より8時間おそい（日本が17時なら現地は9時）という意味です。" aria-label="説明">i</button></th><th>いま <button type="button" class="i" data-tip="この瞬間の現地の時刻です（自動で進みます）。" aria-label="説明">i</button></th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<h2 class="sub">会議の時間合わせ表 <button type="button" class="i" data-tip="選んだ都市の1日24時間を並べた表です。たてに同じ列が同じ瞬間です。緑＝9〜18時（仕事・授業の時間）、黄＝7〜8時と18〜22時、灰色＝寝ている時間。全員が緑か黄の列が会議にむいています。マスを押すと、その時刻で上の表を計算します。" aria-label="説明">i</button></h2>
+<div class="grid24" id="g24"></div>
+<div class="lg"><span><i style="background:#bbf7d0"></i>9〜18時</span><span><i style="background:#fef9c3"></i>7〜8時・18〜22時</span><span><i style="background:#e5e7eb"></i>22〜7時</span><span><i style="background:#fff;box-shadow:inset 2px 0 0 #f97316"></i>日付がかわる</span></div>
+<p id="best"></p>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、日本と海外の<mark class="t">時差</mark>を計算します。まず<b>どこの時間？</b>で、入れる時刻がどの都市のものかを選び、日付と時刻を入れてください。下の表に、選んだ都市ではそれが<b>何日の何時</b>になるかが一度に出ます。日本時間を海外に直すときは「東京」を、海外の時刻（たとえば「ニューヨーク時間の朝9時に配信」）を日本時間に直すときは、その都市を選びます。</p>
+<p>ヨーロッパやアメリカ、オーストラリアなどには、夏の間だけ時計を1時間進める<mark class="t">サマータイム</mark>（夏時間・DST）があります。たとえばロンドンと日本の時差は、ふだんは<b>9時間</b>ですが、サマータイム中は<b>8時間</b>になります。<mark class="k">このツールはブラウザに入っている世界の時刻のルールを使うので、日付を入れればサマータイムかどうかを自動で判断します</mark>。切りかえの日の時刻は、存在しない時刻（時計が飛ぶ1時間）がある場合も知らせます。</p>
+<p><mark class="t">会議の時間合わせ表</mark>は、選んだ都市の24時間を横に並べたものです。たてに同じ列が同じ瞬間なので、全員が緑（9〜18時）か黄色に入っている列を探せば、オンライン会議や留学先の家族との電話、海外のライブ配信を見る時間が決めやすくなります。<mark class="k">マスを押すと、その時刻で上の表を計算しなおします</mark>。日付が変わるところにはオレンジの線が入ります。</p>
+<p>海外旅行のフライトの到着時刻、留学先の授業の時間、海外の取引先とのやりとり、スポーツ中継の放送時間などに使ってください。表示する都市はボタンで12都市まで選べ、選んだ都市はこの端末に覚えておけます。なお、時差は国の決まりで変わることがあるので、大事な予定は航空会社や公式の案内でも確かめてください。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「どこの時間？」で、入れる時刻の都市を選びます（日本の時刻なら東京）。</li><li>日付と時刻を入れます（「今の日時にする」ボタンもあります）。</li><li>下の表に、各都市の日時と時差が出ます。都市はボタンで選べます。</li></ol>
+  <div class="tips">💡 会議の時間合わせ表で、全員が緑の時間をさがせます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+// [表示名, タイムゾーン, 地域]
+const CITIES=[
+ ['東京','Asia/Tokyo','アジア'],['ソウル','Asia/Seoul','アジア'],['北京・上海','Asia/Shanghai','アジア'],['台北','Asia/Taipei','アジア'],['香港','Asia/Hong_Kong','アジア'],
+ ['マニラ','Asia/Manila','アジア'],['バンコク','Asia/Bangkok','アジア'],['ハノイ・ホーチミン','Asia/Ho_Chi_Minh','アジア'],['シンガポール','Asia/Singapore','アジア'],['ジャカルタ','Asia/Jakarta','アジア'],
+ ['クアラルンプール','Asia/Kuala_Lumpur','アジア'],['ニューデリー','Asia/Kolkata','アジア'],['ドバイ','Asia/Dubai','アジア'],
+ ['ロンドン','Europe/London','ヨーロッパ'],['パリ','Europe/Paris','ヨーロッパ'],['ベルリン','Europe/Berlin','ヨーロッパ'],['ローマ','Europe/Rome','ヨーロッパ'],['マドリード','Europe/Madrid','ヨーロッパ'],
+ ['アムステルダム','Europe/Amsterdam','ヨーロッパ'],['ヘルシンキ','Europe/Helsinki','ヨーロッパ'],['イスタンブール','Europe/Istanbul','ヨーロッパ'],['モスクワ','Europe/Moscow','ヨーロッパ'],
+ ['ニューヨーク','America/New_York','アメリカ'],['トロント','America/Toronto','アメリカ'],['シカゴ','America/Chicago','アメリカ'],['デンバー','America/Denver','アメリカ'],['ロサンゼルス','America/Los_Angeles','アメリカ'],
+ ['バンクーバー','America/Vancouver','アメリカ'],['ホノルル（ハワイ）','Pacific/Honolulu','アメリカ'],['メキシコシティ','America/Mexico_City','アメリカ'],['サンパウロ','America/Sao_Paulo','アメリカ'],
+ ['グアム','Pacific/Guam','オセアニア'],['シドニー','Australia/Sydney','オセアニア'],['メルボルン','Australia/Melbourne','オセアニア'],['ブリスベン','Australia/Brisbane','オセアニア'],['パース','Australia/Perth','オセアニア'],['オークランド','Pacific/Auckland','オセアニア'],
+ ['カイロ','Africa/Cairo','アフリカ'],['ヨハネスブルグ','Africa/Johannesburg','アフリカ'],['協定世界時（UTC）','UTC','その他']
+];
+const DEF=['Asia/Tokyo','America/New_York','America/Los_Angeles','Europe/London','Europe/Paris','Australia/Sydney','Asia/Seoul','Pacific/Honolulu'];
+const KEY='benri-jisa-cities',MAXC=12;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+let sel=DEF.slice();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s)&&!memoOff()){const ok=s.filter(z=>CITIES.some(c=>c[1]===z));if(ok.length)sel=ok.slice(0,MAXC)}}catch(e){}
+const save=()=>{if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify(sel))}catch(e){}};
+const name=z=>(CITIES.find(c=>c[1]===z)||[z])[0];
+const WD='日月火水木金土';
+// そのタイムゾーンでの「年月日時分」（壁の時計）を取り出す
+const fmts={};
+function parts(z,t){
+  const f=fmts[z]||(fmts[z]=new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}));
+  const o={};f.formatToParts(new Date(t)).forEach(p=>{if(p.type!=='literal')o[p.type]=+p.value});
+  if(o.hour===24)o.hour=0;return o;
+}
+// UTCとのずれ（分）
+const off=(z,t)=>{const p=parts(z,t);return Math.round((Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-Math.floor(t/60000)*60000)/60000)};
+// 都市zの壁の時計 y/m/d h:mi を、世界共通の瞬間(ミリ秒)にする
+function toUTC(z,y,m,d,h,mi){
+  const base=Date.UTC(y,m-1,d,h,mi);let t=base-off(z,base)*60000;t=base-off(z,t)*60000;
+  const ok=t=>{const p=parts(z,t);return p.year===y&&p.month===m&&p.day===d&&p.hour===h&&p.minute===mi};
+  if(ok(t))return {t,exact:true};
+  // サマータイムで時計がとぶ時刻: 切りかえ前のずれで計算すると、とんだ分だけあとの時刻になる
+  return {t:base-off(z,base-2*86400000)*60000,exact:false};
+}
+// 夏時間かどうか: その年の1月と7月のうち、ずれが小さいほうがふだんの時間
+function isDST(z,t){const y=parts(z,t).year;const a=off(z,Date.UTC(y,0,1)),b=off(z,Date.UTC(y,6,1));return a!==b&&off(z,t)===Math.max(a,b)}
+const p2=n=>String(n).padStart(2,'0');
+const hd=min=>{if(!min)return'±0時間';const s=min<0?'−':'+',a=Math.abs(min),h=Math.floor(a/60),m=a%60;return s+(h?h+'時間':'')+(m?m+'分':'')};
+const dkey=p=>p.year*10000+p.month*100+p.day;
+const dstr=(p,wd)=>`${p.month}/${p.day}(${wd})`;
+const wdOf=p=>WD[new Date(Date.UTC(p.year,p.month-1,p.day)).getUTCDay()];
+
+$('from').innerHTML=['アジア','ヨーロッパ','アメリカ','オセアニア','アフリカ','その他'].map(r=>`<optgroup label="${r}">${CITIES.filter(c=>c[2]===r).map(c=>`<option value="${c[1]}">${c[0]}</option>`).join('')}</optgroup>`).join('');
+function drawChips(){
+  const box=$('cities');box.querySelectorAll('button[data-z],.rg').forEach(b=>b.remove());
+  let last='';CITIES.forEach(c=>{if(c[2]!==last){last=c[2];const s=document.createElement('span');s.className='rg';s.textContent=c[2];box.appendChild(s)}
+    const b=document.createElement('button');b.type='button';b.dataset.z=c[1];b.textContent=c[0];b.className=sel.includes(c[1])?'on':'';b.setAttribute('aria-pressed',sel.includes(c[1]));box.appendChild(b)});
+}
+$('cities').addEventListener('click',e=>{const b=e.target.closest('button[data-z]');if(!b)return;const z=b.dataset.z,i=sel.indexOf(z);
+  if(i>=0){if(sel.length<=1)return;sel.splice(i,1)}else{if(sel.length>=MAXC){$('msg').className='warn';$('msg').textContent='表示できる都市は12までです。ほかの都市を外してから選んでください。';return}sel.push(z)}
+  save();drawChips();calc()});
+
+function today(z){const p=parts(z,Date.now());return `${p.year}-${p2(p.month)}-${p2(p.day)}`}
+function target(){
+  const z=$('from').value;let ds=$('date').value;if(!/^\d{4}-\d\d-\d\d$/.test(ds))ds=today(z);
+  const [y,m,d]=ds.split('-').map(Number);const ts=$('time').value||'00:00';const [h,mi]=ts.split(':').map(Number);
+  return Object.assign({z,y,m,d,h:h||0,mi:mi||0},toUTC(z,y,m,d,h||0,mi||0));
+}
+let T=null;
+function calc(){
+  T=target();const src=T.z,sp=parts(src,T.t),sk=dkey({year:T.y,month:T.m,day:T.d});
+  const list=sel.includes(src)?sel.slice():[src].concat(sel);
+  $('tb').innerHTML=list.map(z=>{const p=parts(z,T.t),k=dkey(p),diff=off(z,T.t)-off('Asia/Tokyo',T.t);
+    const tag=k<sk?'<span class="tag prev">前日</span>':k>sk?'<span class="tag next">翌日</span>':'';
+    return `<tr class="${z===src?'src':''}"><td>${name(z)}${isDST(z,T.t)?'<br><span class="tag dst" style="margin:0">サマータイム</span>':''}</td><td class="big">${dstr(p,wdOf(p))} ${p.hour}:${p2(p.minute)}${tag}<small class="df">${z==='Asia/Tokyo'?'日本時間':'東京と '+hd(diff)}</small></td><td class="now" data-z="${z}"></td></tr>`}).join('');
+  const m=$('msg');m.className=T.exact?'':'warn';
+  m.textContent=T.exact?`${name(src)}の ${T.m}/${T.d}(${wdOf({year:T.y,month:T.m,day:T.d})}) ${T.h}:${p2(T.mi)} は、ほかの都市ではこうなります。`:
+    `${name(src)}では、この日はサマータイムの切りかえで ${T.h}:${p2(T.mi)} という時刻がありません（時計が1時間とびます）。1時間あとの時刻として計算しています。`;
+  tick();grid();
+}
+function tick(){const n=Date.now();document.querySelectorAll('#tb td.now').forEach(td=>{const p=parts(td.dataset.z,n);td.textContent=`${p.month}/${p.day} ${p.hour}:${p2(p.minute)}`})}
+setInterval(tick,15000);
+// 会議の時間合わせ表: 入れた日の、もとの都市の0時〜23時（1時間ごと）
+function grid(){
+  const src=T.z,list=sel.includes(src)?sel.slice():[src].concat(sel);
+  const s0=toUTC(src,T.y,T.m,T.d,0,0).t,cols=[];
+  for(let i=0;i<24;i++)cols.push(s0+i*3600000);
+  const sc=(h)=>h>=9&&h<18?'w':(h>=7&&h<9)||(h>=18&&h<22)?'e':'s';
+  const curIdx=cols.findIndex(t=>t<=T.t&&T.t<t+3600000);
+  let good=[];
+  const rows=list.map(z=>`<tr><th>${name(z)}</th>${cols.map((t,i)=>{const p=parts(z,t),q=parts(z,t-3600000);
+    const nd=i>0&&dkey(p)!==dkey(q);return `<td class="${sc(p.hour)}${nd?' d0':''}${i===curIdx?' cur':''}" data-i="${i}" title="${p.month}/${p.day} ${p.hour}:${p2(p.minute)}">${p.hour}${p.minute?'<small>:'+p2(p.minute)+'</small>':''}</td>`}).join('')}</tr>`);
+  $('g24').innerHTML=`<table><tbody>${rows.join('')}</tbody></table>`;
+  // 全員が緑の時間、なければ全員が緑か黄の時間
+  const okAt=(t,lv)=>list.every(z=>{const c=sc(parts(z,t).hour);return lv?c!=='s':c==='w'});
+  let lv=0;good=cols.filter(t=>okAt(t,0));if(!good.length){lv=1;good=cols.filter(t=>okAt(t,1))}
+  const sp=t=>{const p=parts(src,t);return p.hour+':'+p2(p.minute)};
+  $('best').innerHTML=list.length<2?'':good.length?`<b>${lv?'全員が7〜22時に入る時間':'全員が9〜18時に入る時間'}</b>（${name(src)}の時刻）: ${good.map(sp).join('、')}`+(lv?'<br>※全員が9〜18時の時間はありません。':''):'全員が7〜22時に入る時間はありません。だれかが早朝か夜おそくになります。';
+  const c=$('g24').querySelector('td.cur');if(c){const g=$('g24');g.scrollLeft=Math.max(0,c.offsetLeft-g.clientWidth/2)}
+}
+$('g24').addEventListener('click',e=>{const td=e.target.closest('td[data-i]');if(!td)return;const t=parts(T.z,toUTC(T.z,T.y,T.m,T.d,0,0).t+td.dataset.i*3600000);
+  $('time').value=p2(t.hour)+':'+p2(t.minute);$('time').dispatchEvent(new Event('input',{bubbles:true}));});
+['from','date','time'].forEach(id=>{$(id).addEventListener('input',calc);$(id).addEventListener('change',calc)});
+$('now').addEventListener('click',()=>{const p=parts($('from').value,Date.now());$('date').value=`${p.year}-${p2(p.month)}-${p2(p.day)}`;$('time').value=`${p2(p.hour)}:${p2(p.minute)}`;
+  ['date','time'].forEach(id=>$(id).dispatchEvent(new Event('input',{bubbles:true})))});
+document.querySelectorAll('.qb button[data-t]').forEach(b=>b.addEventListener('click',()=>{$('time').value=b.dataset.t;$('time').dispatchEvent(new Event('input',{bubbles:true}))}));
+window.btShare=()=>{if(!T)return'';const src=T.z,list=sel.includes(src)?sel.slice():[src].concat(sel);
+  return list.map(z=>{const p=parts(z,T.t);return `${name(z)}：${dstr(p,wdOf(p))} ${p.hour}:${p2(p.minute)}${isDST(z,T.t)?'（サマータイム）':''}`}).join('\n')};
+$('from').value='Asia/Tokyo';drawChips();calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
