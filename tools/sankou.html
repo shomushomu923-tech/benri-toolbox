@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>参考文献リストの作成｜レポート・卒論の参考文献の書き方を自動で整える（本・論文・Web・判例） | べんりツール箱</title>
+<meta name="description" content="本・論文・新聞記事・Webページ・判例の情報を入れるだけで、レポートや卒論でよく使われる参考文献の書き方に整え、著者名の五十音順・ABC順に並べてコピーできる無料ツール。法律の論文で使う判例の書き方（最判平成〇年〇月〇日民集〇巻〇号〇頁）にも対応。入力は送信されません。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.types{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.types button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:8px 4px;font-size:.84rem;line-height:1.35;min-height:48px}
+.types button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.form .fd{min-width:0}
+.form .fd.w{grid-column:1/-1}
+.form input,.form select{width:100%;min-width:0;font-size:16px}
+.form .unit{display:flex;align-items:center;gap:6px}.form .unit span{white-space:nowrap;font-size:.9rem}
+.pv{grid-column:1/-1;background:#eff6ff;border:1px dashed #93c5fd;border-radius:10px;padding:8px 10px;font-size:.92rem;line-height:1.7;overflow-wrap:anywhere}
+.pv .lb{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--sub);font-weight:700}
+.pv .tx:empty::before{content:"入れると、ここに見本が出ます。";color:var(--sub)}
+.fbtn{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.fbtn button{flex:1 1 8em;min-height:46px;font-weight:700}
+#fmsg{grid-column:1/-1;margin:0;font-weight:700;color:#b45309;font-size:.9rem}
+#fmsg:empty{display:none}
+.opts select{max-width:100%}
+.opts .og{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.opts .og>.lbl{margin:0;flex-basis:100%}
+.opts .chk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem}
+.opts .chk label{display:flex;align-items:center;gap:6px;font-size:.9rem}
+.res{background:var(--card);border:2px solid #93c5fd;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res h2{display:flex;align-items:center;gap:6px;font-size:1rem;margin:0 0 8px}
+.out{font-size:.95rem;line-height:1.75}
+.out h3{font-size:.92rem;margin:12px 0 4px;color:#1e40af}
+.out h3:first-child{margin-top:0}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:start;border-bottom:1px solid var(--line);padding:7px 0}
+.it:last-child{border-bottom:0}
+.it .tx{overflow-wrap:anywhere;padding-left:1em;text-indent:-1em}
+.it .tx .warn{display:block;text-indent:0;font-size:.78rem;color:#b45309;font-weight:700}
+.it.ed{background:#fef9c3}
+.it .b{display:flex;gap:4px}
+.it .b button{padding:5px 9px;font-size:.8rem;min-height:34px}
+.it .b button.del{background:#fff;color:#b91c1c;border:1px solid #fca5a5}
+.empty{color:var(--sub);font-size:.9rem}
+.cbtn{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 0}
+.cbtn button{flex:1 1 9em;min-height:46px;font-weight:700}
+#cmsg{font-size:.85rem;color:#047857;margin:6px 0 0;font-weight:700}
+#cmsg:empty{display:none}
+#cmsg.ng{color:#b91c1c}
+.stats{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.stat .n{font-size:1.3rem}
+.stat .n small{font-size:.75rem;color:var(--sub);font-weight:600}
+@media(max-width:420px){.types button{font-size:.78rem}}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>参考文献リストの作成</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">本・論文・新聞記事・Webページ・判例の情報を入れると、レポートや卒論でよく使われる形に整えて、著者名の五十音順・ABC順に並べます。まとめてコピーして、レポートの最後に貼りつけられます。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は、リストにのせずに作ります（「0」とは書きません）。見た日（閲覧日）が空欄なら今日にします。</p>
+
+<div class="lbl">文献の種類 <button type="button" class="i" data-tip="どんな資料かを選びます。選んだ種類に合わせて、入れる項目が変わります。教科書や新書は「本」、大学の紀要や学術雑誌の論文は「雑誌の論文」、何人かで書いた本の中の1つの章は「本の中の章」です。" aria-label="説明">i</button></div>
+<div class="types" id="types" role="group" aria-label="文献の種類"></div>
+
+<div class="form" id="form"></div>
+
+<div class="opts">
+  <div class="og"><div class="lbl"><label for="st">書き方</label> <button type="button" class="i" data-tip="「年を最後」は人文系や一般のレポートでよく使う形（山田太郎『書名』出版社、2020年）。「著者（年）」は社会学・心理学・教育学などで本文に（山田 2020）と書く形。「法律」は法律の論文でよく使う形（『書名』頁（出版社，2020））です。先生や学部の指定があれば、そちらに合わせてください。" aria-label="説明">i</button></div>
+    <select id="st" data-nosave><option value="end">年を最後（一般・人文系）</option><option value="auyr">著者（年）（社会科学系）</option><option value="legal">法律（法学部のレポート）</option></select></div>
+  <div class="og"><div class="lbl"><label for="pn">区切りの点</label> <button type="button" class="i" data-tip="項目と項目の間の点です。「おまかせ」は、法律の書き方では「，」（法律文献の書き方の決まりに合わせています）、ほかは「、」にします。" aria-label="説明">i</button></div>
+    <select id="pn" data-nosave><option value="auto">おまかせ</option><option value="、">「、」</option><option value="，">「，」</option></select></div>
+  <div class="og"><div class="lbl"><label for="so">並べ方</label> <button type="button" class="i" data-tip="著者名のよみの五十音順（日本語の文献）とABC順（英語の文献）に並べます。日本語の文献と英語の文献を分けて、どちらを先にするかを選べます。「入れた順」はそのままの順です。著者がいない文献は、タイトルのよみで並べます。" aria-label="説明">i</button></div>
+    <select id="so" data-nosave><option value="ja">五十音順 → ABC順（日本語が先）</option><option value="en">ABC順 → 五十音順（英語が先）</option><option value="add">入れた順</option></select></div>
+  <div class="og"><div class="lbl"><label for="cd">判例の日付</label> <button type="button" class="i" data-tip="判例の年月日の書き方です。法律の論文では「平成22年1月20日」のような和暦がふつうです。「平22・1・20」は短く書く形で、注（脚注）で使われます。" aria-label="説明">i</button></div>
+    <select id="cd" data-nosave><option value="long">平成22年1月20日</option><option value="short">平22・1・20</option><option value="ad">2010年1月20日（西暦）</option></select></div>
+  <div class="chk">
+    <label><input type="checkbox" id="sep" data-nosave checked>判例・Webページを分ける</label><button type="button" class="i" data-tip="オンにすると、「参考文献」「判例」「参考Webページ」の見出しをつけて分けます。判例は日付の古い順に並べます。オフにすると、判例とWebページも1つのリストに入ります（判例は最後）。" aria-label="説明">i</button>
+    <label><input type="checkbox" id="num" data-nosave>番号をつける（1. 2. …）</label><button type="button" class="i" data-tip="本文で［1］のように番号で引用するときは、オンにします。" aria-label="説明">i</button>
+  </div>
+</div>
+
+<div class="res"><h2>参考文献リスト <button type="button" class="i" data-tip="追加した文献を、選んだ書き方と並べ方で表示しています。「直す」で中身を上の欄にもどして直せます。黄色の文字は、足りない項目のお知らせです。" aria-label="説明">i</button></h2>
+  <div class="out" id="out"><p class="empty">上の欄に入れて「リストに追加」を押すと、ここに並びます。</p></div>
+  <div class="cbtn"><button type="button" id="cp">📋 リストをまとめてコピー</button><button type="button" class="ghost" id="clrall">全部消す</button></div>
+  <p id="cmsg" aria-live="polite"></p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-all">0</div><div class="l">文献の数 <button type="button" class="i" data-tip="リストに入っている文献・判例・Webページの合計です。200件まで入れられます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-ja">0</div><div class="l">日本語／英語 <button type="button" class="i" data-tip="タイトルに日本語（ひらがな・カタカナ・漢字）が入っていれば日本語、なければ英語の文献として数えます。英語の文献は、英語の論文でよく使う形（著者 (年). タイトル.）で書きます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-case">0</div><div class="l">判例 <button type="button" class="i" data-tip="リストに入っている判例の数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-warn">0</div><div class="l">足りない項目あり <button type="button" class="i" data-tip="出版社・発行年・ページなど、ふつうは書く項目が空欄の文献の数です。黄色の文字を見て、わかるものは足してください。" aria-label="説明">i</button></div></div>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>参考文献リストの作り方</h2>
+<p>レポートや卒業論文では、使った資料を最後に<mark class="t">参考文献リスト</mark>としてまとめます。このツールでは、文献の種類（本・本の中の章・雑誌の論文・新聞記事・Webページ・判例）を選んで、著者名や書名、出版社、発行年を入れ、「<b>リストに追加</b>」を押すだけで、よく使われる形に整えて並べます。<mark class="k">書名は『 』、論文や記事のタイトルは「 」</mark>でくくるのが日本語の文献の基本です。</p>
+<p>並べ方は、著者名の<mark class="t">五十音順</mark>（日本語）と<mark class="t">ABC順</mark>（英語）です。漢字の名前はコンピューターがよみを決められないので、<mark class="k">「よみ」の欄にひらがなで入れておくと、正しい五十音順</mark>になります。全部できたら「<b>リストをまとめてコピー</b>」を押して、WordやGoogleドキュメントに貼りつけましょう。</p>
+<h2>書き方の選び方と法律のレポート</h2>
+<p>文献の書き方は分野によって少しずつちがいます。一般や人文系のレポートでは「<b>年を最後</b>」、本文で（山田 2020）と書く社会科学系では「<b>著者（年）</b>」、法学部のレポートでは「<b>法律</b>」を選んでください。法律の書き方は、法律編集者懇話会の<mark class="t">「法律文献等の出典の表示方法」</mark>にそった形で、本は『書名』のあとにページ、（ ）の中に出版社と年を書きます。</p>
+<p>判例は「<mark class="t">最判平成22年1月20日民集64巻1号1頁</mark>」のように、裁判所・判決か決定か・年月日・<mark class="t">判例集</mark>（民集・判時など）・巻・号・頁の順に書きます。このツールは日付を和暦（令和・平成・昭和…）に自動で直し、判例は日付の古い順にまとめます。<mark class="k">先生や学部、学会の指定があるときは、その指定がいちばん優先</mark>なので、できたリストを見くらべて直してから使ってください。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>文献の種類（本・論文・Webページ・判例など）を選びます。</li><li>著者・書名・出版社・年などを入れて「リストに追加」を押します。</li><li>書き方と並べ方を選び、「まとめてコピー」でレポートに貼りつけます。</li></ol>
+  <div class="tips">💡 漢字の著者名は「よみ」も入れると、正しい五十音順になります。リストはこの端末に保存されます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='benri-sankou-v1',MAX=200;
+const TYPES=[['book','📕 本'],['chap','📑 本の中の章'],['art','📰 雑誌の論文'],['news','🗞 新聞記事'],['web','🌐 Webページ'],['case','⚖️ 判例']];
+const COURTS=[['dai','大審院'],['sdai','最高裁 大法廷'],['sai','最高裁（小法廷）'],['ko','高等裁判所'],['chi','地方裁判所'],['ka','家庭裁判所'],['kan','簡易裁判所']];
+const REPS=['民集','刑集','集民','集刑','家月','判時','判タ','金判','労判','裁判所ウェブサイト','LEX/DB','その他'];
+const VOLREP=['民集','刑集','家月'];
+// 入れる項目 [キー, 種類ごとの見出し, 説明, 入力の形, 幅]
+const AUTIP='複数いるときは「、」で区切って入れます（例: 山田太郎、佐藤花子）。4人以上のときは、1人目のあとに「ほか」をつけます。英語の名前は Smith, J. のように「姓, 名の頭文字」で入れるのがおすすめです。';
+const FIELDS=[
+ ['au',{book:'著者',chap:'執筆者（その章を書いた人）',art:'著者',news:'記者・著者（任意）',web:'作成者・運営者（任意）'},
+   {book:AUTIP,chap:'その章（論文）を書いた人です。'+AUTIP,art:AUTIP,news:'署名のある記事なら記者の名前を入れます。ふつうの記事は空欄でかまいません。',web:'記事を書いた人か、ページを作った会社・役所の名前（例: 文部科学省）です。わからなければ空欄でかまいません。'},'text','w'],
+ ['yomi','よみ（並べかえ用・任意）','著者名のよみをひらがなで入れます（例: やまだたろう）。五十音順に並べるときに使い、リストには出ません。著者がいないときはタイトルのよみを入れます。ひらがな・カタカナ・英語の名前なら空欄でもそのまま並べます。','text','w'],
+ ['role','著者の役割','本を書いた人なら「著」（リストには何もつけません）。何人かの文章を集めてまとめた人は「編」、まとめつつ自分も書いた人は「編著」、内容をチェックした人は「監修」です。','sel','',[['','著（書いた人）'],['編','編'],['編著','編著'],['監修','監修']]],
+ ['ti',{book:'書名',chap:'章・論文のタイトル',art:'論文のタイトル',news:'記事の見出し',web:'ページのタイトル'},
+   {book:'本の名前です。サブタイトルがあれば「書名―サブタイトル」のように「―」でつなぎます。日本語の書名は『 』でくくって表示します。',chap:'本の中の、使った章（論文）の名前です。「 」でくくって表示します。',art:'論文の名前です。「 」でくくって表示します。',news:'記事の見出しです。',web:'ブラウザのタブや、ページのいちばん上に出ている題名です。'},'text','w'],
+ ['edr','編者（本全体をまとめた人）','本の表紙に「〇〇編」と書かれている人です。名前のあとに「編」をつけて表示します。','text','w'],
+ ['bk','本の書名','その章が入っている本の名前です。『 』でくくって表示します。','text','w'],
+ ['jn','雑誌・紀要の名前','論文がのっている雑誌の名前です（例: ジュリスト、〇〇大学法学論集）。法律の書き方では、略称（ジュリ・法教など）があればそれを入れることも多いです。','text','w'],
+ ['np','新聞名','例: 朝日新聞、日本経済新聞','text',''],
+ ['site','サイト名','Webサイト全体の名前です（例: 文部科学省、NHK NEWS WEB）。','text',''],
+ ['url','URL','ページのアドレス（https:// からはじまるもの）です。長いときも、そのまま貼りつけてください。','url','w'],
+ ['ed','版（第何版）','「第2版」なら 2 を入れます。初版（1版）なら空欄にします。','num',''],
+ ['pub','出版社','例: 有斐閣、岩波書店。「株式会社」はつけません。','text',''],
+ ['yr',{book:'発行年（西暦）',chap:'発行年（西暦）',art:'発行年（西暦）'},'本や雑誌が出た年を西暦で入れます。本の最後のページ（奥付）にあります。','num',''],
+ ['vol',{art:'巻',case:'巻'},{art:'雑誌の「〇巻」の数字です。巻がない雑誌は空欄にします。',case:'民集・刑集・家月の「〇巻」の数字です。'},'num',''],
+ ['no',{art:'号',case:'号'},{art:'雑誌の「〇号」の数字です。',case:'判例集の「〇号」の数字です。判例時報・判例タイムズは号の数字だけで、巻はありません。'},'num',''],
+ ['pg',{book:'使ったページ（任意）',chap:'ページ（はじめ-おわり）',art:'ページ（はじめ-おわり）',case:'頁（のっているはじめの頁）'},
+   {book:'本の中で特に使ったページがあれば入れます（例: 123 や 45-67）。本全体なら空欄でかまいません。',chap:'その章がのっているページです（例: 45-67）。',art:'論文がのっているページです（例: 45-67）。',case:'判例集で、その判例がはじまる頁の数字です。'},'text',''],
+ ['dt',{news:'日付',case:'判決・決定の日'},{news:'記事がのった新聞の日付です。',case:'判決や決定が出た日です。和暦（令和・平成・昭和…）に自動で直します。'},'date',''],
+ ['eds','朝刊・夕刊','朝刊か夕刊かです。わからなければ「書かない」にします。','sel','',[['','書かない'],['朝刊','朝刊'],['夕刊','夕刊']]],
+ ['men','面','何ページ目（〇面）にのっていたかです。わからなければ空欄でかまいません。','num',''],
+ ['up','公開・更新日（任意）','ページに書いてある公開日か更新日です。なければ空欄にします。','date',''],
+ ['ac','見た日（閲覧日）','そのページを見た日です。Webページは内容が変わるので、見た日を書くのが決まりです。空欄なら今日にします。','date',''],
+ ['ct','裁判所','判決・決定を出した裁判所です。最高裁の大法廷は「最大判」、小法廷は「最判」と書きます。大審院は戦前（1947年まで）の最高の裁判所です。','sel','w',COURTS],
+ ['sb','小法廷','「最一小判」のように小法廷の番号を書くときに選びます。ふつうは「書かない」で「最判」とします。','sel','',[['','書かない'],['一','第一小法廷'],['二','第二小法廷'],['三','第三小法廷']]],
+ ['pl','裁判所の地名','例: 東京、大阪、福岡。「東京地判」のように地名のあとに裁判所の略を続けます。','text',''],
+ ['br','支部（任意）','支部の判決なら支部の地名を入れます（例: 福岡高裁の宮崎支部なら「宮崎」→ 福岡高宮崎支判）。','text',''],
+ ['kd','判決・決定','判決なら「判」、決定なら「決」、家庭裁判所の審判なら「審」と書きます。','sel','',[['判','判決'],['決','決定'],['審','審判（家裁）']]],
+ ['rep','のっている判例集','民集＝最高裁判所民事判例集、刑集＝刑事判例集、集民＝最高裁判所裁判集民事、判時＝判例時報、判タ＝判例タイムズ、金判＝金融・商事判例、労判＝労働判例、家月＝家庭裁判月報です。','sel','',REPS.map(r=>[r,r])],
+ ['repx','判例集の名前（略称）','「その他」を選んだときの判例集の名前です（例: 判自、交民）。','text',''],
+ ['lex','文献番号','LEX/DBの文献番号（例: 25440000）です。','text','']
+];
+const SHOW={
+ book:['au','yomi','role','ti','ed','pub','yr','pg'],
+ chap:['au','yomi','ti','edr','bk','pub','yr','pg'],
+ art:['au','yomi','ti','jn','vol','no','yr','pg'],
+ news:['au','yomi','ti','np','dt','eds','men'],
+ web:['au','yomi','ti','site','url','up','ac'],
+ case:['ct','sb','pl','br','kd','dt','rep','repx','vol','no','pg','lex']
+};
+let type='book',items=[],editId=null,seq=1;
+const pick=(v,t)=>typeof v==='string'?v:(v[t]||'');
+// 入力欄を作る
+$('types').innerHTML=TYPES.map(t=>`<button type="button" data-t="${t[0]}">${t[1]}</button>`).join('');
+$('form').innerHTML=FIELDS.map(f=>{
+  const [k,,,kind,w,opts]=f;let inp;
+  if(kind==='sel')inp=`<select id="f-${k}">${opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('')}</select>`;
+  else if(kind==='num')inp=`<input type="number" id="f-${k}" inputmode="numeric" min="0">`;
+  else if(kind==='date')inp=`<input type="date" id="f-${k}">`;
+  else if(kind==='url')inp=`<input type="url" id="f-${k}" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://">`;
+  else inp=`<input type="text" id="f-${k}">`;
+  return `<div class="fd ${w}" data-k="${k}"><div class="lbl"><label for="f-${k}"></label> <button type="button" class="i" aria-label="説明">i</button></div>${inp}</div>`;
+}).join('')+`<div class="pv"><div class="lb">このように入ります <button type="button" class="i" data-tip="いま入れている内容を、下で選んでいる書き方にしたときの見本です。" aria-label="説明">i</button></div><div class="tx" id="pv"></div></div>
+<p id="fmsg" aria-live="polite"></p>
+<div class="fbtn"><button type="button" id="add">＋ リストに追加</button><button type="button" class="ghost" id="fclr">入力欄を空にする</button></div>`;
+const PH={au:{book:'例: 山田太郎',chap:'例: 佐藤花子',art:'例: 山田太郎',news:'例: 田中一郎',web:'例: 文部科学省'},yomi:'例: やまだたろう',
+  ti:{book:'例: はじめての民法',chap:'例: 契約のしくみ',art:'例: 消費者契約の新しい問題',news:'例: 成年年齢の引き下げから〇年',web:'例: 成年年齢の引下げについて'},
+  edr:'例: 鈴木次郎',bk:'例: 民法の論点',jn:'例: 〇〇大学法学論集',np:'例: 朝日新聞',site:'例: 文部科学省',pub:'例: 有斐閣',yr:'例: 2024',ed:'例: 2',
+  vol:'例: 64',no:'例: 1',pg:{book:'例: 123',chap:'例: 45-67',art:'例: 45-67',case:'例: 1'},men:'例: 3',pl:'例: 東京',br:'例: 宮崎',repx:'例: 判自',lex:'例: 25440000'};
+function showType(t){
+  type=t;
+  $('types').querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-pressed',b.dataset.t===t)});
+  FIELDS.forEach(f=>{const [k,lab,tip]=f,box=document.querySelector(`.fd[data-k="${k}"]`);
+    box.hidden=!SHOW[t].includes(k);
+    box.querySelector('label').textContent=pick(lab,t);box.querySelector('.i').dataset.tip=pick(tip,t);
+    const ph=PH[k];if(ph)$('f-'+k).placeholder=pick(ph,t)});
+  const pvb=document.querySelector('#form .pv');SHOW[t].forEach(k=>$('form').insertBefore(document.querySelector(`.fd[data-k="${k}"]`),pvb));
+  caseVis();preview();
+}
+// 判例の項目は、裁判所と判例集で出す欄を変える
+function caseVis(){
+  if(type!=='case')return;
+  const ct=$('f-ct').value,rep=$('f-rep').value,hide=(k,h)=>{document.querySelector(`.fd[data-k="${k}"]`).hidden=h};
+  hide('sb',ct!=='sai');hide('pl',['dai','sdai','sai'].includes(ct));hide('br',['dai','sdai','sai'].includes(ct));
+  hide('repx',rep!=='その他');hide('lex',rep!=='LEX/DB');
+  hide('vol',!(VOLREP.includes(rep)||rep==='その他'));hide('no',rep==='裁判所ウェブサイト'||rep==='LEX/DB');hide('pg',rep==='裁判所ウェブサイト'||rep==='LEX/DB');
+  const kd=$('f-kd');[...kd.options].forEach(o=>{if(o.value==='審')o.hidden=ct!=='ka'});if(ct!=='ka'&&kd.value==='審')kd.value='判';
+}
+const readForm=()=>{const d={type};SHOW[type].forEach(k=>{const el=$('f-'+k),box=el.closest('.fd');
+  if(!box.hidden||el.tagName==='SELECT'){const v=String(el.value).trim();if(v)d[k]=v}});return d};
+// ===== 書き方 =====
+const JP=/[ぁ-んァ-ヶー一-龯々〆ヵヶ]/;
+const isEn=d=>d.type!=='case'&&!JP.test((d.ti||'')+(d.bk||'')+(d.jn||'')+(d.np||'')+(d.au||''));
+const today=()=>{const n=new Date();return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`};
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?[+m[1],+m[2],+m[3]]:null};
+const jdate=s=>{const p=pd(s);return p?`${p[0]}年${p[1]}月${p[2]}日`:''};
+const ERAS=[['令和','令',2019,5,1],['平成','平',1989,1,8],['昭和','昭',1926,12,25],['大正','大',1912,7,30],['明治','明',1868,1,25]];
+function wareki(s,mode){
+  const p=pd(s);if(!p)return'';
+  if(mode==='ad')return `${p[0]}年${p[1]}月${p[2]}日`;
+  const v=p[0]*10000+p[1]*100+p[2],e=ERAS.find(e=>v>=e[2]*10000+e[3]*100+e[4]);
+  if(!e)return `${p[0]}年${p[1]}月${p[2]}日`;
+  const y=p[0]-e[2]+1,ys=y===1?'元':String(y);
+  return mode==='short'?`${e[1]}${ys}・${p[1]}・${p[2]}`:`${e[0]}${ys}年${p[1]}月${p[2]}日`;
+}
+const splitAu=s=>(s||'').split(/\s*[、，,;；／\/]\s*(?![A-Z]\.)|\s*・\s*|\s*＝\s*/).map(x=>x.trim()).filter(Boolean);
+// 英語の名前は "Smith, J." のように姓, 名の頭文字のことがあるので、「, 」のあとが頭文字なら区切らない
+const splitEn=s=>{const out=[];(s||'').split(/\s*(?:;|；|、|\band\b|&)\s*/).forEach(seg=>{
+  const parts=seg.split(/\s*,\s*/).filter(Boolean);
+  for(let i=0;i<parts.length;i++){if(i+1<parts.length&&/^([A-Z]\.\s*)+$/.test(parts[i+1])){out.push(parts[i]+', '+parts[i+1]);i++}else out.push(parts[i])}});
+  return out.filter(Boolean)};
+function auJ(s,legal){const a=splitAu(s);if(!a.length)return'';return a.length>=4?a[0]+'ほか':a.join(legal?'＝':'・')}
+function auE(s){const a=splitEn(s);if(!a.length)return'';if(a.length>=4)return a[0]+' et al.';if(a.length===1)return a[0];return a.slice(0,-1).join(', ')+', & '+a[a.length-1]}
+const pgJ=s=>s?String(s).replace(/\s*[-‐－―ー〜～~]\s*/g,'-').replace(/頁|ページ|p\.?/gi,'')+'頁':'';
+const pgE=s=>s?String(s).replace(/\s*[-‐－―ー〜～~]\s*/g,'–').replace(/頁|ページ|p\.?/gi,''):'';
+const ord=n=>{n=+n;const s=n%100>10&&n%100<14?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th');return n+s};
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function fmtCase(d,mode){
+  const ct=d.ct||'sai',kd=d.kd||'判';let c='';
+  if(ct==='dai')c='大'+kd;else if(ct==='sdai')c='最大'+kd;else if(ct==='sai')c='最'+(d.sb?d.sb+'小':'')+kd;
+  else{const ab={ko:'高',chi:'地',ka:'家',kan:'簡'}[ct];c=(d.pl||'〇〇')+ab+(d.br?d.br+'支':'')+kd}
+  const dt=wareki(d.dt,mode);
+  const rep=d.rep||'民集';let r='';
+  if(rep==='裁判所ウェブサイト')r='裁判所ウェブサイト';
+  else if(rep==='LEX/DB')r='LEX/DB'+(d.lex?'文献番号'+d.lex:'');
+  else{const nm=rep==='その他'?(d.repx||''):rep;
+    r=nm+((VOLREP.includes(rep)||rep==='その他')&&d.vol?d.vol+'巻':'')+(d.no?d.no+'号':'')+(d.pg?pgJ(d.pg):'')}
+  return c+dt+r;
+}
+function fmt(d,o){
+  const st=o.st,P=o.P,L=st==='legal';
+  if(d.type==='case')return fmtCase(d,o.cd);
+  if(isEn(d)){ // 英語の文献（APAに近い形）
+    const au=auE(d.au),yr=d.type==='news'||d.type==='web'?(pd(d.type==='news'?d.dt:d.up)||[])[0]:d.yr;
+    let y=yr?`(${yr})`:'(n.d.)';
+    if(d.type==='news'&&pd(d.dt)){const p=pd(d.dt);y=`(${p[0]}, ${MON[p[1]-1]} ${p[2]})`}
+    const head=au?`${au} ${y}. `:'';
+    const ti=d.ti||'';
+    const tail=head?'':` ${y}.`;
+    let s='';
+    if(d.type==='book')s=`${head}${ti}${d.ed&&+d.ed>1?` (${ord(d.ed)} ed.)`:''}.${tail}${d.pub?' '+d.pub+'.':''}${d.pg?' p'+(/–/.test(pgE(d.pg))?'p':'')+'. '+pgE(d.pg)+'.':''}`;
+    else if(d.type==='chap')s=`${head}${ti}.${tail} In ${d.edr?auE(d.edr)+' (Ed.), ':''}${d.bk||''}${d.pg?' (pp. '+pgE(d.pg)+')':''}.${d.pub?' '+d.pub+'.':''}`;
+    else if(d.type==='art')s=`${head}${ti}.${tail} ${d.jn||''}${d.vol?', '+d.vol:''}${d.no?'('+d.no+')':''}${d.pg?', '+pgE(d.pg):''}.`;
+    else if(d.type==='news')s=`${head}${ti}.${tail} ${d.np||''}${d.men?', p. '+d.men:''}.`;
+    else{const a=pd(d.ac||today());s=`${head}${ti}.${tail}${d.site?' '+d.site+'.':''}${d.url?` Retrieved ${MON[a[1]-1]} ${a[2]}, ${a[0]}, from ${d.url}`:''}`}
+    return s.replace(/\s+/g,' ').replace(/\.\./g,'.').replace(/ \./g,'.').trim();
+  }
+  const au=auJ(d.au,L),rest=a=>a.filter(Boolean).map(x=>P+x).join('');
+  const ti=d.ti||'';
+  if(d.type==='book'){
+    const auR=au+(au&&d.role?d.role:''),ed=d.ed&&+d.ed>1?`第${d.ed}版`:'';
+    if(L)return `${auR}『${ti}』${pgJ(d.pg)}`+(d.pub||ed||d.yr?`（${[d.pub,ed,d.yr].filter(Boolean).join(P)}）`:'');
+    if(st==='auyr')return `${auR}${auR?`（${d.yr||'年不明'}）`:''}『${ti}${ed?`（${ed}）`:''}』${auR?'':`（${d.yr||'年不明'}）`}${d.pub||''}${rest([pgJ(d.pg)])}`;
+    return `${auR}『${ti}』${ed}${ed&&d.pub?P:''}${d.pub||''}`+rest([d.yr&&d.yr+'年',pgJ(d.pg)]);
+  }
+  if(d.type==='chap'){
+    const ed=d.edr?auJ(d.edr,L)+'編':'';
+    if(L)return `${au}「${ti}」${ed}『${d.bk||''}』${pgJ(d.pg)}`+(d.pub||d.yr?`（${[d.pub,d.yr].filter(Boolean).join(P)}）`:'');
+    if(st==='auyr')return `${au}${au?`（${d.yr||'年不明'}）`:''}「${ti}」${ed}『${d.bk||''}』${au?'':`（${d.yr||'年不明'}）`}${d.pub||''}${rest([pgJ(d.pg)])}`;
+    return `${au}「${ti}」${ed}『${d.bk||''}』${d.pub||''}${rest([d.yr&&d.yr+'年',pgJ(d.pg)])}`;
+  }
+  if(d.type==='art'){
+    const vn=(d.vol?d.vol+'巻':'')+(d.no?d.no+'号':'');
+    if(L)return `${au}「${ti}」${d.jn||''}${vn}${pgJ(d.pg)}`+(d.yr?`（${d.yr}）`:'');
+    if(st==='auyr')return `${au}${au?`（${d.yr||'年不明'}）`:''}「${ti}」${au?'':`（${d.yr||'年不明'}）`}『${d.jn||''}』${vn}${rest([pgJ(d.pg)])}`;
+    return `${au}「${ti}」『${d.jn||''}』${vn}${rest([d.yr&&d.yr+'年',pgJ(d.pg)])}`;
+  }
+  if(d.type==='news'){
+    const dt=jdate(d.dt)+(d.eds||''),men=d.men?d.men+'面':'';
+    if(L)return `${au}「${ti}」${d.np||''}${dt}${men}`;
+    if(st==='auyr'){const y=(pd(d.dt)||[])[0]||'年不明';return `${au}${au?`（${y}）`:''}「${ti}」${au?'':`（${y}）`}『${d.np||''}』${dt}${rest([men])}`}
+    return `${au}「${ti}」『${d.np||''}』${dt}${rest([men])}`;
+  }
+  // Webページ
+  const ac=`（${jdate(d.ac||today())}閲覧）`,site=d.site&&d.site!==d.au?d.site:'';
+  if(st==='auyr'){const y=(pd(d.up)||[])[0]||'年不明';
+    return `${au}${au?`（${y}）`:''}「${ti}」${au?'':`（${y}）`}${[site,d.url].filter(Boolean).join(P)}${ac}`}
+  if(L)return `${au}「${ti}」${[site,d.url].filter(Boolean).join(P)}${ac}`;
+  return `${au}「${ti}」${[site,d.up&&jdate(d.up)+'更新',d.url].filter(Boolean).join(P)}${ac}`;
+}
+// 足りない項目のお知らせ
+function warn(d){
+  const m=[],need={book:[['au','著者'],['pub','出版社'],['yr','発行年']],chap:[['au','執筆者'],['bk','本の書名'],['pub','出版社'],['yr','発行年'],['pg','ページ']],
+    art:[['au','著者'],['jn','雑誌名'],['yr','発行年'],['pg','ページ']],news:[['np','新聞名'],['dt','日付']],web:[['url','URL']],case:[['dt','日付']]}[d.type]||[];
+  need.forEach(([k,n])=>{if(!d[k])m.push(n)});
+  if(d.type==='case'){const r=d.rep||'民集';
+    if(!['裁判所ウェブサイト','LEX/DB'].includes(r)){if(VOLREP.includes(r)&&!d.vol)m.push('巻');if(!d.no&&d.ct!=='dai')m.push('号');if(!d.pg)m.push('頁')}
+    if(r==='LEX/DB'&&!d.lex)m.push('文献番号');if(r==='その他'&&!d.repx)m.push('判例集の名前');
+    if(['ko','chi','ka','kan'].includes(d.ct)&&!d.pl)m.push('裁判所の地名');}
+  if(d.type==='web'&&d.url&&!/^https?:\/\//i.test(d.url))m.push('URL（https:// からはじまる形）');
+  return m;
+}
+// ===== 並べかえ =====
+const kana=s=>(s||'').normalize('NFKC').toLowerCase().replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96)).replace(/[\s　・、，,.\-「」『』]/g,'');
+const sortKey=d=>{if(d.yomi)return kana(d.yomi);const a=splitAu(d.au)[0]||'';return kana(a||d.ti||d.site||'')};
+const hasYomi=d=>d.type==='case'||!!d.yomi||!JP.test(splitAu(d.au)[0]||d.ti||'')||/^[ぁ-んァ-ヶー\s　]+$/.test((splitAu(d.au)[0]||d.ti||''));
+function order(list,so){
+  if(so==='add')return list.slice();
+  const g=d=>isEn(d)?(so==='en'?0:1):(so==='en'?1:0);
+  return list.slice().sort((a,b)=>g(a)-g(b)||sortKey(a).localeCompare(sortKey(b),'ja')||String(a.yr||'').localeCompare(String(b.yr||''))||a.id-b.id);
+}
+const caseOrder=list=>list.slice().sort((a,b)=>(a.dt||'9999').localeCompare(b.dt||'9999')||a.id-b.id);
+function opts(){const st=$('st').value,pn=$('pn').value;return{st,P:pn==='auto'?(st==='legal'?'，':'、'):pn,cd:$('cd').value,so:$('so').value,sep:$('sep').checked,num:$('num').checked}}
+function groups(o){
+  const lit=items.filter(d=>d.type!=='case'&&d.type!=='web'),web=items.filter(d=>d.type==='web'),cs=items.filter(d=>d.type==='case');
+  if(o.sep)return [['参考文献',order(lit,o.so)],['判例',caseOrder(cs)],['参考Webページ',order(web,o.so)]].filter(g=>g[1].length);
+  return [['参考文献',order(lit.concat(web),o.so).concat(caseOrder(cs))]].filter(g=>g[1].length);
+}
+// ===== 表示 =====
+function render(){
+  const o=opts();
+  const gs=groups(o);let n=0,nw=0;
+  $('out').innerHTML=gs.length?gs.map(([h,list])=>(gs.length>1||o.sep?`<h3>【${h}】</h3>`:'')+list.map(d=>{
+    n++;const w=warn(d),ny=!hasYomi(d)&&o.so!=='add';if(w.length)nw++;
+    const msg=[w.length?'足りない項目: '+w.join('・'):'',ny?'よみがないので五十音順がずれることがあります':''].filter(Boolean).join(' ／ ');
+    return `<div class="it${d.id===editId?' ed':''}"><div class="tx">${o.num?n+'. ':''}${esc(fmt(d,o))}${msg?`<span class="warn">⚠ ${esc(msg)}</span>`:''}</div><div class="b"><button type="button" class="ghost" data-e="${d.id}">直す</button><button type="button" class="del" data-d="${d.id}">消す</button></div></div>`}).join('')).join('')
+    :'<p class="empty">上の欄に入れて「リストに追加」を押すと、ここに並びます。</p>';
+  $('s-all').innerHTML=`${items.length}<small> 件</small>`;
+  const en=items.filter(isEn).length;$('s-ja').innerHTML=`${items.length-en-items.filter(d=>d.type==='case').length}<small> 件</small> ／ ${en}<small> 件</small>`;
+  $('s-case').innerHTML=`${items.filter(d=>d.type==='case').length}<small> 件</small>`;
+  $('s-warn').innerHTML=`${nw}<small> 件</small>`;
+  preview();
+}
+function preview(){
+  const d=readForm(),has=Object.keys(d).some(k=>k!=='type'&&!['role','eds','ct','sb','kd','rep'].includes(k));
+  $('pv').textContent=has?fmt(d,opts()):'';
+  $('add').textContent=editId?'✓ 直した内容で更新':'＋ リストに追加';
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({items,seq,st:$('st').value,pn:$('pn').value,so:$('so').value,cd:$('cd').value,sep:$('sep').checked,num:$('num').checked,type}))}catch(e){}};
+function clearForm(){FIELDS.forEach(f=>{const el=$('f-'+f[0]);el.value=el.tagName==='SELECT'?el.options[0].value:''});$('f-rep').value='民集';$('f-ct').value='sai';editId=null;$('fmsg').textContent='';caseVis();render()}
+$('add').addEventListener('click',()=>{
+  const d=readForm(),fm=$('fmsg');
+  if(type==='case'){if(!d.dt){fm.textContent='判決・決定の日を入れてください。';return}}
+  else if(!d.ti){fm.textContent=`「${pick(FIELDS.find(f=>f[0]==='ti')[1],type)}」を入れてください。`;$('f-ti').focus();return}
+  if(type==='web'&&!d.ac)d.ac=today();
+  if(editId){const i=items.findIndex(x=>x.id===editId);if(i>=0)items[i]=Object.assign(d,{id:editId});fm.textContent=''}
+  else{if(items.length>=MAX){fm.textContent=`${MAX}件まで入れられます。`;return}items.push(Object.assign(d,{id:seq++}))}
+  const wasEdit=!!editId;clearForm();save();
+  const c=$('cmsg');c.className='';c.textContent=wasEdit?'直しました。':'リストに追加しました。';setTimeout(()=>{if(c.textContent.endsWith('ました。'))c.textContent=''},2500);
+});
+$('fclr').addEventListener('click',clearForm);
+$('types').addEventListener('click',e=>{const b=e.target.closest('button');if(b){showType(b.dataset.t);save()}});
+$('form').addEventListener('input',preview);
+$('form').addEventListener('change',e=>{if(e.target.id==='f-ct'||e.target.id==='f-rep')caseVis();preview()});
+$('out').addEventListener('click',e=>{
+  const eb=e.target.closest('[data-e]'),db=e.target.closest('[data-d]');
+  if(eb){const d=items.find(x=>x.id===+eb.dataset.e);if(!d)return;clearForm();editId=d.id;showType(d.type);
+    FIELDS.forEach(f=>{if(d[f[0]]!=null)$('f-'+f[0]).value=d[f[0]]});caseVis();render();
+    $('types').scrollIntoView({behavior:'smooth',block:'start'})}
+  if(db){if(db.dataset.ok!=='1'){db.dataset.ok='1';db.textContent='本当に消す';setTimeout(()=>{db.dataset.ok='';db.textContent='消す'},3000);return}
+    items=items.filter(x=>x.id!==+db.dataset.d);if(editId===+db.dataset.d)clearForm();save();render()}
+});
+['st','pn','so','cd','sep','num'].forEach(id=>$(id).addEventListener('change',()=>{save();render()}));
+function listText(){
+  const o=opts(),gs=groups(o);let n=0;
+  return gs.map(([h,list])=>(gs.length>1||o.sep?`【${h}】\n`:'')+list.map(d=>(o.num?(++n)+'. ':'')+fmt(d,o)).join('\n')).join('\n\n');
+}
+$('cp').addEventListener('click',async()=>{
+  const c=$('cmsg'),t=listText();c.className='';
+  if(!t){c.className='ng';c.textContent='まだ文献がありません。';return}
+  try{await navigator.clipboard.writeText(t);c.textContent='コピーしました。レポートの最後に貼りつけてください。'}
+  catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');c.textContent='コピーしました。'}catch(_){c.className='ng';c.textContent='コピーできませんでした。'}ta.remove()}
+});
+$('clrall').addEventListener('click',e=>{const b=e.currentTarget;
+  if(!items.length)return;
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='もう一度押すと全部消えます';setTimeout(()=>{b.dataset.ok='';b.textContent='全部消す'},3000);return}
+  b.dataset.ok='';b.textContent='全部消す';items=[];clearForm();save();render()});
+// 前回のリストを読みこむ
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s){items=Array.isArray(s.items)?s.items.slice(0,MAX):[];seq=Math.max(s.seq||1,...items.map(x=>x.id+1),1);
+  ['st','pn','so','cd'].forEach(k=>{if(s[k]&&[...$(k).options].some(o=>o.value===s[k]))$(k).value=s[k]});
+  if(typeof s.sep==='boolean')$('sep').checked=s.sep;if(typeof s.num==='boolean')$('num').checked=s.num;if(SHOW[s.type])type=s.type}}catch(e){}
+$('f-rep').value='民集';$('f-ct').value='sai';
+showType(type);render();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
