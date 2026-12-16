@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>引っ越し初期費用の計算｜家賃から敷金・礼金・仲介手数料・日割り家賃の合計 | べんりツール箱</title>
+<meta name="description" content="賃貸の引っ越しにかかる初期費用を家賃から計算する無料ツール。敷金・礼金・仲介手数料（税込）・入居日からの日割り家賃・前家賃・保証会社・火災保険・鍵交換を合計し、家賃の何か月分か、安くするポイント、家賃ごとの早見表も。一人暮らし・新生活の準備に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.opts .u{color:var(--sub);font-size:.9rem}
+.opts input[type=number]{width:8em}
+.opts input[type=date]{min-width:10em}
+.fld{display:flex;flex-direction:column;gap:6px;padding:0 0 10px;border-bottom:1px dashed var(--line)}
+.fld:last-child{border-bottom:0;padding-bottom:0}
+.fld>label{font-weight:600}
+.qb{display:flex;flex-wrap:wrap;gap:6px}
+.qb button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:.85rem;min-height:36px;font-weight:600}
+.qb button.on{background:#eef2ff;border-color:var(--accent);color:var(--accent)}
+.fld .sub{font-size:.85rem;color:var(--sub)}
+.fld .sub b{color:var(--text)}
+.sec-t{display:flex;align-items:center;gap:6px;font-weight:700;margin:16px 0 6px;font-size:.98rem}
+.stat .n{font-size:1.35rem}
+.stat .n small{font-size:.8rem;font-weight:400;color:var(--sub)}
+.stat.big .n{color:#047857}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:var(--sub)}
+#msg.warn{color:#b45309}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.78rem}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw td:first-child{white-space:normal}
+.tw td small{color:var(--sub);font-size:.75rem;display:block}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.tot td{font-weight:700;background:#f8fafc}
+.tw tr.grp td{background:#ecfdf5;color:#047857;font-weight:700;font-size:.8rem;text-align:left}
+.tw .bar{display:inline-block;height:8px;border-radius:4px;background:#10b981;vertical-align:middle;margin-right:4px}
+.tw .bar.b2{background:#93c5fd}
+.tw tr.pick{cursor:pointer}
+.tw tr.pick:active td,.tw tr.cur td{background:#eef2ff}
+.hint{background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px 14px;margin:10px 0 0}
+.hint ul{margin:4px 0 0;padding-left:1.2em}
+.hint li{margin:.3em 0;font-size:.9rem}
+.hint li b{color:#b45309}
+.note2{font-size:.82rem;color:var(--sub);margin:6px 0 0}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>引っ越し初期費用の計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">賃貸の部屋を借りるときに払う初期費用を、家賃から計算します。敷金・礼金・仲介手数料・日割り家賃などを合計し、家賃の何か月分かもわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="sec-t">🏠 家賃</div>
+<div class="opts">
+  <div class="fld"><label for="rent">家賃（1か月） <button type="button" class="i" data-tip="1か月の家賃です。物件の情報に「賃料」と書いてある金額を入れます。例：6万円なら 60000。" aria-label="説明">i</button></label>
+    <div><input id="rent" type="number" inputmode="numeric" min="0" placeholder="例: 60000"> <span class="u">円</span></div></div>
+  <div class="fld"><label for="kanri">管理費・共益費（1か月） <button type="button" class="i" data-tip="家賃とは別に毎月払う、建物のそうじや電気代などのお金です。物件の情報に「管理費」「共益費」と書いてあります。なければ空欄のままでOKです。" aria-label="説明">i</button></label>
+    <div><input id="kanri" type="number" inputmode="numeric" min="0" placeholder="例: 3000"> <span class="u">円</span></div></div>
+</div>
+
+<div class="sec-t">📝 契約のときに払うお金</div>
+<div class="opts">
+  <div class="fld"><label for="shiki">敷金 <button type="button" class="i" data-tip="部屋を借りるときに大家さんに預けるお金です。家賃の何か月分かで決まります。部屋を出るとき、修理代などを引いて残りが返ってきます。" aria-label="説明">i</button></label>
+    <div><input id="shiki" type="number" inputmode="decimal" min="0" step="0.5" placeholder="例: 1"> <span class="u">か月分</span></div>
+    <div class="qb" data-for="shiki"><button type="button" data-v="0">なし</button><button type="button" data-v="1">1か月</button><button type="button" data-v="2">2か月</button></div></div>
+  <div class="fld"><label for="rei">礼金 <button type="button" class="i" data-tip="大家さんへのお礼として払うお金です。敷金とちがって返ってきません。家賃の何か月分かで決まり、「礼金なし（0か月）」の物件もあります。" aria-label="説明">i</button></label>
+    <div><input id="rei" type="number" inputmode="decimal" min="0" step="0.5" placeholder="例: 1"> <span class="u">か月分</span></div>
+    <div class="qb" data-for="rei"><button type="button" data-v="0">なし</button><button type="button" data-v="1">1か月</button><button type="button" data-v="2">2か月</button></div></div>
+  <div class="fld"><label for="chukai">仲介手数料（税抜） <button type="button" class="i" data-tip="部屋を紹介してくれた不動産屋さんに払うお金です。家賃（管理費はふくまない）の何か月分かで、これに消費税10%がかかります。法律では、ふつうは借りる人から家賃0.5か月分＋税までで、借りる人が承諾したときは1か月分＋税まで受け取れます。" aria-label="説明">i</button></label>
+    <div><input id="chukai" type="number" inputmode="decimal" min="0" max="1" step="0.5" placeholder="例: 1"> <span class="u">か月分 ＋消費税</span></div>
+    <div class="qb" data-for="chukai"><button type="button" data-v="0">なし</button><button type="button" data-v="0.5">0.5か月</button><button type="button" data-v="1">1か月</button></div></div>
+  <div class="fld"><label for="hoshou">保証会社の初回保証料 <button type="button" class="i" data-tip="連帯保証人の代わりになってくれる「家賃保証会社」に最初に払うお金です。家賃＋管理費の何%かで決まることが多く、50%や100%がよくあります。保証会社を使わない物件なら「なし」です。" aria-label="説明">i</button></label>
+    <div><input id="hoshou" type="number" inputmode="decimal" min="0" placeholder="例: 50"> <span class="u">%（家賃＋管理費の）</span></div>
+    <div class="qb" data-for="hoshou"><button type="button" data-v="0">なし</button><button type="button" data-v="30">30%</button><button type="button" data-v="50">50%</button><button type="button" data-v="100">100%</button></div></div>
+</div>
+
+<div class="sec-t">📅 最初の家賃</div>
+<div class="opts">
+  <div class="fld"><label for="nyukyo">入居日（家賃が始まる日） <button type="button" class="i" data-tip="家賃がかかり始める日（契約開始日）です。その月の残りの日数分の家賃を「日割り家賃」として最初に払います。空欄なら日割り家賃は0円で計算します。" aria-label="説明">i</button></label>
+    <div><input id="nyukyo" type="date"></div>
+    <div class="sub" id="hiwari-s"></div></div>
+  <div class="fld"><label for="mae">前家賃 <button type="button" class="i" data-tip="入居した次の月の家賃（と管理費）を、契約のときに先に払うことです。多くの物件で1か月分かかります。月の後半に入居するときは、さらに次の月の分までかかることもあります。" aria-label="説明">i</button></label>
+    <div><input id="mae" type="number" inputmode="numeric" min="0" max="3" placeholder="例: 1"> <span class="u">か月分</span></div>
+    <div class="qb" data-for="mae"><button type="button" data-v="0">なし</button><button type="button" data-v="1">1か月</button><button type="button" data-v="2">2か月</button></div></div>
+</div>
+
+<div class="sec-t">🔑 そのほかの費用</div>
+<div class="opts">
+  <div class="fld"><label for="kasai">火災保険料 <button type="button" class="i" data-tip="火事や水もれのときのための保険です。一人暮らしで2年契約なら1万5千円〜2万円くらいがめやすです。見積もりの金額があればそれを入れてください。" aria-label="説明">i</button></label>
+    <div><input id="kasai" type="number" inputmode="numeric" min="0" placeholder="例: 20000"> <span class="u">円</span></div>
+    <div class="qb" data-for="kasai"><button type="button" data-v="15000">1.5万円</button><button type="button" data-v="20000">2万円</button></div></div>
+  <div class="fld"><label for="kagi">鍵の交換代 <button type="button" class="i" data-tip="前に住んでいた人の鍵で開けられないように、鍵を新しくする費用です。1万5千円〜2万5千円くらいが多いです。" aria-label="説明">i</button></label>
+    <div><input id="kagi" type="number" inputmode="numeric" min="0" placeholder="例: 16500"> <span class="u">円</span></div>
+    <div class="qb" data-for="kagi"><button type="button" data-v="15000">1.5万円</button><button type="button" data-v="22000">2.2万円</button></div></div>
+  <div class="fld"><label for="sonota">そのほか（クリーニング・消毒・サポートなど） <button type="button" class="i" data-tip="見積もりにある、室内クリーニング代・消毒代・24時間サポート代などの合計です。見積もりにない物件なら空欄でOKです。" aria-label="説明">i</button></label>
+    <div><input id="sonota" type="number" inputmode="numeric" min="0" placeholder="例: 15000"> <span class="u">円</span></div></div>
+</div>
+
+<div class="sec-t">🚚 引っ越しのお金（あれば）</div>
+<div class="opts">
+  <div class="fld"><label for="gyosha">引っ越し代 <button type="button" class="i" data-tip="引っ越し業者やレンタカーにかかるお金です。一人暮らしで近い距離なら3万〜6万円くらい、3〜4月は高くなりやすいです。初期費用とは別に、引っ越し全体の合計に入ります。" aria-label="説明">i</button></label>
+    <div><input id="gyosha" type="number" inputmode="numeric" min="0" placeholder="例: 40000"> <span class="u">円</span></div></div>
+  <div class="fld"><label for="kagu">家具・家電の買いそろえ <button type="button" class="i" data-tip="冷蔵庫・洗濯機・カーテン・ベッドなど、新しく買う物の合計です。初期費用とは別に、引っ越し全体の合計に入ります。" aria-label="説明">i</button></label>
+    <div><input id="kagu" type="number" inputmode="numeric" min="0" placeholder="例: 100000"> <span class="u">円</span></div></div>
+</div>
+
+<div class="stats">
+  <div class="stat big"><div class="n" id="o-init">—</div><div class="l">初期費用の合計 <button type="button" class="i" data-tip="部屋の契約のときに不動産屋さんに払うお金の合計です（敷金・礼金・仲介手数料・日割り家賃・前家賃・保証料・火災保険・鍵交換・そのほか）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-mon">—</div><div class="l">家賃の何か月分 <button type="button" class="i" data-tip="初期費用の合計が、家賃（管理費はふくまない）の何か月分にあたるかです。4〜6か月分くらいが多いと言われます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-all">—</div><div class="l">引っ越し全体の合計 <button type="button" class="i" data-tip="初期費用に、引っ越し代と家具・家電の買いそろえを足した金額です。新生活の準備に用意しておきたいお金のめやすです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="o-back">—</div><div class="l">返ってくるかもしれないお金 <button type="button" class="i" data-tip="敷金の金額です。部屋を出るときに、修理代やクリーニング代を引いて残りが返ってきます。全部返ってくるとはかぎりません。" aria-label="説明">i</button></div></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<h2 class="sub" id="h-list" hidden>初期費用の内訳 <button type="button" class="i" data-tip="入れた項目ごとの金額と、初期費用の合計にしめる割合です。緑のバーが長いほど大きな出費です。返ってこないお金・返ってくるかもしれないお金にも分けています。" aria-label="説明">i</button></h2>
+<div class="tw" id="w-list" hidden><table><thead><tr><th>項目</th><th>金額</th><th>割合</th></tr></thead><tbody id="t-list"></tbody></table></div>
+<div class="hint" id="hint" hidden><b>💡 安くできるかもしれないところ</b> <button type="button" class="i" data-tip="今の入力から、条件を変えるといくら安くなるかの計算です。物件えらびや不動産屋さんとの相談の参考にしてください。必ず安くなるわけではありません。" aria-label="説明">i</button><ul id="hint-l"></ul></div>
+
+<h2 class="sub">家賃ごとの初期費用 早見表 <button type="button" class="i" data-tip="上で入れた敷金・礼金・仲介手数料・前家賃・保証料・火災保険・鍵交換・そのほかの条件のまま、家賃だけを変えたときの初期費用のめやすです（日割り家賃と管理費はふくみません）。行を押すと、その家賃で上の計算をします。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>家賃</th><th>初期費用</th><th>家賃の何か月分</th></tr></thead><tbody id="t-hy"></tbody></table></div>
+<p class="note2">※早見表は日割り家賃・管理費をふくまないめやすです。実際の金額は物件の見積もりで確認してください。</p>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、賃貸の部屋を借りるときに最初に払う<mark class="t">初期費用</mark>を計算します。まず<b>家賃</b>と管理費を入れ、物件の情報にある<b>敷金</b>・<b>礼金</b>・<b>仲介手数料</b>の「何か月分」を入れてください。<b>なし</b>・<b>1か月</b>などのボタンを押すだけでも入ります。入居日を入れると、その月の残りの日数分の<mark class="t">日割り家賃</mark>も自動で計算します。<mark class="k">結果は「初期費用の合計」と「家賃の何か月分」で出るので、物件どうしを比べるときに便利</mark>です。</p>
+<p>初期費用のうち、<mark class="t">敷金</mark>は大家さんに預けるお金で、部屋を出るときに修理代などを引いて残りが返ってきます。いっぽう<mark class="t">礼金</mark>はお礼のお金なので返ってきません。<mark class="t">仲介手数料</mark>は不動産屋さんに払うお金で、家賃の何か月分かに<b>消費税10%</b>がかかります。法律（宅地建物取引業法にもとづく国土交通省の告示）では、借りる人から受け取れるのはふつう家賃の<b>0.5か月分＋税</b>までで、借りる人が承諾したときは<b>1か月分＋税</b>までです。<mark class="k">「1か月分」と書いてあっても、契約の前なら相談できることがあります</mark>。</p>
+<p>たとえば家賃6万円・管理費3千円で、敷金1か月・礼金1か月・仲介手数料1か月（税込66,000円）・前家賃1か月・保証料50%・火災保険2万円・鍵交換1.5万円、4月21日入居だと、日割り家賃は10日分の21,000円で、合計は<b>336,500円</b>（家賃の約5.6か月分）になります。<mark class="k">入居日を月のはじめにすると日割り家賃が多く、月末にすると少なくなります</mark>が、月の後半の入居では翌々月の家賃まで先に払う物件もあるので、見積もりで確かめてください。</p>
+<p>結果の下には<b>初期費用の内訳</b>と、礼金なし・仲介手数料0.5か月の物件ならいくら安くなるかの<b>ヒント</b>、家賃3万〜12万円の<b>早見表</b>が出ます。引っ越し代や家具・家電の金額も入れれば、新生活のスタートに必要なお金の合計がわかります。一人暮らしを始める大学生や新社会人の予算づくりに使ってください。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>家賃と管理費を入れます。</li><li>敷金・礼金・仲介手数料などを、ボタンか数字で入れます（入居日を入れると日割り家賃も出ます）。</li><li>初期費用の合計・家賃の何か月分・内訳が出ます。</li></ol>
+  <div class="tips">💡 早見表の行を押すと、その家賃ですぐ計算しなおせます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const x=parseFloat($(id).value);return x>0?x:0};
+const yen=v=>Math.round(v).toLocaleString()+'円';
+const IDS=['rent','kanri','shiki','rei','chukai','hoshou','nyukyo','mae','kasai','kagi','sonota','gyosha','kagu'];
+// 条件（家賃以外）から、家賃 r のときの初期費用を出す
+function cost(r,k,withHiwari){
+  const total=r+k;
+  const it=[];
+  const shiki=r*num('shiki'),rei=r*num('rei'),chu=Math.floor(r*num('chukai')*1.1),hosh=Math.round(total*num('hoshou')/100),mae=total*num('mae');
+  let hw=0,days=0,dim=0;
+  const d=$('nyukyo').value;
+  if(withHiwari&&d){const m=d.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m){const y=+m[1],mo=+m[2],dd=+m[3];dim=new Date(y,mo,0).getDate();days=dim-dd+1;hw=Math.floor(total*days/dim)}}
+  it.push(['敷金',shiki,'back',num('shiki')?num('shiki')+'か月分':''],['礼金',rei,'',num('rei')?num('rei')+'か月分':''],
+    ['仲介手数料（税込）',chu,'',num('chukai')?num('chukai')+'か月分＋税10%':''],['日割り家賃',hw,'',days?days+'日分（'+dim+'日の月）':''],
+    ['前家賃',mae,'',num('mae')?num('mae')+'か月分（管理費こみ）':''],['保証会社の保証料',hosh,'',num('hoshou')?num('hoshou')+'%':''],
+    ['火災保険料',num('kasai'),'',''],['鍵の交換代',num('kagi'),'',''],['そのほか',num('sonota'),'','']);
+  const sum=it.reduce((a,x)=>a+x[1],0);
+  return {it,sum,shiki,rei,chu,hw,days,dim};
+}
+function calc(){
+  const r=num('rent'),k=num('kanri');
+  // ボタンの「選んでいる」表示
+  document.querySelectorAll('.qb').forEach(q=>{const v=$(q.dataset.for).value;q.querySelectorAll('button').forEach(b=>b.classList.toggle('on',v!==''&&parseFloat(v)===parseFloat(b.dataset.v)))});
+  const c=cost(r,k,true);
+  $('hiwari-s').innerHTML=c.days?`日割り家賃：<b>${yen(c.hw)}</b>（${c.dim}日のうち${c.days}日分）`:($('nyukyo').value?'':'空欄なら日割り家賃は0円です');
+  const extra=num('gyosha')+num('kagu');
+  hy();
+  if(!c.sum&&!extra){['o-init','o-mon','o-all','o-back'].forEach(i=>$(i).textContent='—');$('msg').className='';$('msg').textContent='家賃と、敷金・礼金などの条件を入れてください。';
+    $('h-list').hidden=$('w-list').hidden=$('hint').hidden=true;return}
+  $('o-init').textContent=yen(c.sum);
+  $('o-mon').innerHTML=r?(Math.round(c.sum/r*10)/10)+'<small> か月分</small>':'—';
+  $('o-all').textContent=yen(c.sum+extra);
+  $('o-back').textContent=yen(c.shiki);
+  const warn=[];
+  if(!r)warn.push('家賃が空欄なので、「か月分」の項目は0円になっています。');
+  if(num('chukai')>1)warn.push('仲介手数料は法律で家賃1か月分＋税までです。見積もりを確かめてください。');
+  $('msg').className=warn.length?'warn':'';
+  $('msg').textContent=warn.length?warn.join(' '):(c.sum?`返ってこないお金は${yen(c.sum-c.shiki)}です（敷金をのぞく）。`:'');
+  // 内訳
+  const max=Math.max(...c.it.map(x=>x[1]),1);
+  const row=x=>`<tr><td>${x[0]}${x[3]?'<small>'+x[3]+'</small>':''}</td><td>${yen(x[1])}</td><td><span class="bar${x[2]?' b2':''}" style="width:${Math.max(2,x[1]/max*50)}px"></span>${c.sum?Math.round(x[1]/c.sum*100):0}%</td></tr>`;
+  const back=c.it.filter(x=>x[1]&&x[2]),gone=c.it.filter(x=>x[1]&&!x[2]);
+  let h='';
+  if(gone.length)h+=`<tr class="grp"><td colspan="3">返ってこないお金 ${yen(c.sum-c.shiki)}</td></tr>`+gone.map(row).join('');
+  if(back.length)h+=`<tr class="grp"><td colspan="3">返ってくるかもしれないお金 ${yen(c.shiki)}</td></tr>`+back.map(row).join('');
+  h+=`<tr class="tot"><td>初期費用の合計</td><td>${yen(c.sum)}</td><td>100%</td></tr>`;
+  if(extra)h+=`<tr><td>引っ越し代</td><td>${yen(num('gyosha'))}</td><td></td></tr><tr><td>家具・家電</td><td>${yen(num('kagu'))}</td><td></td></tr><tr class="tot"><td>引っ越し全体の合計</td><td>${yen(c.sum+extra)}</td><td></td></tr>`;
+  $('t-list').innerHTML=h;
+  $('h-list').hidden=$('w-list').hidden=false;
+  // 安くできるかもしれないところ
+  const H=[];
+  if(r&&num('rei'))H.push(`礼金なしの物件なら <b>−${yen(c.rei)}</b>`);
+  if(r&&num('chukai')>0.5)H.push(`仲介手数料が0.5か月分なら <b>−${yen(c.chu-Math.floor(r*0.5*1.1))}</b>（法律のふつうの上限です。契約前に相談できることも）`);
+  if(c.days>=20&&r)H.push(`入居日（家賃が始まる日）を${c.days-14}日おそくできれば、日割り家賃が <b>−${yen(c.hw-Math.floor((r+k)*14/c.dim))}</b>（あと14日分に）`);
+  if(num('sonota')||num('kagi'))H.push('鍵交換・クリーニング・サポート代などは、見積もりで「必要ですか？」と聞いてみる価値があります');
+  if(r&&num('mae')&&!H.length)H.push('「フリーレント（最初の家賃が無料）」の物件なら、前家賃や日割り家賃が安くなります');
+  $('hint-l').innerHTML=H.map(x=>'<li>'+x+'</li>').join('');
+  $('hint').hidden=!H.length;
+}
+function hy(){
+  const r0=num('rent');const L=[];
+  for(let r=30000;r<=120000;r+=10000){const c=cost(r,0,false);L.push(`<tr class="pick${r===r0?' cur':''}" data-r="${r}"><td>${(r/10000)}万円</td><td>${yen(c.sum)}</td><td>${(Math.round(c.sum/r*10)/10)}か月分</td></tr>`)}
+  $('t-hy').innerHTML=L.join('');
+}
+const fire=el=>{el.dispatchEvent(new Event('input',{bubbles:true}))};
+IDS.forEach(id=>$(id).addEventListener('input',calc));
+$('nyukyo').addEventListener('change',calc);
+document.querySelectorAll('.qb').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const el=$(q.dataset.for);el.value=b.dataset.v;fire(el)}));
+$('t-hy').addEventListener('click',e=>{const tr=e.target.closest('tr[data-r]');if(!tr)return;const el=$('rent');el.value=tr.dataset.r;fire(el);el.scrollIntoView({behavior:'smooth',block:'center'})});
+window.btShare=()=>{const r=num('rent'),k=num('kanri');const c=cost(r,k,true);if(!c.sum)return'';
+  const L=[`家賃 ${yen(r)}`+(k?`＋管理費 ${yen(k)}`:'')];c.it.forEach(x=>{if(x[1])L.push(`・${x[0]}：${yen(x[1])}`)});
+  L.push(`初期費用の合計：${yen(c.sum)}`+(r?`（家賃の${Math.round(c.sum/r*10)/10}か月分）`:''));
+  const ex=num('gyosha')+num('kagu');if(ex)L.push(`引っ越し全体：${yen(c.sum+ex)}`);return L.join('\n')};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
