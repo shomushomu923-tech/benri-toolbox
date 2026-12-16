@@ -44,6 +44,7 @@
     ['furusato.html','ふるさと納税の上限額のめやす','年収と家族構成から、自己負担2,000円で寄付できる上限額と内訳','money','ふるさとのうぜい ふるさと納税 上限 上限額 控除 こうじょ 寄付 きふ 寄附 返礼品 ワンストップ 確定申告 住民税 所得税 2000円'],
     ['shusseki.html','あと何回休める？出席・欠席の計算','3分の2出席なら何回休める？遅刻〇回で欠席1回にも対応、科目ごとに記録','univ','しゅっせき 出席 欠席 けっせき 休める 何回休める 遅刻 ちこく 3分の2 単位 落とす 出席率 授業 講義 サボり'],
     ['kyuryobi.html','給料日まで1日いくら使える？','残金と払う予定のお金から1日・1週間の予算、毎日の記録で使いすぎを防ぐ','money','きゅうりょうび 給料日 給料日まで 1日いくら 予算 やりくり 残金 ざんきん 生活費 金欠 きんけつ ピンチ 仕送り バイト代 家計簿'],
+    ['ryori.html','料理の分量換算','レシピを〇人分に、大さじ・小さじ・カップ⇔グラムの換算と早見表','other','りょうり 料理 レシピ 分量 ぶんりょう 人数 何人分 倍 大さじ おおさじ 小さじ こさじ カップ グラム 計量 けいりょう 合 お菓子 調味料'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -132,6 +133,7 @@
   'furusato.html':['#10b981',`<path d="M24 40s-15-8.5-15-19a8 8 0 0115-4 8 8 0 0115 4c0 10.5-15 19-15 19z" fill="#fff"/><path d="M17 24l5-5 4 4 5-5" fill="none" stroke="#10b981" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="30" y="30" width="12" height="10" rx="2" fill="#fde68a" stroke="#fff" stroke-width="2"/><path d="M36 30v10M30 34h12" stroke="#fff" stroke-width="1.6"/>`],
   'shusseki.html':['#3b82f6',`<rect x="8" y="10" width="32" height="30" rx="4" fill="#fff"/><path d="M8 18h32" stroke="#bfdbfe" stroke-width="3"/><path d="M16 6v8M32 6v8" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M14 27l3 3 5-6" fill="none" stroke="#3b82f6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 25l6 6M33 25l-6 6" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round"/><circle cx="38" cy="38" r="6" fill="#fde68a" stroke="#fff" stroke-width="2"/>`],
   'kyuryobi.html':['#10b981',`<rect x="7" y="11" width="27" height="27" rx="4" fill="#fff"/><path d="M7 18h27" stroke="#a7f3d0" stroke-width="3"/><path d="M14 7v7M27 7v7" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M12 25h5M20 25h5M12 31h5" stroke="#10b981" stroke-width="2.4" stroke-linecap="round"/><circle cx="34" cy="33" r="9" fill="#fde68a" stroke="#fff" stroke-width="2.4"/><path d="M30.5 28.5l3.5 4.5 3.5-4.5M34 33v5.5M31 34h6M31 37h6" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`],
+  'ryori.html':['#64748b',`<path d="M8 22h32v4a12 12 0 01-12 12h-8A12 12 0 018 26z" fill="#fff"/><path d="M5 22h38" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M18 16c0-3 3-3 3-6M26 16c0-3 3-3 3-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="36" cy="33" rx="5" ry="3.4" fill="#fde68a" stroke="#64748b" stroke-width="1.6"/><path d="M40.5 31.5l4.5-3" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -228,6 +230,7 @@
         'furusato.html':[['ふるさと納税 ふるさとのうぜい 上限 上限額 控除上限 限度額 寄付 寄附 返礼品 ワンストップ 自己負担 2000円 2,000円 いくらまで 楽天ふるさと さとふる ふるなび 節税 住民税 還付',3,'年収と家族構成から、自己負担2,000円で寄付できる上限額のめやすがわかります']],
         'shusseki.html':[['あと何回休める 何回休める 休める 欠席 けっせき 出席 しゅっせき 出席日数 出席率 遅刻 ちこく 3分の2 3分の1 単位落とす 単位を落と 落単 サボ 休んでも 授業 講義 出席回数 欠席回数 公欠',3,'授業の回数と出席のルールから、科目ごとにあと何回休めるかがわかります']],
         'kyuryobi.html':[['給料日 給料日まで 1日いくら 一日いくら 1日に使える 使えるお金 予算 やりくり 残金 残高 金欠 ピンチ 足りない 生活費 仕送り バイト代 振込日 次の給料 月末 節約 使いすぎ 家計簿',3,'残金と給料日から、給料日まで1日・1週間にいくら使えるかがわかります']],
+        'ryori.html':[['料理 りょうり レシピ 分量 何人分 人分 人前 倍量 半量 大さじ 小さじ おおさじ こさじ 計量スプーン 計量カップ カップ グラム 何グラム 調味料 しょうゆ 砂糖 小麦粉 薄力粉 バター 合 お菓子作り',3,'レシピの分量を人数に合わせたり、大さじ・小さじをグラムに換算したりできます']],
         'ai.html':[['ai えーあい チャット 相談 質問 わからない どれを使え どのツール おすすめ 教えて',2,'やりたいことを文で書くと、AIが合うツールと計算のめやすを答えます']],
         'timer.html':[['タイマー ストップウォッチ ポモドーロ 集中 勉強時間 計測 測る はかる ラップ アラーム 分後に 分計 砂時計 オイル時計',3,'タイマーやストップウォッチで時間を計れます。勉強時間の記録も'],
           ['勉強 休憩',1,'集中と休けいをくり返すポモドーロで勉強できます']],
@@ -268,6 +271,8 @@
         'furusato.html':t=>{const y=yens(t).find(x=>!x.off);return y&&/年収/.test(t)?[['g',y.v,'年収'+y.v.toLocaleString()+'円']]:[]},
         'kyuryobi.html':t=>{const r=[],y=yens(t).find(x=>!x.off),d=one(t,/(\d{1,2})\s*日\s*(?:が|に|の)?\s*(?:給料|きゅうりょう|振込|仕送り)/)||one(t,/(?:給料日|給料|振込日|仕送り)\s*(?:は|が)?\s*(\d{1,2})\s*日/);
           if(y)r.push(['zan',y.v,'残金'+y.v.toLocaleString()+'円']);if(d&&d>=1&&d<=31)r.push(['pday',d,'給料日'+d+'日']);return r},
+        'ryori.html':t=>{const r=[],a=one(t,/(\d+(?:\.\d+)?)\s*人(?:分|前)?(?:の|を|から)/),b=one(t,/(?:を|に|→)\s*(\d+(?:\.\d+)?)\s*人(?:分|前)?/);
+          if(a)r.push(['from',a,a+'人分']);if(b)r.push(['to',b,b+'人分']);return r},
         'wareki.html':t=>{const n=one(t,/((?:18|19|20)\d\d)\s*年/);return n?[['sy',n,n+'年']]:[]},
       };
       const cards=[...all.querySelectorAll('a.card[href^="tools/"]')].map((a,i)=>{

@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>料理の分量換算｜レシピの人数換算・大さじ小さじ・カップ↔グラム | べんりツール箱</title>
+<meta name="description" content="2人分のレシピを3人分・5人分にするなど、材料の分量を人数に合わせて一度に計算する無料ツール。レシピを貼りつけるだけで「大さじ1と小さじ1/2」のように計量スプーンで量れる形にします。しょうゆ・砂糖・小麦粉・バターなどの大さじ・小さじ・カップ⇔グラム換算と早見表つき。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 10px}
+.tabs label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:48px;padding:8px 6px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.9rem;line-height:1.35;cursor:pointer;color:var(--text)!important}
+.tabs input{position:absolute;opacity:0;pointer-events:none}
+.tabs label:has(input:checked){background:var(--accent);color:#fff!important;border-color:var(--accent)}
+.tabs label:has(input:focus-visible){outline:3px solid #a5b4fc}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.tm{display:flex;align-items:center;gap:6px}
+.tm input,.tm select{width:100%;min-width:0}
+.tm span{white-space:nowrap}
+.opts .tm input[type=number]{width:100%}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+textarea#rec{width:100%;min-height:9.5em;font-size:16px;line-height:1.6;padding:8px 10px;border:1px solid var(--line);border-radius:10px;box-sizing:border-box}
+select{font-size:16px}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.6rem;font-weight:800;color:#047857;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.88rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw td.new{font-weight:800;color:#047857}
+.tw td small{display:block;color:var(--sub);font-weight:400;font-size:.76rem}
+.tw td.keep{color:var(--sub)}
+.tw tr.click{cursor:pointer}
+.tw tr.me td{background:#ecfdf5;font-weight:700}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.25rem}
+.copyrow{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.copyrow button{padding:6px 12px;font-size:.88rem}
+.copyrow span{font-size:.85rem;color:#047857;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>料理の分量換算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">レシピの分量を作りたい人数に合わせて計算したり、大さじ・小さじ・カップをグラムに換算したりできます。入力内容は送信されません。</p>
+
+<div class="tabs" role="radiogroup" aria-label="計算のしかた">
+  <label><input type="radio" name="mode" value="a" id="mode-a">👨‍🍳 レシピを<br>〇人分にする</label>
+  <label><input type="radio" name="mode" value="b" id="mode-b">🥄 大さじ・小さじ<br>⇔ グラム</label>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts" id="f-a">
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="from">もとのレシピ</label> <button type="button" class="i" data-tip="見ているレシピが何人分かです。「2人分」と書いてあれば2を入れます。「作りやすい分量」のときは、だいたい何人分かを考えて入れます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="from" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 2"><span>人分</span></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="to">作りたい人数</label> <button type="button" class="i" data-tip="何人分を作りたいかです。1.5人分のような小数も入れられます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="to" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 3"><span>人分</span></div>
+    </div>
+  </div>
+  <div class="quick" id="toq"><span style="font-size:.82rem;color:var(--sub);align-self:center">作りたい人数:</span><button type="button" data-v="1">1人</button><button type="button" data-v="2">2人</button><button type="button" data-v="3">3人</button><button type="button" data-v="4">4人</button><button type="button" data-v="5">5人</button><button type="button" data-v="6">6人</button></div>
+  <div>
+    <div class="lbl"><label for="rec">材料と分量（1行に1つ）</label> <button type="button" class="i" data-tip="レシピの材料を1行に1つずつ、「しょうゆ 大さじ2」「豚肉 200g」「玉ねぎ 1/2個」のように入れます。レシピサイトの材料の部分をそのまま貼りつけてもOKです。「少々」「適量」はそのままにします。" aria-label="説明">i</button></div>
+    <textarea id="rec" placeholder="例:&#10;豚こま肉 200g&#10;玉ねぎ 1/2個&#10;しょうゆ 大さじ2&#10;砂糖 小さじ1と1/2&#10;水 1/2カップ&#10;塩 少々"></textarea>
+    <div class="quick"><button type="button" id="ex">例を入れてみる</button></div>
+  </div>
+</div>
+
+<div class="opts" id="f-b" hidden>
+  <div>
+    <div class="lbl"><label for="ing">材料</label> <button type="button" class="i" data-tip="量りたい材料です。同じ大さじ1でも、材料によって重さがちがいます（しょうゆは約18g、砂糖は約9g）。" aria-label="説明">i</button></div>
+    <div class="tm"><select id="ing"></select></div>
+  </div>
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="amt">量</label> <button type="button" class="i" data-tip="換算したい量の数字です。「1.5」のような小数も入れられます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 2"></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="unit">単位</label> <button type="button" class="i" data-tip="入れた量の単位です。大さじ＝15ml、小さじ＝5ml、1カップ＝200ml、1合＝180mlで計算します。" aria-label="説明">i</button></div>
+      <div class="tm"><select id="unit"><option value="tbsp">大さじ</option><option value="tsp">小さじ</option><option value="cup">カップ</option><option value="ml">ml（cc）</option><option value="g">g（グラム）</option><option value="go">合</option></select></div>
+    </div>
+  </div>
+</div>
+
+<div id="out-a">
+<div class="res"><div class="lb">分量の倍率 <button type="button" class="i" data-tip="作りたい人数 ÷ もとのレシピの人数です。すべての材料の分量に、この数字をかけています。" aria-label="説明">i</button></div>
+  <div class="big" id="ra">—</div><div class="sub" id="rsa"></div></div>
+<p id="msg" aria-live="polite"></p>
+<div class="tw"><table><thead><tr><th>材料</th><th>もとの分量</th><th id="th-new">作る分量</th></tr></thead><tbody id="tba"></tbody></table></div>
+<div class="copyrow"><button type="button" class="ghost" id="cp">作る分量をコピー</button><span id="cpm" aria-live="polite"></span></div>
+</div>
+
+<div id="out-b" hidden>
+<div class="res"><div class="lb">重さ（グラム） <button type="button" class="i" data-tip="選んだ材料の、計量スプーンやカップで量ったときの重さのめやすです。すり切りで量ったときの一般的な数字で、材料の種類や量り方で少し変わります。" aria-label="説明">i</button></div>
+  <div class="big" id="rb">—</div><div class="sub" id="rsb"></div></div>
+<div class="stats">
+  <div class="stat"><div class="n" id="b-tbsp">—</div><div class="l">大さじ <button type="button" class="i" data-tip="大さじ（15ml）で量ると何杯分かです。小さじと組み合わせた量り方も出します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="b-tsp">—</div><div class="l">小さじ <button type="button" class="i" data-tip="小さじ（5ml）で量ると何杯分かです。大さじ1＝小さじ3です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="b-cup">—</div><div class="l">カップ <button type="button" class="i" data-tip="計量カップ（200ml）で何杯分かです。お米用の1合カップ（180ml）とはちがうので注意します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="b-ml">—</div><div class="l">ml（cc） <button type="button" class="i" data-tip="体積（かさ）です。1ml＝1ccです。" aria-label="説明">i</button></div></div>
+</div>
+</div>
+
+<h2 class="sub">重さの早見表（すり切り） <button type="button" class="i" data-tip="小さじ1・大さじ1・1カップのグラムのめやすです。行を押すと、その材料で換算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>材料</th><th>小さじ1<br>(5ml)</th><th>大さじ1<br>(15ml)</th><th>1カップ<br>(200ml)</th></tr></thead><tbody id="tbt"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールには2つの使い方があります。<b>レシピを〇人分にする</b>では、<mark class="t">もとのレシピ</mark>が何人分かと<b>作りたい人数</b>を入れ、材料を1行に1つずつ「しょうゆ 大さじ2」「豚肉 200g」のように書くと、すべての材料を同じ<mark class="t">倍率</mark>でかけた分量が表になります。レシピサイトの材料の部分をコピーしてそのまま貼りつけても読み取れます。<b>大さじ・小さじ ⇔ グラム</b>では、材料を選んで量を入れると、グラム・大さじ・小さじ・カップ・mlの全部をいっぺんに確かめられます。</p>
+<p>計量スプーンは<mark class="t">大さじ</mark>が15ml、<mark class="t">小さじ</mark>が5mlなので、大さじ1＝小さじ3です。人数を変えると「大さじ1.67」のような量りにくい数字になりがちですが、このツールでは<b>大さじ1と小さじ2</b>のように<mark class="k">実際にスプーンで量れる形（小さじ1/4きざみ）になおして表示</mark>します。玉ねぎ1/2個を3人分にした「3/4個」のような数も、分数で見やすくしています。</p>
+<p>同じ大さじ1でも、材料によって重さがちがいます。しょうゆやみりんは約18g、砂糖（上白糖）や小麦粉は約9g、油やバターは約12gです。はかりで量りたいときや、お菓子作りでグラムの指定があるときは、早見表を使ってください。数字は<mark class="t">すり切り</mark>で量ったときの一般的なめやすで、材料の種類や詰め方で少し変わります。お米は<mark class="t">1合</mark>＝180ml＝約150gです。</p>
+<p>注意したいのは、<mark class="k">人数を増やすときに、塩・しょうゆなどの調味料をそのまま倍にすると味が濃くなりやすい</mark>ことです。煮物の水分は鍋の大きさで蒸発する量が変わるので、調味料は計算した量の8〜9割から入れて、味見をしながら足すと失敗しにくくなります。焼き時間・煮る時間は人数に比例しないので、レシピの時間をもとに様子を見て調節してください。一人暮らしの食費のやりくりには「一人暮らしの生活費シミュレーション」、温度や重さの単位の変換には「単位変換」も使えます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のボタンで「レシピを〇人分にする」か「大さじ・小さじ ⇔ グラム」を選びます。</li><li>人数と材料（1行に1つ）、または材料と量を入れます。</li><li>作る分量やグラムのめやすが出ます。早見表の行を押すと、その材料で換算できます。</li></ol>
+  <div class="tips">💡 レシピサイトの材料をそのまま貼りつけてもOKです。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// [名前, 小さじ1(g), 大さじ1(g), 1カップ(g), 見つける言葉]  すり切りの一般的なめやす
+const ING=[
+ ['水',5,15,200,'水|だし|出汁|スープ|湯'],['酒',5,15,200,'酒|料理酒'],['酢',5,15,200,'酢|ポン酢|ぽん酢'],
+ ['しょうゆ',6,18,230,'しょうゆ|醤油|しょう油|めんつゆ'],['みりん',6,18,230,'みりん|味醂'],['みそ',6,18,230,'みそ|味噌'],
+ ['砂糖（上白糖）',3,9,130,'砂糖|上白糖|さとう|三温糖|きび砂糖'],['グラニュー糖',4,12,180,'グラニュー糖'],
+ ['塩（精製塩）',6,18,240,'塩|食塩|しお'],['あら塩',5,15,180,'あら塩|粗塩'],
+ ['小麦粉（薄力粉）',3,9,110,'小麦粉|薄力粉'],['強力粉',3,9,110,'強力粉'],['片栗粉',3,9,130,'片栗粉|かたくり粉'],
+ ['サラダ油・ごま油',4,12,180,'油|サラダ油|ごま油|オリーブオイル|オリーブ油'],['バター',4,12,180,'バター|マーガリン'],
+ ['マヨネーズ',4,12,190,'マヨネーズ'],['ケチャップ',6,18,230,'ケチャップ'],['ウスターソース',6,18,240,'ソース|中濃ソース|ウスターソース'],
+ ['はちみつ',7,21,280,'はちみつ|蜂蜜|ハチミツ'],['牛乳',5,15,210,'牛乳|ミルク'],['生クリーム',5,15,200,'生クリーム'],
+ ['パン粉',1,3,40,'パン粉'],['粉チーズ',2,6,90,'粉チーズ'],['ベーキングパウダー',4,12,null,'ベーキングパウダー'],
+ ['米',null,null,170,'米|ごはん|白米']];
+const NUM='(\\d+(?:\\.\\d+)?と\\d+\\/\\d+|\\d+\\/\\d+|\\d+(?:\\.\\d+)?)';
+const SUF='(kg|キロ|g|グラム|ml|mL|ML|cc|CC|l|L|リットル|個|こ|本|枚|片|かけ|株|束|袋|切れ|丁|合|カップ|杯|房|尾|玉|パック|缶|粒|節|さじ|cm|センチ)';
+function nrm(s){return String(s).replace(/[０-９．／]/g,c=>c==='．'?'.':c==='／'?'/':String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+  .replace(/½/g,'1/2').replace(/¼/g,'1/4').replace(/¾/g,'3/4').replace(/⅓/g,'1/3').replace(/⅔/g,'2/3').replace(/(\d)\s*[・･]\s*(\d)/g,'$1.$2')}
+function val(t){const m=/^(\d+(?:\.\d+)?)と(\d+)\/(\d+)$/.exec(t);if(m)return +m[1]+m[2]/m[3];const f=/^(\d+)\/(\d+)$/.exec(t);if(f)return f[2]>0?f[1]/f[2]:0;return parseFloat(t)}
+function parseLine(line){
+  const raw=line.trim();if(!raw)return null;const s=nrm(raw);
+  const src=m=>s.slice(m[1].length).replace(/^[\s:：・…\.]+/,'');
+  let m=new RegExp('^(.*?)[\\s:：・…\\.]*(大さじ|小さじ|大匙|小匙)\\s*'+NUM+'\\s*(.*)$').exec(s);
+  if(m)return {name:clean(m[1]),q:val(m[3]),unit:/大/.test(m[2])?'大さじ':'小さじ',rest:m[4],raw,src:src(m)};
+  m=new RegExp('^(.*?)[\\s:：・…]*'+NUM+'\\s*'+SUF+'(.*)$').exec(s);
+  if(m)return {name:clean(m[1]),q:val(m[2]),unit:normU(m[3]),rest:m[4],raw,src:src(m)};
+  m=new RegExp('^(.*?)[\\s:：・…]*(カップ)\\s*'+NUM+'(.*)$').exec(s);
+  if(m)return {name:clean(m[1]),q:val(m[3]),unit:'カップ',rest:m[4],raw,src:src(m)};
+  m=new RegExp('^(.*?)[\\s:：・…]+'+NUM+'\\s*$').exec(s);
+  if(m)return {name:clean(m[1]),q:val(m[2]),unit:'',rest:'',raw,src:src(m)};
+  m=/^(.*?)[\s:：・…]*(少々|適量|適宜|ひとつまみ|少量|お好みで?|好みで|各?少し)(.*)$/.exec(s);
+  if(m&&m[1].trim())return {name:clean(m[1]),q:null,raw,src:m[2]+m[3]};
+  return {name:raw,q:null,raw,src:''}}
+function clean(n){return n.replace(/^[\s・●○◎◯■□★☆\-\*]+/,'').replace(/[\s:：・…\.]+$/,'')||'（材料）'}
+function normU(u){return ({'キロ':'kg','グラム':'g','mL':'ml','ML':'ml','cc':'ml','CC':'ml','L':'l','リットル':'l','こ':'個','センチ':'cm'})[u]||u}
+function findIng(name){let best=null,bl=0;ING.forEach(x=>x[4].split('|').forEach(w=>{if(name.includes(w)&&w.length>bl){best=x;bl=w.length}}));return best}
+// 分数の表示（1/4きざみ）
+function frac(x){const q=Math.round(x*4)/4,w=Math.floor(q),r=Math.round((q-w)*4);const f=['','1/4','1/2','3/4'][r];
+  return w&&f?w+'と'+f:w?String(w):f||'0'}
+// 1/3きざみもある材料（1/3個など）
+function fracAny(x){const q4=Math.round(x*4)/4,q3=Math.round(x*3)/3;
+  if(Math.abs(q4-x)<=Math.abs(q3-x)+1e-9)return frac(x);const w=Math.floor(q3+1e-9),r=Math.round((q3-w)*3);const f=['','1/3','2/3'][r];return w&&f?w+'と'+f:w?String(w):f}
+const r1=x=>Math.round(x*10)/10;
+const nf=x=>x>=100?Math.round(x).toLocaleString('ja-JP'):x>=10?String(Math.round(x)):String(r1(x));
+function spoons(tsp){ // 小さじの杯数 → 大さじ・小さじの組み合わせ
+  const q=Math.round(tsp*4)/4;if(q<=0)return 'ほんの少し（小さじ1/4未満）';const b=Math.floor(q/3+1e-9),s=q-b*3;
+  if(!b)return '小さじ'+frac(s);if(s<0.01)return '大さじ'+b;return '大さじ'+b+'＋小さじ'+frac(s)}
+function scaled(p,k){
+  const v=p.q*k,u=p.unit;
+  if(u==='大さじ'||u==='小さじ'){const tsp=v*(u==='大さじ'?3:1);const ing=findIng(p.name);
+    return {main:spoons(tsp),note:(u==='大さじ'?'大さじ'+nf(v):'小さじ'+nf(v))+(ing&&ing[1]?'・約'+nf(tsp*ing[1])+'g':'')}}
+  if(u==='g'||u==='ml')return {main:nf(v)+u,note:''};
+  if(u==='kg'||u==='l'){const sm=v*1000;return sm<1000?{main:nf(sm)+(u==='kg'?'g':'ml'),note:nf(v)+(u==='l'?'L':u)}:{main:Math.round(v*100)/100+(u==='l'?'L':u),note:nf(sm)+(u==='kg'?'g':'ml')}}
+  if(u==='カップ'){const ing=findIng(p.name);return {main:'カップ'+frac(v),note:nf(v*200)+'ml'+(ing&&ing[3]?'・約'+nf(v*ing[3])+'g':'')}}
+  if(u==='合')return {main:frac(v)+'合',note:nf(v*180)+'ml'+(/米/.test(p.name)?'・約'+nf(v*150)+'g':'')};
+  if(u==='cm')return {main:nf(v)+'cm',note:''};
+  if(u==='')return {main:fracAny(v),note:r1(v)!==v?'（'+r1(v)+'）':''};
+  const f=fracAny(v);return {main:f+u,note:Math.abs(val(f)-v)>0.01?'計算では'+r1(v)+u:''}}
+function mode(){return $('mode-b').checked?'b':'a'}
+function calc(){
+  const b=mode()==='b';$('f-a').hidden=b;$('out-a').hidden=b;$('f-b').hidden=!b;$('out-b').hidden=!b;
+  b?calcB():calcA();renderTable()}
+function calcA(){
+  const from=parseFloat($('from').value)||0,to=parseFloat($('to').value)||0,lines=$('rec').value.split(/\r?\n/).map(parseLine).filter(Boolean);
+  const msg=$('msg');msg.textContent='';
+  const k=from>0?to/from:0;
+  $('th-new').textContent=to>0?nf(to)+'人分':'作る分量';
+  if(!from&&!to&&!lines.length){$('ra').textContent='—';$('rsa').textContent='もとの人数・作りたい人数・材料を入れると、ここに倍率が出ます。';$('tba').innerHTML='<tr><td colspan="3" style="text-align:center;color:var(--sub)">材料を入れると表が出ます</td></tr>';return}
+  if(!from)msg.textContent='もとのレシピが何人分かを入れてください（0人分では計算できません）。';
+  else if(!to)msg.textContent='作りたい人数を入れてください。';
+  if(k>0){$('ra').innerHTML=nf(k)===String(k)?k+'倍':'約'+r1(k)+'倍 <small>（'+nf(to)+'÷'+nf(from)+'）</small>';
+    $('rsa').innerHTML=`${nf(from)}人分 → <b>${nf(to)}人分</b>。すべての材料を <b>${r1(k)}倍</b> にしています。`+(k>=2?'<br>調味料は8〜9割から入れて、味見をしながら足すと濃くなりすぎません。':'')}
+  else{$('ra').textContent='—';$('rsa').textContent=''}
+  $('tba').innerHTML=lines.length?lines.map(p=>{
+    if(p.q==null||!isFinite(p.q))return `<tr><td>${esc(p.name)}</td><td class="keep">${esc(p.src)||'—'}</td><td class="keep">そのまま<small>${/少々|適量|適宜|ひとつまみ|少量|お好み/.test(p.raw)?'量は好みで':'分量が読みとれませんでした'}</small></td></tr>`;
+    const o=esc(p.src)||'—';
+    if(!(k>0))return `<tr><td>${esc(p.name)}</td><td>${o}</td><td class="keep">—</td></tr>`;
+    const s=scaled(p,k);return `<tr><td>${esc(p.name)}</td><td>${o}</td><td class="new">${esc(s.main)}${p.rest&&p.rest.trim()?' '+esc(p.rest.trim()):''}${s.note?'<small>'+esc(s.note)+'</small>':''}</td></tr>`}).join(''):
+    '<tr><td colspan="3" style="text-align:center;color:var(--sub)">材料を1行に1つずつ入れると表が出ます</td></tr>';
+}
+const ML={tbsp:15,tsp:5,cup:200,ml:1,go:180};
+function calcB(){
+  const ing=ING[+$('ing').value]||ING[0],a=parseFloat($('amt').value)||0,u=$('unit').value;
+  const gPerMl=ing[2]?ing[2]/15:ing[3]?ing[3]/200:1,isRice=ing[0]==='米';
+  let ml,g;
+  if(u==='g'){g=a;ml=isRice?a/150*180:a/gPerMl}else{ml=a*ML[u];g=isRice?ml/180*150:ml*gPerMl}
+  const set=(id,t)=>$(id).textContent=t;
+  if(!a){set('rb','—');$('rsb').textContent='材料と量を入れると、ここに重さが出ます。';['b-tbsp','b-tsp','b-cup','b-ml'].forEach(i=>set(i,'—'));return}
+  $('rb').innerHTML='約'+nf(g)+'g';
+  $('rsb').innerHTML=`${esc(ing[0])} ${({tbsp:'大さじ',tsp:'小さじ',cup:'カップ'})[u]?({tbsp:'大さじ',tsp:'小さじ',cup:'カップ'})[u]+nf(a):nf(a)+({ml:'ml',g:'g',go:'合'})[u]} は、約 <b>${nf(g)}g</b>・<b>${nf(ml)}ml</b> です。`+
+    (isRice?'<br>お米は1合（180ml）＝約150gで計算しています。':'');
+  set('b-tbsp',spoons(ml/5).replace('ほんの少し（小さじ1/4未満）','少し'));
+  set('b-tsp','小さじ'+nf(ml/5));
+  set('b-cup','カップ'+(ml/200>=0.25?frac(ml/200):r1(ml/200)));
+  set('b-ml',nf(ml)+'ml');
+}
+function renderTable(){const cur=+$('ing').value;
+  $('tbt').innerHTML=ING.map((x,i)=>`<tr class="click${mode()==='b'&&i===cur?' me':''}" data-i="${i}"><td>${x[0]}</td><td>${x[1]!=null?x[1]+'g':'—'}</td><td>${x[2]!=null?x[2]+'g':'—'}</td><td>${x[3]!=null?x[3]+'g':'—'}</td></tr>`).join('')+
+  '<tr><td colspan="4" style="text-align:left;color:var(--sub);font-size:.78rem">米は1合（180ml）＝約150g。数字は一般的なめやすです。</td></tr>'}
+$('ing').innerHTML=ING.map((x,i)=>`<option value="${i}">${x[0]}</option>`).join('');
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts,.tabs'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('.opts,.tabs'))calc()});
+$('toq').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('to').value=b.dataset.v;$('to').dispatchEvent(new Event('input',{bubbles:true}))});
+$('ex').addEventListener('click',()=>{$('rec').value='豚こま肉 200g\n玉ねぎ 1/2個\nしょうゆ 大さじ2\n砂糖 小さじ1と1/2\nみりん 大さじ1\n水 1/2カップ\n塩 少々';
+  if(!$('from').value){$('from').value=2}$('rec').dispatchEvent(new Event('input',{bubbles:true}));$('from').dispatchEvent(new Event('input',{bubbles:true}))});
+$('tbt').addEventListener('click',e=>{const r=e.target.closest('tr[data-i]');if(!r)return;$('mode-b').checked=true;$('ing').value=r.dataset.i;
+  if(r.dataset.i==='24'){$('unit').value='go';$('unit').dispatchEvent(new Event('change',{bubbles:true}))}$('ing').dispatchEvent(new Event('change',{bubbles:true}));$('mode-b').dispatchEvent(new Event('change',{bubbles:true}));
+  document.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'start'})});
+function shareA(){const rows=[...$('tba').querySelectorAll('tr')].map(tr=>{const c=tr.querySelectorAll('td');if(c.length<3)return'';const n=c[2].cloneNode(true);n.querySelectorAll('small').forEach(s=>s.remove());
+  const v=n.textContent.trim();return v&&v!=='—'?c[0].textContent+' '+(v==='そのまま'?c[1].textContent==='—'?'':c[1].textContent:v):''}).filter(Boolean);
+  return rows.length?($('th-new').textContent+'の材料\n'+rows.map(r=>'・'+r.replace(/\s+$/,'')).join('\n')):''}
+$('cp').addEventListener('click',async()=>{const t=shareA();if(!t){$('cpm').textContent='先に材料と人数を入れてください';return}
+  try{await navigator.clipboard.writeText(t);$('cpm').textContent='コピーしました'}catch(e){$('cpm').textContent='コピーできませんでした'}});
+window.btShare=()=>mode()==='a'?shareA():($('rb').textContent==='—'?'':$('rsb').innerText);
+if(!$('mode-a').checked&&!$('mode-b').checked)$('mode-a').checked=true;
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
