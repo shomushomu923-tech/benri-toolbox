@@ -28,6 +28,7 @@
     ['suimin.html','睡眠サイクル計算','90分周期で、すっきり起きられる時刻と何時に寝ればいいか','date other','すいみん 睡眠 ねる 寝る 起きる おきる 90分 さいくる 何時に寝る 目覚まし アラーム 仮眠 昼寝'],
     ['benkyo-keikaku.html','試験日までの勉強計画','残り日数から1日何ページ・何問？毎日の予定表も','univ date','べんきょうけいかく 勉強計画 勉強 スケジュール 試験 しけん テスト 資格 ノルマ 逆算 ぎゃくさん 問題集 ページ'],
     ['tedori.html','手取り計算','月給・年収から税金と社会保険料を引いた手取りはいくら？','money','てどり 手取り 額面 がくめん 月給 年収 給料 給与 税金 ぜいきん 社会保険料 所得税 住民税 新社会人 初任給'],
+    ['denki.html','電気代計算','家電のW数と使う時間から1日・1か月・1年の電気代、早見表も','money','でんきだい 電気代 電気料金 でんき 家電 エアコン ドライヤー こたつ 電子レンジ ワット w kwh 節約 せつやく 一人暮らし'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -100,6 +101,7 @@
   'suimin.html':['#ec4899',`<path d="M27 9a14 14 0 1 0 12 21A11 11 0 0 1 27 9z" fill="#fff"/><path d="M31 9h7l-7 8h7" fill="none" stroke="#fde68a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 19h4.5l-4.5 5h4.5" fill="none" stroke="#fde68a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="18" cy="26" r="1.6" fill="#ec4899"/><path d="M13 31c2 2 6 2 8 0" fill="none" stroke="#ec4899" stroke-width="2" stroke-linecap="round"/>`],
   'benkyo-keikaku.html':['#3b82f6',`<path d="M8 12c5-2 10-2 16 1v27c-6-3-11-3-16-1z" fill="#fff"/><path d="M40 12c-5-2-10-2-16 1v27c6-3 11-3 16-1z" fill="#dbeafe"/><path d="M12 18h8M12 23h8M12 28h6" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/><circle cx="36" cy="33" r="8" fill="#fde68a" stroke="#fff" stroke-width="2.2"/><circle cx="36" cy="33" r="3.6" fill="none" stroke="#ef4444" stroke-width="2"/><circle cx="36" cy="33" r="1.2" fill="#ef4444"/><path d="M28 18l2.5 2.5 5-5" fill="none" stroke="#3b82f6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`],
   'tedori.html':['#10b981',`<rect x="7" y="13" width="34" height="24" rx="4" fill="#fff"/><path d="M7 17l17 11 17-11" fill="none" stroke="#a7f3d0" stroke-width="2.4" stroke-linejoin="round"/><circle cx="34" cy="34" r="9" fill="#fde68a" stroke="#fff" stroke-width="2.4"/><text x="34" y="38.5" font-size="12" font-weight="800" fill="#b45309" text-anchor="middle" font-family="Arial">¥</text><path d="M13 9v-3M13 9l-2.5-2.5M13 9l2.5-2.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`],
+  'denki.html':['#10b981',`<path d="M27 5L13 27h10l-3 16 15-23H25z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/><circle cx="36" cy="36" r="8" fill="#fde68a"/><text x="36" y="40" font-size="10" font-weight="700" text-anchor="middle" fill="#047857" font-family="sans-serif">¥</text>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -180,6 +182,7 @@
         'suimin.html':[['睡眠 すいみん 寝る時間 寝る時刻 何時に寝 何時に起き 起きる時間 起きたい 早起き 寝坊 目覚め 目覚まし アラーム 90分 睡眠サイクル 仮眠 昼寝 夜ふかし 徹夜 眠い ねむい',3,'起きたい時刻から何時に寝ればいいか、すっきり起きられる時刻がわかります']],
         'benkyo-keikaku.html':[['勉強計画 勉強の計画 スケジュール 計画 計画表 ノルマ 1日何ページ 1日何問 何ページ 何問 逆算 問題集 参考書 テキスト 資格 資格試験 検定 宅建 簿記 toeic 受験 定期テスト 期末 中間 過去問 間に合う 終わらせ',3,'試験日までの日数から、1日に何ページ・何問やればいいかと毎日の予定表を作れます']],
         'tedori.html':[['手取り てどり 額面 がくめん 手取り額 実際にもらえる 振り込まれる 天引き 社会保険料 健康保険料 厚生年金 所得税 住民税 税金いくら 初任給 新社会人 月給 年収',3,'額面の月給・年収から、税金と社会保険料を引いた手取りがわかります']],
+        'denki.html':[['電気代 でんきだい 電気料金 電気 でんき 光熱費 家電 エアコン クーラー 暖房 冷房 ドライヤー こたつ 電子レンジ ストーブ ホットカーペット 電気毛布 冷蔵庫 ワット w kwh 節電 つけっぱなし',3,'家電のW数と使う時間から、1日・1か月・1年の電気代がわかります']],
         'ai.html':[['ai えーあい チャット 相談 質問 わからない どれを使え どのツール おすすめ 教えて',2,'やりたいことを文で書くと、AIが合うツールと計算のめやすを答えます']],
         'timer.html':[['タイマー ストップウォッチ ポモドーロ 集中 勉強時間 計測 測る はかる ラップ アラーム 分後に 分計 砂時計 オイル時計',3,'タイマーやストップウォッチで時間を計れます。勉強時間の記録も'],
           ['勉強 休憩',1,'集中と休けいをくり返すポモドーロで勉強できます']],
@@ -288,7 +291,7 @@
 
   // 入力をこの端末に覚えておく（次に開いたとき続きから。外部には送らない）
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
-  const OWN={'benkyo-keikaku.html':'benri-benkyo-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei'};
+  const OWN={'benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei'};
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
   const EXTRA={'nissu.html':'benri-nissu-dl','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
