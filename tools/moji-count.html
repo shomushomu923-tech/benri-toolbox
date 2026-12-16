@@ -13,7 +13,7 @@
 .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
 #gkw{position:relative;display:none}
 body.gkm #gkw{display:block}
-body.gkm #t{position:absolute;opacity:0;width:2px;height:2px;min-height:0;padding:0;border:0;resize:none;pointer-events:none;font-size:16px;z-index:-1}
+body.gkm #t{position:absolute;opacity:0;width:24px;height:24px;min-height:0;padding:0;margin:0;border:0;outline:0;resize:none;overflow:hidden;pointer-events:none;font-size:16px;line-height:1;z-index:-1;background:transparent;color:transparent;-webkit-text-fill-color:transparent;caret-color:transparent;box-shadow:none;white-space:pre}
 #gkpages{display:flex;flex-direction:column;gap:14px}
 .gk-no{font-size:.75rem;color:var(--sub);text-align:center;margin-bottom:2px}
 .gk-sc{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--line);border-radius:10px}
@@ -191,7 +191,7 @@ function layout(s){
   });
   return {pos,cell,rowEnd,lineStart,lineLast,rows:r+1,len:i};
 }
-let gkDir='v',GL=null;
+let gkDir='v',GL=null,gkIME=false;
 const gkp=$('gkpages');
 function gkOn(){return document.body.classList.contains('gkm')}
 // 原稿用紙の形（単位: マス=10）
@@ -229,16 +229,16 @@ function sheetSVG(L,p,dir,opt){
     let ch=o.ch;if(/\s/.test(ch))continue;if(dir==='v'&&VF[ch])ch=VF[ch];
     const q=cellXY(rr,c,dir);let dx=0,dy=0;
     if(dir==='v'&&SMALL.test(ch)){dx=1.2;dy=-1.2}
-    tx+=`<text x="${q.x+S/2+dx}" y="${q.y+S/2+dy}">${esc1(ch)}</text>`}}
-  g+=`<g font-size="${S*.78}" text-anchor="middle" dominant-baseline="central" fill="#222" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif">${tx}</g>`;
+    tx+=`<text x="${q.x+S/2+dx}" y="${q.y+S/2+dy}" text-anchor="middle" dominant-baseline="central">${esc1(ch)}</text>`}}
+  g+=`<g font-size="${S*.78}" text-anchor="middle" fill="#222" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif">${tx}</g>`;
   if(opt.hit){let hr='';for(let rr=0;rr<20;rr++)for(let c=0;c<21;c++){const q=cellXY(rr,c,dir);hr+=`<rect data-r="${p*20+rr}" data-c="${c}" x="${q.x}" y="${q.y}" width="${S}" height="${S}"/>`}
     g+=`<g fill="transparent">${hr}</g>`}
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${opt.pw||w}" height="${opt.ph||h}">${g}</svg>`;
 }
-function gkPages(L){const cp=L.pos[Math.min(t.selectionStart,L.len)]||{r:0,c:0};return Math.max(1,Math.ceil(Math.max(L.rows,cp.r+1)/20))}
+function gkPages(L){const cp=L.pos[Math.min(t.selectionEnd,L.len)]||{r:0,c:0};return Math.max(1,Math.ceil(Math.max(L.rows,cp.r+1)/20))}
 function drawGk(L){
   GL=L;if(!gkOn())return;
-  const cp=L.pos[Math.min(t.selectionStart,L.len)]||{r:0,c:0};
+  const cp=L.pos[Math.min(t.selectionEnd,L.len)]||{r:0,c:0};
   const pages=gkPages(L),{w,h}=sheetSize(gkDir);
   const box=$('gkw').clientWidth-2||340;
   const k=gkDir==='v'?Math.max(box/w,1.75):box/w; // 縦書きは小さくなりすぎないよう横スクロール
@@ -253,7 +253,7 @@ function drawGk(L){
   const cc=gkp.querySelector(`rect[data-r="${cp.r}"][data-c="${cp.c}"]`);
   if(cc){const sc=cc.closest('.gk-sc');let cr=cc.getBoundingClientRect();const sr=sc.getBoundingClientRect();
     if(cr.left<sr.left+4||cr.right>sr.right-4){sc.scrollLeft+=cr.left-sr.left-sr.width/2;cr=cc.getBoundingClientRect()}
-    t.style.top=(cr.top+scrollY)+'px';t.style.left=(cr.left+scrollX)+'px'}
+    if(!gkIME){t.style.top=(cr.top+scrollY)+'px';t.style.left=(cr.left+scrollX)+'px'}}
 }
 gkp.addEventListener('click',e=>{
   const sp=e.target.closest('rect[data-r]');if(!sp||!GL)return;
@@ -309,6 +309,9 @@ t.addEventListener('focus',()=>document.body.classList.add('gkf'));
 t.addEventListener('blur',()=>document.body.classList.remove('gkf'));
 addEventListener('resize',()=>{if(gkOn())count()});
 t.addEventListener('input',count);
+// 日本語の変換中は入力欄を動かさない（iPhone・iPadで文字がずれるのを防ぐ）
+t.addEventListener('compositionstart',()=>{gkIME=true});
+t.addEventListener('compositionend',()=>{gkIME=false;setTimeout(count,0)});
 $('indent').addEventListener('change',count);
 $('kanji').addEventListener('change',count);
 $('goal').addEventListener('input',count);
