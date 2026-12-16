@@ -49,6 +49,7 @@
     ['anki.html','暗記カード（単語帳）','表と裏を登録してめくって覚える、まだのカードだけシャッフル出題','univ','あんき 暗記 暗記カード 単語帳 たんごちょう フラッシュカード 英単語 用語 覚える おぼえる 小テスト 資格 一問一答'],
     ['tanka.html','どっちが安い？単価比較','100gあたり・1個あたりの値段をくらべる、まとめ買い・割引・ポイントも','money','たんか 単価 単価比較 どっちが安い 100gあたり 1個あたり グラム単価 まとめ買い 大容量 コスパ 割安 スーパー 買い物 かいもの'],
     ['loan.html','ローン返済シミュレーション','毎月の返済額・返済総額・利息を計算、元利均等と元金均等、ボーナス払い','money','ろーん ローン 返済 へんさい マイカーローン 自動車ローン カーローン 車 バイク ショッピングローン 教育ローン 金利 利息 毎月の返済額 元利均等 元金均等 ボーナス払い'],
+    ['kinenbi.html','記念日・誕生日カウント','付き合って何日？100日・〇か月・〇周年の記念日一覧、誕生日まであと何日','date','きねんび 記念日 誕生日 たんじょうび 付き合って何日 付き合った日 100日記念 何日目 1か月記念 周年 結婚記念日 カップル 推し あと何日'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -142,6 +143,7 @@
   'anki.html':['#3b82f6',`<rect x="13" y="7" width="26" height="19" rx="3" fill="#bfdbfe" stroke="#fff" stroke-width="2.4" transform="rotate(10 26 16)"/><rect x="7" y="15" width="30" height="22" rx="3.5" fill="#fff"/><circle cx="12" cy="20" r="2" fill="#3b82f6"/><path d="M5 20h7" ${S}/><text x="24" y="32" font-size="13" font-weight="800" fill="#3b82f6" text-anchor="middle" font-family="Arial">A</text><path d="M32 39l4 3 6-8" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`],
   'tanka.html':['#10b981',`<path d="M24 8v30M14 38h20" ${S}/><path d="M9 14h30" ${S}/><path d="M9 14l-5 11h10zM39 14l-5 11h10z" fill="#fff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/><circle cx="9" cy="21" r="2.6" fill="#fde68a"/><circle cx="39" cy="21" r="2.6" fill="#a7f3d0"/><path d="M30 33l3 3 6-7" fill="none" stroke="#fde68a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>`],
   'loan.html':['#10b981',`<path d="M7 30l3-8c.6-1.6 1.8-2.5 3.5-2.5h13c1.7 0 2.9.9 3.5 2.5l3 8v6H7z" fill="#fff"/><circle cx="13" cy="36" r="3.4" fill="#10b981" stroke="#fff" stroke-width="2.4"/><circle cx="27" cy="36" r="3.4" fill="#10b981" stroke="#fff" stroke-width="2.4"/><path d="M13 22.5l-1.6 5h17.2l-1.6-5z" fill="#a7f3d0"/><circle cx="37" cy="14" r="8" fill="#fde68a" stroke="#fff" stroke-width="2.4"/><path d="M34 11l3 3.5 3-3.5M37 14.5v4.5M34.5 15.5h5" fill="none" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>`],
+  'kinenbi.html':['#f97316',`<rect x="7" y="10" width="34" height="31" rx="4" fill="#fff"/><path d="M7 18h34" stroke="#fdba74" stroke-width="2.6"/><path d="M16 6v8M32 6v8" ${S}/><path d="M24 37c-6.5-4.2-9.5-7.4-9.5-11a4.6 4.6 0 019.5-1.6 4.6 4.6 0 019.5 1.6c0 3.6-3 6.8-9.5 11z" fill="#fb7185"/><path d="M41 2.5l1.3 3.2 3.2 1.3-3.2 1.3L41 11.5l-1.3-3.2-3.2-1.3 3.2-1.3z" fill="#fde68a"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -225,6 +227,8 @@
           ['スーパー 買い物 ドラッグストア 通販 円 g ml',1,'量がちがう商品の値段を、同じ量あたりでくらべられます']],
         'loan.html':[['ローン ろーん マイカーローン 自動車ローン カーローン オートローン ショッピングローン 教育ローン 学資ローン 借入 借り入れ 借りる 返済額 毎月の返済 返済総額 元利均等 元金均等 ボーナス払い 頭金 年利 金利 利息 何年で返す 車を買う 車の購入 バイクを買う',3,'借りる金額・金利・期間から、毎月の返済額と利息の合計を計算できます'],
           ['車 バイク 年 % 万円',1,'ローンで買うときの毎月の返済額と総額がわかります']],
+        'kinenbi.html':[['記念日 きねんび 付き合って 付き合った日 交際 何日目 なんにちめ 100日記念 100日目 1000日 か月記念 ヶ月記念 カ月記念 周年 結婚記念日 入籍 誕生日 たんじょうび 誕生日まで バースデー 推しの誕生日 カップル 彼氏 彼女 記念',3,'はじまりの日から今日で何日目か、100日・〇か月・〇周年の記念日と、誕生日まであと何日かがわかります'],
+          ['あと何日 何日たった 日',1,'記念日や誕生日まであと何日かを数えられます']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
         'chokin.html':[['貯金 ちょきん 貯める 貯めたい ためる 積立 積み立て つみたて 目標額 毎月いくら いつ貯まる 貯まる 留学費 nisa 利息 複利 へそくり',3,'毎月いくら貯めればいつ目標に届くか、期限から毎月の金額を逆算できます']],
         'bunkatsu.html':[['分割 分割払い 分割手数料 リボ リボ払い リボルビング 手数料 実質年率 クレジットカード クレカ カード払い 何回払い 回払い 毎月の支払い ローン 金利',3,'カードの分割払い・リボ払いで、毎月の支払額と手数料の合計を出せます']],
@@ -368,7 +372,7 @@
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
   const OWN={'benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1'};
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
-  const EXTRA={'nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab','jikan-keisan.html':'benri-jikan-rows','gaika.html':'benri-gaika-v1'};
+  const EXTRA={'nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab','jikan-keisan.html':'benri-jikan-rows','gaika.html':'benri-gaika-v1','kinenbi.html':'benri-kinenbi-v1'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
   if(isTool&&head&&me!=='ai.html'&&me!=='kanji.html'&&me!=='anki.html'){ // ツール箱AIは入力を保存しない。幹事ツールは自分で保存する（「入力を消す」で全イベントが消えないように）
     const KEY='bt-in:'+me,OFF='bt-memo-off';

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>記念日・誕生日カウント｜付き合って何日？100日記念・〇か月記念・〇周年の一覧、誕生日まであと何日 | べんりツール箱</title>
+<meta name="description" content="付き合った日・結婚記念日・入社日などから「今日で何日目か」と、100日ごと・〇か月ごと・〇周年・1000日などの記念日の一覧を自動で計算する無料ツール。家族や友だちの誕生日まであと何日・何歳になるかもまとめて表示。カレンダーに入れられるファイル（.ics）の保存もできます。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:4px 0 10px}
+.tabs label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:52px;padding:8px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.9rem;line-height:1.35;cursor:pointer;color:var(--text)!important}
+.tabs input{position:absolute;opacity:0;pointer-events:none}
+.tabs label:has(input:checked){background:#f97316;color:#fff!important;border-color:#f97316}
+.tabs label:has(input:focus-visible){outline:3px solid #fdba74}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts input[type=date],.opts input[type=text]{width:100%;min-width:0}
+.dr{display:flex;gap:6px;align-items:center}
+.dr input{flex:1;min-width:0}
+.dr button{flex:none;padding:8px 10px;font-size:.85rem}
+.chk{display:flex;flex-wrap:wrap;gap:6px}
+.chk label{display:flex!important;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:.88rem!important;background:#fff;cursor:pointer;min-height:40px}
+.chk label:has(input:checked){background:#fff7ed;border-color:#fdba74;font-weight:700}
+.res{background:var(--card);border:2px solid #fdba74;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.6rem;font-weight:800;color:#c2410c;line-height:1.4;word-break:break-word}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.15rem;word-break:break-word;line-height:1.45}
+.stat .n small{display:block;font-size:.78rem;color:var(--sub);font-weight:600}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.2em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.88rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem}
+.tw td.r,.tw th.r{text-align:right;white-space:nowrap}
+.tw td.d{white-space:nowrap;font-variant-numeric:tabular-nums}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.past td{color:#94a3b8}
+.tw tr.today td{background:#fff7ed;font-weight:800;color:#c2410c}
+.tw tr.next td{background:#fffbeb}
+.tw .tg{display:inline-block;font-size:.7rem;border-radius:999px;padding:0 7px;margin-left:4px;font-weight:700;vertical-align:1px}
+.tg.y{background:#ffedd5;color:#c2410c}.tg.k{background:#fef9c3;color:#a16207}.tg.h{background:#e0f2fe;color:#0369a1}.tg.m{background:#f1f5f9;color:#475569}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.acts button{flex:1 1 10em;min-height:44px;font-weight:700}
+.acts .msg{flex-basis:100%;font-size:.85rem;color:#047857}
+.acts .msg:empty{display:none}
+button.more{width:100%;margin-top:8px;background:#fff;color:var(--accent);border:1px solid var(--line);min-height:44px}
+.ppl{display:grid;gap:8px;margin:8px 0}
+.pp{display:grid;grid-template-columns:minmax(0,1fr) 4.6em 4.6em 5.6em auto;gap:6px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.pp input,.pp select{min-width:0;width:100%;padding:8px 4px}
+.pp input[type=text]{padding:8px}
+.pp .del{background:#fff;color:#94a3b8;border:1px solid var(--line);padding:6px 9px;font-size:.8rem}
+@media(max-width:520px){.pp{grid-template-columns:4.6em 4.6em minmax(0,1fr) auto}.pp .nm{grid-column:1/-1}}
+.pph{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:.8rem;color:var(--sub);align-items:center}
+.pph span{display:inline-flex;align-items:center;gap:4px}
+button.add{width:100%;background:#fff;color:#c2410c;border:2px dashed #fdba74;font-weight:800;min-height:48px}
+#amsg,#bmsg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#amsg:empty,#bmsg:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>記念日・誕生日カウント</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">付き合った日や結婚した日から「今日で何日目？」と、100日記念・〇か月記念・〇周年の日付をまとめて出します。家族や友だちの誕生日まであと何日かもわかります。入力内容は送信されません。</p>
+
+<div class="tabs" role="radiogroup" aria-label="計算すること">
+  <label><input type="radio" name="mode" value="a" id="mode-a" checked>💑 記念日<br>（何日目？）</label>
+  <label><input type="radio" name="mode" value="b" id="mode-b">🎂 誕生日まで<br>あと何日？</label>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します（「今日の日付」が空欄なら、今日で計算します）。</p>
+
+<div class="opts">
+  <div>
+    <div class="lbl"><label for="base">今日の日付</label> <button type="button" class="i" data-tip="何日目か・あと何日かを数えるときの「今日」です。空欄なら、このスマホの今日の日付で数えます。「来月の旅行の日には何日目？」のように、別の日で数えたいときだけ入れます。" aria-label="説明">i</button></div>
+    <div class="dr"><input type="date" id="base"><button type="button" class="ghost" id="b-clr">今日にもどす</button></div>
+  </div>
+</div>
+
+<div id="pa">
+<div class="opts">
+  <div>
+    <div class="lbl"><label for="nm">記念日の名前</label> <button type="button" class="i" data-tip="何の記念日かです。一覧やカレンダーの予定の名前に使います。空欄なら「記念日」と表示します。" aria-label="説明">i</button></div>
+    <input type="text" id="nm" maxlength="20" placeholder="例: 付き合った日・結婚記念日・入社日">
+  </div>
+  <div>
+    <div class="lbl"><label for="st">はじまりの日</label> <button type="button" class="i" data-tip="付き合いはじめた日・結婚した日・入社した日など、数えはじめる日です。押すとカレンダーが出ます。" aria-label="説明">i</button></div>
+    <input type="date" id="st">
+  </div>
+  <div>
+    <div class="lbl">はじまりの日の数え方 <button type="button" class="i" data-tip="「1日目」は、はじまりの日を1日目として数えます（付き合った日の翌日が2日目）。カップルの記念日アプリなどでよく使われる数え方です。「0日目」は、はじまりの日の翌日を1日目とする数え方（〇日たった、の数え方）です。100日記念の日付が1日ずれます。" aria-label="説明">i</button></div>
+    <div class="chk"><label><input type="radio" name="cnt" value="1" id="cnt1" checked>はじまりの日＝1日目</label><label><input type="radio" name="cnt" value="0" id="cnt0">はじまりの日＝0日目</label></div>
+  </div>
+  <div>
+    <div class="lbl">一覧に出す記念日 <button type="button" class="i" data-tip="下の一覧にどの記念日を出すかです。「キリ番・ぞろ目」は500日・1000日・1111日・2222日・10000日のような、めずらしい日です。" aria-label="説明">i</button></div>
+    <div class="chk"><label><input type="checkbox" id="k100" checked>100日ごと</label><label><input type="checkbox" id="kmon" checked>〇か月ごと</label><label><input type="checkbox" id="kyr" checked>〇周年</label><label><input type="checkbox" id="kkiri" checked>キリ番・ぞろ目</label><label><input type="checkbox" id="kpast">過ぎた記念日も出す</label></div>
+  </div>
+</div>
+
+<div class="res"><div class="lb" id="a-lb">今日で <button type="button" class="i" data-tip="はじまりの日から今日（上で日付を入れたときはその日）まで、何日目かです。上の「数え方」で、はじまりの日を1日目にするか0日目にするかを変えられます。" aria-label="説明">i</button></div>
+  <div class="big" id="a-big">—</div><div class="sub" id="a-sub"></div></div>
+<p id="amsg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-el">—</div><div class="l">たった期間 <button type="button" class="i" data-tip="はじまりの日から何年何か月何日たったかです。〇か月は「同じ日付」で区切ります（1月31日はじまりなら、2月は月末の日で区切ります）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-wk">—</div><div class="l">週にすると <button type="button" class="i" data-tip="たった日数を7日ずつに分けたときの、〇週と〇日です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-nx">—</div><div class="l">次の記念日 <button type="button" class="i" data-tip="下の一覧に出している記念日の中で、いちばん近い日です。今日が記念日なら今日を出します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-100">—</div><div class="l">次の100日ごと <button type="button" class="i" data-tip="次の100日・200日・300日…の記念日と、あと何日かです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-mon">—</div><div class="l">次の〇か月記念 <button type="button" class="i" data-tip="次の「〇か月」の記念日です。はじまりの日と同じ日付（その月にない日付なら月末）です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-yr">—</div><div class="l">次の〇周年 <button type="button" class="i" data-tip="次の1周年・2周年…の記念日と、何曜日かです。2月29日はじまりのときは、うるう年でない年は2月28日にしています。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">記念日の一覧 <button type="button" class="i" data-tip="これからの記念日を近い順にならべています。🎉は今日の記念日、色のついた行は次の記念日です。「過ぎた記念日も出す」をオンにすると、これまでの記念日も出します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>日付</th><th>記念日</th><th class="r">あと</th></tr></thead><tbody id="a-tb"><tr><td colspan="3" style="color:var(--sub)">はじまりの日を入れると、ここに出ます。</td></tr></tbody></table></div>
+<button type="button" class="more" id="a-more" hidden>もっと先まで見る</button>
+<div class="acts">
+  <button type="button" class="ghost" id="a-cp">📋 一覧をコピー</button>
+  <button type="button" class="ghost" id="a-ics">📅 カレンダー用に保存</button>
+  <button type="button" class="i" data-tip="「一覧をコピー」は、出ている記念日を文章にしてコピーします（LINEやメモに貼れます）。「カレンダー用に保存」は、これからの記念日（最大100件）を .ics というファイルで保存します。iPhoneはファイルを開いて「すべてを追加」、Googleカレンダーはパソコンの「設定→インポート」から入れられます。" aria-label="説明">i</button>
+  <span class="msg" id="a-msg" aria-live="polite"></span>
+</div>
+</div>
+
+<div id="pb" hidden>
+<div class="pph"><span>名前 <button type="button" class="i" data-tip="だれの誕生日かです。空欄なら「〇人目」と表示します。" aria-label="説明">i</button></span><span>月・日 <button type="button" class="i" data-tip="誕生日の月と日です。2月29日生まれの人は、うるう年でない年は2月28日でお祝いする日として出します。" aria-label="説明">i</button></span><span>生まれた年 <button type="button" class="i" data-tip="入れると「何歳になるか」も出します。わからないときは空欄でOKです（年齢だけ出しません）。" aria-label="説明">i</button></span></div>
+<div class="ppl" id="ppl"></div>
+<button type="button" class="add" id="p-add">＋ 誕生日を追加（30人まで）</button>
+<p class="note" style="margin:6px 0 0">※誕生日の一覧はこのスマホ（パソコン）のブラウザの中だけに保存されます。</p>
+
+<div class="res"><div class="lb">いちばん近い誕生日 <button type="button" class="i" data-tip="入れた人の中で、次の誕生日がいちばん近い人です。今日が誕生日なら🎉を出します。" aria-label="説明">i</button></div>
+  <div class="big" id="b-big">—</div><div class="sub" id="b-sub"></div></div>
+<p id="bmsg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-bn">—</div><div class="l">登録した人数 <button type="button" class="i" data-tip="月と日を入れた人の数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-b30">—</div><div class="l">30日以内の誕生日 <button type="button" class="i" data-tip="今日から30日以内に誕生日が来る人の数です。プレゼントの準備のめやすにどうぞ。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-bm">—</div><div class="l">今月の誕生日 <button type="button" class="i" data-tip="今日と同じ月が誕生日の人の数です（もう過ぎた人もふくみます）。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">誕生日の近い順 <button type="button" class="i" data-tip="次の誕生日が近い順にならべています。「〇歳になる」は生まれた年を入れた人だけ出します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>名前</th><th>次の誕生日</th><th class="r">あと</th></tr></thead><tbody id="b-tb"><tr><td colspan="3" style="color:var(--sub)">月と日を入れると、ここに出ます。</td></tr></tbody></table></div>
+<div class="acts">
+  <button type="button" class="ghost" id="b-cp">📋 一覧をコピー</button>
+  <button type="button" class="ghost" id="b-ics">📅 カレンダー用に保存</button>
+  <button type="button" class="i" data-tip="「カレンダー用に保存」は、誕生日を「毎年くり返す予定」として .ics ファイルに保存します。iPhoneはファイルを開いて「すべてを追加」、Googleカレンダーはパソコンの「設定→インポート」から入れられます。" aria-label="説明">i</button>
+  <span class="msg" id="b-msg" aria-live="polite"></span>
+</div>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>記念日・誕生日カウントの使い方</h2>
+<p>「💑 記念日」では、<b>はじまりの日</b>を入れるだけで、今日が何日目か、何年何か月たったかがすぐにわかります。付き合った日、結婚した日、入社した日、禁煙を始めた日、ペットをむかえた日など、<mark class="k">数えたい日なら何でも使えます</mark>。下の一覧には、<mark class="t">100日記念</mark>・<mark class="t">〇か月記念</mark>・<mark class="t">〇周年</mark>・1000日や1111日のような<mark class="t">キリ番</mark>の日付が近い順にならび、それぞれ何曜日か、あと何日かも出ます。</p>
+<p>はじまりの日を「1日目」と数えるか「0日目」と数えるかで、100日記念の日付が1日ずれます。カップルの記念日アプリでは、付き合った日を1日目とする数え方がよく使われています。<mark class="k">相手と数え方をそろえておくと安心です</mark>。〇か月記念は、はじまりの日と同じ日付で区切ります。1月31日のように、その月にない日付のときは月末の日にしています。</p>
+<h2>誕生日まであと何日？</h2>
+<p>「🎂 誕生日まで」では、家族・友だち・推しの誕生日を<b>30人</b>まで登録して、次の誕生日が近い順にならべられます。生まれた年を入れた人は、<mark class="k">次の誕生日で何歳になるか</mark>も出ます。登録した内容はこの端末のブラウザの中だけに保存され、外には送られません。2月29日生まれの人は、うるう年でない年は2月28日として出します。</p>
+<h2>カレンダーに入れる</h2>
+<p><b>📅 カレンダー用に保存</b>を押すと、記念日や誕生日を<mark class="t">.icsファイル</mark>として保存できます。iPhoneの標準カレンダーやGoogleカレンダーに読みこめば、記念日の当日に予定として表示されるので、うっかり忘れるのを防げます。誕生日は毎年くり返す予定として入ります。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のボタンで「記念日」か「誕生日まで」を選びます。</li><li>記念日なら「はじまりの日」、誕生日なら名前と月・日を入れます。</li><li>何日目か・あと何日かと、記念日の一覧が出ます。コピーやカレンダー用の保存もできます。</li></ol>
+  <div class="tips">💡 「今日の日付」を変えると、旅行の日やデートの日に何日目かも調べられます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-kinenbi-v1',MAXP=30;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const WD='日月火水木金土';
+// 日付は「1970-01-01からの日数」で扱う（時差やサマータイムでずれないように UTC で計算）
+const dn=(y,m,d)=>Math.round(Date.UTC(y,m-1,d)/864e5);
+const ymd=n=>{const t=new Date(n*864e5);return{y:t.getUTCFullYear(),m:t.getUTCMonth()+1,d:t.getUTCDate(),w:t.getUTCDay()}};
+const P=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?dn(+m[1],+m[2],+m[3]):null};
+const dim=(y,m)=>new Date(Date.UTC(y,m,0)).getUTCDate();
+const leap=y=>(y%4===0&&y%100!==0)||y%400===0;
+const fd=n=>{const a=ymd(n);return `${a.y}年${a.m}月${a.d}日（${WD[a.w]}）`};
+const fds=n=>{const a=ymd(n);return `${a.y}/${a.m}/${a.d}（${WD[a.w]}）`};
+const nf=n=>n.toLocaleString('ja-JP');
+function today(){const t=new Date();return dn(t.getFullYear(),t.getMonth()+1,t.getDate())}
+function baseDn(){return P($('base').value)??today()}
+// はじまりの日から k か月後（その月にない日付は月末）
+function addM(s,k){const a=ymd(s),mm=a.m-1+k,y=a.y+Math.floor(mm/12),m=((mm%12)+12)%12+1;return dn(y,m,Math.min(a.d,dim(y,m)))}
+const left=d=>d===0?'今日！🎉':d>0?`あと${nf(d)}日`:`${nf(-d)}日前`;
+
+// ===== 記念日 =====
+let aLimit=30;
+function events(s,one){
+  const ev=[],on=id=>$(id).checked,off=one?1:0,seen=new Set();
+  const push=(n,lab,tg)=>{const k=n+'|'+lab;if(seen.has(k))return;seen.add(k);ev.push({n,lab,tg})};
+  const KIRI=[500,1000,1111,2000,2222,3000,3333,4000,4444,5000,5555,6000,6666,7000,7777,8000,8888,9000,9999,10000,11111,12345,15000,20000,22222,30000];
+  for(let N=100;N<=36500;N+=100){const sp=KIRI.includes(N);if(on('k100')||(on('kkiri')&&sp))push(s+N-off,nf(N)+'日記念'+(N%1000===0?' 🎉':''),sp?'k':'h')}
+  if(on('kkiri'))KIRI.forEach(N=>{if(N%100)push(s+N-off,nf(N)+'日記念 ✨','k')});
+  for(let k=1;k<=1200;k++){
+    if(k%12===0){if(on('kyr'))push(addM(s,k),(k/12)+'周年','y')}
+    else if(on('kmon'))push(addM(s,k),k<12?k+'か月記念':`${Math.floor(k/12)}年${k%12}か月（${k}か月）`,'m');
+  }
+  return ev.sort((a,b)=>a.n-b.n||(a.tg==='y'?-1:1));
+}
+let aRows=[];
+function calcA(){
+  const s=P($('st').value),b=baseDn(),one=$('cnt1').checked,name=$('nm').value.trim()||'記念日';
+  const ids=['s-el','s-wk','s-nx','s-100','s-mon','s-yr'];
+  $('amsg').textContent='';aRows=[];
+  if(s==null){ids.forEach(i=>$(i).textContent='—');$('a-big').textContent='—';$('a-sub').textContent='はじまりの日を入れてください。';
+    $('a-lb').firstChild.textContent='今日で ';
+    $('a-tb').innerHTML='<tr><td colspan="3" style="color:var(--sub)">はじまりの日を入れると、ここに出ます。</td></tr>';$('a-more').hidden=true;return}
+  const diff=b-s,isToday=!$('base').value;
+  $('a-lb').firstChild.textContent=(isToday?'今日':fds(b).replace(/^\d+\//,'')+'')+'で ';
+  if(diff<0){
+    $('a-big').innerHTML=`はじまりの日まで あと${nf(-diff)}日`;
+    $('a-sub').textContent=`はじまりの日（${fd(s)}）は、まだ来ていません。一覧は、はじまりの日からの記念日です。`;
+    ['s-el','s-wk'].forEach(i=>$(i).textContent='—');
+  }else{
+    const day=diff+(one?1:0);
+    $('a-big').innerHTML=`${nf(day)}日目 <small>（${esc(name)}から）</small>`;
+    // たった期間
+    let k=0;while(addM(s,k+1)<=b)k++;
+    const r=b-addM(s,k),Y=Math.floor(k/12),M=k%12;
+    $('s-el').textContent=(Y?Y+'年':'')+(M||Y?M+'か月':'')+r+'日';
+    $('s-wk').textContent=Math.floor(diff/7)+'週'+(diff%7?'と'+diff%7+'日':'');
+    $('a-sub').innerHTML=`はじまりの日: ${fd(s)}<br>${one?'はじまりの日を1日目':'はじまりの日を0日目'}として数えています（たった日数は${nf(diff)}日）。`;
+  }
+  const ev=events(s,one);
+  const next=(f)=>ev.find(e=>e.n>=b&&f(e));
+  const show=(id,e)=>{$(id).innerHTML=e?`${esc(e.lab.replace(/（.*）/,''))}<small>${fds(e.n)}・${left(e.n-b)}</small>`:'—'};
+  const anyOn=['k100','kmon','kyr','kkiri'].some(i=>$(i).checked);
+  show('s-nx',next(()=>true));
+  // 「次の100日ごと」「〇か月」「〇周年」は、一覧のオン・オフに関係なく出す
+  const off=one?1:0;let N=Math.max(100,Math.ceil((b-s+off)/100)*100);$('s-100').innerHTML=`${nf(N)}日記念<small>${fds(s+N-off)}・${left(s+N-off-b)}</small>`;
+  let km=1;while(addM(s,km)<b)km++;if(km%12===0)km++;
+  $('s-mon').innerHTML=`${km<12?km+'か月記念':km+'か月（'+Math.floor(km/12)+'年'+km%12+'か月）'}<small>${fds(addM(s,km))}・${left(addM(s,km)-b)}</small>`;
+  let ky=1;while(addM(s,ky*12)<b)ky++;
+  $('s-yr').innerHTML=`${ky}周年<small>${fds(addM(s,ky*12))}・${left(addM(s,ky*12)-b)}</small>`;
+  if(!anyOn){$('amsg').textContent='一覧に出す記念日が1つも選ばれていません。上の「100日ごと」などを押してください。';$('s-nx').textContent='—'}
+  const past=$('kpast').checked?ev.filter(e=>e.n<b&&e.n>=s):[];
+  const fut=ev.filter(e=>e.n>=b);
+  aRows=past.concat(fut.slice(0,aLimit));
+  const nx=fut[0];
+  $('a-tb').innerHTML=aRows.length?aRows.map(e=>{const d=e.n-b,cls=d<0?'past':d===0?'today':e===nx?'next':'';
+    const tg={y:['周年','y'],k:['キリ番','k']}[e.tg];
+    return `<tr class="${cls}"><td class="d">${fds(e.n)}</td><td>${esc(e.lab)}${tg?`<span class="tg ${tg[1]}">${tg[0]}</span>`:''}</td><td class="r">${left(d)}</td></tr>`}).join('')
+    :'<tr><td colspan="3" style="color:var(--sub)">出す記念日がありません。</td></tr>';
+  $('a-more').hidden=fut.length<=aLimit;
+}
+
+// ===== 誕生日 =====
+const blank=()=>({id:uid(),name:'',m:'',d:'',y:''});
+let ppl=[blank(),blank(),blank()];
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&Array.isArray(v.ppl)&&v.ppl.length&&!memoOff())ppl=v.ppl.slice(0,MAXP)}catch(e){}
+function save(){if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify({ppl}))}catch(e){}}
+function renderP(){
+  const mo='<option value="">月</option>'+Array.from({length:12},(_,i)=>`<option value="${i+1}">${i+1}月</option>`).join('');
+  const da='<option value="">日</option>'+Array.from({length:31},(_,i)=>`<option value="${i+1}">${i+1}日</option>`).join('');
+  $('ppl').innerHTML=ppl.map((p,i)=>`<div class="pp" data-id="${p.id}">
+    <input type="text" class="nm" data-k="name" value="${esc(p.name)}" maxlength="20" placeholder="${i+1}人目の名前（例: お母さん）" aria-label="名前" data-nosave>
+    <select data-k="m" aria-label="月" data-nosave>${mo}</select><select data-k="d" aria-label="日" data-nosave>${da}</select>
+    <input type="number" data-k="y" inputmode="numeric" min="1900" max="2100" value="${esc(p.y)}" placeholder="年(任意)" aria-label="生まれた年" data-nosave>
+    <button type="button" class="del" data-act="del" aria-label="消す">消す</button></div>`).join('');
+  $('ppl').querySelectorAll('.pp').forEach((el,i)=>{el.querySelector('[data-k=m]').value=ppl[i].m;el.querySelector('[data-k=d]').value=ppl[i].d});
+  $('p-add').hidden=ppl.length>=MAXP;
+}
+let bRows=[];
+function nextBday(p,b){
+  const m=+p.m,d=+p.d,B=ymd(b);
+  const on=y=>(m===2&&d===29&&!leap(y))?dn(y,2,28):dn(y,m,Math.min(d,dim(y,m)));
+  let y=B.y,n=on(y);if(n<b){y++;n=on(y)}
+  return{n,y};
+}
+function calcB(){
+  const b=baseDn(),B=ymd(b);$('bmsg').textContent='';
+  const bad=[];
+  bRows=ppl.map((p,i)=>({p,i})).filter(({p,i})=>{if(!p.m||!p.d)return false;
+    if(+p.d>dim(2024,+p.m)){bad.push(i+1);return false}return true})
+    .map(({p,i})=>{const x=nextBday(p,b),yy=parseInt(p.y);const age=yy>=1900&&yy<=x.y?x.y-yy:null;
+      return{name:p.name.trim()||(i+1)+'人目',n:x.n,dd:x.n-b,age,m:+p.m,d:+p.d,leap29:+p.m===2&&+p.d===29,yy:yy>=1900?yy:null}}).sort((a,c)=>a.dd-c.dd);
+  const futY=ppl.some(p=>{const yy=parseInt(p.y);return p.y!==''&&(!(yy>=1900)||yy>B.y)});
+  if(bad.length)$('bmsg').textContent=`${bad.join('・')}人目の日付は、その月にありません（例: 4月31日）。`;
+  else if(futY)$('bmsg').textContent='生まれた年が今年より先か、1900年より前の人がいます。その人の年齢は出していません。';
+  $('s-bn').textContent=bRows.length+'人';
+  $('s-b30').textContent=bRows.filter(r=>r.dd<=30).length+'人';
+  $('s-bm').textContent=bRows.filter(r=>r.m===B.m).length+'人';
+  if(!bRows.length){$('b-big').textContent='—';$('b-sub').textContent='名前と、誕生日の月・日を入れてください。';
+    $('b-tb').innerHTML='<tr><td colspan="3" style="color:var(--sub)">月と日を入れると、ここに出ます。</td></tr>';return}
+  const f=bRows[0],same=bRows.filter(r=>r.dd===f.dd);
+  $('b-big').innerHTML=f.dd===0?`今日は ${same.map(r=>esc(r.name)).join('・')} の誕生日！🎉`:`${same.map(r=>esc(r.name)).join('・')}　あと${nf(f.dd)}日`;
+  $('b-sub').innerHTML=`${fd(f.n)}${f.age!=null&&same.length===1?`に${f.age}歳になります`:''}${f.leap29&&!leap(ymd(f.n).y)?'<br>※2月29日生まれ。今年は2月28日にしています。':''}`;
+  $('b-tb').innerHTML=bRows.map(r=>`<tr class="${r.dd===0?'today':''}"><td>${esc(r.name)}${r.age!=null?`<br><small style="color:var(--sub)">${r.age}歳になる</small>`:''}</td><td class="d">${fds(r.n)}</td><td class="r">${left(r.dd)}</td></tr>`).join('');
+}
+
+// ===== 共通 =====
+function mode(){return $('mode-b').checked?'b':'a'}
+function calc(){const m=mode();$('pa').hidden=m!=='a';$('pb').hidden=m!=='b';if(m==='a')calcA();else calcB()}
+document.querySelector('main').addEventListener('input',e=>{const t=e.target;
+  const row=t.closest('.pp');
+  if(row){const p=ppl.find(x=>x.id===row.dataset.id);if(p){p[t.dataset.k]=t.value;save()}calcB();return}
+  if(t.closest('.opts,.tabs')){if(t.id==='st'||t.id==='base')aLimit=30;calc()}});
+document.querySelector('main').addEventListener('change',e=>{const t=e.target;
+  if(t.closest('.pp')){const row=t.closest('.pp'),p=ppl.find(x=>x.id===row.dataset.id);if(p){p[t.dataset.k]=t.value;save()}calcB();return}
+  if(t.closest('.opts,.tabs'))calc()});
+$('ppl').addEventListener('click',e=>{const b=e.target.closest('[data-act=del]');if(!b)return;
+  const id=b.closest('.pp').dataset.id;ppl=ppl.filter(p=>p.id!==id);if(!ppl.length)ppl=[blank()];save();renderP();calcB()});
+$('p-add').addEventListener('click',()=>{if(ppl.length>=MAXP)return;ppl.push(blank());save();renderP();
+  const r=$('ppl').lastElementChild;r.querySelector('input').focus()});
+$('b-clr').addEventListener('click',()=>{$('base').value='';$('base').dispatchEvent(new Event('input',{bubbles:true}))});
+$('a-more').addEventListener('click',()=>{aLimit+=30;calcA()});
+
+const say=(id,t)=>{$(id).textContent=t;clearTimeout(say[id]);say[id]=setTimeout(()=>$(id).textContent='',3000)};
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch(e){}
+  try{const ta=document.createElement('textarea');ta.value=t;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch(e){return false}
+}
+function textA(){const s=P($('st').value);if(s==null)return'';const b=baseDn(),name=$('nm').value.trim()||'記念日';
+  const head=`【${name}】${fd(s)}から\n${$('a-big').textContent.replace(/（.*）/,'').trim()}（${fd(b)}時点）`;
+  return head+'\n'+aRows.filter(e=>e.n>=b).map(e=>`${fds(e.n)} ${e.lab.replace(/ [🎉✨]/,'')}（${left(e.n-b).replace(' 🎉','')}）`).join('\n')}
+function textB(){if(!bRows.length)return'';return'【誕生日の近い順】\n'+bRows.map(r=>`${r.name}：${fds(r.n)}（${left(r.dd)}）${r.age!=null?r.age+'歳になる':''}`).join('\n')}
+$('a-cp').addEventListener('click',async()=>{const t=textA();if(!t){say('a-msg','先に、はじまりの日を入れてください');return}
+  say('a-msg',await copyText(t)?'コピーしました。LINEやメモに貼りつけられます':'コピーできませんでした')});
+$('b-cp').addEventListener('click',async()=>{const t=textB();if(!t){say('b-msg','先に、月と日を入れてください');return}
+  say('b-msg',await copyText(t)?'コピーしました。LINEやメモに貼りつけられます':'コピーできませんでした')});
+// カレンダー用ファイル（.ics）をこの端末で作って保存する（どこにも送らない）
+const icsD=n=>{const a=ymd(n);return a.y+String(a.m).padStart(2,'0')+String(a.d).padStart(2,'0')};
+const icsT=s=>String(s).replace(/[\\;,]/g,c=>'\\'+c).replace(/\n/g,' ');
+function ics(list){const st=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');
+  return['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//benri-toolbox//kinenbi//JA','CALSCALE:GREGORIAN'].concat(list.flatMap((e,i)=>['BEGIN:VEVENT',
+    'UID:'+st+'-'+i+'-'+Math.random().toString(36).slice(2,8)+'@benri-toolbox','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+icsD(e.n),'DTEND;VALUE=DATE:'+icsD(e.n+1)]
+    .concat(e.rr?[e.rr]:[]).concat(['SUMMARY:'+icsT(e.t),'TRANSP:TRANSPARENT','END:VEVENT']))).concat(['END:VCALENDAR']).join('\r\n')}
+function dl(txt,fn){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/calendar'}));a.download=fn;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+$('a-ics').addEventListener('click',()=>{const s=P($('st').value);if(s==null){say('a-msg','先に、はじまりの日を入れてください');return}
+  const b=baseDn(),name=$('nm').value.trim()||'記念日',list=events(s,$('cnt1').checked).filter(e=>e.n>=b).slice(0,100);
+  if(!list.length){say('a-msg','保存する記念日がありません');return}
+  dl(ics(list.map(e=>({n:e.n,t:`${name} ${e.lab.replace(/ [🎉✨]/,'')}`}))),'anniversary.ics');say('a-msg',`これからの記念日${list.length}件を保存しました（anniversary.ics）`)});
+$('b-ics').addEventListener('click',()=>{if(!bRows.length){say('b-msg','先に、月と日を入れてください');return}
+  // 2月29日生まれは、毎年くり返す予定だと平年に出ないので、2月28日の毎年の予定にする
+  dl(ics(bRows.map(r=>{const y=ymd(r.n).y,n=r.leap29?dn(y,2,28):dn(y,r.m,r.d);return{n,t:r.name+'の誕生日',rr:'RRULE:FREQ=YEARLY'}})),'birthdays.ics');
+  say('b-msg',`${bRows.length}人の誕生日を保存しました（birthdays.ics）`)});
+window.btShare=()=>mode()==='a'?textA():textB();
+
+renderP();calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
