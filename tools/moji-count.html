@@ -14,19 +14,17 @@
 #gkw{position:relative;display:none}
 body.gkm #gkw{display:block}
 body.gkm #t{position:absolute;opacity:0;width:2px;height:2px;min-height:0;padding:0;border:0;resize:none;pointer-events:none;font-size:16px;z-index:-1}
-#gkpages{display:flex;flex-direction:column;gap:14px;align-items:center}
-.gk-pg{position:relative}
+#gkpages{display:flex;flex-direction:column;gap:14px}
 .gk-no{font-size:.75rem;color:var(--sub);text-align:center;margin-bottom:2px}
-.gk-g{display:grid;grid-template-columns:repeat(20,var(--g)) calc(var(--g)*.9);grid-auto-rows:var(--g);background:#fff;border:2px solid #d9826a;border-inline-end:0;cursor:text;touch-action:manipulation}
-.gk.v .gk-g{grid-template-columns:repeat(20,var(--g));grid-template-rows:repeat(20,var(--g)) calc(var(--g)*.9);grid-auto-rows:auto;grid-auto-flow:column;border-inline-end:2px solid #d9826a;border-bottom:0}
-.gk-g>span{position:relative;display:flex;align-items:center;justify-content:center;font-size:calc(var(--g)*.72);line-height:1;border:.5px solid #efb7a6;font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
-.gk-g>span.m{border:0;background:var(--bg);color:#9a3412}
-.gk-g>span:nth-child(21n+20){border-right:2px solid #d9826a}
-.gk.v .gk-g>span:nth-child(21n+20){border-right:.5px solid #efb7a6;border-bottom:2px solid #d9826a}
-.gk-g>span.cur{background:#fef3c7}
-body.gkf .gk-g>span.cur::before{content:"";position:absolute;inset-inline-start:1px;inset-block-start:12%;inline-size:2px;block-size:76%;background:var(--accent);animation:gkb 1s steps(1) infinite}
-body.gkf .gk.v .gk-g>span.cur::before{inset-inline-start:12%;inset-block-start:1px;inline-size:76%;block-size:2px}
+.gk-sc{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#fff;border:1px solid var(--line);border-radius:10px}
+.gk-sc svg{display:block;margin:0 auto;cursor:text;touch-action:manipulation}
+.gk-cur{animation:gkb 1s steps(1) infinite}
+body:not(.gkf) .gk-cur{display:none}
 @keyframes gkb{50%{opacity:0}}
+.gk-dl{margin-top:12px;padding:12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.gk-dl .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#printArea{display:none}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block}.pp{display:flex;align-items:center;justify-content:center;break-after:page;page-break-after:always;overflow:hidden}.pp:last-child{break-after:auto;page-break-after:auto}.pp svg{width:100%;height:100%}}
 .gk-help{font-size:.8rem;color:var(--sub);margin:6px 0 0}
 </style>
 </head>
@@ -47,7 +45,20 @@ body.gkf .gk.v .gk-g>span.cur::before{inset-inline-start:12%;inset-block-start:1
     <button type="button" class="i" data-tip="縦書きは右の行から左へ、1枚目が上に来ます。横書きは上の行から下へ進みます。数え方はどちらも同じです。" aria-label="説明">i</button>
   </div>
   <div id="gkpages"></div>
-  <p class="gk-help">マスをタップするとキーボードが出て、そのマスから書けます。行の終わりの「、」「。」は、決まりどおり枠の外（下のあき）に書きます。</p>
+  <p class="gk-help">マスをタップするとキーボードが出て、そのマスから書けます。横にはみ出すときは、原稿用紙を横にスクロールできます。行の終わりの「、」「。」は、決まりどおり枠の外に書きます。</p>
+  <div class="gk-dl">
+    <b>💾 保存・印刷</b>
+    <div class="opts" style="margin-top:8px">
+      <label>用紙サイズ <select id="paper"><option value="A4">A4</option><option value="B4">B4（学校の原稿用紙の大きさ）</option><option value="B5">B5（ノートの大きさ）</option><option value="A3">A3</option></select> <button type="button" class="i" data-tip="保存・印刷するときの紙の大きさです。原稿用紙は紙いっぱいに大きさを合わせます。縦書きは紙を横向き、横書きは紙を縦向きにして使います。" aria-label="説明">i</button></label>
+      <label><input type="checkbox" id="blank"> 文字を入れずに白紙の原稿用紙にする <button type="button" class="i" data-tip="チェックすると、書いた文字は入れずにマス目だけの原稿用紙を作ります。印刷して手で書くときに使えます。" aria-label="説明">i</button></label>
+    </div>
+    <div class="btns">
+      <button type="button" id="gkprint">🖨 印刷・PDFで保存</button>
+      <button type="button" id="gkpng" class="ghost">🖼 画像で保存</button>
+      <button type="button" class="i" data-tip="「印刷・PDFで保存」を押すと印刷の画面が開きます。プリンターで印刷するか、「PDFとして保存」（iPhoneは共有ボタン→「ファイルに保存」）を選んでください。「画像で保存」は1枚ずつPNG画像で保存します。" aria-label="説明">i</button>
+    </div>
+    <div id="gkmsg" class="note" style="color:var(--sub);font-size:.85rem;margin-top:6px"></div>
+  </div>
 </div>
 <textarea id="t" placeholder="ここに文章を入力・貼り付け"></textarea>
 <div style="display:flex;gap:8px;margin-top:8px">
@@ -91,7 +102,7 @@ body.gkf .gk.v .gk-g>span.cur::before{inset-inline-start:12%;inset-block-start:1
 <h2><mark class="t">原稿用紙換算</mark>について</h2>
 <p>「原稿用紙<b>3枚</b>以上」のような課題では、文字数を400で割るだけでは足りないことがあります。原稿用紙は1行<b>20マス</b>なので、改行するとその行の残りのマスは空いたままになるからです。このツールでは、行ごとに使うマスを数えて、<mark class="k">実際に書き写したときの「〇枚と〇行」を計算します</mark>。<mark class="t">段落</mark>の始めを1マスあけるかどうかは、チェックで切りかえられます。行の終わりに来た「、」「。」「」」は、次の行の頭に送らず枠の外に書く決まり（<mark class="t">禁則処理</mark>）どおりに数えます。先生によってルールがちがうこともあるので、指定があればそれに合わせてください。</p>
 <h2>原稿用紙に書くように入力する</h2>
-<p>上の<b>📜 原稿用紙に書く</b>を押すと、入力欄が<mark class="t">400字詰め原稿用紙</mark>のマス目に変わります。マスをタップするとキーボードが出て、その場所から書きこめます。<mark class="k">清書する前に、どこで行が変わり何枚目まで行くかを画面で確かめられる</mark>ので、手書きで提出する作文やレポートの下書きに便利です。<b>縦書き</b>と<b>横書き</b>は切りかえられ、行の終わりに来た「、」「。」は枠の外に書く形（ぶら下げ）で表示します。</p>
+<p>上の<b>📜 原稿用紙に書く</b>を押すと、入力欄が<mark class="t">400字詰め原稿用紙</mark>のマス目に変わります。マスをタップするとキーボードが出て、その場所から書きこめます。<mark class="k">清書する前に、どこで行が変わり何枚目まで行くかを画面で確かめられる</mark>ので、手書きで提出する作文やレポートの下書きに便利です。<b>縦書き</b>と<b>横書き</b>は切りかえられ、行の終わりに来た「、」「。」は枠の外に書く形（ぶら下げ）で表示します。書き終わったら、<b>A4</b>・<b>B4</b>・<b>B5</b>・<b>A3</b>から用紙サイズを選んで、印刷やPDF、画像で保存できます。マス目だけの白紙の原稿用紙を作ることもできます。</p>
 <h2>よく使う言葉と1文の長さ</h2>
 <p>同じ言葉を何度も使うと、文章が単調に見えます。「よく使う言葉」の表で<b>2回以上</b>出てくる言葉を確かめて、多すぎるものは言いかえるのがおすすめです。言葉の区切りはブラウザに入っている機能で自動で判定するので、ときどき区切り方がずれることがあります。また、<mark class="t">1文の平均文字数</mark>が長いと読みにくくなります。<mark class="k">平均が60字をこえていたら、長い文を2つに分けてみましょう</mark>。入力した文章は保存も送信もされず、このページの中だけで数えています。</p>
 </section>
@@ -183,27 +194,69 @@ function layout(s){
 let gkDir='v',GL=null;
 const gkp=$('gkpages');
 function gkOn(){return document.body.classList.contains('gkm')}
+// 原稿用紙の形（単位: マス=10）
+const S=10,GAP=3,FOLD=11,MG=15,LL=20*(S+GAP)+FOLD+GAP,GC='#7fc98d';
+function off(l){return l*(S+GAP)+GAP+(l>=10?FOLD:0)}
+function cellXY(l,c,dir){
+  if(dir==='v')return {x:MG+LL-off(l)-S,y:MG+c*S+(c===20?1:0)};
+  return {x:MG+c*S+(c===20?1:0),y:MG+off(l)};
+}
+function sheetSize(dir){return dir==='v'?{w:LL+2*MG,h:20*S+2*MG}:{w:20*S+2*MG,h:LL+2*MG}}
+const SMALL=/^[ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮヵヶ]$/;
+function esc1(c){return c==='<'?'&lt;':c==='&'?'&amp;':c==='>'?'&gt;':c}
+function sheetSVG(L,p,dir,opt){
+  const {w,h}=sheetSize(dir);
+  let g=`<rect x="0" y="0" width="${w}" height="${h}" fill="#fff"/>`;
+  const fw=dir==='v'?LL:20*S,fh=dir==='v'?20*S:LL;
+  g+=`<rect x="${MG}" y="${MG}" width="${fw}" height="${fh}" fill="none" stroke="${GC}" stroke-width="0.8"/>`;
+  let ln='';
+  for(let l=0;l<20;l++){const a=cellXY(l,0,dir);
+    if(dir==='v'){ln+=`M${a.x} ${MG}V${MG+fh}M${a.x+S} ${MG}V${MG+fh}`;for(let c=1;c<20;c++)ln+=`M${a.x} ${MG+c*S}h${S}`}
+    else{ln+=`M${MG} ${a.y}H${MG+fw}M${MG} ${a.y+S}H${MG+fw}`;for(let c=1;c<20;c++)ln+=`M${MG+c*S} ${a.y}v${S}`}
+  }
+  // まん中の折り目と【】
+  const f0=10*(S+GAP)+GAP;
+  if(dir==='v'){const x2=MG+LL-f0,x1=x2-FOLD+GAP;ln+=`M${x1} ${MG}V${MG+fh}M${x2} ${MG}V${MG+fh}`;
+    const y1=MG+fh*.22,y2=MG+fh*.78,a=x1+1.5,b=x2-1.5;ln+=`M${a} ${y1+1.2}V${y1}H${b}V${y1+1.2}M${a} ${y2-1.2}V${y2}H${b}V${y2-1.2}`}
+  else{const y1=MG+f0-GAP,y2=y1+FOLD-GAP;ln+=`M${MG} ${y1}H${MG+fw}M${MG} ${y2}H${MG+fw}`;
+    const x1=MG+fw*.22,x2=MG+fw*.78,a=y1+1.5,b=y2-1.5;ln+=`M${x1+1.2} ${a}H${x1}V${b}H${x1+1.2}M${x2-1.2} ${a}H${x2}V${b}H${x2-1.2}`}
+  g+=`<path d="${ln}" fill="none" stroke="${GC}" stroke-width="0.35"/>`;
+  if(opt.cur){const q=cellXY(opt.cur.r-p*20,opt.cur.c,dir);
+    g+=`<rect x="${q.x}" y="${q.y}" width="${S}" height="${S}" fill="#fef3c7"/>`;
+    if(opt.focus!==false)g+=dir==='v'?`<rect class="gk-cur" x="${q.x+1.2}" y="${q.y+.4}" width="${S-2.4}" height="0.9" fill="#2563eb"/>`:`<rect class="gk-cur" x="${q.x+.4}" y="${q.y+1.2}" width="0.9" height="${S-2.4}" fill="#2563eb"/>`}
+  let tx='';
+  if(!opt.blank)for(let rr=0;rr<20;rr++){const R=p*20+rr;for(let c=0;c<21;c++){const o=L.cell.get(R*21+c);if(!o)continue;
+    let ch=o.ch;if(/\s/.test(ch))continue;if(dir==='v'&&VF[ch])ch=VF[ch];
+    const q=cellXY(rr,c,dir);let dx=0,dy=0;
+    if(dir==='v'&&SMALL.test(ch)){dx=1.2;dy=-1.2}
+    tx+=`<text x="${q.x+S/2+dx}" y="${q.y+S/2+dy}">${esc1(ch)}</text>`}}
+  g+=`<g font-size="${S*.78}" text-anchor="middle" dominant-baseline="central" fill="#222" font-family="'Hiragino Mincho ProN','Yu Mincho','Noto Serif JP',serif">${tx}</g>`;
+  if(opt.hit){let hr='';for(let rr=0;rr<20;rr++)for(let c=0;c<21;c++){const q=cellXY(rr,c,dir);hr+=`<rect data-r="${p*20+rr}" data-c="${c}" x="${q.x}" y="${q.y}" width="${S}" height="${S}"/>`}
+    g+=`<g fill="transparent">${hr}</g>`}
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${opt.pw||w}" height="${opt.ph||h}">${g}</svg>`;
+}
+function gkPages(L){const cp=L.pos[Math.min(t.selectionStart,L.len)]||{r:0,c:0};return Math.max(1,Math.ceil(Math.max(L.rows,cp.r+1)/20))}
 function drawGk(L){
   GL=L;if(!gkOn())return;
   const cp=L.pos[Math.min(t.selectionStart,L.len)]||{r:0,c:0};
-  const pages=Math.max(1,Math.ceil(Math.max(L.rows,cp.r+1)/20));
-  const w=$('gkw').clientWidth||340;
-  const g=Math.max(14,Math.min(30,Math.floor((w-6)/20.9)));
-  gkp.style.setProperty('--g',g+'px');
-  let h='';
+  const pages=gkPages(L),{w,h}=sheetSize(gkDir);
+  const box=$('gkw').clientWidth-2||340;
+  const k=gkDir==='v'?Math.max(box/w,1.75):box/w; // 縦書きは小さくなりすぎないよう横スクロール
+  const old=[...gkp.querySelectorAll('.gk-sc')].map(x=>x.scrollLeft);
+  let hh='';
   for(let p=0;p<pages;p++){
-    h+=`<div class="gk-pg"><div class="gk-no">${p+1}枚目</div><div class="gk-g" data-p="${p}">`;
-    for(let rr=0;rr<20;rr++){const R=p*20+rr;for(let c=0;c<21;c++){const o=L.cell.get(R*21+c);let ch=o?o.ch:'';if(gkDir==='v'&&VF[ch])ch=VF[ch];
-      const st=gkDir==='v'?` style="grid-column:${20-rr};grid-row:${c+1}"`:'';
-      h+=`<span data-r="${R}" data-c="${c}"${st}${c===20?' class="m"':''}>${ch==='<'?'&lt;':ch==='&'?'&amp;':ch}</span>`}}
-    h+='</div></div>';
+    const cur=(cp.r>=p*20&&cp.r<p*20+20)?cp:null;
+    hh+=`<div><div class="gk-no">${p+1}枚目</div><div class="gk-sc">${sheetSVG(L,p,gkDir,{cur,hit:true,pw:Math.floor(w*k),ph:Math.floor(h*k)})}</div></div>`;
   }
-  gkp.innerHTML=h;
-  const cc=gkp.querySelector(`span[data-r="${cp.r}"][data-c="${cp.c}"]`);
-  if(cc){cc.classList.add('cur');const cr=cc.getBoundingClientRect();t.style.top=(cr.top+scrollY)+'px';t.style.left=(cr.left+scrollX)+'px'}
+  gkp.innerHTML=hh;
+  gkp.querySelectorAll('.gk-sc').forEach((x,i)=>{x.scrollLeft=old[i]!=null?old[i]:x.scrollWidth});
+  const cc=gkp.querySelector(`rect[data-r="${cp.r}"][data-c="${cp.c}"]`);
+  if(cc){const sc=cc.closest('.gk-sc');let cr=cc.getBoundingClientRect();const sr=sc.getBoundingClientRect();
+    if(cr.left<sr.left+4||cr.right>sr.right-4){sc.scrollLeft+=cr.left-sr.left-sr.width/2;cr=cc.getBoundingClientRect()}
+    t.style.top=(cr.top+scrollY)+'px';t.style.left=(cr.left+scrollX)+'px'}
 }
 gkp.addEventListener('click',e=>{
-  const sp=e.target.closest('span[data-r]');if(!sp||!GL)return;
+  const sp=e.target.closest('rect[data-r]');if(!sp||!GL)return;
   const R=+sp.dataset.r,C=+sp.dataset.c,o=GL.cell.get(R*21+C);let k;
   if(o)k=o.i;
   else if(GL.rowEnd[R]!=null)k=GL.rowEnd[R];
@@ -211,6 +264,33 @@ gkp.addEventListener('click',e=>{
   else{const ls=GL.lineStart.filter(x=>x.r<=R).pop();k=ls?ls.st:0}
   t.focus({preventScroll:true});t.setSelectionRange(k,k);drawGk(GL);
 });
+// ===== 保存・印刷 =====
+const PAPER={A4:[297,210],B4:[364,257],B5:[257,182],A3:[420,297]};
+function paperMM(){const [a,b]=PAPER[$('paper').value];return gkDir==='v'?[a,b]:[b,a]}
+function allSheets(o){const L=layout(t.value),n=$('blank').checked?1:Math.max(1,Math.ceil(L.rows/20));const r=[];for(let p=0;p<n;p++)r.push(sheetSVG(L,p,gkDir,Object.assign({blank:$('blank').checked},o||{})));return r}
+$('gkprint').onclick=()=>{
+  const [pw,ph]=paperMM();
+  let pa=$('printArea');if(!pa){pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa)}
+  pa.innerHTML=allSheets().map(x=>`<div class="pp" style="width:${pw}mm;height:${ph}mm;padding:8mm;box-sizing:border-box">${x}</div>`).join('');
+  let ps=$('pgsize');if(!ps){ps=document.createElement('style');ps.id='pgsize';document.head.appendChild(ps)}
+  ps.textContent=`@page{size:${pw}mm ${ph}mm;margin:0}`;
+  $('gkmsg').textContent='印刷の画面で「PDFとして保存」を選ぶと、PDFで保存できます。';
+  window.print();
+};
+$('gkpng').onclick=async()=>{
+  const [pw,ph]=paperMM(),dpi=200,W=Math.round(pw/25.4*dpi),H=Math.round(ph/25.4*dpi),m=Math.round(8/25.4*dpi);
+  const svgs=allSheets(),{w,h}=sheetSize(gkDir),k=Math.min((W-2*m)/w,(H-2*m)/h);
+  for(let i=0;i<svgs.length;i++){
+    const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgs[i]);
+    await new Promise((ok,ng)=>{img.onload=ok;img.onerror=ng});
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+    x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,(W-w*k)/2,(H-h*k)/2,w*k,h*k);
+    const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`genkouyoushi_${$("paper").value}_${i+1}.png`;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  }
+  $('gkmsg').textContent=`${svgs.length}枚の画像（${$('paper').value}）を保存しました。`;
+};
 function setMode(m){
   document.body.classList.toggle('gkm',m==='g');
   document.querySelectorAll('#mode button[data-m]').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
@@ -234,6 +314,8 @@ $('kanji').addEventListener('change',count);
 $('goal').addEventListener('input',count);
 $('clear').onclick=()=>{t.value='';count();t.focus()};
 $('copy').onclick=()=>{navigator.clipboard.writeText(t.value);$('copy').textContent='コピーしました';setTimeout(()=>$('copy').textContent='文章をコピー',1500)};
+try{const pp=localStorage.getItem('moji-paper');if(pp)$('paper').value=pp}catch(e){}
+$('paper').addEventListener('change',()=>{try{localStorage.setItem('moji-paper',$('paper').value)}catch(e){}});
 try{const d=localStorage.getItem('moji-dir');if(d==='h')document.querySelector('#gkw button[data-d="h"]').click();if(localStorage.getItem('moji-mode')==='g')setMode('g')}catch(e){}
 count();
 </script>
