@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>印刷の枚数と料金の計算｜両面・2in1・4in1で紙は何枚？白黒・カラーでいくら？ | べんりツール箱</title>
+<meta name="description" content="ページ数と部数から、両面印刷・2in1・4in1（集約印刷）にしたときの用紙の枚数と、白黒・カラーの印刷料金を計算する無料ツール。1枚の値段は自分で入れる形なので、コンビニのマルチコピー機・大学の印刷機・家のプリンターのどれにも使えます。片面・両面×1in1〜16in1の枚数と料金のくらべ表、紙の厚さ・重さのめやす、ホチキスで留められるかも。レジュメ・資料・論文・楽譜の印刷に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.tm{display:flex;align-items:center;gap:6px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.t2>div{min-width:0}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.84rem;line-height:1.3;cursor:pointer}
+.seg input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#64748b;color:#fff;border-color:#64748b}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.res{background:var(--card);border:2px solid #cbd5e1;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.7rem;font-weight:800;color:#334155;line-height:1.4}
+.res .big small{font-size:.95rem;font-weight:600;color:var(--sub)}
+.res .big .y{color:#0f766e}
+.res .sub{margin:4px 0 0;font-size:.92rem;line-height:1.7}
+.pv{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.pv .sh{display:grid;gap:2px;padding:3px;background:#fff;border:1.5px solid #94a3b8;border-radius:3px;width:42px;height:58px;box-sizing:border-box}
+.pv .sh i{display:flex;align-items:center;justify-content:center;background:#f1f5f9;border-radius:1px;font-style:normal;font-size:.55rem;color:#475569;min-width:0;overflow:hidden}
+.pv .sh i.c{background:#fde68a}
+.pv .sh i.e{background:none}
+.pv .pair{display:flex;gap:2px;align-items:flex-end}
+.pv .pair .bk{opacity:.75;border-style:dashed}
+.pv .more{align-self:center;font-size:.8rem;color:var(--sub)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.15rem;word-break:break-word}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tbody.click tr{cursor:pointer}
+.tw tr.me td{background:#f1f5f9;font-weight:700}
+.tw td.best{color:#0f766e;font-weight:700}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>印刷の枚数と料金の計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">ページ数と部数から、両面や2in1・4in1にしたときの紙の枚数と、白黒・カラーの印刷料金を計算します。1枚の値段は、使う印刷機に合わせて自分で入れます。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div class="t2">
+    <div><div class="lbl"><label for="pg">ページ数（1部）</label> <button type="button" class="i" data-tip="印刷するファイル（PDFなど）の全部のページ数です。1部あたりのページ数を入れます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="pg" type="number" inputmode="numeric" min="0" placeholder="例: 30"><span>ページ</span></div></div>
+    <div><div class="lbl"><label for="cp">部数</label> <button type="button" class="i" data-tip="同じものを何セット印刷するかです。空欄（0）のときは1部で計算します。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="cp" type="number" inputmode="numeric" min="0" placeholder="例: 1"><span>部</span></div></div>
+  </div>
+
+  <div><div class="lbl">片面・両面 <button type="button" class="i" data-tip="両面印刷は、紙の表と裏の両方に印刷するので、紙の枚数がだいたい半分になります。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="dup" value="1" checked>片面</label><label><input type="radio" name="dup" value="2">両面</label></div></div>
+
+  <div><div class="lbl">1つの面に何ページ（集約） <button type="button" class="i" data-tip="「2in1」は1つの面に2ページ分を小さくならべて印刷することです。4in1なら4ページ分。字は小さくなりますが、紙が少なくてすみます。印刷の設定の「割り付け」「レイアウト」「ページ集約」で選べます。" aria-label="説明">i</button></div>
+    <div class="seg s4"><label><input type="radio" name="nup" value="1" checked>1in1<br><small>そのまま</small></label><label><input type="radio" name="nup" value="2">2in1</label><label><input type="radio" name="nup" value="4">4in1</label><label><input type="radio" name="nup" value="6">6in1</label><label><input type="radio" name="nup" value="8">8in1</label><label><input type="radio" name="nup" value="9">9in1</label><label><input type="radio" name="nup" value="16">16in1</label></div></div>
+
+  <div><div class="lbl">色 <button type="button" class="i" data-tip="全部白黒、全部カラー、一部だけカラー（グラフや写真のページだけ）からえらびます。" aria-label="説明">i</button></div>
+    <div class="seg s3"><label><input type="radio" name="col" value="bw" checked>全部白黒</label><label><input type="radio" name="col" value="c">全部カラー</label><label><input type="radio" name="col" value="mix">一部カラー</label></div>
+    <div class="tm" id="mix-w" hidden style="margin-top:6px;max-width:16em"><input id="cpg" type="number" inputmode="numeric" min="0" placeholder="例: 4" aria-label="カラーのページ数"><span>ページがカラー</span></div>
+    <p class="hint" id="mix-h" hidden>カラーのページは、まとまっている（となり合っている）として計算します。ばらばらにあるときは、カラーの面がもう少し多くなります。</p></div>
+
+  <div class="t2">
+    <div><div class="lbl"><label for="pbw">白黒1枚の値段</label> <button type="button" class="i" data-tip="白黒で1回印刷するときの値段です。使う印刷機（コンビニ・大学・お店）の料金表を見て入れます。家のプリンターなら、用紙代とインク代を足したもののめやすを入れます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="pbw" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 10"><span>円</span></div></div>
+    <div><div class="lbl"><label for="pc">カラー1枚の値段</label> <button type="button" class="i" data-tip="カラーで1回印刷するときの値段です。紙の大きさで値段がちがうことが多いので、印刷する大きさの値段を入れます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="pc" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 50"><span>円</span></div></div>
+  </div>
+
+  <div><div class="lbl">両面のときの料金 <button type="button" class="i" data-tip="多くのコンビニのコピー機などは、両面だと表と裏で2枚分の料金になります（面ごと）。紙1枚で数えるお店もあります。料金表で確かめてください。片面のときはどちらでも同じです。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="bill" value="face" checked>面ごと<br><small>表と裏で2枚分</small></label><label><input type="radio" name="bill" value="sheet">紙1枚ごと</label></div></div>
+
+  <div><div class="lbl"><label for="size">紙の大きさ</label> <button type="button" class="i" data-tip="紙の厚さと重さのめやすを出すのに使います（ふつうのコピー用紙、1枚約0.09mm・1㎡あたり約67g）。料金には使いません。" aria-label="説明">i</button></div>
+    <div class="seg s4"><label><input type="radio" name="size" value="A4" checked>A4</label><label><input type="radio" name="size" value="B5">B5</label><label><input type="radio" name="size" value="B4">B4</label><label><input type="radio" name="size" value="A3">A3</label></div></div>
+</div>
+
+<div class="res"><div class="lb">紙の枚数と料金 <button type="button" class="i" data-tip="全部の部数を印刷するのに使う紙の枚数と、合計の料金です。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+  <div class="pv" id="pv"></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-sh1">—</div><div class="l">1部の紙の枚数 <button type="button" class="i" data-tip="1部（1セット）に使う紙の枚数です。ホチキスで留めるときの枚数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-y1">—</div><div class="l">1部の料金 <button type="button" class="i" data-tip="1部（1セット）を印刷する料金です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-face">—</div><div class="l">印刷する面の数 <button type="button" class="i" data-tip="1部で印刷される面の数です（白黒とカラーの内訳つき）。両面のときは、紙1枚に2面です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-pp">—</div><div class="l">1ページあたり <button type="button" class="i" data-tip="合計の料金を、全部のページ数（ページ数×部数）で割った金額です。集約するほど安くなります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-th">—</div><div class="l">紙の厚さ（全部） <button type="button" class="i" data-tip="ふつうのコピー用紙1枚を約0.09mmとして重ねた厚さのめやすです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-wt">—</div><div class="l">紙の重さ（全部） <button type="button" class="i" data-tip="ふつうのコピー用紙（1㎡あたり約67g）で計算した重さのめやすです。A4は1枚約4.2gです。持ち運びや郵送のめやすに。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">印刷のしかたごとのくらべ <button type="button" class="i" data-tip="今のページ数・部数・値段で、片面/両面と集約のしかたを変えたときの紙の枚数と料金です。いちばん安い料金は緑の字です。行を押すと、その印刷のしかたにします。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>集約</th><th>片面 枚数</th><th>片面 料金</th><th>両面 枚数</th><th>両面 料金</th></tr></thead><tbody id="tb" class="click"></tbody></table></div>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、資料やレジュメ、論文などを印刷するときに、<b>紙が何枚いるか</b>と<b>料金がいくらか</b>を計算するツールです。1部のページ数と部数を入れて、<mark class="t">片面印刷</mark>か<mark class="t">両面印刷</mark>か、1つの面に何ページならべるかをえらびます。白黒とカラーの1枚の値段を入れると、合計の料金と1部あたりの料金が出ます。値段は自分で入れる形なので、コンビニのコピー機・大学の印刷機・家のプリンターのどれにも使えます。</p>
+<p>1つの面に2ページ分をならべる印刷を<mark class="t">2in1</mark>、4ページ分なら<mark class="t">4in1</mark>といいます（「割り付け」「集約印刷」ともいいます）。紙の枚数は「<b>ページ数÷集約の数</b>」で面の数を出し、両面ならさらに2で割って、それぞれ端数を切り上げます。たとえば30ページを両面・2in1で印刷すると、面は15、紙は<b>8枚</b>です。<mark class="k">4in1以上は字がかなり小さくなる</mark>ので、読みやすさとのかねあいで選びましょう。</p>
+<p>料金で気をつけたいのは、両面印刷のときの数え方です。<mark class="k">多くのコンビニのコピー機は、両面だと表と裏で2枚分の料金</mark>になり、紙は減っても料金は片面と変わらないことがあります。紙1枚ごとに料金を数える印刷機なら、両面のほうが安くなります。「両面のときの料金」で、使う印刷機に合わせてえらんでください。</p>
+<p>一部のページだけカラーにしたいときは「<b>一部カラー</b>」をえらんで、カラーのページ数を入れます。カラーのページがまとまっているとして計算するので、ばらばらにあるときは少し高くなることがあります。カラーのページだけ別に印刷すると、料金をおさえられることもあります。</p>
+<p>下の<b>くらべ表</b>では、片面・両面と1in1〜16in1のすべての組み合わせの枚数と料金を一覧にしています。いちばん安いものが緑の字になるので、予算に合わせて選べます。紙の<mark class="t">厚さ</mark>と<mark class="t">重さ</mark>のめやすも出るので、ホチキスで留められるか（ふつうのホチキスは20〜30枚くらいまで）や、持ち運びの参考にしてください。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>1部のページ数と部数を入れます。</li><li>片面・両面、1つの面に何ページ（2in1など）、色をえらびます。</li><li>白黒・カラーの1枚の値段を入れると、紙の枚数と料金が出ます。</li></ol>
+  <div class="tips">💡 コンビニのコピー機は、両面だと2枚分の料金になることが多いです。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const rv=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value;
+const yen=n=>(Math.round(n*100)/100).toLocaleString('ja-JP',{maximumFractionDigits:2})+'円';
+const fn=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('ja-JP',{maximumFractionDigits:d});
+const AREA={A4:0.210*0.297,B5:0.182*0.257,B4:0.257*0.364,A3:0.297*0.42};
+const NUPS=[1,2,4,6,8,9,16];
+// 1部の計算: 面の数・紙の枚数・カラーの面/紙・料金
+function job(pg,nup,dup,col,cpg,bill,pbw,pc){
+  const faces=Math.ceil(pg/nup),sheets=dup===2?Math.ceil(faces/2):faces;
+  let cf=col==='c'?faces:col==='mix'?Math.min(faces,Math.ceil(Math.min(cpg,pg)/nup)):0;
+  const bf=faces-cf;let cost,cs=0;
+  if(dup===2&&bill==='sheet'){cs=col==='c'?sheets:Math.min(sheets,Math.ceil(cf/2));cost=cs*pc+(sheets-cs)*pbw}
+  else cost=cf*pc+bf*pbw;
+  return {faces,sheets,cf,bf,cost}}
+function cfg(){return {pg:Math.floor(num('pg')),cp:Math.max(1,Math.floor(num('cp'))),dup:+(rv('dup')||1),nup:+(rv('nup')||1),col:rv('col')||'bw',cpg:Math.floor(num('cpg')),bill:rv('bill')||'face',pbw:num('pbw'),pc:num('pc'),size:rv('size')||'A4'}}
+function preview(c,j){
+  const sp=c.nup===2?'grid-template-columns:1fr;grid-template-rows:1fr 1fr':c.nup===4?'grid-template-columns:1fr 1fr':c.nup===6?'grid-template-columns:1fr 1fr':c.nup===8?'grid-template-columns:1fr 1fr':c.nup===9?'grid-template-columns:repeat(3,1fr)':c.nup===16?'grid-template-columns:repeat(4,1fr)':'';
+  const colP=p=>c.col==='c'||(c.col==='mix'&&p<=Math.min(c.cpg,c.pg));
+  const face=f=>{let h='';for(let k=0;k<c.nup;k++){const p=f*c.nup+k+1;h+=p<=c.pg?`<i class="${colP(p)?'c':''}">${c.nup<=4?p:''}</i>`:'<i class="e"></i>'}return h};
+  const MAX=8;let h='';
+  for(let s=0;s<Math.min(j.sheets,MAX);s++){
+    if(c.dup===2){const f1=s*2,f2=s*2+1;h+=`<span class="pair"><span class="sh" style="${sp}">${face(f1)}</span>${f2<j.faces?`<span class="sh bk" style="${sp}">${face(f2)}</span>`:''}</span>`}
+    else h+=`<span class="sh" style="${sp}">${face(s)}</span>`}
+  if(j.sheets>MAX)h+=`<span class="more">…ほか${j.sheets-MAX}枚（1部）</span>`;
+  return h}
+function calc(){
+  const c=cfg();$('mix-w').hidden=c.col!=='mix';$('mix-h').hidden=c.col!=='mix';
+  const ids=['s-sh1','s-y1','s-face','s-pp','s-th','s-wt'];
+  const msg=[];
+  if(c.col==='mix'&&c.cpg>c.pg&&c.pg)msg.push('カラーのページ数が、全部のページ数より多くなっています。');
+  if(c.col==='mix'&&!c.cpg)msg.push('カラーのページ数を入れてください（今は全部白黒で計算しています）。');
+  if(!c.pg){$('r-big').textContent='—';$('r-sub').textContent='';$('pv').innerHTML='';ids.forEach(i=>$(i).textContent='—');$('tb').innerHTML='<tr><td colspan="5">ページ数を入れると表が出ます。</td></tr>';$('tips').innerHTML='';
+    $('msg').textContent=msg.join(' ')||'ページ数を入れると、紙の枚数が出ます。';return}
+  const needBw=c.col!=='c',needC=c.col!=='bw'&&(c.col==='c'||c.cpg>0);
+  if(needBw&&!c.pbw)msg.push('白黒1枚の値段を入れると、料金が出ます。');
+  if(needC&&!c.pc)msg.push('カラー1枚の値段を入れると、カラーの料金が出ます。');
+  $('msg').textContent=msg.join(' ');
+  const j=job(c.pg,c.nup,c.dup,c.col,c.cpg,c.bill,c.pbw,c.pc),tS=j.sheets*c.cp,tC=j.cost*c.cp,priced=(!needBw||c.pbw)||(!needC||c.pc);
+  $('r-big').innerHTML=`紙 ${tS.toLocaleString('ja-JP')}<small>枚</small>　<span class="y">${c.pbw||c.pc?yen(tC).replace('円','<small>円</small>'):'—'}</span>`;
+  const how=`${c.dup===2?'両面':'片面'}・${c.nup===1?'1in1（そのまま）':c.nup+'in1'}`;
+  $('r-sub').textContent=`${c.pg}ページ×${c.cp}部を${how}で印刷すると、1部${j.sheets}枚（${j.faces}面）、全部で${tS.toLocaleString('ja-JP')}枚です。`+(c.dup===2&&c.bill==='face'&&(c.pbw||c.pc)?'料金は面ごとに数えています。':'');
+  $('pv').innerHTML=preview(c,j);
+  $('s-sh1').textContent=j.sheets+'枚';$('s-y1').textContent=c.pbw||c.pc?yen(j.cost):'—';
+  $('s-face').innerHTML=`${j.faces}面`+(j.cf?`<br><small style="font-size:.78rem;color:var(--sub)">白黒${j.bf}・カラー${j.cf}</small>`:'');
+  $('s-pp').textContent=c.pbw||c.pc?yen(tC/(c.pg*c.cp)):'—';
+  $('s-th').textContent=fn(tS*0.09,1)+'mm';
+  const g=tS*AREA[c.size]*67;$('s-wt').textContent=g>=1000?fn(g/1000,2)+'kg':fn(g,0)+'g';
+  // くらべ表
+  let best=Infinity;const R=NUPS.map(n=>[1,2].map(d=>{const x=job(c.pg,n,d,c.col,c.cpg,c.bill,c.pbw,c.pc);if(c.pbw||c.pc)best=Math.min(best,x.cost);return x}));
+  $('tb').innerHTML=NUPS.map((n,i)=>`<tr data-n="${n}" class="${n===c.nup?'me':''}"><td>${n===1?'1in1':n+'in1'}</td>`+R[i].map((x,d)=>`<td>${(x.sheets*c.cp).toLocaleString('ja-JP')}枚</td><td class="${(c.pbw||c.pc)&&x.cost===best?'best':''}">${c.pbw||c.pc?yen(x.cost*c.cp):'—'}</td>`).join('')+'</tr>').join('');
+  const T=[];
+  if(c.dup===2&&c.bill==='face'&&c.pbw&&c.nup)T.push('「面ごと」の料金では、両面にしても料金はほとんど変わりませんが、紙の枚数（厚さ・重さ）は半分くらいになります。');
+  if(c.dup===1&&j.faces>1){const d=job(c.pg,c.nup,2,c.col,c.cpg,c.bill,c.pbw,c.pc);T.push(`両面にすると、紙が1部${j.sheets-d.sheets}枚へります。`)}
+  if(c.nup===1&&c.pg>=4)T.push(`2in1にすると、1部の面の数が${j.faces}面→${Math.ceil(c.pg/2)}面になります。授業のスライド資料は2in1・4in1でも読めることが多いです。`);
+  if(c.nup>=6)T.push('6in1以上は字がとても小さくなります。スライドの一覧やメモ用に向いています。');
+  if(j.sheets>20)T.push(`1部が${j.sheets}枚なので、ふつうのホチキスでは留めにくいかもしれません（20〜30枚くらいまで）。厚い紙用のホチキスやクリップを使いましょう。`);
+  if(c.col==='mix'&&c.cpg&&c.pc&&c.pbw)T.push('カラーのページだけ別に印刷して、あとで差しこむと、カラーの面をへらせることがあります。');
+  if(c.dup===2&&j.faces%2)T.push('面の数が奇数なので、最後の紙の裏は白紙になります。');
+  $('tips').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
+}
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr||!tr.dataset.n)return;const r=document.querySelector(`input[name=nup][value="${tr.dataset.n}"]`);r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));calc();$('r-big').scrollIntoView({behavior:'smooth',block:'center'})});
+// 数字の欄は input だけで計算する（change で表を作りなおすと、表の行を押せなくなる）
+document.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',calc);if(el.type!=='number')el.addEventListener('change',calc)});
+window.addEventListener('load',calc);calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
