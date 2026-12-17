@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>1日に飲む水の量の計算｜水分補給のめやす1.2Lと飲んだ量の記録 | べんりツール箱</title>
+<meta name="description" content="1日に飲む水の量のめやす（飲み水として約1.2リットル）に、運動や暑さでかいた汗の分を足して計算する無料ツール。運動の前後の体重から汗の量と補給する量、起きている時間から1時間に何ml・コップ何杯、飲む時間割もわかります。今日飲んだ量をボタンで記録して、あと何mlかも表示。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.tm{display:flex;align-items:center;gap:5px}
+.opts .tm input[type=number],.opts .tm input[type=time]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.t2>div{min-width:0}
+.vu{max-width:18em}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.res{background:var(--card);border:2px solid #fbcfe8;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.75rem;font-weight:800;color:#be185d;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.15rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.cups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cups button{background:#fff;color:#be185d;border:1px solid #fbcfe8;font-weight:700;padding:10px 6px;font-size:.92rem;line-height:1.3}
+.cups button small{display:block;font-weight:500;font-size:.74rem;color:var(--sub)}
+.own{display:flex;gap:6px;align-items:center;margin-top:8px}
+.own input{flex:1;min-width:0}
+.own button{flex:none;padding:8px 14px}
+.meter{height:16px;background:#f1f5f9;border-radius:99px;overflow:hidden;margin:12px 0 4px;position:relative}
+.meter i{display:block;height:100%;background:#38bdf8;border-radius:99px;transition:width .3s}
+.meter.ok i{background:#10b981}
+.meter b{position:absolute;top:0;width:3px;height:100%;background:#0f172a;opacity:.55}
+#d-txt{font-size:.95rem;line-height:1.7;margin:6px 0 0}
+.log{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:4px;font-size:.88rem}
+.log li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+.log li span{flex:1}
+.log li button{background:#fff;color:#64748b;border:1px solid var(--line);padding:2px 10px;font-size:.78rem}
+.lbtn{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.lbtn button{background:#fff;color:#64748b;border:1px solid var(--line);padding:5px 12px;font-size:.82rem}
+.lbtn button.sure{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.io{display:grid;gap:8px;font-size:.84rem}
+.io .row2{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:6px;align-items:center}
+.io .bar{display:flex;height:34px;border-radius:8px;overflow:hidden}
+.io .bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:.74rem;line-height:1.2;text-align:center;padding:0 2px;min-width:0}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child,.tw th:nth-child(2),.tw td:nth-child(2){text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.me td{background:#fdf2f8;font-weight:700}
+.tw tr.done td{color:#94a3b8}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>1日に飲む水の量</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">1日に飲む水のめやす（約1.2リットル）に、運動や暑さでかいた汗の分を足して、今日飲む量を出します。飲んだ量をボタンで記録すると、あと何mlかがわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div class="t2">
+    <div><div class="lbl"><label for="w1">運動の前の体重</label> <button type="button" class="i" data-tip="運動・部活・外の作業などで汗をかく前の体重です。汗をかかない日は空欄でかまいません。前と後の体重の差が、汗で出ていった水分のめやすになります。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="w1" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 60"><span>kg</span></div></div>
+    <div><div class="lbl"><label for="w2">運動の後の体重</label> <button type="button" class="i" data-tip="汗をかいたあとの体重です。トイレに行ったり水を飲んだりする前に、汗をふいてから量ります。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="w2" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 59.4"><span>kg</span></div></div>
+  </div>
+  <div><div class="lbl"><label for="drank">運動中に飲んだ量</label> <button type="button" class="i" data-tip="運動の前と後のあいだに飲んだ量です。飲んだ分も汗で出ているので、体重の差に足して汗の量を出します。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="drank" type="number" inputmode="numeric" min="0" step="any" placeholder="例: 500"><span>ml</span></div></div>
+  <div><div class="lbl"><label for="goal">自分の目標（わかれば）</label> <button type="button" class="i" data-tip="医師などから1日に飲む量を言われている人や、自分で決めた目標がある人は入れてください。空欄なら、めやす（1.2L＋汗の分）を目標にします。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="goal" type="number" inputmode="numeric" min="0" step="any" placeholder="空欄ならめやすを使う"><span>ml</span></div></div>
+  <div class="t2">
+    <div><div class="lbl"><label for="wake">起きる時刻</label> <button type="button" class="i" data-tip="起きる時刻です。寝る時刻と入れると、起きているあいだに1時間何mlずつ飲めばいいかと、飲む時間割が出ます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="wake" type="time"></div></div>
+    <div><div class="lbl"><label for="bed">寝る時刻</label> <button type="button" class="i" data-tip="寝る時刻です。夜中の0時をこえるときも、そのまま入れてください（例: 1:00）。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="bed" type="time"></div></div>
+  </div>
+</div>
+
+<div class="res" id="res"><div class="lb">今日飲む量のめやす <button type="button" class="i" data-tip="食事にふくまれる水分とは別に、飲みものとしてとる量のめやすです。基本の約1.2リットルに、汗で出た分の7〜8割（多いほうの8割）を足しています。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-base">—</div><div class="l">基本の飲み水 <button type="button" class="i" data-tip="ふつうに過ごす日に、飲みものとしてとりたい量のめやす（約1.2リットル）です。食事の水分（約1リットル）と体の中でできる水（約0.3リットル）は別です（環境省「熱中症環境保健マニュアル」）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-sweat">—</div><div class="l">汗の量 <button type="button" class="i" data-tip="運動の前の体重−後の体重＋運動中に飲んだ量です。体重1kgの減りは、水分約1リットルとして計算しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-add">—</div><div class="l">汗の分の補給 <button type="button" class="i" data-tip="汗をたくさんかいたときは、減った体重（汗の量）の7〜8割を補給するのがめやすです。目標には多いほうの8割を足しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-cup">—</div><div class="l">コップ何杯分 <button type="button" class="i" data-tip="今日飲む量を、コップ1杯＝200mlで何杯分かにしたものです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-hour">—</div><div class="l">1時間あたり <button type="button" class="i" data-tip="起きている時間で今日飲む量をわった、1時間あたりの量です。起きる時刻と寝る時刻を入れると出ます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-pct">—</div><div class="l">体重の何%減 <button type="button" class="i" data-tip="運動で減った体重が、運動の前の体重の何%かです。数字が大きいほど、体から水分が出ています。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">今日飲んだ量の記録 <button type="button" class="i" data-tip="飲んだらボタンを押して記録します。今日の合計と、目標まであと何mlかが出ます。記録はこの端末の中だけに保存し、日付が変わると新しい日になります。" aria-label="説明">i</button></h2>
+<div class="box">
+  <div class="cups">
+    <button type="button" data-ml="200">🥛 コップ1杯<small>200ml</small></button>
+    <button type="button" data-ml="150">🍵 湯のみ1杯<small>150ml</small></button>
+    <button type="button" data-ml="350">🥤 小さいペットボトル<small>350ml</small></button>
+    <button type="button" data-ml="500">🧴 ペットボトル<small>500ml</small></button>
+  </div>
+  <div class="own"><input id="ownml" type="number" inputmode="numeric" min="0" step="any" placeholder="ほかの量（ml）" aria-label="ほかの量（ml）" data-nosave><button type="button" id="ownadd">足す</button> <button type="button" class="i" data-tip="ボタンにない量を飲んだときは、mlを入れて「足す」を押します。水筒やマグカップの量は、目もりや容器の表示で確かめてください。" aria-label="説明">i</button></div>
+  <div class="meter" id="d-m"><i style="width:0"></i><b id="d-pace" hidden></b></div>
+  <p id="d-txt">飲んだらボタンを押してください。</p>
+  <ul class="log" id="log"></ul>
+  <div class="lbtn"><button type="button" id="undo">1つ取り消す</button><button type="button" id="reset">今日の記録を消す</button></div>
+</div>
+
+<h2 class="sub">飲む時間割 <button type="button" class="i" data-tip="起きてから寝るまでに、今日飲む量を時刻ごとに分けた表です。のどがかわく前に、少しずつ飲むのがコツです。今の時刻の行に色がつきます。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>時刻</th><th>タイミング</th><th>飲む量</th><th>ここまでの合計</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<h2 class="sub">1日の水の出入り <button type="button" class="i" data-tip="大人の体から1日に出ていく水と、入ってくる水のめやすです。出ていく約2.5リットルのうち、食事と体の中でできる水で足りない約1.2リットルを、飲みもので補います（厚生労働省「健康のため水を飲もう」推進運動の資料より）。" aria-label="説明">i</button></h2>
+<div class="box io">
+  <div class="row2"><b>出る</b><div class="bar"><div style="flex:1.6;background:#64748b">尿・便 1.6L</div><div style="flex:.9;background:#94a3b8">汗・呼吸 0.9L</div></div></div>
+  <div class="row2"><b>入る</b><div class="bar"><div style="flex:1.2;background:#38bdf8">飲み水 1.2L</div><div style="flex:1;background:#fb923c">食事 1.0L</div><div style="flex:.3;background:#a3a3a3">0.3</div></div></div>
+  <p class="hint" style="margin:0">0.3Lは、食べたものを体の中でエネルギーにするときにできる水です。数字は大人のめやすです。</p>
+</div>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、1日に<mark class="t">飲み水</mark>としてとりたい量のめやすを出し、今日飲んだ量を記録できるツールです。ふつうに過ごす日は、何も入れなくても<b>約1.2リットル</b>（コップ約6杯）がめやすとして出ます。運動や部活、暑い中での作業で汗をかいた日は、運動の前と後の体重を入れると、汗の分を足した量になります。起きる時刻と寝る時刻を入れると、1時間あたり何mlか、いつ何ml飲めばいいかの時間割も出ます。飲んだら<b>コップ1杯</b>などのボタンを押して記録し、目標まであと何mlかを確かめましょう。</p>
+<p>大人の体からは、尿や便、汗や呼吸で1日に<b>約2.5リットル</b>の水が出ていきます。このうち約1リットルは食事から、約0.3リットルは体の中でつくられる水でまかなえるので、残りの<b>約1.2リットル</b>を飲みものでとる、というのがめやすの考え方です。<mark class="k">のどがかわいたときは、もう体の水分が足りなくなり始めているので、かわく前にこまめに飲むのが大事です</mark>。とくに、寝る前と起きたとき、お風呂の前後、運動の前・途中・後、お酒を飲んだときは水分が足りなくなりやすいタイミングです。</p>
+<p>汗をたくさんかいたときは、運動の前後で減った体重が<mark class="t">汗の量</mark>のめやすになり、その<b>7〜8割</b>を補給するのがよいとされています（環境省「熱中症環境保健マニュアル」）。汗には塩分もふくまれるので、<mark class="k">大量に汗をかいたときは水だけでなく、塩分が0.1〜0.2%くらいのスポーツドリンクなどでとりましょう</mark>。コーヒーやお茶のカフェイン、お酒のアルコールには尿を出す働きがあるので、水分補給には水や麦茶が向いています。</p>
+<p>一度にたくさん飲むと体に負担がかかるので、コップ1杯くらいずつ、何回にも分けて飲みましょう。<mark class="t">水分制限</mark>のある人（心臓や腎臓の病気で通院している人など）は、このツールのめやすではなく、医師の指示にしたがってください。カフェインの量は「カフェイン量の計算」、塩分は「塩分（食塩相当量）の換算」、お酒のアルコールは「お酒のアルコール量と分解時間」も使ってみてください。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>汗をかいた日は、運動の前と後の体重を入れます（ふつうの日は空欄でOK）。</li><li>起きる時刻と寝る時刻を入れると、1時間あたりの量と飲む時間割が出ます。</li><li>飲んだらコップやペットボトルのボタンを押して、あと何mlかを確かめます。</li></ol>
+  <div class="tips">💡 のどがかわく前に、コップ1杯ずつこまめに飲むのがコツです。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const fi=x=>Math.round(x).toLocaleString('ja-JP');
+const f1=x=>(Math.round(x*10)/10).toLocaleString('ja-JP',{maximumFractionDigits:1});
+const BASE=1200,CUP=200,KEY='benri-mizu-log';
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const tmin=v=>{if(!v)return null;const [h,m]=v.split(':').map(Number);return h*60+m};
+const hhmm=m=>{m=((Math.round(m)%1440)+1440)%1440;return Math.floor(m/60)+':'+pad(m%60)};
+let S={date:today(),log:[],prev:null};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.log))S=o}catch(e){}
+function roll(){const t=today();if(S.date!==t){const tot=S.log.reduce((a,x)=>a+x.ml,0);S={date:t,log:[],prev:tot?{date:S.date,ml:tot}:S.prev||null};save()}}
+function save(){try{if(localStorage.getItem('bt-memo-off')==='1')return;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+let G=0;
+function plan(){const w1=num('w1'),w2=num('w2'),dr=num('drank');
+  const sweat=w1&&w2?Math.max(0,(w1-w2)*1000+dr):0,add=sweat*0.8;
+  const own=num('goal');return{w1,w2,dr,sweat,add,own,goal:own||BASE+add}}
+function awake(){const a=tmin($('wake').value),b=tmin($('bed').value);if(a==null||b==null)return null;let len=b-a;if(len<=0)len+=1440;return{a,b,len}}
+function calc(){$('msg').textContent='';const p=plan();G=p.goal;const aw=awake();
+  $('r-big').innerHTML=`約${fi(p.goal)}ml <small>（${f1(p.goal/1000)}L・コップ約${f1(p.goal/CUP)}杯）</small>`;
+  $('r-sub').innerHTML=p.own?`入れた目標の量です（めやすは ${fi(BASE)}ml${p.add?'＋汗の分'+fi(p.add)+'ml＝'+fi(BASE+p.add)+'ml':''}）。`
+    :p.add?`基本 ${fi(BASE)}ml ＋ 汗の分（${fi(p.sweat)}ml × 0.8）${fi(p.add)}ml ＝ <b>${fi(p.goal)}ml</b>`
+    :`ふつうの日の飲み水のめやす <b>${fi(BASE)}ml</b> です。汗をかいた日は、運動の前と後の体重を入れると汗の分を足します。`;
+  $('s-base').textContent=fi(BASE)+'ml';$('s-sweat').textContent=p.sweat?fi(p.sweat)+'ml':(p.w1||p.w2?'—':'0ml');
+  $('s-add').textContent=p.sweat?fi(sweatLo(p))+'〜'+fi(p.add)+'ml':'0ml';
+  $('s-cup').textContent='約'+f1(p.goal/CUP)+'杯';$('s-hour').textContent=aw?'約'+fi(p.goal/(aw.len/60))+'ml':'時刻を入れると出ます';
+  $('s-pct').textContent=p.w1&&p.w2?f1((p.w1-p.w2)/p.w1*100)+'%':'—';
+  const m=[];
+  if((p.w1&&!p.w2)||(!p.w1&&p.w2))m.push('汗の量を出すには、運動の前と後の体重を両方入れてください。');
+  if(p.w1&&p.w2&&p.w2>p.w1+(p.dr/1000))m.push('運動の後の体重のほうが重くなっています。数字を確かめてください（運動中に飲んだ量は下の欄に入れます）。');
+  if(p.w1&&p.w2&&(p.w1-p.w2)/p.w1>0.05)m.push('体重が5%以上減っています。数字の入れまちがいがないか確かめてください。');
+  if(p.w1&&p.w1<20)m.push('体重が20kg未満です。単位（kg）を確かめてください。');
+  if(aw&&aw.len<8*60)m.push('起きている時間が8時間より短くなっています。起きる時刻と寝る時刻を確かめてください。');
+  $('msg').textContent=m.join(' ');
+  day();table(aw);tips(p)}
+const sweatLo=p=>p.sweat*0.7;
+function total(){return S.log.reduce((a,x)=>a+x.ml,0)}
+function day(){roll();const t=total(),m=$('d-m'),p=G?t/G*100:0,aw=awake();
+  m.firstChild.style.width=Math.min(100,p)+'%';m.classList.toggle('ok',t>=G&&G>0);
+  let pace=null;
+  if(aw){let el=nowMin()-aw.a;if(el<0)el+=1440;if(el<=aw.len)pace=G*el/aw.len}
+  const pk=$('d-pace');if(pace!=null&&G){pk.hidden=false;pk.style.left=Math.min(100,pace/G*100)+'%'}else pk.hidden=true;
+  let txt;
+  if(!t)txt=`今日はまだ記録がありません。目標は <b>${fi(G)}ml</b> です。`;
+  else if(t>=G)txt=`🎉 今日は <b>${fi(t)}ml</b> 飲みました（目標の${fi(p)}%）。目標達成です。`;
+  else txt=`今日は <b>${fi(t)}ml</b>（${fi(p)}%）。あと <b>${fi(G-t)}ml</b>（コップ約${f1((G-t)/CUP)}杯）です。`;
+  if(pace!=null&&t<G){txt+=t>=pace?' 今の時刻までのペースどおりです。':` 今の時刻までのペース（約${fi(pace)}ml）より <b>${fi(pace-t)}ml</b> 少なめです。`}
+  if(S.prev&&S.prev.ml)txt+=`<br><small style="color:var(--sub)">前の記録（${S.prev.date.slice(5).replace('-','/')}）: ${fi(S.prev.ml)}ml</small>`;
+  $('d-txt').innerHTML=txt;
+  $('log').innerHTML=S.log.slice().reverse().map((x,j)=>{const i=S.log.length-1-j;return `<li><span>${x.t}　${fi(x.ml)}ml</span><button type="button" data-del="${i}">消す</button></li>`}).join('');
+  $('undo').disabled=!S.log.length;$('reset').disabled=!S.log.length}
+function addMl(ml){roll();if(!(ml>0))return;if(ml>3000){$('msg').textContent='1回に記録できるのは3,000mlまでです。';return}
+  const d=new Date();S.log.push({t:d.getHours()+':'+pad(d.getMinutes()),ml:Math.round(ml)});if(S.log.length>100)S.log.shift();save();day();table(awake())}
+function table(aw){const tb=$('tb');
+  if(!aw){tb.innerHTML='<tr><td colspan="4" style="text-align:left;white-space:normal;color:var(--sub)">起きる時刻と寝る時刻を入れると、飲む時間割が出ます。</td></tr>';return}
+  const n=Math.max(4,Math.min(12,Math.round(aw.len/120)+1));
+  const pts=[];for(let i=0;i<n;i++){const off=i===n-1?Math.max(0,aw.len-30):Math.round(aw.len*(i/(n-1))*(aw.len-30)/aw.len);pts.push(off)}
+  const per=G/n;let el=nowMin()-aw.a;if(el<0)el+=1440;
+  let cur=-1;if(el<=aw.len){for(let i=0;i<n;i++)if(pts[i]<=el)cur=i}
+  const used={};
+  const name=(i,off)=>{if(i===0)return '起きたとき';if(i===n-1)return '寝る30分前';const h=Math.floor(((aw.a+off)%1440)/60);
+    const k=h>=6&&h<10?'朝ごはん':h>=11&&h<14?'お昼':h>=17&&h<20?'夕ごはん':h>=20?'お風呂の前後':'';
+    if(!k||used[k])return 'こまめに1杯';used[k]=1;return k};
+  let acc=0;
+  tb.innerHTML=pts.map((off,i)=>{acc+=per;return `<tr class="${i===cur?'me':i<cur?'done':''}"><td>${hhmm(aw.a+off)}</td><td>${name(i,off)}</td><td>${fi(per)}ml</td><td>${fi(acc)}ml</td></tr>`}).join('')}
+function tips(p){const t=[];
+  if(p.sweat>=1000)t.push('汗の量が1リットル以上です。水だけでなく、塩分が0.1〜0.2%くらいのスポーツドリンクなどもとりましょう。');
+  if(p.sweat&&p.sweat<1000)t.push('汗をかいたあとは、一度にたくさんではなく、コップ1杯ずつ何回かに分けて飲みましょう。');
+  if(!p.sweat&&!p.own)t.push('暑い日や運動した日は、運動の前と後の体重を量ると、汗で出た水分がわかります。');
+  t.push('コーヒー・お茶（カフェイン）やお酒には尿を出す働きがあります。水分補給には水や麦茶がおすすめです。');
+  t.push('心臓や腎臓の病気などで水分を制限されている人は、医師の指示にしたがってください。');
+  $('tips').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelector('.cups').addEventListener('click',e=>{const b=e.target.closest('button[data-ml]');if(b)addMl(+b.dataset.ml)});
+$('ownadd').addEventListener('click',()=>{const v=num('ownml');if(!v){$('msg').textContent='飲んだ量（ml）を入れてから「足す」を押してください。';return}addMl(v);$('ownml').value=''});
+$('ownml').addEventListener('keydown',e=>{if(e.key==='Enter')$('ownadd').click()});
+$('log').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;S.log.splice(+b.dataset.del,1);save();day();table(awake())});
+$('undo').addEventListener('click',()=>{S.log.pop();save();day();table(awake())});
+$('reset').addEventListener('click',e=>{const b=e.currentTarget;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='もう一度押すと消す';setTimeout(()=>{b.classList.remove('sure');b.textContent='今日の記録を消す'},3000);return}
+  b.classList.remove('sure');b.textContent='今日の記録を消す';S.log=[];save();day();table(awake())});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)calc()});
+setInterval(()=>{if(!document.hidden)calc()},60000);
+window.btShare=()=>`今日飲む量のめやす：${$('r-big').textContent}\n今日飲んだ量：${fi(total())}ml`;
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
