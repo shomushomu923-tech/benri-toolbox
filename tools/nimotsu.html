@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>荷物のサイズ計算｜3辺の合計で60・80・100・120・140・160サイズのどれ？あと何cmで次のサイズ | べんりツール箱</title>
+<meta name="description" content="荷物のたて・よこ・高さ（3辺の合計）と重さから、宅配便の60・80・100・120・140・160・180・200サイズのどれになるかを計算する無料ツール。あと何cmで次のサイズになるか、何cm小さくすると1つ下のサイズになるか、重さのめやす、自分で入れた料金でのくらべ、箱を選ぶときの注意も。フリマの発送や引っ越し、実家への荷物に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.t3>div{min-width:0}
+.tm{display:flex;align-items:center;gap:6px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.vu{max-width:12em}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.res{background:var(--card);border:2px solid #cbd5e1;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.9rem;font-weight:800;color:#334155;line-height:1.35}
+.res .big small{font-size:.95rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.ladder{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:10px 0 2px}
+.ladder div{min-width:0;text-align:center;font-size:.72rem;font-weight:700;padding:7px 0;border-radius:6px;background:#f1f5f9;color:#64748b}
+.ladder div.lo{background:#e2e8f0;color:#475569}
+.ladder div.me{background:#475569;color:#fff}
+.ladder div.ov{background:#fee2e2;color:#b91c1c}
+.gauge{position:relative;height:12px;background:#f1f5f9;border-radius:6px;overflow:hidden;margin:8px 0 2px}
+.gauge i{position:absolute;left:0;top:0;bottom:0;background:#64748b;border-radius:6px}
+.gl{display:flex;justify-content:space-between;font-size:.74rem;color:var(--sub)}
+.stat .n{font-size:1.15rem;word-break:break-word}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.me td{background:#f1f5f9;font-weight:700}
+.tw td.best{color:#047857;font-weight:800}
+.pr{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.pr .nm{width:100%;margin:0 0 6px}
+.pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.pg label{display:block;font-size:.74rem;color:var(--sub);font-weight:700;min-width:0}
+.pg input{width:100%;min-width:0;margin-top:2px}
+.cmp{list-style:none;padding:0;margin:8px 0 0}
+.cmp li{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin:0 0 6px;background:var(--card);font-size:.92rem}
+.cmp li.top{border:2px solid #10b981;background:#ecfdf5}
+.cmp li b{white-space:nowrap}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+details.pd>summary{cursor:pointer;font-weight:700;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+details.pd[open]>summary{margin-bottom:8px}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>荷物のサイズ計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">荷物のたて・よこ・高さと重さを入れると、宅配便の60〜200サイズのどれになるか、あと何cmで次のサイズになるかがわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div><div class="lbl">箱の大きさ（外側をはかる） <button type="button" class="i" data-tip="箱の外側の、たて・よこ・高さをcmで入れます。テープやふくらみで出っぱっているところは、いちばん大きいところをはかります。どの辺をたて・よこにしても結果は同じです。" aria-label="説明">i</button></div>
+    <div class="t3">
+      <div><div class="lbl"><label for="a">たて</label> <button type="button" class="i" data-tip="箱の1つめの辺の長さです。ふつうはいちばん長い辺を入れると、あとで「長い辺」の注意がわかりやすくなります。" aria-label="説明">i</button></div><div class="tm"><input id="a" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 40"><span>cm</span></div></div>
+      <div><div class="lbl"><label for="b">よこ</label> <button type="button" class="i" data-tip="箱の2つめの辺の長さです。" aria-label="説明">i</button></div><div class="tm"><input id="b" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 30"><span>cm</span></div></div>
+      <div><div class="lbl"><label for="c">高さ</label> <button type="button" class="i" data-tip="箱の3つめの辺（高さ・厚さ）です。ふたがふくらんでいるときは、いちばん高いところをはかります。" aria-label="説明">i</button></div><div class="tm"><input id="c" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 25"><span>cm</span></div></div>
+    </div></div>
+  <div><div class="lbl"><label for="w">重さ（箱・すき間をうめる紙もふくむ）</label> <button type="button" class="i" data-tip="荷物ぜんぶの重さです。体重計で、荷物を持って乗った重さから自分の体重を引くとはかれます。重さによってサイズが上がることがあります（めやすは下の表）。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="w" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 4.5"><span>kg</span></div></div>
+</div>
+
+<div id="msg" role="status"></div>
+
+<div class="res">
+  <div class="lb">荷物のサイズ <button type="button" class="i" data-tip="3辺の合計（たて＋よこ＋高さ）で決まるサイズと、重さで決まるサイズのうち、大きいほうです。重さの上限は会社やサービスによってちがうので、めやすです。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div>
+  <div class="ladder" id="ladder"></div>
+  <div class="sub" id="r-sub">たて・よこ・高さを入れると、サイズが出ます。</div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-sum">—</div><div class="l">3辺の合計 <button type="button" class="i" data-tip="たて＋よこ＋高さの長さです。宅配便のサイズは、ふつうこの合計で決まります（60サイズ＝60cmまで）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-next">—</div><div class="l">次のサイズまで <button type="button" class="i" data-tip="あと何cm大きくなると、1つ上のサイズになるかです。0.1cmでもこえると上のサイズになるので、ぎりぎりのときは注意します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-down">—</div><div class="l">1つ下のサイズには <button type="button" class="i" data-tip="3辺の合計を、あと何cm小さくすれば1つ下のサイズになるかです。箱を小さいものに変える、高さを切ってつめるときのめやすにします。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-len">—</div><div class="l">長さだけのサイズ <button type="button" class="i" data-tip="重さを考えず、3辺の合計だけで見たときのサイズです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-wt">—</div><div class="l">重さだけのサイズ <button type="button" class="i" data-tip="下の表の重さのめやすで見たときのサイズです。重さを入れていないときは「—」です。会社によって重さの区切りはちがいます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-long">—</div><div class="l">いちばん長い辺 <button type="button" class="i" data-tip="3つの辺のうち、いちばん長い辺です。サービスによっては、長い辺の長さにも上限があります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-vol">—</div><div class="l">箱の大きさ（容積） <button type="button" class="i" data-tip="たて×よこ×高さで出した、箱の中に入る量のめやすです（1L＝1,000㎤）。箱の厚さの分、中は少しせまくなります。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">サイズの早見表 <button type="button" class="i" data-tip="多くの宅配便で使われるサイズの区切りです。3辺の合計はどこでもほぼ同じですが、重さの上限・いちばん大きいサイズ・料金は会社やサービスでちがいます。送る前に、使うサービスで確かめてください。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>サイズ</th><th>3辺の合計</th><th>重さのめやす</th><th id="th-p">入れた料金</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="hint">重さのめやすは、よく見られる区切り（60＝2kg・80＝5kg・100＝10kg・120＝15kg・140＝20kg・160＝25kg・180/200＝30kg）です。会社によってちがいます。</p>
+
+<h2 class="sub">料金を入れてくらべる <button type="button" class="i" data-tip="使いたいサービスの料金表を見て、サイズごとの料金を自分で入れます。送り先の地域によって料金が変わるので、送り先の地域の料金を入れてください。入れたサービスどうしで、この荷物の料金をくらべます。" aria-label="説明">i</button></h2>
+<details class="pd" id="pd"><summary>料金表を入れる（3つまで）</summary><div id="plist"></div></details>
+<ul class="cmp" id="cmp"></ul>
+
+<h2 class="sub">箱を選ぶときのヒント <button type="button" class="i" data-tip="今の荷物の大きさや重さに合わせたヒントです。" aria-label="説明">i</button></h2>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、荷物を宅配便で送るときに、<b>60・80・100・120・140・160・180・200サイズ</b>のどれになるかを計算するツールです。箱の<b>たて・よこ・高さ</b>をcmで入れると、3辺の合計からサイズが出ます。<b>重さ</b>も入れると、重さで1つ上のサイズになるかどうかもわかります。フリマアプリで売れた商品を送るとき、引っ越しや実家への荷物、ネットで買ったものを返品するときなどに使えます。</p>
+<p>宅配便のサイズは、ふつう<mark class="t">3辺の合計</mark>（たて＋よこ＋高さ）で決まります。たとえば、たて40cm・よこ30cm・高さ25cmの箱は、合計95cmなので<b>100サイズ</b>です。<mark class="k">合計が区切りの数を少しでもこえると、1つ上のサイズになり料金も上がります</mark>。100cmぴったりなら100サイズですが、100.5cmなら120サイズです。はかるときは、箱の外側の、いちばん出っぱっているところで長さを見ます。</p>
+<p>サイズには、長さだけでなく<mark class="t">重さの上限</mark>もあります。長さは80サイズでも、重さが5kgをこえると100サイズあつかいになる、ということがあります。重さの区切りや、いちばん大きいサイズ、料金は、会社やサービスによってちがいます。<mark class="k">このツールのサイズはめやすなので、送る前に使うサービスの決まりを確かめてください</mark>。料金は送り先の地域でも変わるので、下の「料金を入れてくらべる」に、自分で料金表を見て入れるとくらべられます。</p>
+<p>料金を少しでも安くしたいときは、中身に合った小さめの箱を選ぶ、すき間をうめる紙を入れすぎない、高さのあまった箱は切ってつめる、という方法があります。<mark class="t">厚さ3cm</mark>ほどのうすい荷物なら、ポストに入れる形のサービスが使えることもあります。フリマで売るときは「フリマの手数料と利益計算」で送料をふくめた利益も計算できます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>箱の外側の、たて・よこ・高さをcmで入れます。</li><li>重さもわかればkgで入れます（箱・紙もふくめた重さ）。</li><li>何サイズか、あと何cmで次のサイズかが出ます。料金を入れるとくらべられます。</li></ol>
+  <div class="tips">💡 3辺の合計が区切りを少しでもこえると、1つ上のサイズになります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const fn=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('ja-JP',{maximumFractionDigits:d});
+const S=[60,80,100,120,140,160,180,200],W=[2,5,10,15,20,25,30,30];
+const NP=3;
+// 料金表の入力らん（idは静的なので、共通の入力保存で覚える）
+$('plist').innerHTML=Array.from({length:NP},(_,k)=>`<div class="pr"><input class="nm" id="pn${k}" type="text" maxlength="20" placeholder="サービスの名前（例: ${'ABC'[k]}の宅配便）" aria-label="サービスの名前${k+1}"><div class="pg">${S.map(s=>`<label>${s}<input id="p${k}_${s}" type="number" inputmode="numeric" min="0" step="1" placeholder="円"></label>`).join('')}</div></div>`).join('');
+const sizeOf=x=>{for(let i=0;i<S.length;i++)if(x<=S[i]+1e-9)return i;return S.length};
+const sizeW=w=>{if(!w)return -1;for(let i=0;i<W.length;i++)if(w<=W[i]+1e-9)return i;return S.length};
+const name=i=>i>=S.length?'200サイズ超':S[i]+'サイズ';
+const price=(k,i)=>{if(i<0||i>=S.length)return 0;return num(`p${k}_${S[i]}`)};
+const svc=k=>($(`pn${k}`).value.trim())||`サービス${k+1}`;
+const used=k=>S.some(s=>num(`p${k}_${s}`)>0);
+function calc(){
+  const a=num('a'),b=num('b'),c=num('c'),w=num('w'),m=[];
+  const sum=a+b+c,cnt=[a,b,c].filter(Boolean).length;
+  const iL=sum?sizeOf(sum):-1,iW=sizeW(w),i=Math.max(iL,iW);
+  $('s-sum').textContent=sum?fn(sum)+'cm':'—';
+  $('s-len').textContent=iL>=0?name(iL):'—';
+  $('s-wt').textContent=iW>=0?name(iW):'—';
+  $('s-long').textContent=cnt?fn(Math.max(a,b,c))+'cm':'—';
+  $('s-vol').innerHTML=cnt===3?fn(a*b*c/1000,1)+'L':'—';
+  if(!sum&&!w){$('r-big').textContent='—';$('r-sub').textContent='たて・よこ・高さを入れると、サイズが出ます。';$('s-next').textContent='—';$('s-down').textContent='—';$('msg').textContent='';ladder(-1,-1);table(-1);cmp(-1);tips(0,0,0,0,-1,-1,-1);return}
+  if(sum&&cnt<3)m.push('入れていない辺は0cmとして計算しています。3つの辺をすべて入れてください。');
+  $('r-big').innerHTML=i>=S.length?'200サイズ超 <small>ふつうの宅配便では送れないことが多い</small>':`${S[i]}サイズ <small>${[sum?'3辺の合計 '+fn(sum)+'cm':'',w?fn(w,2)+'kg':''].filter(Boolean).join('・')}</small>`;
+  ladder(iL,i);
+  const t=[];
+  if(iL>=0&&iL<S.length){const lo=iL?S[iL-1]:0;t.push(`3辺の合計 <b>${fn(sum)}cm</b> は、${lo?lo+'cmより大きく':''}<b>${S[iL]}cmまで</b>の${S[iL]}サイズです。`)}
+  if(iL>=S.length)t.push(`3辺の合計 <b>${fn(sum)}cm</b> は200cmをこえています。大型の荷物のサービスや、荷物を分けることを考えましょう。`);
+  if(!sum&&iW>=0)t.push(`重さ <b>${fn(w,2)}kg</b> だけなら${name(iW)}のめやすです。たて・よこ・高さも入れてください。`);
+  else if(iW>iL&&iW>=0)t.push(`長さだけなら${iL>=0?name(iL):'—'}ですが、重さ <b>${fn(w,2)}kg</b> で <b>${name(iW)}</b> になります（重さのめやす${iW<W.length?W[iW]+'kgまで':'30kg超'}）。`);
+  else if(w&&iW>=0&&iW<S.length&&iL>=0)t.push(`重さ ${fn(w,2)}kg は、${S[i]}サイズの重さのめやす（${W[i]}kgまで）におさまっています。`);
+  $('r-sub').innerHTML=t.join('<br>');
+  // 次・下のサイズ（重さで上がっているときは、今のサイズ i を基準にする）
+  if(i>=0&&i<S.length-1&&sum){const left=S[i]-sum;$('s-next').innerHTML=left<0.05?'0cm<br><small>ちょうど区切り</small>':`あと${fn(left)}cm<br><small>こえると${S[i+1]}</small>`}
+  else $('s-next').textContent=i===S.length-1?'いちばん上':'—';
+  if(i>0&&i<=S.length){const parts=[];if(iL>=i&&sum)parts.push(fn(sum-S[i-1])+'cm小さく');if(iW>=i&&w)parts.push(`${W[i-1]}kg以下に`);
+    $('s-down').innerHTML=parts.length?`${parts.join('・')}<br><small>で${S[i-1]}サイズ</small>`:'—'}
+  else $('s-down').textContent=i===0?'いちばん下':'—';
+  if(iL>=0&&iL<S.length&&S[iL]-sum<3&&S[iL]-sum>=0)m.push(`次のサイズまで${fn(S[iL]-sum)}cmしかありません。テープやふくらみでこえないように、もう一度はかりましょう。`);
+  if(Math.max(a,b,c)>170)m.push('170cmをこえる辺があります。長い辺に上限があるサービスもあるので確かめてください。');
+  if(w>30)m.push('30kgをこえています。ふつうの宅配便では送れないことが多いので、荷物を分けましょう。');
+  $('msg').textContent=m.join(' ');
+  table(i);cmp(i);tips(a,b,c,w,iL,iW,i)}
+function ladder(iL,i){$('ladder').innerHTML=S.map((s,k)=>`<div class="${k===i?'me':k<i?'lo':''}">${s}</div>`).join('')+'';
+  if(i>=S.length)[...$('ladder').children].forEach(d=>d.className='ov')}
+function table(i){const any=[0,1,2].some(used);$('th-p').hidden=!any;
+  $('tb').innerHTML=S.map((s,k)=>{const ps=[0,1,2].filter(used).map(p=>price(p,k)).filter(Boolean);const mn=ps.length?Math.min(...ps):0;
+    return `<tr class="${k===i?'me':''}"><td>${s}サイズ</td><td>${s}cmまで</td><td>${W[k]}kgまで</td>${any?`<td>${mn?mn.toLocaleString()+'円〜':'—'}</td>`:''}</tr>`}).join('')}
+function cmp(i){const ks=[0,1,2].filter(used);const el=$('cmp');
+  if(!ks.length){el.innerHTML=`<li><span>サービスの料金を入れると、この荷物の料金をくらべます。</span></li>`;return}
+  if(i<0){el.innerHTML='<li><span>荷物の大きさを入れると、料金をくらべます。</span></li>';return}
+  const rows=ks.map(k=>({k,n:svc(k),p:price(k,i)}));const ok=rows.filter(r=>r.p>0).sort((x,y)=>x.p-y.p);
+  const mn=ok.length?ok[0].p:0;
+  el.innerHTML=rows.sort((x,y)=>(x.p||1e12)-(y.p||1e12)).map(r=>{const esc=r.n.replace(/[&<>"]/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[s]));
+    if(!r.p)return `<li><span>${esc}</span><span>${i>=S.length?'このサイズはなし':S[i]+'サイズの料金が未入力'}</span></li>`;
+    return `<li class="${r.p===mn&&ok.length>1?'top':''}"><span>${r.p===mn&&ok.length>1?'👑 ':''}${esc}</span><b>${r.p.toLocaleString()}円${r.p>mn?` <small style="color:#b91c1c">（+${(r.p-mn).toLocaleString()}円）</small>`:''}</b></li>`}).join('');
+  if(i>0&&i<S.length){const dn=ok.map(r=>r.p-price(r.k,i-1)).filter((d,j)=>price(ok[j].k,i-1)>0&&d>0);
+    if(dn.length)el.innerHTML+=`<li><span>1つ下の${S[i-1]}サイズにできると</span><b>${Math.min(...dn).toLocaleString()}円〜安く</b></li>`}}
+function tips(a,b,c,w,iL,iW,i){const t=[];
+  if(!i&&i!==0||i<0){$('tips').innerHTML='<li>はかるときは、箱の外側を、いちばん出っぱっているところで見ましょう。</li><li>荷物に合った大きさの箱を選ぶと、サイズが下がって安くなることがあります。</li>';return}
+  const sum=a+b+c,mn=Math.min(...[a,b,c].filter(Boolean));
+  if(iL>0&&iL<S.length&&sum-S[iL-1]<=10)t.push(`あと${fn(sum-S[iL-1])}cm小さくすれば${S[iL-1]}サイズです。高さのあまった箱は、側面に切りこみを入れて折りこむと低くできます。`);
+  if(iW>iL&&iL>=0)t.push('重さでサイズが上がっています。荷物を2つに分けると、合計が安くなることがあります。');
+  if(iL>=0&&a&&b&&c&&mn<=3&&Math.max(a,b,c)<=34)t.push('厚さ3cmくらいのうすい荷物なので、ポストに入れる形のサービス（大きさ・厚さの決まりあり）が使えるかもしれません。');
+  if(iL>=0&&a&&b&&c&&mn>3&&mn<=7&&Math.max(a,b,c)<=34)t.push('小さくうすめの荷物です。宅配便の60サイズより小さい箱用のサービスがあることもあります。');
+  t.push('割れものは、まわりに緩衝材を入れて箱の中で動かないようにします。紙を入れすぎると重くなるので、すき間がうまるくらいで十分です。');
+  t.push('ダンボールは、スーパーやドラッグストアでもらえることもあります。サイズの書いてある箱を買うと、何サイズか迷いません。');
+  if(i>=4&&i<S.length)t.push('140サイズ以上は料金の差が大きくなります。中身を減らせないか、2つに分けたほうが安くならないかくらべましょう。');
+  $('tips').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+document.addEventListener('input',calc);document.addEventListener('change',calc);
+calc();window.addEventListener('load',calc);
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
