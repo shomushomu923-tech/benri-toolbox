@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ガソリン代・交通費の計算｜距離と燃費から往復いくら？高速代こみで1人あたり・電車とくらべ | べんりツール箱</title>
+<meta name="description" content="走る距離・車の燃費・ガソリンの値段から、片道・往復のガソリン代を計算する無料ツール。高速代・駐車場代を足して人数で割った1人あたりの交通費（10円・100円単位の切り上げも）、電車で行く場合とのくらべ、1kmあたりの費用、1か月・1年の通勤のガソリン代、距離ごとの早見表も。ドライブ・帰省・旅行の割り勘、マイカー通勤の交通費に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.tm{display:flex;align-items:center;gap:6px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.vu{max-width:16em}
+.t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.t2>div{min-width:0}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.84rem;line-height:1.3;cursor:pointer}
+.seg input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#059669;color:#fff;border-color:#059669}
+.chips{margin-top:6px}
+.chips button{min-height:34px;padding:4px 10px;font-size:.82rem}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.step{display:flex;align-items:center;gap:6px}
+.step button{width:44px;min-height:42px;padding:0;font-size:1.2rem;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:10px}
+.opts .step input{width:4.5em;text-align:center}
+fieldset.more{border:1px dashed var(--line);border-radius:12px;padding:8px 10px 10px;margin:0;min-width:0}
+fieldset.more legend{font-size:.85rem;font-weight:700;color:var(--sub);padding:0 4px}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.9rem;font-weight:800;color:#047857;line-height:1.35}
+.res .big small{font-size:.95rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:4px 0 0;font-size:.92rem;line-height:1.7}
+.bar{display:flex;height:28px;border-radius:8px;overflow:hidden;margin:10px 0 4px;background:#f1f5f9}
+.bar i{display:block;height:100%;min-width:0}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--sub)}
+.lg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.15rem;word-break:break-word}
+.stat .n small{font-size:.78rem;color:var(--sub);font-weight:600}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+.vs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:12px 0}
+.vs:empty{display:none}
+.vs .w{font-weight:800;font-size:1.05rem;margin:0 0 6px}
+.vs .row2{display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:6px;align-items:center;font-size:.88rem;margin:4px 0}
+.vs .row2 .bb{height:16px;border-radius:5px;background:#e2e8f0;overflow:hidden}
+.vs .row2 .bb i{display:block;height:100%}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tbody.click tr{cursor:pointer}
+.tw tr.me td{background:#ecfdf5;font-weight:700}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>ガソリン代・交通費の計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">走る距離・燃費・ガソリンの値段から、ガソリン代を計算します。高速代や駐車場代を足して、人数で割った1人あたりの金額や、電車とのくらべもわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div><div class="lbl"><label for="km">走る距離（片道）</label> <button type="button" class="i" data-tip="目的地までの片道の距離です。地図アプリの経路検索で出る「〇km」を入れます。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="km" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 120"><span>km</span></div></div>
+
+  <div><div class="lbl">片道・往復 <button type="button" class="i" data-tip="「往復」をえらぶと、距離・高速代を2倍にして計算します。駐車場代はそのまま1回分です。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="way" value="2" checked>往復</label><label><input type="radio" name="way" value="1">片道だけ</label></div></div>
+
+  <div class="t2">
+    <div><div class="lbl"><label for="nenpi">燃費</label> <button type="button" class="i" data-tip="ガソリン1Lで何km走れるかです。カタログの燃費（WLTCモード）より、実際は1〜3割くらい悪くなることが多いので、車のメーターに出る「平均燃費」を入れるのがおすすめです。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="nenpi" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 15"><span>km/L</span></div></div>
+    <div><div class="lbl"><label for="price">ガソリンの値段</label> <button type="button" class="i" data-tip="1Lあたりの値段です。ガソリンスタンドの看板や、レシートの単価を入れます。レギュラー・ハイオク・軽油など、車に入れる種類の値段にしてください。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="price" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 165"><span>円/L</span></div></div>
+  </div>
+  <div class="chips" data-for="nenpi" style="margin-top:-4px"><span class="hint" style="align-self:center">燃費のめやす:</span><button type="button" data-v="10">10km/L<small>ミニバンなど</small></button><button type="button" data-v="15">15<small>ふつう車</small></button><button type="button" data-v="20">20<small>軽自動車</small></button><button type="button" data-v="25">25<small>ハイブリッド</small></button></div>
+
+  <div class="t2">
+    <div><div class="lbl"><label for="hw">高速代（片道）</label> <button type="button" class="i" data-tip="高速道路の料金（片道）です。地図アプリやNEXCOのサイトの料金検索で調べられます。往復をえらぶと2倍にします。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="hw" type="number" inputmode="numeric" min="0" placeholder="例: 2500"><span>円</span></div></div>
+    <div><div class="lbl"><label for="park">駐車場代</label> <button type="button" class="i" data-tip="目的地の駐車場の料金の合計です（往復でも1回分として足します）。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="park" type="number" inputmode="numeric" min="0" placeholder="例: 1000"><span>円</span></div></div>
+  </div>
+  <div class="t2">
+    <div><div class="lbl"><label for="etc">そのほか</label> <button type="button" class="i" data-tip="レンタカー代・カーシェア代・有料の橋など、ほかにかかるお金の合計です。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="etc" type="number" inputmode="numeric" min="0" placeholder="例: 0"><span>円</span></div></div>
+    <div><div class="lbl"><label for="ppl">乗る人数</label> <button type="button" class="i" data-tip="費用を割る人数です（運転する人もふくめます）。空欄（0）のときは1人で計算します。" aria-label="説明">i</button></div>
+      <div class="step"><button type="button" data-d="-1" aria-label="へらす">−</button><input id="ppl" type="number" inputmode="numeric" min="0" max="50" placeholder="1"><button type="button" data-d="1" aria-label="ふやす">＋</button><span>人</span></div></div>
+  </div>
+
+  <div><div class="lbl">1人あたりのまとめ方 <button type="button" class="i" data-tip="割り勘で集めやすいように、1人あたりの金額を切り上げます。切り上げて多く集まった分は「あまり」に出ます。" aria-label="説明">i</button></div>
+    <div class="seg s3"><label><input type="radio" name="rd" value="1" checked>1円単位</label><label><input type="radio" name="rd" value="10">10円単位</label><label><input type="radio" name="rd" value="100">100円単位</label></div></div>
+
+  <fieldset class="more"><legend>電車とくらべる・通勤（使うときだけ）</legend>
+    <div class="t2">
+      <div><div class="lbl"><label for="train">電車の運賃（片道・1人）</label> <button type="button" class="i" data-tip="同じところへ電車やバスで行くときの、1人の片道の運賃です（特急券などもふくめて）。乗換案内アプリで調べられます。入れると車とくらべます。" aria-label="説明">i</button></div>
+        <div class="tm"><input id="train" type="number" inputmode="numeric" min="0" placeholder="例: 1980"><span>円</span></div></div>
+      <div><div class="lbl"><label for="times">1か月に何回</label> <button type="button" class="i" data-tip="通勤・通学のように、同じ道を何回も走るときの1か月の回数です（往復なら往復を1回と数えます）。入れると1か月・1年のガソリン代が出ます。" aria-label="説明">i</button></div>
+        <div class="tm"><input id="times" type="number" inputmode="numeric" min="0" placeholder="例: 20"><span>回</span></div></div>
+    </div>
+  </fieldset>
+</div>
+
+<div class="res"><div class="lb" id="r-l">1人あたり <button type="button" class="i" data-tip="ガソリン代・高速代・駐車場代・そのほかの合計を、乗る人数で割った金額です。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+  <div class="bar" id="bar" hidden></div><div class="lg" id="lg"></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-gas">—</div><div class="l">ガソリン代 <button type="button" class="i" data-tip="走る距離÷燃費で使うガソリンの量を出し、ガソリンの値段をかけた金額です（1円未満は四捨五入）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-tot">—</div><div class="l">合計 <button type="button" class="i" data-tip="ガソリン代・高速代・駐車場代・そのほかを足した、全員分の金額です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-l">—</div><div class="l">使うガソリン <button type="button" class="i" data-tip="走る距離÷燃費で出した、使うガソリンの量です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-dist">—</div><div class="l">走る距離 <button type="button" class="i" data-tip="往復をえらんだときは、片道の2倍です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-km">—</div><div class="l">1kmあたりのガソリン代 <button type="button" class="i" data-tip="ガソリンの値段÷燃費です。1km走るのにかかるガソリン代で、通勤手当の計算などに使えます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-co2">—</div><div class="l">CO₂の量 <button type="button" class="i" data-tip="ガソリン1Lを燃やすと、約2.32kgのCO₂（二酸化炭素）が出るとして計算したものです（環境省の算定方法の係数）。軽油のときは約2.58kgです。" aria-label="説明">i</button></div></div>
+</div>
+
+<div class="vs" id="vs"></div>
+
+<div class="stats" id="mon" hidden>
+  <div class="stat"><div class="n" id="m-1">—</div><div class="l">1か月のガソリン代 <button type="button" class="i" data-tip="1回のガソリン代（高速代などはふくむ）×1か月の回数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="m-12">—</div><div class="l">1年 <button type="button" class="i" data-tip="1か月の金額×12か月です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="m-l">—</div><div class="l">1か月に使うガソリン <button type="button" class="i" data-tip="1か月に使うガソリンの量です。給油の回数のめやすになります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="m-tr">—</div><div class="l">電車なら1か月 <button type="button" class="i" data-tip="電車の運賃（往復をえらんだときは2倍）×1か月の回数×人数です。定期券を使うと、もっと安くなることがあります。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">距離ごとのガソリン代 <button type="button" class="i" data-tip="今の燃費とガソリンの値段で、走る距離（片道か往復かは上でえらんだとおり）ごとのガソリン代です。高速代などはふくみません。行を押すと、その距離で計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>距離（片道）</th><th>使うガソリン</th><th>ガソリン代</th><th>1人あたり</th></tr></thead><tbody id="tb" class="click"></tbody></table></div>
+
+<h2 class="sub">ガソリンの値段・燃費がちがうと <button type="button" class="i" data-tip="今の距離で、ガソリンの値段と燃費を変えたときのガソリン代です。あなたの条件にいちばん近いマスに色がついています。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr id="th2"></tr></thead><tbody id="tb2"></tbody></table></div>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、車で出かけるときの<b>ガソリン代</b>と、高速代・駐車場代をふくめた<b>交通費</b>を計算するツールです。片道の距離、車の<mark class="t">燃費</mark>、<b>1Lあたりのガソリンの値段</b>を入れると、使うガソリンの量とガソリン代が出ます。高速代・駐車場代と乗る人数を入れると、合計と1人あたりの金額がわかるので、ドライブや帰省、旅行の<mark class="t">割り勘</mark>に使えます。</p>
+<p>ガソリン代は「<b>走る距離÷燃費×ガソリンの値段</b>」で計算します。たとえば往復240kmを燃費15km/Lの車で走ると、使うガソリンは16Lで、1Lが165円なら<b>2,640円</b>です。<mark class="k">カタログの燃費は実際より良く出ることが多い</mark>ので、車のメーターに出る平均燃費や、満タン法（走った距離÷入れたガソリンの量）で出した燃費を入れると、実際に近くなります。カタログに書いてある<mark class="t">WLTCモード</mark>の燃費を使うときは、少し多めに見ておきましょう。</p>
+<p>「電車とくらべる」に電車の片道の運賃を入れると、人数分の電車代と車の費用をくらべます。<mark class="k">人数が多いほど、車のほうが1人あたりは安くなりやすい</mark>です。ただし車は、ガソリン代のほかにも、タイヤやオイルの交換、保険などのお金がかかっています。ここではガソリン代と高速代・駐車場代だけをくらべています。</p>
+<p>マイカー通勤・通学のときは「1か月に何回」を入れると、1か月と1年のガソリン代、使うガソリンの量が出ます。<mark class="t">通勤手当</mark>が「1kmあたり〇円」で決まっている会社なら、<b>1kmあたりのガソリン代</b>とくらべてみてください。1人あたりの金額は、集めやすいように<b>10円</b>・<b>100円</b>単位で切り上げることもできます。</p>
+<p>下の表では、距離ごとのガソリン代と、ガソリンの値段や燃費が変わったときのガソリン代を一覧にしています。ガソリンの値段は時期や地域で大きく変わるので、出かける前に近くのガソリンスタンドの値段を入れて計算してください。結果はめやすです。渋滞やエアコン、荷物の重さで燃費は悪くなります。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>片道の距離と、往復か片道かをえらびます。</li><li>燃費とガソリンの値段、高速代・駐車場代・人数を入れます。</li><li>ガソリン代・合計・1人あたりが出ます。電車の運賃を入れると、くらべられます。</li></ol>
+  <div class="tips">💡 ガソリン代＝距離÷燃費×ガソリンの値段です。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const rv=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value;
+const yen=n=>Math.round(n).toLocaleString('ja-JP')+'円';
+const fn=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('ja-JP',{maximumFractionDigits:d});
+const CO2=2.32;
+function calc(){
+  const km=num('km'),way=+(rv('way')||2),nen=num('nenpi'),pr=num('price'),hw=num('hw')*way,park=num('park'),etc=num('etc');
+  const ppl0=Math.floor(num('ppl')),ppl=Math.max(1,ppl0),rd=+(rv('rd')||1),train=num('train'),times=num('times');
+  const dist=km*way,L=nen?dist/nen:0,gas=Math.round(L*pr),tot=gas+hw+park+etc;
+  const per=Math.max(0,Math.ceil(tot/ppl/rd-1e-9)*rd),amari=per*ppl-tot;
+  const msg=[];
+  if(km&&!nen)msg.push('燃費を入れると、ガソリン代が出ます。');
+  else if(km&&!pr)msg.push('ガソリンの値段を入れると、ガソリン代が出ます。');
+  if(nen>60)msg.push('燃費が60km/Lをこえています。単位（km/L）を確かめてください。');
+  if(pr&&(pr<50||pr>400))msg.push('ガソリンの値段は1Lあたりの金額で入れてください（例: 165）。');
+  $('msg').textContent=msg.join(' ');
+  // 早見表（距離ごと）
+  const KM=[5,10,20,30,50,100,150,200,300,500];
+  $('tb').innerHTML=KM.map(k=>{const l=nen?k*way/nen:0,g=Math.round(l*pr);return `<tr data-v="${k}" class="${k===km?'me':''}"><td>${k}km${way===2?'（往復'+k*2+'km）':''}</td><td>${nen?fn(l,1)+'L':'—'}</td><td>${nen&&pr?yen(g):'—'}</td><td>${nen&&pr?yen(g/ppl):'—'}</td></tr>`}).join('');
+  // 値段×燃費の表
+  const PR=[150,160,170,180,190,200],NE=[8,10,12,15,18,20,25,30];
+  const cp=PR.reduce((a,b)=>Math.abs(b-pr)<Math.abs(a-pr)?b:a),cn=NE.reduce((a,b)=>Math.abs(b-nen)<Math.abs(a-nen)?b:a);
+  $('th2').innerHTML='<th>燃費＼値段</th>'+PR.map(p=>`<th>${p}円/L</th>`).join('');
+  $('tb2').innerHTML=dist?NE.map(n=>`<tr><td>${n}km/L</td>`+PR.map(p=>`<td style="${n===cn&&p===cp&&nen&&pr?'background:#ecfdf5;font-weight:700':''}">${yen(dist/n*p)}</td>`).join('')+'</tr>').join(''):`<tr><td colspan="${PR.length+1}" style="text-align:left">距離を入れると表が出ます。</td></tr>`;
+  const ids=['s-gas','s-tot','s-l','s-dist','s-km','s-co2'];
+  if(!km&&!hw&&!park&&!etc){$('r-big').textContent='—';$('r-sub').textContent='';$('bar').hidden=true;$('lg').innerHTML='';ids.forEach(i=>$(i).textContent='—');$('vs').innerHTML='';$('mon').hidden=true;$('tips').innerHTML='';
+    if(!msg.length)$('msg').textContent='片道の距離を入れると、ガソリン代が出ます。';
+    $('s-km').textContent=nen&&pr?fn(pr/nen,1)+'円':'—';return}
+  $('r-l').firstChild.textContent=ppl>1?`1人あたり（${ppl}人で割る） `:'合計（1人） ';
+  $('r-big').innerHTML=tot?per.toLocaleString('ja-JP')+'<small>円</small>':'—';
+  let sub=`ガソリン代${yen(gas)}`+(hw?`＋高速代${yen(hw)}`:'')+(park?`＋駐車場代${yen(park)}`:'')+(etc?`＋そのほか${yen(etc)}`:'')+`＝${yen(tot)}`;
+  if(ppl>1)sub+=`。${ppl}人で割ると1人${fn(tot/ppl,1)}円`+(rd>1||amari>0?`→${yen(per)}（あまり${yen(amari)}）`:'');
+  $('r-sub').textContent=sub+'。';
+  const P=[['ガソリン代',gas,'#10b981'],['高速代',hw,'#60a5fa'],['駐車場代',park,'#fbbf24'],['そのほか',etc,'#94a3b8']].filter(p=>p[1]>0);
+  $('bar').hidden=!tot;$('bar').innerHTML=P.map(p=>`<i style="flex:${p[1]};background:${p[2]}"></i>`).join('');
+  $('lg').innerHTML=P.map(p=>`<span style="--c:${p[2]}">${p[0]} ${Math.round(p[1]/tot*100)}%</span>`).join('');
+  $('s-gas').textContent=nen&&pr?yen(gas):'—';$('s-tot').textContent=yen(tot);
+  $('s-l').textContent=nen?fn(L,1)+'L':'—';$('s-dist').textContent=fn(dist,1)+'km';
+  $('s-km').textContent=nen&&pr?fn(pr/nen,1)+'円':'—';$('s-co2').textContent=nen?fn(L*CO2,1)+'kg':'—';
+  // 電車とのくらべ
+  if(train){const tr=train*way*ppl,car=tot,d=tr-car,mx=Math.max(tr,car)||1;
+    $('vs').innerHTML=`<p class="w">${d>0?`🚗 車のほうが<span style="color:#047857">${yen(d)}</span>安い`:d<0?`🚃 電車のほうが<span style="color:#047857">${yen(-d)}</span>安い`:'車と電車は同じ金額'}（${ppl}人・${way===2?'往復':'片道'}）</p>`+
+    `<div class="row2"><span>🚗 車</span><span class="bb"><i style="width:${car/mx*100}%;background:#10b981"></i></span><b>${yen(car)}</b></div>`+
+    `<div class="row2"><span>🚃 電車</span><span class="bb"><i style="width:${tr/mx*100}%;background:#60a5fa"></i></span><b>${yen(tr)}</b></div>`+
+    `<p class="hint">1人あたり: 車${yen(car/ppl)}・電車${yen(train*way)}。`+(d>0&&ppl>1?`${Math.max(1,Math.ceil(car/(train*way)-1e-9))}人以上なら車のほうが安くなります。`:'')+`車はガソリン代と高速代などだけで、車の保険・整備のお金はふくみません。</p>`}
+  else $('vs').innerHTML='';
+  $('mon').hidden=!times;
+  if(times){$('m-1').textContent=yen(tot*times);$('m-12').textContent=yen(tot*times*12);$('m-l').textContent=nen?fn(L*times,1)+'L':'—';$('m-tr').textContent=train?yen(train*way*ppl*times):'—'}
+  const T=[];
+  if(nen&&pr){const g10=Math.round(dist/nen*10);T.push(`ガソリンが1Lあたり10円上がると、このガソリン代は${yen(g10)}高くなります。`);
+    T.push(`燃費が1割悪くなる（渋滞・エアコン・荷物）と、ガソリン代は${yen(gas/0.9-gas)}ほど多くかかります。`)}
+  if(hw&&gas&&hw>gas)T.push('高速代がガソリン代より多くかかっています。一部だけ下の道を使うと安くなることもあります（時間とのかねあいで）。');
+  if(ppl>1&&rd===1&&tot%ppl)T.push('1人あたりに1円未満の端数があります。「10円単位」をえらぶと集めやすくなります。');
+  $('tips').innerHTML=T.map(t=>`<li>${t}</li>`).join('');
+}
+document.querySelectorAll('.chips[data-for] button').forEach(bt=>bt.addEventListener('click',()=>{const el=$(bt.parentNode.dataset.for);el.value=bt.dataset.v;el.dispatchEvent(new Event('input',{bubbles:true}));calc()}));
+document.querySelectorAll('.step button').forEach(bt=>bt.addEventListener('click',()=>{const el=$('ppl');el.value=Math.max(1,Math.min(50,(parseInt(el.value)||1)+(+bt.dataset.d)));el.dispatchEvent(new Event('input',{bubbles:true}));calc()}));
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr||!tr.dataset.v)return;$('km').value=tr.dataset.v;$('km').dispatchEvent(new Event('input',{bubbles:true}));calc();$('r-big').scrollIntoView({behavior:'smooth',block:'center'})});
+// 数字の欄は input だけで計算する（change で表を作りなおすと、表の行を押せなくなる）
+document.querySelectorAll('input,select').forEach(el=>{el.addEventListener('input',calc);if(el.type!=='number')el.addEventListener('change',calc)});
+window.addEventListener('load',calc);calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
