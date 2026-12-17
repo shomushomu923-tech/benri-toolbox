@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時間割メーカー｜大学の時間割をスマホで作成・色分け・単位の合計・画像で保存（前期・後期） | べんりツール箱</title>
+<meta name="description" content="曜日×時限のマスに授業名・教室・先生・単位を入れて、大学の時間割をスマホで作れる無料ツール。授業ごとに色分け、週のコマ数・授業の数・単位の合計、全休の日や空きコマ、曜日ごとのコマ数がわかります。前期・後期の切りかえ、土曜・7限まで、授業の時刻、画像（PNG）で保存してロック画面やLINEに。登録不要で、入力はブラウザ内だけに保存します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.note{font-size:.85rem;color:var(--sub)}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:6px 0 10px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:8px 6px;font-size:.92rem;line-height:1.35;min-height:50px}
+.tabs button small{font-weight:500;font-size:.74rem;color:var(--sub)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs button.on small{color:#dbeafe}
+.opts>div{min-width:0}
+.opts input,.opts select{width:100%;min-width:0;font-size:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g2>div{min-width:0}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg.s3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.84rem;line-height:1.3;cursor:pointer}
+.seg input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+details.set{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+details.set summary{cursor:pointer;font-weight:700;font-size:.92rem;color:var(--accent)}
+details.set .opts{border:0;padding:10px 0 0;margin:0}
+.times{display:grid;gap:6px}
+.trow{display:grid;grid-template-columns:3.2em minmax(0,1fr) auto minmax(0,1fr);gap:6px;align-items:center;font-size:.88rem}
+.trow b{text-align:right}
+.trow input{padding:6px 4px;font-size:16px}
+.btnrow{display:flex;flex-wrap:wrap;gap:6px}
+.btnrow button{flex:1;min-width:8em;font-size:.86rem;font-weight:700}
+.ttl{width:100%;font-weight:800;font-size:16px;margin:0 0 8px}
+.gridw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+table.tt{width:100%;min-width:330px;border-collapse:separate;border-spacing:3px;table-layout:fixed}
+table.tt th{font-size:.8rem;color:var(--sub);font-weight:700;padding:2px 0;text-align:center}
+table.tt th.today{color:#fff;background:var(--accent);border-radius:6px}
+table.tt th.pl{width:2.4em;line-height:1.15}
+table.tt th.pl small{display:block;font-size:.58rem;font-weight:500;color:#94a3b8}
+table.tt td{padding:0;vertical-align:top}
+.cell{display:flex;flex-direction:column;justify-content:flex-start;width:100%;min-height:64px;height:100%;padding:4px 3px;border:1px dashed #d1d5db;border-radius:8px;background:#fff;color:var(--text);text-align:left;font-size:.72rem;line-height:1.25;overflow:hidden;cursor:pointer}
+.cell.has{border:1px solid rgba(0,0,0,.06)}
+.cell .n{font-weight:800;font-size:.76rem;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.cell .r{color:#475569;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .plus{margin:auto;color:#cbd5e1;font-size:1.1rem}
+.cell.sel{outline:3px solid var(--accent);outline-offset:1px}
+#edit{border:2px solid var(--accent)}
+#edit .eh{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw label{position:relative;width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;color:#475569}
+.sw input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.sw label:has(input:checked){box-shadow:0 0 0 3px var(--accent)}
+.sugg{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:2px}
+.sugg button{flex:none;border-radius:999px;padding:5px 11px;font-size:.82rem;min-height:36px;color:#1f2328;border:1px solid rgba(0,0,0,.08);white-space:nowrap}
+.sugg .em{font-size:.8rem;color:var(--sub);white-space:nowrap;padding:6px 0}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.25rem}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.3em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw th{background:#f8fafc;color:var(--sub);font-size:.78rem}
+.tw tr:last-child td{border-bottom:0}
+.tw td.nm{white-space:normal;min-width:8em}
+.tw td .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+.tw tr.pk{cursor:pointer}
+#msg{font-weight:700;line-height:1.6;margin:6px 0;color:#b45309}
+#msg:empty{display:none}
+.out{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.out button{flex:1;min-width:9em;font-weight:700}
+#done{font-size:.85rem;color:#047857;font-weight:700;min-height:1.2em}
+.tips{margin:8px 0 0;padding-left:1.2em;line-height:1.7;font-size:.92rem}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>時間割メーカー</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">マスを押して授業名・教室・単位を入れるだけで、色分けされた時間割ができます。単位とコマ数の合計、全休の日もわかり、画像で保存できます。前期・後期を切りかえOK。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" id="t-1" data-s="1" class="on">前期<br><small id="t-1s">春〜夏</small></button>
+  <button type="button" id="t-2" data-s="2">後期<br><small id="t-2s">秋〜冬</small></button>
+</div>
+
+<details class="set" id="set">
+  <summary>⚙️ 曜日・時限・時刻の設定</summary>
+  <div class="opts">
+    <div><div class="lbl">曜日 <button type="button" class="i" data-tip="時間割に出す曜日です。土曜にも授業がある人は「月〜土」にします。" aria-label="説明">i</button></div>
+      <div class="seg"><label><input type="radio" name="days" value="5">月〜金</label><label><input type="radio" name="days" value="6">月〜土</label></div></div>
+    <div><div class="lbl">時限の数 <button type="button" class="i" data-tip="1日に何限まで出すかです。夜間の授業がある人は7限まで出せます。数を減らしても、入れた授業は消えずにかくれるだけです。" aria-label="説明">i</button></div>
+      <div class="seg s3"><label><input type="radio" name="per" value="5">5限</label><label><input type="radio" name="per" value="6">6限</label><label><input type="radio" name="per" value="7">7限</label></div></div>
+    <div><div class="lbl">授業の時刻（任意） <button type="button" class="i" data-tip="各時限のはじまりと終わりの時刻です。入れると、時間割に時刻が出て、1週間の授業時間も計算します。空欄でもかまいません。下のボタンで、よくある時刻の例を入れられます（自分の大学の時刻に直してください）。" aria-label="説明">i</button></div>
+      <div class="times" id="times"></div>
+      <div class="btnrow" style="margin-top:8px"><button type="button" class="ghost" id="tp90">90分授業の例</button><button type="button" class="ghost" id="tp100">100分授業の例</button><button type="button" class="ghost" id="tpclr">時刻を消す</button></div></div>
+    <div><div class="lbl">この学期の名前 <button type="button" class="i" data-tip="タブと画像に出す名前です。「2027年 前期」「1年 後期」など、自由に変えられます。" aria-label="説明">i</button></div>
+      <input id="semname" type="text" maxlength="20" placeholder="例: 2027年 前期" data-nosave></div>
+    <div class="btnrow"><button type="button" class="ghost" id="copy">もう一方の学期からコピー</button><button type="button" class="ghost" id="clear">この学期を空にする</button></div>
+  </div>
+</details>
+
+<p class="note" style="margin:0 0 6px">※入力しなかった項目は「0」として計算します。マスを押すと授業を入れられます。</p>
+
+<div class="gridw"><table class="tt" id="tt"></table></div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="opts" id="edit" hidden>
+  <div class="eh"><span id="e-pos">月曜 1限</span><button type="button" class="ghost" id="e-close" style="padding:4px 12px">閉じる</button></div>
+  <div><div class="lbl">今までに入れた授業から選ぶ <button type="button" class="i" data-tip="この学期にもう入れた授業です。押すと、授業名・教室・先生・単位・色をそのまま入れます。週2回ある授業や、2コマ続きの授業に便利です。" aria-label="説明">i</button></div><div class="sugg" id="sugg"></div></div>
+  <div><div class="lbl"><label for="e-n">授業名</label> <button type="button" class="i" data-tip="授業の名前です。同じ名前の授業は「1つの授業」として数え、単位も1回だけ足します。" aria-label="説明">i</button></div><input id="e-n" type="text" maxlength="40" placeholder="例: 民法総則" data-nosave></div>
+  <div class="g2">
+    <div><div class="lbl"><label for="e-r">教室</label> <button type="button" class="i" data-tip="授業をする教室です。マスの中に小さく出ます。" aria-label="説明">i</button></div><input id="e-r" type="text" maxlength="20" placeholder="例: 3号館201" data-nosave></div>
+    <div><div class="lbl"><label for="e-t">先生</label> <button type="button" class="i" data-tip="担当の先生の名前です。下の授業の一覧に出ます（マスには出ません）。" aria-label="説明">i</button></div><input id="e-t" type="text" maxlength="20" placeholder="例: 山田" data-nosave></div>
+  </div>
+  <div class="g2">
+    <div><div class="lbl"><label for="e-u">単位</label> <button type="button" class="i" data-tip="この授業の単位数です。週2コマある授業でも、同じ授業名なら単位は1回だけ数えます（ちがう数を入れたときは大きいほう）。空欄は0単位です。" aria-label="説明">i</button></div><input id="e-u" type="number" inputmode="decimal" min="0" max="20" step="0.5" placeholder="例: 2" data-nosave></div>
+    <div><div class="lbl"><label for="e-m">メモ</label> <button type="button" class="i" data-tip="「必修」「オンライン」「隔週」などのメモです。一覧と画像に出ます。" aria-label="説明">i</button></div><input id="e-m" type="text" maxlength="20" placeholder="例: 必修" data-nosave></div>
+  </div>
+  <div><div class="lbl">色 <button type="button" class="i" data-tip="マスの色です。「おまかせ」なら授業名ごとに自動で色を決めます。必修は赤、ゼミは紫…のように、自分のルールで分けてもOKです。" aria-label="説明">i</button></div><div class="sw" id="sw"></div></div>
+  <div class="btnrow"><button type="button" class="ghost" id="e-del">このコマを消す</button><button type="button" class="ghost" id="e-next">となりの時限へ ▶</button></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-cls">—</div><div class="l">授業の数 <button type="button" class="i" data-tip="この学期に入れた授業の数です。同じ名前の授業は1つと数えます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-koma">—</div><div class="l">1週間のコマ数 <button type="button" class="i" data-tip="授業が入っているマスの数です。週2回の授業は2コマと数えます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-unit">—</div><div class="l">単位の合計 <button type="button" class="i" data-tip="入れた授業の単位を足したものです。同じ名前の授業は1回だけ数えます。履修登録の上限（CAP制）をこえていないか確かめましょう。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-hrs">—</div><div class="l">1週間の授業時間 <button type="button" class="i" data-tip="各時限の時刻を入れたときに、授業の時間を1週間分足したものです。時刻が空欄の時限は数えません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-off">—</div><div class="l">全休の日 <button type="button" class="i" data-tip="1コマも授業がない曜日です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-gap">—</div><div class="l">空きコマ <button type="button" class="i" data-tip="同じ日の授業と授業のあいだにある、授業のないコマの合計です。図書館での勉強や課題に使える時間です。" aria-label="説明">i</button></div></div>
+</div>
+
+<div class="out">
+  <button type="button" id="png">🖼 画像で保存</button>
+  <button type="button" class="ghost" id="txt">📋 文字でコピー</button>
+</div>
+<div id="done" aria-live="polite"></div>
+
+<h2 class="sub">曜日ごとのコマ数 <button type="button" class="i" data-tip="曜日ごとの授業の数と、何限から何限まであるか、空きコマの数です。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>曜日</th><th>コマ数</th><th>何限〜何限</th><th>空きコマ</th><th>授業の時間</th></tr></thead><tbody id="db"></tbody></table></div>
+
+<h2 class="sub">授業の一覧 <button type="button" class="i" data-tip="この学期に入れた授業の一覧です。行を押すと、その授業のマスを直せます。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>授業名</th><th>曜日・時限</th><th>教室</th><th>先生</th><th>単位</th></tr></thead><tbody id="cb"></tbody></table></div>
+<ul class="tips" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、大学や専門学校の<mark class="t">時間割</mark>をスマホでかんたんに作るためのものです。表の<b>マス</b>を押すと下に入力らんが開くので、授業名・教室・先生・単位を入れます。入れたそばから時間割に反映され、授業ごとに色が分かれます。<mark class="k">週2回ある授業や2コマ続きの授業は、「今までに入れた授業から選ぶ」を押せば、同じ内容をすぐに入れられます</mark>。</p>
+<p>表の下には、授業の数・1週間の<mark class="t">コマ数</mark>・単位の合計・全休の日・<mark class="t">空きコマ</mark>が出ます。単位は授業名ごとに1回だけ数えるので、週2コマの授業でも2回足されることはありません。多くの大学には、1学期（1年）に登録できる単位の上限（<mark class="t">CAP制</mark>）があります。<mark class="k">履修登録の前に、単位の合計が上限をこえていないか確かめましょう</mark>。</p>
+<p>「⚙️ 設定」では、土曜日の有無、7限までの時限の数、各時限のはじまりと終わりの時刻を決められます。時刻を入れると、時間割に時刻が出て、1週間の授業時間も計算します。上の「<b>前期</b>」「<b>後期</b>」のタブで学期を切りかえられ、それぞれ別に保存されます。後期の時間割を前期からコピーして直すこともできます。</p>
+<p>できた時間割は「<b>画像で保存</b>」でPNG画像にできるので、ロック画面にしたり、友だちにLINEで送ったりできます。卒業までの単位の計画は「卒業・進級に必要な単位チェック」、GPAの計算は「GPA・単位計算」、休める回数は「あと何回休める？出席・欠席の計算」も使ってみてください。入力した内容はこの端末のブラウザの中だけに保存され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「前期」「後期」を選び、必要なら⚙️設定で土曜・時限の数・時刻を決めます。</li><li>時間割のマスを押して、授業名・教室・単位を入れます。</li><li>単位とコマ数の合計を確かめて、「画像で保存」します。</li></ol>
+  <div class="tips">💡 同じ授業は「今までに入れた授業から選ぶ」で、押すだけで入れられます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='benri-jikanwari-v1',DAYS='月火水木金土';
+const COLS=['#fecaca','#fed7aa','#fde68a','#d9f99d','#a7f3d0','#a5f3fc','#bfdbfe','#ddd6fe','#fbcfe8','#e5e7eb'];
+const T90=[['09:00','10:30'],['10:40','12:10'],['13:00','14:30'],['14:40','16:10'],['16:20','17:50'],['18:00','19:30'],['19:40','21:10']];
+const T100=[['08:50','10:30'],['10:40','12:20'],['13:10','14:50'],['15:00','16:40'],['16:50','18:30'],['18:40','20:20'],['20:30','22:10']];
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+const blankSem=()=>({name:'',c:{}});
+let D={sem:'1',days:5,per:6,times:[],s:{'1':blankSem(),'2':blankSem()}};
+try{const o=memoOff()?null:JSON.parse(localStorage.getItem(KEY));
+  if(o&&o.s){D.sem=o.sem==='2'?'2':'1';D.days=o.days===6?6:5;D.per=[5,6,7].includes(o.per)?o.per:6;
+    D.times=Array.isArray(o.times)?o.times.slice(0,7).map(t=>[String(t&&t[0]||'').slice(0,5),String(t&&t[1]||'').slice(0,5)]):[];
+    ['1','2'].forEach(k=>{const s=o.s[k]||{};D.s[k]={name:String(s.name||'').slice(0,20),c:{}};
+      Object.keys(s.c||{}).forEach(key=>{if(!/^[0-5]-[0-6]$/.test(key))return;const x=s.c[key]||{};
+        D.s[k].c[key]={n:String(x.n||'').slice(0,40),r:String(x.r||'').slice(0,20),t:String(x.t||'').slice(0,20),u:String(x.u||'').slice(0,6),m:String(x.m||'').slice(0,20),col:Number.isInteger(x.col)&&x.col>=-1&&x.col<COLS.length?x.col:-1}})})}
+}catch(e){}
+const save=()=>{if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}};
+let sel=null; // 'd-p'
+const S=()=>D.s[D.sem];
+const semName=k=>D.s[k].name||(k==='1'?'前期':'後期');
+const hash=s=>{let h=0;for(const ch of s)h=(h*31+ch.codePointAt(0))>>>0;return h};
+const colOf=x=>x.col>=0?COLS[x.col]:COLS[hash(x.n.trim())%(COLS.length-1)];
+const has=x=>x&&x.n.trim()!=='';
+const mins=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(t||'');return m?(+m[1])*60+(+m[2]):null};
+const dur=p=>{const t=D.times[p];if(!t)return 0;const a=mins(t[0]),b=mins(t[1]);return a!=null&&b!=null&&b>a?b-a:0};
+const hm=m=>{const h=Math.floor(m/60),r=m%60;return h&&r?`${h}時間${r}分`:h?`${h}時間`:`${r}分`};
+const unitNum=v=>{const n=parseFloat(v);return isFinite(n)&&n>0?n:0};
+
+function renderSet(){
+  document.querySelector(`input[name=days][value="${D.days}"]`).checked=true;
+  document.querySelector(`input[name=per][value="${D.per}"]`).checked=true;
+  let h='';for(let p=0;p<D.per;p++){const t=D.times[p]||['',''];
+    h+=`<div class="trow"><b>${p+1}限</b><input type="time" data-p="${p}" data-w="0" value="${esc(t[0])}" aria-label="${p+1}限のはじまり" data-nosave><span>〜</span><input type="time" data-p="${p}" data-w="1" value="${esc(t[1])}" aria-label="${p+1}限の終わり" data-nosave></div>`}
+  $('times').innerHTML=h;$('semname').value=S().name;$('semname').placeholder=D.sem==='1'?'例: 2027年 前期':'例: 2027年 後期';
+  $('t-1s').textContent=D.s['1'].name||'春〜夏';$('t-2s').textContent=D.s['2'].name||'秋〜冬';
+}
+function renderGrid(){
+  const today=new Date().getDay()-1;
+  let h='<thead><tr><th class="pl"></th>';for(let d=0;d<D.days;d++)h+=`<th class="${d===today?'today':''}">${DAYS[d]}</th>`;h+='</tr></thead><tbody>';
+  for(let p=0;p<D.per;p++){const t=D.times[p];
+    h+=`<tr><th class="pl">${p+1}${t&&t[0]?`<small>${esc(t[0])}</small>`:''}</th>`;
+    for(let d=0;d<D.days;d++){const k=d+'-'+p,x=S().c[k];
+      h+=has(x)?`<td><button type="button" class="cell has${sel===k?' sel':''}" data-k="${k}" style="background:${colOf(x)}" aria-label="${DAYS[d]}曜${p+1}限 ${esc(x.n)}"><span class="n">${esc(x.n)}</span>${x.r?`<span class="r">${esc(x.r)}</span>`:''}</button></td>`
+        :`<td><button type="button" class="cell${sel===k?' sel':''}" data-k="${k}" aria-label="${DAYS[d]}曜${p+1}限（空き）"><span class="plus">＋</span></button></td>`}
+    h+='</tr>'}
+  $('tt').innerHTML=h+'</tbody>';
+}
+function classes(){ // 授業名ごとにまとめる
+  const m=new Map();
+  Object.keys(S().c).forEach(k=>{const [d,p]=k.split('-').map(Number);if(d>=D.days||p>=D.per)return;const x=S().c[k];if(!has(x))return;
+    const n=x.n.trim();if(!m.has(n))m.set(n,{n,slots:[],r:new Set(),t:new Set(),u:0,col:colOf(x),m:new Set()});
+    const g=m.get(n);g.slots.push([d,p]);if(x.r)g.r.add(x.r);if(x.t)g.t.add(x.t);if(x.m)g.m.add(x.m);g.u=Math.max(g.u,unitNum(x.u))});
+  const arr=[...m.values()];arr.forEach(g=>g.slots.sort((a,b)=>a[0]-b[0]||a[1]-b[1]));
+  return arr.sort((a,b)=>a.slots[0][0]-b.slots[0][0]||a.slots[0][1]-b.slots[0][1]);
+}
+function dayInfo(d){const ps=[];for(let p=0;p<D.per;p++)if(has(S().c[d+'-'+p]))ps.push(p);
+  const gap=ps.length?ps[ps.length-1]-ps[0]+1-ps.length:0;return{ps,gap,min:ps.reduce((a,p)=>a+dur(p),0)}}
+function calc(){
+  const cl=classes(),days=[...Array(D.days)].map((_,d)=>dayInfo(d));
+  const koma=days.reduce((a,x)=>a+x.ps.length,0),units=cl.reduce((a,g)=>a+g.u,0),tm=days.reduce((a,x)=>a+x.min,0);
+  const off=days.map((x,d)=>x.ps.length?null:DAYS[d]).filter(Boolean),gap=days.reduce((a,x)=>a+x.gap,0);
+  const any=koma>0;
+  $('s-cls').textContent=any?cl.length+'つ':'—';$('s-koma').textContent=any?koma+'コマ':'—';
+  $('s-unit').textContent=any?(Math.round(units*10)/10)+'単位':'—';
+  $('s-hrs').textContent=any&&tm?hm(tm):'—';
+  $('s-off').textContent=any?(off.length?off.join('・')+'曜':'なし'):'—';
+  $('s-gap').textContent=any?gap+'コマ':'—';
+  $('db').innerHTML=days.map((x,d)=>`<tr><td>${DAYS[d]}曜</td><td>${x.ps.length?x.ps.length+'コマ':'全休'}</td><td>${x.ps.length?(x.ps[0]+1)+'限〜'+(x.ps[x.ps.length-1]+1)+'限':'—'}</td><td>${x.ps.length?x.gap+'コマ':'—'}</td><td>${x.min?hm(x.min):'—'}</td></tr>`).join('');
+  $('cb').innerHTML=cl.length?cl.map(g=>`<tr class="pk" data-k="${g.slots[0][0]}-${g.slots[0][1]}"><td class="nm"><span class="dot" style="background:${g.col}"></span>${esc(g.n)}${g.m.size?` <small style="color:var(--sub)">（${esc([...g.m].join('・'))}）</small>`:''}</td><td>${g.slots.map(s=>DAYS[s[0]]+(s[1]+1)).join('・')}</td><td>${esc([...g.r].join('・'))||'—'}</td><td>${esc([...g.t].join('・'))||'—'}</td><td>${g.u?g.u+'単位':'—'}</td></tr>`).join('')
+    +`<tr><td><b>合計</b></td><td><b>${koma}コマ</b></td><td></td><td></td><td><b>${Math.round(units*10)/10}単位</b></td></tr>`
+    :'<tr><td colspan="5" style="text-align:center;color:var(--sub)">マスを押して授業を入れると出ます</td></tr>';
+  // 注意とヒント
+  const msgs=[];
+  const hidden=Object.keys(S().c).filter(k=>{const [d,p]=k.split('-').map(Number);return has(S().c[k])&&(d>=D.days||p>=D.per)}).length;
+  if(hidden)msgs.push(`設定で曜日・時限をへらしたため、${hidden}コマの授業がかくれています（消えてはいません）。`);
+  const nou=cl.filter(g=>!g.u).length;
+  if(any&&nou)msgs.push(`単位が空欄の授業が${nou}つあります（0単位として数えています）。`);
+  for(let p=0;p<D.per;p++){const a=mins((D.times[p]||[])[0]),b=mins((D.times[p]||[])[1]);if(a!=null&&b!=null&&b<=a)msgs.push(`${p+1}限の終わりの時刻が、はじまりより前になっています。`)}
+  $('msg').textContent=msgs.join(' ');
+  const tips=[];
+  if(any){
+    if(units>=24)tips.push(`単位の合計が${Math.round(units*10)/10}単位です。1学期に登録できる単位の上限（CAP制、例: 1年で48単位前後）をこえていないか、大学の履修要項で確かめましょう。`);
+    const full=days.filter(x=>x.ps.length>=5).length;if(full)tips.push(`5コマ以上の日が${full}日あります。課題やバイトの予定は、ほかの日にまわすと楽です。`);
+    if(gap>=3)tips.push(`空きコマが週に${gap}コマあります。図書館で課題や予習をすると、家での時間が空きます。`);
+    if(off.length)tips.push(`全休の日（${off.join('・')}曜）は、バイトや資格の勉強にまとめて使えます。`);
+    const one=days.filter(x=>x.ps.length===1).length;if(one)tips.push(`1コマだけの日が${one}日あります。移動の時間を考えると、ほかの曜日にまとめられないか見なおしてもよいかもしれません。`);
+  }
+  $('tips').innerHTML=tips.map(t=>`<li>${t}</li>`).join('');
+}
+function openEdit(k){
+  sel=k;const [d,p]=k.split('-').map(Number),x=S().c[k]||{n:'',r:'',t:'',u:'',m:'',col:-1};
+  $('edit').hidden=false;$('e-pos').textContent=`${semName(D.sem)}・${DAYS[d]}曜 ${p+1}限`+(D.times[p]&&D.times[p][0]?`（${D.times[p][0]}〜${D.times[p][1]||''}）`:'');
+  $('e-n').value=x.n;$('e-r').value=x.r;$('e-t').value=x.t;$('e-u').value=x.u;$('e-m').value=x.m;
+  renderSw(x.col);renderSugg();renderGrid();
+}
+function renderSw(c){$('sw').innerHTML=`<label style="background:conic-gradient(${COLS.slice(0,9).join(',')})" title="おまかせ"><input type="radio" name="col" value="-1"${c<0?' checked':''}><span style="background:#fff;border-radius:4px;padding:0 2px">自動</span></label>`+
+  COLS.map((cc,i)=>`<label style="background:${cc}" title="色${i+1}"><input type="radio" name="col" value="${i}"${c===i?' checked':''} aria-label="色${i+1}"></label>`).join('')}
+function renderSugg(){const cl=classes();
+  $('sugg').innerHTML=cl.length?cl.map(g=>`<button type="button" data-n="${esc(g.n)}" style="background:${g.col}">${esc(g.n)}</button>`).join(''):'<span class="em">まだありません（入れた授業がここに出ます）</span>'}
+function fromEdit(){if(!sel)return;
+  const x={n:$('e-n').value.slice(0,40),r:$('e-r').value.slice(0,20),t:$('e-t').value.slice(0,20),u:$('e-u').value.slice(0,6),m:$('e-m').value.slice(0,20),col:+(document.querySelector('input[name=col]:checked')||{value:-1}).value};
+  if(!x.n.trim()&&!x.r&&!x.t&&!x.u&&!x.m)delete S().c[sel];else S().c[sel]=x;
+  save();renderGrid();calc();renderSugg();
+}
+function closeEdit(){sel=null;$('edit').hidden=true;renderGrid()}
+function all(){renderSet();renderGrid();calc();if(sel)openEdit(sel)}
+function setSem(s){D.sem=s;document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.s===s);b.setAttribute('aria-selected',b.dataset.s===s)});save();sel=null;$('edit').hidden=true;all()}
+
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSem(b.dataset.s)});
+$('tt').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b)return;if(sel===b.dataset.k){closeEdit();return}openEdit(b.dataset.k);
+  if(!S().c[b.dataset.k]||!has(S().c[b.dataset.k]))setTimeout(()=>{const r=$('edit').getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)$('edit').scrollIntoView({behavior:'smooth',block:'nearest'})},30)});
+$('edit').addEventListener('input',e=>{if(e.target.closest('#sugg'))return;fromEdit()});
+$('edit').addEventListener('change',e=>{if(e.target.name==='col')fromEdit()});
+$('sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const n=b.dataset.n;
+  const src=Object.values(S().c).find(x=>has(x)&&x.n.trim()===n);if(!src)return;
+  $('e-n').value=src.n;$('e-r').value=src.r;$('e-t').value=src.t;$('e-u').value=src.u;$('e-m').value=src.m;renderSw(src.col);fromEdit()});
+$('e-close').addEventListener('click',closeEdit);
+$('e-del').addEventListener('click',()=>{if(!sel)return;delete S().c[sel];save();openEdit(sel);calc()});
+$('e-next').addEventListener('click',()=>{if(!sel)return;let [d,p]=sel.split('-').map(Number);p++;if(p>=D.per){p=0;d=(d+1)%D.days}openEdit(d+'-'+p)});
+$('cb').addEventListener('click',e=>{const tr=e.target.closest('tr.pk');if(!tr)return;openEdit(tr.dataset.k);$('tt').scrollIntoView({behavior:'smooth',block:'start'})});
+$('set').addEventListener('change',e=>{const t=e.target;
+  if(t.name==='days'){D.days=+t.value;if(sel&&+sel.split('-')[0]>=D.days)closeEdit()}
+  else if(t.name==='per'){D.per=+t.value;if(sel&&+sel.split('-')[1]>=D.per)closeEdit()}
+  else return;save();all()});
+$('set').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.p!=null){const p=+t.dataset.p;while(D.times.length<=p)D.times.push(['','']);D.times[p][+t.dataset.w]=t.value;save();renderGrid();calc()}
+  else if(t.id==='semname'){S().name=t.value.slice(0,20);save();$('t-1s').textContent=D.s['1'].name||'春〜夏';$('t-2s').textContent=D.s['2'].name||'秋〜冬'}});
+const setTimes=T=>{D.times=T.map(t=>t.slice());save();all()};
+$('tp90').addEventListener('click',()=>setTimes(T90));$('tp100').addEventListener('click',()=>setTimes(T100));$('tpclr').addEventListener('click',()=>setTimes([]));
+let armC=0,armX=0;
+$('copy').addEventListener('click',e=>{const o=D.sem==='1'?'2':'1',src=D.s[o].c;
+  if(!Object.keys(src).length){e.target.textContent=`${semName(o)}にはまだ授業がありません`;setTimeout(()=>e.target.textContent='もう一方の学期からコピー',2000);return}
+  if(Object.keys(S().c).length&&Date.now()-armC>3000){armC=Date.now();e.target.textContent='上書きします。もう一度押すとコピー';return}
+  armC=0;D.s[D.sem].c=JSON.parse(JSON.stringify(src));save();e.target.textContent=`${semName(o)}からコピーしました`;setTimeout(()=>e.target.textContent='もう一方の学期からコピー',2000);sel=null;$('edit').hidden=true;all()});
+$('clear').addEventListener('click',e=>{if(!Object.keys(S().c).length)return;
+  if(Date.now()-armX>3000){armX=Date.now();e.target.textContent='もう一度押すと全部消します';setTimeout(()=>{if(armX)e.target.textContent='この学期を空にする'},3000);return}
+  armX=0;S().c={};save();e.target.textContent='この学期を空にする';sel=null;$('edit').hidden=true;all()});
+
+// 文字でコピー
+function asText(){const cl=classes();if(!cl.length)return'';
+  const lines=[`【時間割 ${semName(D.sem)}】`];
+  for(let d=0;d<D.days;d++){const x=dayInfo(d);
+    lines.push(`${DAYS[d]}：`+(x.ps.length?x.ps.map(p=>{const c=S().c[d+'-'+p];return `${p+1}限 ${c.n.trim()}${c.r?`（${c.r}）`:''}`}).join(' / '):'全休'))}
+  lines.push(`授業 ${cl.length}つ・${$('s-koma').textContent}・${$('s-unit').textContent}`);return lines.join('\n')}
+window.btShare=asText;
+$('txt').addEventListener('click',async()=>{const t=asText();if(!t){$('done').textContent='まだ授業が入っていません。';return}
+  try{await navigator.clipboard.writeText(t);$('done').textContent='コピーしました。メモやLINEに貼りつけられます。'}catch(e){
+    const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('done').textContent='コピーしました。'}catch(_){$('done').textContent='コピーできませんでした。'}ta.remove()}});
+
+// 画像で保存（ブラウザの中で描くだけ。どこにも送らない）
+function wrap(ctx,t,w,max){const out=[];let line='';for(const ch of t){if(ctx.measureText(line+ch).width>w&&line){out.push(line);line=ch;if(out.length>=max)break}else line+=ch}
+  if(out.length<max&&line)out.push(line);if(out.length===max&&ctx.measureText(t).width>w*max){let l=out[max-1];while(l&&ctx.measureText(l+'…').width>w)l=l.slice(0,-1);out[max-1]=l+'…'}return out}
+$('png').addEventListener('click',()=>{
+  const cl=classes();if(!cl.length){$('done').textContent='まだ授業が入っていません。';return}
+  const sc=2,cw=150,lw=70,hh=44,ch=96,pad=24,top=70,W=pad*2+lw+cw*D.days,H=top+hh+ch*D.per+pad+40;
+  const cv=document.createElement('canvas');cv.width=W*sc;cv.height=H*sc;const c=cv.getContext('2d');c.scale(sc,sc);
+  const F='-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif';
+  c.fillStyle='#f7f7f5';c.fillRect(0,0,W,H);
+  c.fillStyle='#1f2328';c.font=`800 26px ${F}`;c.textBaseline='middle';c.fillText('時間割　'+semName(D.sem),pad,38);
+  c.font=`600 15px ${F}`;c.fillStyle='#6b7280';c.textAlign='right';c.fillText(`授業 ${cl.length}つ・${$('s-koma').textContent}・${$('s-unit').textContent}`,W-pad,40);c.textAlign='left';
+  const rr=(x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+  for(let d=0;d<D.days;d++){c.fillStyle='#6b7280';c.font=`700 17px ${F}`;c.textAlign='center';c.fillText(DAYS[d],pad+lw+cw*d+cw/2,top+hh/2)}
+  for(let p=0;p<D.per;p++){const y=top+hh+ch*p;c.textAlign='center';c.fillStyle='#1f2328';c.font=`800 20px ${F}`;const t=D.times[p];
+    c.fillText(`${p+1}`,pad+lw/2,y+ch/2-(t&&t[0]?12:0));
+    if(t&&t[0]){c.font=`500 12px ${F}`;c.fillStyle='#94a3b8';c.fillText(t[0],pad+lw/2,y+ch/2+8);if(t[1])c.fillText('〜'+t[1],pad+lw/2,y+ch/2+24)}
+    for(let d=0;d<D.days;d++){const x=S().c[d+'-'+p],X=pad+lw+cw*d+3,Y=y+3,w=cw-6,h=ch-6;
+      if(has(x)){rr(X,Y,w,h,10);c.fillStyle=colOf(x);c.fill();c.textAlign='left';c.fillStyle='#1f2328';c.font=`800 16px ${F}`;
+        const ls=wrap(c,x.n.trim(),w-16,x.r||x.m?2:3);ls.forEach((l,i)=>c.fillText(l,X+8,Y+18+i*20));
+        c.font=`500 13px ${F}`;c.fillStyle='#475569';const sub=[x.r,x.m].filter(Boolean).join('・');if(sub)c.fillText(wrap(c,sub,w-16,1)[0],X+8,Y+h-14)}
+      else{rr(X,Y,w,h,10);c.strokeStyle='#e5e7eb';c.lineWidth=1.5;c.setLineDash([5,4]);c.stroke();c.setLineDash([])}}}
+  c.textAlign='right';c.font=`500 12px ${F}`;c.fillStyle='#94a3b8';c.fillText('べんりツール箱 時間割メーカー',W-pad,H-18);
+  cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=D.sem==='1'?'jikanwari-zenki.png':'jikanwari-kouki.png';document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);$('done').textContent='画像を保存しました（ダウンロード・写真に保存）。'},'image/png');
+});
+setSem(D.sem);
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

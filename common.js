@@ -68,6 +68,7 @@
     ['schedule.html','1日のタイムスケジュール','起きてから寝るまでを24時間の円グラフに。睡眠・勉強・バイト・空き時間の合計、平日と休日のくらべ','date univ','たいむすけじゅーる タイムスケジュール スケジュール 1日の予定 一日の予定 生活リズム せいかつりずむ 時間割 円グラフ 24時間 睡眠時間 勉強時間 すきま時間 空き時間 夏休み 計画表 ルーティン'],
     ['jisshitsu-jikyu.html','実質時給の計算・バイト比較','交通費・移動時間・研修こみの本当の時給は？バイトを4つまでくらべて、どれが得かがわかる','money','じっしつじきゅう 実質時給 本当の時給 時給 じきゅう 交通費 こうつうひ 移動時間 通勤時間 バイト比較 どっちのバイト 研修 深夜手当 自腹'],
     ['furima.html','フリマの手数料と利益計算','販売価格・手数料・送料・仕入れ値から手元に残るお金と利益率、ほしい利益から値段を逆算','money','ふりま フリマ フリマアプリ めるかり メルカリ らくま ラクマ ヤフーフリマ 手数料 てすうりょう 販売手数料 送料 そうりょう 利益 りえき 利益率 仕入れ せどり 転売 出品 値下げ 売上金 いくら残る'],
+    ['jikanwari.html','時間割メーカー','マスを押して授業名・教室・単位を入れるだけ。色分け・単位とコマ数の合計・全休の日、画像で保存、前期・後期','univ','じかんわり 時間割 時間わり 授業 じゅぎょう 履修 りしゅう 履修登録 コマ 限 時限 教室 単位 前期 後期 大学 画像 壁紙 ロック画面'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -179,6 +180,7 @@
   'schedule.html':['#f97316',`<circle cx="24" cy="24" r="17" fill="#fff"/><path d="M24 24V7a17 17 0 0 1 14.7 25.5z" fill="#fde68a"/><path d="M24 24l-14.7 8.5A17 17 0 0 1 24 7z" fill="#fed7aa"/><circle cx="24" cy="24" r="8" fill="#f97316"/><path d="M24 20v4l3 2" ${S} stroke-width="2"/>`],
   'jisshitsu-jikyu.html':['#10b981',`<circle cx="18" cy="21" r="11" fill="#fde68a" stroke="#fff" stroke-width="2.6"/><path d="M18 15v6l4 2" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round"/><path d="M30 41l6-6 6 6M36 35v-12" ${S}/><path d="M6 40h18" ${S}/>`],
   'furima.html':['#10b981',`<path d="M8 20l16-8 16 8v16l-16 8-16-8z" fill="#fff"/><path d="M8 20l16 8 16-8M24 28v16" fill="none" stroke="#a7f3d0" stroke-width="2.4" stroke-linejoin="round"/><path d="M27 4h12l5 5v12L31 34l-17-17z" fill="#fde68a" stroke="#fff" stroke-width="2"/><circle cx="37.5" cy="10.5" r="2.4" fill="#10b981"/><path d="M26.5 13l3.5 4.5 3.5-4.5M30 17.5v7M26.8 19h6.4M26.8 22h6.4" fill="none" stroke="#047857" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`],
+  'jikanwari.html':['#3b82f6',`<rect x="6" y="8" width="36" height="33" rx="4" fill="#fff"/><path d="M6 16h36" stroke="#bfdbfe" stroke-width="2.4"/><rect x="10" y="20" width="8" height="6" rx="1.5" fill="#fde68a"/><rect x="20" y="20" width="8" height="6" rx="1.5" fill="#bfdbfe"/><rect x="30" y="28" width="8" height="6" rx="1.5" fill="#a7f3d0"/><rect x="10" y="28" width="8" height="6" rx="1.5" fill="#fbcfe8"/><rect x="20" y="33" width="8" height="5" rx="1.5" fill="#bfdbfe"/><path d="M15 5v6M33 5v6" ${S}/>`],
   'giga.html':['#64748b',`<rect x="14" y="5" width="20" height="38" rx="4" fill="#fff"/><rect x="17" y="10" width="14" height="24" rx="1.5" fill="#cbd5e1"/><path d="M19 30v-3M23 30v-7M27 30v-11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="38.5" r="1.8" fill="#cbd5e1"/><path d="M34 14a8 8 0 018 8M34 19a3.5 3.5 0 013.5 3.5" fill="none" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
@@ -298,6 +300,8 @@
           ['投資 とうし 増やす お金を増やし 1000万 2000万 毎月 年',1,'つみたて投資で将来いくらになるかのめやすを計算できます']],
         'furima.html':[['フリマ ふりま フリマアプリ メルカリ めるかり ラクマ らくま ヤフーフリマ ペイペイフリマ 手数料 販売手数料 送料こみ 送料込み 利益 利益率 仕入れ 仕入れ値 せどり 転売 出品 値下げ 値下げ交渉 売上金 手元に残る いくら残る 赤字',3,'フリマで売ったときの手数料・送料を引いた利益と、ほしい利益から売る値段がわかります'],
           ['売る うる 不用品 中古 古着 梱包',1,'フリマで売ると手元にいくら残るか計算できます']],
+        'jikanwari.html':[['時間割 じかんわり 時間わり 時間割表 時間割作成 時間割アプリ 履修登録 履修 りしゅう コマ数 何コマ 全休 空きコマ 1限 2限 3限 4限 5限 前期 後期 授業の予定 時間割の画像 ロック画面',3,'授業名・教室・単位を入れて、色分けした時間割を作り、画像で保存できます'],
+          ['大学 授業 じゅぎょう 教室 単位 時限 曜日',1,'大学の時間割と単位の合計をスマホで作れます']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
         'chokin.html':[['貯金 ちょきん 貯める 貯めたい ためる 積立 積み立て つみたて 目標額 毎月いくら いつ貯まる 貯まる 留学費 nisa 利息 複利 へそくり',3,'毎月いくら貯めればいつ目標に届くか、期限から毎月の金額を逆算できます']],
         'bunkatsu.html':[['分割 分割払い 分割手数料 リボ リボ払い リボルビング 手数料 実質年率 クレジットカード クレカ カード払い 何回払い 回払い 毎月の支払い ローン 金利',3,'カードの分割払い・リボ払いで、毎月の支払額と手数料の合計を出せます']],
@@ -467,7 +471,7 @@
 
   // 入力をこの端末に覚えておく（次に開いたとき続きから。外部には送らない）
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
-  const OWN={'jisshitsu-jikyu.html':'benri-jjikyu-v1','schedule.html':'benri-schedule-v1','sotsugyo-tani.html':'benri-sotsugyo-v1','benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1','osake.html':'benri-osake-v1','subsc.html':'benri-subsc-v1'};
+  const OWN={'jikanwari.html':'benri-jikanwari-v1','jisshitsu-jikyu.html':'benri-jjikyu-v1','schedule.html':'benri-schedule-v1','sotsugyo-tani.html':'benri-sotsugyo-v1','benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1','osake.html':'benri-osake-v1','subsc.html':'benri-subsc-v1'};
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
   const EXTRA={'rirekisho.html':'benri-rireki-jobs','nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab','jikan-keisan.html':'benri-jikan-rows','gaika.html':'benri-gaika-v1','kinenbi.html':'benri-kinenbi-v1','furima.html':'benri-furima-ship'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
@@ -520,7 +524,7 @@
 
   // 結果を「コピー」「LINEで送る」（押したときだけ。文章はブラウザの中で作り、サイトからはどこにも送らない）
   // ツール側で window.btShare=()=>'文章' を決めればそれを使う。無ければ見えている .stat / .big の数字をまとめる
-  const NOSHARE=['renban.html','sankou.html','counter.html','password.html','qr.html','timer.html','zenkaku.html','seikei.html','ai.html','kanji.html','anki.html'];
+  const NOSHARE=['jikanwari.html','renban.html','sankou.html','counter.html','password.html','qr.html','timer.html','zenkaku.html','seikei.html','ai.html','kanji.html','anki.html'];
   const ad=main&&main.querySelector(':scope > .ad');
   if(isTool&&ad&&!NOSHARE.includes(me)){
     const vis=el=>!!(el&&el.getClientRects().length);
