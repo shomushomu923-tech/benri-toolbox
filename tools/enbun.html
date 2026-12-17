@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>塩分（食塩相当量）の換算｜ナトリウムmgを食塩gに・1日の塩分を合計 | べんりツール箱</title>
+<meta name="description" content="栄養成分表示のナトリウム（mg）を食塩相当量（g）に換算する無料ツール。食塩相当量＝ナトリウム×2.54÷1000。食塩からナトリウムへの逆の換算、食べた量に合わせた計算、1日に食べたものの塩分の合計と、食事摂取基準2025年版の目標量（男性7.5g未満・女性6.5g未満）とのくらべもできます。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:8px 4px;font-size:.86rem;line-height:1.35;min-height:52px}
+.tabs button small{font-weight:500;font-size:.72rem;color:var(--sub)}
+.tabs button.on{background:#ec4899;color:#fff;border-color:#ec4899}
+.tabs button.on small{color:#fce7f3}
+.opts>div,.pane>div{min-width:0}
+.pane{display:grid;gap:10px}
+.tm{display:flex;align-items:center;gap:5px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.tm select{width:auto}
+.t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.vu{max-width:18em}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.res{background:var(--card);border:2px solid #fbcfe8;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.75rem;font-weight:800;color:#be185d;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.addb{margin-top:8px;padding:7px 12px;font-size:.85rem;background:#fff;color:#be185d;border:1px solid #fbcfe8;font-weight:700}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.15rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.meter{height:14px;background:#f1f5f9;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.meter i{display:block;height:100%;background:#10b981;border-radius:99px;transition:width .3s}
+.meter.warn i{background:#f59e0b}.meter.over i{background:#ef4444}
+#g-txt{font-size:.95rem;line-height:1.7;margin:6px 0 0}
+.rows{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.itm .vals>*{min-width:0}
+.itm{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:6px}
+.itm .top{display:flex;gap:6px;align-items:center}
+.itm .top input{flex:1;min-width:0}
+.itm .del{background:#fff;color:#64748b;border:1px solid var(--line);padding:4px 10px;font-size:.8rem;flex:none}
+.itm .del.sure{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.itm .vals{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,.9fr);gap:6px;align-items:center}
+.itm .vals select,.itm .vals input{min-width:0;width:100%}
+.itm .out{font-size:.82rem;color:var(--sub)}
+.itm .out b{color:#be185d}
+.rowbtns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.rowbtns button{padding:6px 12px;font-size:.85rem}
+.rowbtns .ghost2{background:#fff;color:#64748b;border:1px solid var(--line)}
+.rowbtns .ghost2.sure{background:#fee2e2;color:#b91c1c;border-color:#fecaca}
+.lab{background:#fff;border:2px solid #111827;border-radius:6px;padding:8px 10px;font-size:.85rem;max-width:17em;line-height:1.6}
+.lab div{display:flex;justify-content:space-between;border-bottom:1px solid #e5e7eb}
+.lab div:last-child{border-bottom:0}
+.lab .hl{background:#fef9c3;font-weight:700}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.click{cursor:pointer}
+.tw tr.me td{background:#fdf2f8;font-weight:700}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>塩分（食塩相当量）の換算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">栄養成分表示のナトリウム（mg）を食塩相当量（g）に直したり、その逆を計算したりします。1日に食べたものの塩分を合計して、目標量とくらべることもできます。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" id="t-1" data-t="1" class="on">ナトリウム<br><small>→ 食塩（g）</small></button>
+  <button type="button" id="t-2" data-t="2">食塩<br><small>→ ナトリウム</small></button>
+  <button type="button" id="t-3" data-t="3">1日の合計<br><small>食べたものを足す</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div class="pane" data-p="1">
+    <div><div class="lbl"><label for="na">ナトリウム</label> <button type="button" class="i" data-tip="栄養成分表示に書いてあるナトリウムの量です。ふつうはmg（ミリグラム）で書いてあります。1g＝1000mgです。" aria-label="説明">i</button></div>
+      <div class="tm vu"><input id="na" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 800"><select id="nau" aria-label="単位"><option value="mg" selected>mg</option><option value="g">g</option></select></div></div>
+    <div class="t2">
+      <div><div class="lbl"><label for="per">表示の量</label> <button type="button" class="i" data-tip="栄養成分表示の「〇gあたり」「1袋（〇g）あたり」の〇gです。食べた量とちがうときに入れます。空欄なら、表示の数字をそのまま使います。" aria-label="説明">i</button></div>
+        <div class="tm"><input id="per" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 100"><span>gあたり</span></div></div>
+      <div><div class="lbl"><label for="ate">食べた量</label> <button type="button" class="i" data-tip="実際に食べた（食べる）量です。「表示の量」といっしょに入れると、食べた分の塩分に直します。空欄なら、表示の数字をそのまま使います。" aria-label="説明">i</button></div>
+        <div class="tm"><input id="ate" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 50"><span>g</span></div></div>
+    </div>
+  </div>
+  <div class="pane" data-p="2" hidden>
+    <div><div class="lbl"><label for="salt">食塩相当量</label> <button type="button" class="i" data-tip="食塩（塩）の量です。単位はg（グラム）です。何mgのナトリウムにあたるかを出します。" aria-label="説明">i</button></div>
+      <div class="tm vu"><input id="salt" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 2.5"><span>g</span></div></div>
+  </div>
+  <div class="pane" data-p="3" hidden>
+    <div><div class="lbl">今日食べたもの <button type="button" class="i" data-tip="食べたもの・飲んだものを1つずつ足します。パッケージの食塩相当量（g）かナトリウム（mg）を入れます。数は、同じものを2つ食べたら2です（空欄は1つ）。記録はこの端末の中だけに保存します。" aria-label="説明">i</button></div>
+      <div class="rows" id="rows"></div>
+      <div class="rowbtns"><button type="button" id="add">＋ 食べたものを足す</button><button type="button" class="ghost2" id="clr">全部消す</button></div></div>
+  </div>
+  <div><div class="lbl"><label for="tg">くらべる目標量</label> <button type="button" class="i" data-tip="1日にとる食塩の目標量（この量より少なくする）です。厚生労働省「日本人の食事摂取基準（2025年版）」の数字です。高血圧や腎臓病の治療中の人は6.0g未満がめやすです。" aria-label="説明">i</button></div>
+    <select id="tg" style="max-width:22em">
+      <option value="7.5" selected>大人の男性（15歳以上）7.5g未満</option>
+      <option value="6.5">大人の女性（12歳以上）6.5g未満</option>
+      <option value="6">高血圧・腎臓病の治療中 6.0g未満</option>
+      <option value="5">WHOのめやす 5g未満</option>
+      <option value="7">12〜14歳の男性 7.0g未満</option>
+      <option value="6.01">10〜11歳 6.0g未満</option>
+      <option value="5.01">8〜9歳 5.0g未満</option>
+      <option value="4.5">6〜7歳 4.5g未満</option>
+      <option value="3.5">3〜5歳 3.5g未満</option>
+      <option value="3">1〜2歳の男の子 3.0g未満</option>
+      <option value="2.5">1〜2歳の女の子 2.5g未満</option>
+    </select></div>
+</div>
+
+<div class="res" id="res"><div class="lb"><span id="r-lb">食塩相当量</span> <button type="button" class="i" id="r-i" data-tip="ナトリウム（mg）×2.54÷1000で出した、食塩に直した量です。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+  <button type="button" class="addb" id="toDay" hidden>＋ 1日の合計に足す</button>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-salt">—</div><div class="l">食塩相当量 <button type="button" class="i" data-tip="食塩（塩）に直した量です。ナトリウム（mg）×2.54÷1000で出します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-na">—</div><div class="l">ナトリウム <button type="button" class="i" data-tip="ナトリウムの量です。食塩相当量（g）×1000÷2.54で出します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-pct">—</div><div class="l">目標量の何% <button type="button" class="i" data-tip="上で選んだ1日の目標量のうち、何%にあたるかです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-left">—</div><div class="l">目標まであと <button type="button" class="i" data-tip="目標量から、この食塩相当量を引いた残りです。マイナスのときは目標量をこえています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-spoon">—</div><div class="l">塩の小さじ何杯 <button type="button" class="i" data-tip="塩（精製塩）小さじ1杯＝6gとして、何杯分かを出しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-meal">—</div><div class="l">1食あたりのめやす <button type="button" class="i" data-tip="目標量を3食で分けたときの、1食あたりの食塩の量です。おやつや飲みものの分も考えて、少し少なめを意識しましょう。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">目標量とのくらべ <button type="button" class="i" data-tip="上で選んだ1日の目標量に対して、どれくらいかをメーターで表します。緑は8割まで、黄色は8割〜目標量、赤は目標量以上です。" aria-label="説明">i</button></h2>
+<div class="meter" id="g-m"><i style="width:0"></i></div><p id="g-txt">数字を入れると、ここに目標量とのくらべが出ます。</p>
+
+<h2 class="sub">栄養成分表示の見かた <button type="button" class="i" data-tip="食品のパッケージの栄養成分表示の例です。黄色の行が塩分です。「食塩相当量」と書いてあればそのまま、ナトリウムだけのときはこのツールで食塩に直します。" aria-label="説明">i</button></h2>
+<div class="lab"><div><span>栄養成分表示</span><span>1袋（60g）あたり</span></div><div><span>エネルギー</span><span>320kcal</span></div><div><span>たんぱく質</span><span>4.0g</span></div><div><span>脂質</span><span>20.0g</span></div><div><span>炭水化物</span><span>31.0g</span></div><div class="hl"><span>食塩相当量</span><span>0.8g</span></div></div>
+<p class="hint">※数字は見本です。ナトリウム塩を加えていない食品は「ナトリウム 〇mg（食塩相当量 〇g）」の形で書いてあることもあります。</p>
+
+<h2 class="sub">ナトリウム⇔食塩の早見表 <button type="button" class="i" data-tip="よく見るナトリウムの量を食塩相当量に直した表です。行を押すと、その量で計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>ナトリウム</th><th>食塩相当量</th><th>目標量の何%</th></tr></thead><tbody id="tb"></tbody></table></div>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、食品の<mark class="t">栄養成分表示</mark>にある<mark class="t">ナトリウム</mark>の量（mg）を、<mark class="t">食塩相当量</mark>（g）に換算します。「ナトリウム→食塩」のタブでナトリウムを入れるだけで、何gの塩にあたるかがすぐわかります。表示が「100gあたり」で、食べたのが50gのときは、「表示の量」と「食べた量」を入れると食べた分に直します。「食塩→ナトリウム」のタブでは逆の計算、「1日の合計」のタブでは、食べたものを足していって1日の塩分を合計できます。</p>
+<p>換算の式は<b>食塩相当量（g）＝ナトリウム（mg）×2.54÷1000</b>です。2.54は、食塩（塩化ナトリウム）の重さがナトリウムだけの重さの約2.54倍だからです。たとえばナトリウム<b>1,000mg</b>は食塩<b>2.54g</b>、ナトリウム<b>400mg</b>は約<b>1.0g</b>です。<mark class="k">ナトリウムの数字は食塩の量より小さく見えるので、そのまま「塩〇g」と読まないように注意しましょう</mark>。いまの栄養成分表示では、塩分は「食塩相当量」で書くことになっていますが、ナトリウム塩を加えていない食品では「ナトリウム 〇mg（食塩相当量 〇g）」の形で書かれていることもあります。</p>
+<p>厚生労働省の<mark class="t">日本人の食事摂取基準</mark>（2025年版）では、1日の食塩相当量の<mark class="t">目標量</mark>は、15歳以上の男性で<b>7.5g未満</b>、12歳以上の女性で<b>6.5g未満</b>です。<mark class="k">高血圧や慢性腎臓病の重症化を防ぐためには、男女とも6.0g未満がめやすです</mark>。WHO（世界保健機関）は大人に5g未満をすすめています。子どもの目標量は年齢ごとに決まっていて、選ぶ欄から切りかえられます。</p>
+<p>塩分は、しょうゆやみそなどの調味料だけでなく、パン・めん類・加工食品・外食にも多くふくまれています。1日の合計で食べたものを記録すると、どの食事で塩分が多くなりやすいかがわかります。めん類のスープを残す、調味料は「かける」より「つける」など、小さな工夫で減らせます。病気で食事の制限を受けている人は、医師や管理栄養士の指示にしたがってください。カロリーは「基礎代謝・消費カロリー計算」、料理の分量は「料理の分量換算」も使ってみてください。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のタブを選び、栄養成分表示のナトリウム（mg）か食塩（g）を入れます。</li><li>くらべる目標量（大人の男性7.5g・女性6.5gなど）を選びます。</li><li>食塩相当量と、1日の目標量の何%かが出ます。「1日の合計」では食べたものを足していけます。</li></ol>
+  <div class="tips">💡 食塩相当量＝ナトリウム（mg）×2.54÷1000 です。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const pv=v=>{v=parseFloat(v);return isFinite(v)&&v>0?v:0};
+const f=(x,d=2)=>(Math.round(x*10**d)/10**d).toLocaleString('ja-JP',{maximumFractionDigits:d});
+const fi=x=>Math.round(x).toLocaleString('ja-JP');
+const toSalt=mg=>mg*2.54/1000, toNa=g=>g*1000/2.54;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='benri-enbun-list';
+let tab='1',list=[];
+try{const o=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(o))list=o.slice(0,30)}catch(e){}
+function saveList(){try{if(localStorage.getItem('bt-memo-off')==='1')return;localStorage.setItem(KEY,JSON.stringify(list))}catch(e){}}
+const target=()=>Math.floor(parseFloat($('tg').value)*10)/10;
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);if(t==='3'&&!list.length)addRow();calc()}
+const touched=ids=>ids.some(id=>$(id).value!=='');
+function rowSalt(r){const v=pv(r.v),n=r.n===''||r.n==null?1:pv(r.n);return (r.u==='mg'?toSalt(v):v)*n}
+function drawRows(){$('rows').innerHTML=list.map((r,i)=>`<div class="itm" data-i="${i}">
+  <div class="top"><input type="text" data-k="name" data-nosave value="${esc(r.name||'')}" placeholder="例: ${['カップめん','おにぎり','みそ汁','パン','お弁当'][i%5]}" aria-label="食べたもの${i+1}の名前"><button type="button" class="del" data-del>消す</button></div>
+  <div class="vals"><input type="number" data-k="v" data-nosave inputmode="decimal" min="0" step="any" value="${esc(r.v||'')}" placeholder="塩分の数字" aria-label="塩分の数字">
+    <select data-k="u" data-nosave aria-label="単位"><option value="g"${r.u!=='mg'?' selected':''}>食塩g</option><option value="mg"${r.u==='mg'?' selected':''}>ナトリウムmg</option></select>
+    <div class="tm"><input type="number" data-k="n" data-nosave inputmode="decimal" min="0" step="any" value="${esc(r.n==null?'':r.n)}" placeholder="1" aria-label="数"><span>つ</span></div></div>
+  <div class="out" data-out></div></div>`).join('');
+  $('add').disabled=list.length>=30}
+function addRow(o){if(list.length>=30)return;list.push(Object.assign({name:'',v:'',u:'g',n:''},o||{}));saveList();drawRows()}
+function rowOuts(total){document.querySelectorAll('#rows .itm').forEach(el=>{const r=list[+el.dataset.i],s=rowSalt(r);
+  el.querySelector('[data-out]').innerHTML=pv(r.v)?`→ 食塩 <b>${f(s)}g</b>（ナトリウム${fi(toNa(s))}mg）${total>0?'・合計の'+f(s/total*100,0)+'%':''}`:'塩分の数字を入れてください'})}
+function setStats(o){for(const k in o)$(k).textContent=o[k]}
+function clear(t){$('r-big').textContent='—';$('r-sub').textContent=t||'';$('toDay').hidden=true;
+  setStats({'s-salt':'—','s-na':'—','s-pct':'—','s-left':'—','s-spoon':'—','s-meal':f(target()/3,1)+'g'});meter(-1);table(-1);tips(-1)}
+let curNa=-1;
+function calc(){$('msg').textContent='';const T=target();curNa=-1;
+  let g,sub,lb,tip;
+  if(tab==='1'){lb='食塩相当量';tip='ナトリウム（mg）×2.54÷1000で出した、食塩に直した量です。';
+    if(!touched(['na']))return lab(lb,tip),clear('ナトリウムの量を入れると、ここに食塩相当量が出ます。');
+    let mg=num('na')*($('nau').value==='g'?1000:1);const per=num('per'),ate=num('ate');let k=1;
+    if(per&&ate)k=ate/per;else if(per||ate)$('msg').textContent='「表示の量」と「食べた量」は両方入れると、食べた分に直します。今は表示の数字のままです。';
+    curNa=k===1?mg:-1;const m2=mg*k;g=toSalt(m2);
+    sub=(k!==1?`ナトリウム${f(mg,1)}mg × ${f(ate,1)}g÷${f(per,1)}g ＝ ${f(m2,1)}mg、`:'')+`${f(m2,1)}mg × 2.54 ÷ 1000 ＝ <b>${f(g,3)}g</b>`;
+    if($('nau').value==='mg'&&num('na')>0&&num('na')<20)$('msg').textContent='ナトリウムが'+f(num('na'),2)+'mgです。表示が「g」のときは右で単位を「g」にしてください。'}
+  else if(tab==='2'){lb='ナトリウム';tip='食塩相当量（g）×1000÷2.54で出した、ナトリウムの量です。';
+    if(!touched(['salt']))return lab(lb,tip),clear('食塩相当量を入れると、ここにナトリウムの量が出ます。');
+    g=num('salt');sub=`${f(g,3)}g × 1000 ÷ 2.54 ＝ <b>${f(toNa(g),1)}mg</b>`;curNa=toNa(g)}
+  else{lb='今日の食塩の合計';tip='足した食べものの食塩相当量の合計です。ナトリウム（mg）で入れたものは×2.54÷1000で食塩に直しています。';
+    const cnt=list.filter(r=>pv(r.v)).length;g=list.reduce((a,r)=>a+rowSalt(r),0);rowOuts(g);
+    if(!cnt)return lab(lb,tip),clear('食べたものの塩分を入れると、ここに1日の合計が出ます。');
+    const top=list.map((r,i)=>[rowSalt(r),r.name||('食べたもの'+(i+1))]).sort((a,b)=>b[0]-a[0])[0];
+    sub=`${cnt}品の合計（ナトリウム${fi(toNa(g))}mg）。いちばん多いのは「${esc(top[1])}」の${f(top[0])}gです。`}
+  lab(lb,tip);
+  $('r-big').innerHTML=tab==='2'?`${f(toNa(g),1)}mg <small>（${f(toNa(g)/1000,3)}g）</small>`:`${f(g)}g <small>（目標量${f(T,1)}gの${f(g/T*100,0)}%）</small>`;
+  $('r-sub').innerHTML=sub;$('toDay').hidden=tab==='3'||!g;
+  setStats({'s-salt':f(g)+'g','s-na':fi(toNa(g))+'mg','s-pct':f(g/T*100,0)+'%','s-left':g<T?f(T-g)+'g':'こえています（+'+f(g-T)+'g）','s-spoon':f(g/6,2)+'杯','s-meal':f(T/3,1)+'g'});
+  meter(g);table(curNa);tips(g)}
+function lab(lb,tip){$('r-lb').textContent=lb;$('r-i').dataset.tip=tip}
+function meter(g){const T=target(),m=$('g-m');m.classList.remove('warn','over');
+  if(g<0){m.firstChild.style.width='0';$('g-txt').innerHTML=`1日の目標量は <b>${f(T,1)}g未満</b> です。数字を入れると、ここにくらべが出ます。`;return}
+  const p=g/T*100;m.firstChild.style.width=Math.min(100,p)+'%';if(p>=100)m.classList.add('over');else if(p>=80)m.classList.add('warn');
+  const what=tab==='3'?'今日の合計':'この食べもの';
+  $('g-txt').innerHTML=p>=100?`${what}は <b>${f(g)}g</b> で、1日の目標量 ${f(T,1)}g を <b>${f(g-T)}g</b> こえています（${f(p,0)}%）。`
+    :`${what}で1日の目標量（${f(T,1)}g未満）の <b>${f(p,0)}%</b>。あと <b>${f(T-g)}g</b> です${tab==='3'?'':'（1食あたりのめやすは約'+f(T/3,1)+'g）'}。`}
+function table(na){const T=target(),L=[100,200,300,400,500,800,1000,1500,2000,2500,3000];
+  $('tb').innerHTML=L.map(mg=>{const g=toSalt(mg);return `<tr class="click${Math.abs(na-mg)<0.001?' me':''}" data-mg="${mg}"><td>${fi(mg)}mg</td><td>${f(g)}g</td><td>${f(g/T*100,0)}%</td></tr>`}).join('')}
+function tips(g){const t=[],T=target();
+  if(g>=0){if(tab!=='3'&&g>=T/3)t.push('この食べものだけで、1食分のめやす（目標量の3分の1・約'+f(T/3,1)+'g）以上の塩分があります。');
+    if(tab==='3'&&g>=T)t.push('今日は目標量をこえています。次の食事は、めん類のスープを残す・調味料を「つける」にするなどで調整しましょう。');}
+  t.push('ナトリウム（mg）の数字を、そのまま食塩（g）と読まないように注意しましょう。ナトリウム1,000mgは食塩約2.5gです。');
+  if($('tg').value==='6')t.push('高血圧や腎臓病で食事の指示を受けている人は、医師・管理栄養士の指示を優先してください。');
+  $('tips').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+document.querySelector('main').addEventListener('input',e=>{const el=e.target;
+  const row=el.closest('.itm');if(row){list[+row.dataset.i][el.dataset.k]=el.value;saveList()}
+  if(el.closest('.opts'))calc()});
+document.querySelector('main').addEventListener('change',e=>{const el=e.target;if(el.tagName!=='SELECT')return;
+  const row=el.closest('.itm');if(row){list[+row.dataset.i][el.dataset.k]=el.value;saveList()}
+  if(el.closest('.opts'))calc()});
+$('rows').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;
+  const r=list[+b.closest('.itm').dataset.i];
+  if((r.name||r.v)&&!b.classList.contains('sure')){b.classList.add('sure');b.textContent='もう一度で消す';setTimeout(()=>{b.classList.remove('sure');b.textContent='消す'},3000);return}
+  list.splice(+b.closest('.itm').dataset.i,1);saveList();drawRows();calc()});
+$('add').addEventListener('click',()=>{addRow();calc();const ins=$('rows').querySelectorAll('.itm input[data-k="name"]');ins[ins.length-1].focus()});
+$('clr').addEventListener('click',e=>{const b=e.currentTarget;if(!list.length)return;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='もう一度押すと全部消す';setTimeout(()=>{b.classList.remove('sure');b.textContent='全部消す'},3000);return}
+  b.classList.remove('sure');b.textContent='全部消す';list=[];saveList();addRow();calc()});
+$('toDay').addEventListener('click',()=>{const g=parseFloat($('s-salt').textContent.replace(/,/g,''));if(!g)return;
+  const empty=list.findIndex(r=>!r.name&&!r.v);const o={name:'',v:String(g),u:'g',n:''};
+  if(empty>=0)list[empty]=Object.assign(list[empty],o);else{if(list.length>=30){$('msg').textContent='1日の合計は30品までです。';return}list.push(o)}
+  saveList();drawRows();show('3');$('msg').textContent='1日の合計に足しました。名前を入れておくとわかりやすくなります。'});
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-mg]');if(!r)return;
+  $('na').value=r.dataset.mg;$('nau').value='mg';$('per').value='';$('ate').value='';
+  ['na','nau','per','ate'].forEach(id=>$(id).dispatchEvent(new Event('input',{bubbles:true})));show('1');$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+window.addEventListener('load',()=>{if(!touched(['na'])){if(touched(['salt']))show('2');else if(list.some(r=>pv(r.v)))show('3')}});
+window.btShare=()=>{if($('r-big').textContent==='—')return'';return `${$('r-lb').textContent}：${$('r-big').textContent}\n${$('r-sub').textContent}`};
+drawRows();show('1');
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
