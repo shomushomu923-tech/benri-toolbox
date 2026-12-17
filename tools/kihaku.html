@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>うすめる（希釈）計算｜〇倍・〇%・〇ppmにするには原液と水が何ml？キャップ何杯 | べんりツール箱</title>
+<meta name="description" content="〇倍にうすめる、〇%や〇ppmの液を作るのに、原液と水がそれぞれ何mlいるかを計算する無料の希釈計算ツール。ペットボトルのキャップ（約5ml）や大さじ・小さじで何杯分か、原液と水の比、濃度（%・ppm）と倍率の換算、うすめ液の早見表も。塩素系漂白剤で0.05%・0.1%の消毒液を作るとき、洗剤・肥料・めんつゆ・カルピスの希釈に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.tm{display:flex;align-items:center;gap:6px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.tm select{flex:none;padding:8px 4px}
+.vu{max-width:16em}
+.t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.t2>div{min-width:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg.s2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.86rem;line-height:1.3;cursor:pointer}
+.seg input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#64748b;color:#fff;border-color:#64748b}
+.chips{margin-top:6px}
+.chips button{min-height:34px;padding:4px 10px;font-size:.82rem}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.warn{background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:10px 12px;font-size:.88rem;line-height:1.6;margin:0 0 12px;color:#7f1d1d}
+.warn b{color:#b91c1c}
+.res{background:var(--card);border:2px solid #cbd5e1;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.45rem;font-weight:800;color:#334155;line-height:1.45;word-break:break-word}
+.res .big .a{color:#0369a1}.res .big .w{color:#0891b2}
+.res .big small{font-size:.88rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.mix{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:10px 0 4px;background:#f1f5f9}
+.mix div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.76rem;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0}
+.mix .a{background:#0369a1}.mix .w{background:#67e8f9;color:#155e75}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.15rem;word-break:break-word}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tbody tr{cursor:pointer}
+.tw tr.me td{background:#f1f5f9;font-weight:700}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>うすめる（希釈）計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">〇倍にうすめる、〇%（〇ppm）の液を作るのに、原液と水がそれぞれ何mlいるかを計算します。ペットボトルのキャップや大さじで何杯分かもわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div><div class="lbl">何で計算する？ <button type="button" class="i" data-tip="「〇倍にうすめる」は、ラベルに「10倍にうすめて使う」などと書いてあるとき。「〇%にする」は、濃度が書いてある原液（塩素系漂白剤など）から決まった濃度の液を作るとき。「濃度の換算」は、%・ppm・倍率を直すときに使います。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="mode" value="x" checked>〇倍に<br>うすめる</label><label><input type="radio" name="mode" value="p">〇%・ppm<br>にする</label><label><input type="radio" name="mode" value="c">濃度の<br>換算</label></div></div>
+
+  <div id="w-x"><div class="lbl"><label for="bai">何倍にうすめる？</label> <button type="button" class="i" data-tip="原液に水を足して、全部の量を原液の何倍にするかです。10倍なら、原液1に水9をまぜます（原液：水＝1：9）。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="bai" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 10"><span>倍</span></div>
+    <div class="chips" data-for="bai"><button type="button" data-v="2">2倍</button><button type="button" data-v="3">3倍</button><button type="button" data-v="5">5倍</button><button type="button" data-v="10">10倍</button><button type="button" data-v="100">100倍</button><button type="button" data-v="1000">1000倍</button></div></div>
+
+  <div id="w-p" hidden>
+    <div class="t2">
+      <div><div class="lbl"><label for="c0">原液の濃度</label> <button type="button" class="i" data-tip="うすめる前の原液の濃度です。容器の表示（成分）を見てください。家庭用の塩素系漂白剤は、多くが約5〜6%です。" aria-label="説明">i</button></div>
+        <div class="tm"><input id="c0" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 5"><span>%</span></div></div>
+      <div><div class="lbl"><label for="c1">作りたい濃度</label> <button type="button" class="i" data-tip="できあがりの液の濃度です。右で%かppmをえらびます。1%＝10,000ppmです。" aria-label="説明">i</button></div>
+        <div class="tm"><input id="c1" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 0.05"><select id="c1u" aria-label="単位"><option value="pct">%</option><option value="ppm">ppm</option></select></div></div>
+    </div>
+    <div class="chips"><button type="button" data-c0="5" data-c1="0.02">0.02%（200ppm）</button><button type="button" data-c0="5" data-c1="0.05">0.05%（500ppm）</button><button type="button" data-c0="5" data-c1="0.1">0.1%（1000ppm）</button></div>
+    <p class="hint">ボタンは原液5%の塩素系漂白剤のとき。0.02%＝調理器具・ドアノブなど、0.05%＝ドアノブ・便座など、0.1%＝おう吐物の処理のめやす（自治体の資料より）。</p>
+  </div>
+
+  <div id="w-amt"><div class="lbl">決める量 <button type="button" class="i" data-tip="できあがりの量を決めるか、使う原液の量を決めるかをえらびます。「原液の量」をえらぶと、その原液に足す水の量とできあがりの量が出ます。" aria-label="説明">i</button></div>
+    <div class="seg s2"><label><input type="radio" name="base" value="total" checked>できあがりの量</label><label><input type="radio" name="base" value="stock">原液の量</label></div>
+    <div class="tm vu" style="margin-top:6px"><input id="amt" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 500" aria-label="量"><select id="amtu" aria-label="単位"><option value="ml">ml</option><option value="L">L</option></select></div>
+    <div class="chips" data-for="amt"><button type="button" data-v="500" data-u="ml">500ml</button><button type="button" data-v="1" data-u="L">1L</button><button type="button" data-v="2" data-u="L">2L</button><button type="button" data-v="5" data-u="ml">キャップ1杯（5ml）</button></div></div>
+
+  <div id="w-c" hidden>
+    <div class="t2">
+      <div><div class="lbl"><label for="cv">換算する数</label> <button type="button" class="i" data-tip="直したい数と、その単位です。%・ppm・倍率（原液の何倍にうすめたか）のどれからでも換算できます。" aria-label="説明">i</button></div>
+        <div class="tm"><input id="cv" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 0.05"><select id="cvu" aria-label="単位"><option value="pct">%</option><option value="ppm">ppm</option><option value="bai">倍</option></select></div></div>
+      <div><div class="lbl"><label for="cc0">原液の濃度</label> <button type="button" class="i" data-tip="倍率と濃度を行き来するのに使います。原液5%を100倍にうすめると0.05%です。%とppmだけを直すときは空欄でかまいません。" aria-label="説明">i</button></div>
+        <div class="tm"><input id="cc0" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 5"><span>%</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="warn" id="warn" hidden>⚠ 塩素系の液は<b>酸性のもの（酸性タイプの洗剤・お酢など）とまぜない</b>でください（有毒なガスが出ます）。<b>手や指の消毒には使わず</b>、換気をして、ゴム手袋をつけて使います。うすめた液は時間がたつと効き目が落ちるので、<b>その日のうちに使い切り</b>、ペットボトルに入れるときは中身と濃度を大きく書いて、まちがえて飲まないようにしましょう。</div>
+
+<div class="res"><div class="lb" id="r-l">原液と水の量 <button type="button" class="i" data-tip="まぜる原液と水の量です。原液を先に入れるより、水に原液を入れるほうが、はねにくく安全です。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+  <div class="mix" id="mix" hidden><div class="a" id="mx-a"></div><div class="w" id="mx-w"></div></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats" id="stats">
+  <div class="stat"><div class="n" id="s-cap">—</div><div class="l">原液はキャップ何杯 <button type="button" class="i" data-tip="原液の量を、ペットボトルのキャップ1杯＝約5mlとして数えた杯数です。キャップの大きさは少しずつちがうので、めやすです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-sp">—</div><div class="l">大さじ・小さじ <button type="button" class="i" data-tip="原液の量を、大さじ＝15ml・小さじ＝5mlで表したものです。洗剤や薬品に、料理用のスプーンを使うのはやめましょう。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-ratio">—</div><div class="l">原液：水 <button type="button" class="i" data-tip="原液と水をまぜる割合です。「1：9」なら、原液1に対して水を9の割合でまぜます（10倍にうすめるのと同じ）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-bai">—</div><div class="l">何倍にうすめる？ <button type="button" class="i" data-tip="できあがりの量が、原液の何倍かです。原液の濃度÷できあがりの濃度でも出せます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-pct">—</div><div class="l">できあがりの濃度 <button type="button" class="i" data-tip="できあがりの液の濃度です。原液の濃度がわかるときだけ出ます（%とppm）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-tot">—</div><div class="l">できあがりの量 <button type="button" class="i" data-tip="原液と水をまぜた全部の量です。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">うすめ液の早見表 <button type="button" class="i" data-tip="できあがりの量ごとに、必要な原液の量（カッコはキャップ何杯）を倍率ごとにならべた表です。行を押すと、その倍率で計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>倍率（原液：水）</th><th>500ml</th><th>1L</th><th>2L</th><th>5L</th></tr></thead><tbody id="tb"></tbody></table></div>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、洗剤や消毒液、肥料、飲みものの原液などを<b>うすめるとき</b>に、原液と水をそれぞれ何mlまぜればいいかを計算するツールです。上で計算のしかたをえらびます。ラベルに「10倍にうすめて使う」と書いてあるときは<b>〇倍にうすめる</b>、塩素系漂白剤のように濃度がわかる原液から決まった濃度の液を作るときは<b>〇%・ppmにする</b>をえらびます。<b>できあがりの量</b>か<b>原液の量</b>を入れると、まぜる量と、ペットボトルのキャップで何杯分かが出ます。</p>
+<p>「〇倍にうすめる」は、ふつう<mark class="t">希釈倍率</mark>のことで、できあがりの量が原液の〇倍になるようにうすめるという意味です。<mark class="k">10倍にうすめるなら、原液1に水9（原液：水＝1：9）で、原液1に水10ではありません</mark>。500mlの10倍うすめ液なら、原液50mlに水450mlです。濃度は、原液の濃度を倍率でわった数になり、5%の原液を100倍にうすめると0.05%です。<mark class="t">ppm</mark>は100万分のいくつかを表す単位で、<b>1%＝10,000ppm</b>、0.05%＝500ppmです。</p>
+<p>家庭用の塩素系漂白剤（<mark class="t">次亜塩素酸ナトリウム</mark>の濃度が約5〜6%）で消毒液を作るときは、自治体の資料で、ドアノブや便座などに約0.05%、おう吐物の処理に約0.1%などのめやすが示されています。たとえば、500mlの水にキャップ1杯（約5ml）で約0.05%、キャップ2杯（約10ml）で約0.1%です。<mark class="k">塩素系の液は、酸性の洗剤などとまぜると有毒なガスが出るので、絶対にまぜないでください</mark>。手や指の消毒には使わず、換気をして使い、うすめた液はその日のうちに使い切りましょう。</p>
+<p>このツールは、原液と水の体積（ml）で計算しています。とろみのある原液や、粉をとかすときは、少し誤差が出ることがあります。農薬や業務用の薬品、薬などは、必ずラベルや説明書の量にしたがってください。料理の分量をふやしたり減らしたりするときは「料理の分量換算」、割合の計算は「比・縮尺・リサイズの計算」も使えます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「〇倍にうすめる」「〇%・ppmにする」「濃度の換算」から計算のしかたをえらびます。</li><li>倍率（または濃度）と、できあがりの量（または原液の量）を入れます。</li><li>原液と水が何mlか、キャップ何杯分かが出ます。</li></ol>
+  <div class="tips">💡 10倍にうすめる＝原液1に水9です。塩素系の液は酸性のものとまぜないでください。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const r=(x,d)=>{const p=10**d;return Math.round(x*p)/p};
+// 量は大きさで小数のけたを変える
+const fml=x=>{if(x>=1000)return (r(x/1000,x>=10000?1:2)).toLocaleString('ja-JP')+'L';return r(x,x>=100?0:x>=10?1:2).toLocaleString('ja-JP')+'ml'};
+const fn=(x,d=2)=>r(x,d).toLocaleString('ja-JP',{maximumFractionDigits:d});
+const fpct=x=>{if(!x)return '0%';const d=x>=1?2:x>=0.01?4:6;return (+x.toPrecision(4)).toLocaleString('ja-JP',{maximumFractionDigits:d})+'%'};
+const fppm=x=>(+(x).toPrecision(4)).toLocaleString('ja-JP',{maximumFractionDigits:3})+'ppm';
+const CAP=5;
+const mode=()=>(document.querySelector('input[name=mode]:checked')||{}).value||'x';
+const base=()=>(document.querySelector('input[name=base]:checked')||{}).value||'total';
+let curBai=0;
+function spoon(ml){if(ml<=0)return '—';const o=Math.floor(ml/15+1e-9),rest=ml-o*15,k=rest/5;
+  const s=[];if(o)s.push('大さじ'+o);if(k>0.05)s.push('小さじ'+fn(k,1));return s.join('＋')||'小さじ'+fn(k,1)}
+function show(stock,water,bai,pctOut){
+  const tot=stock+water;
+  $('r-big').innerHTML=`原液 <span class="a">${fml(stock)}</span> ＋ 水 <span class="w">${fml(water)}</span>`;
+  $('mix').hidden=false;const pa=stock/tot*100;
+  $('mx-a').style.flex=Math.max(pa,0.0001)+'';$('mx-w').style.flex=(100-pa)+'';
+  $('mx-a').textContent=pa>=12?'原液':'';$('mx-w').textContent=`水（${fn(100-pa,1)}%）`;
+  $('s-cap').textContent=`約${fn(stock/CAP,1)}杯`;$('s-sp').textContent=spoon(stock);
+  $('s-ratio').textContent=`1：${fn(bai-1,2)}`;$('s-bai').textContent=fn(bai,2)+'倍';
+  $('s-pct').innerHTML=pctOut!=null?`${fpct(pctOut)}<br><small>（${fppm(pctOut*10000)}）</small>`:'—';
+  $('s-tot').textContent=fml(tot);curBai=bai}
+function clear(t){$('r-big').textContent='—';$('r-sub').innerHTML=t||'';$('mix').hidden=true;['s-cap','s-sp','s-ratio','s-bai','s-pct','s-tot'].forEach(k=>$(k).textContent='—');curBai=0}
+function amount(){return num('amt')*($('amtu').value==='L'?1000:1)}
+function calc(){const md=mode(),m=[];
+  $('w-x').hidden=md!=='x';$('w-p').hidden=md!=='p';$('w-c').hidden=md!=='c';$('w-amt').hidden=md==='c';
+  $('stats').hidden=md==='c';$('warn').hidden=md!=='p';
+  $('r-l').firstChild.textContent=md==='c'?'換算の結果 ':'原液と水の量 ';
+  let bai=0,c0=0;
+  if(md==='x')bai=num('bai');
+  if(md==='p'){c0=num('c0');let c1=num('c1');if($('c1u').value==='ppm')c1/=10000;
+    if(!c0||!c1){clear('原液の濃度と作りたい濃度を入れると、何倍にうすめるかと原液・水の量が出ます。');table();tips(md,0);$('msg').textContent='';return}
+    if(c1>c0){clear('');$('msg').textContent='作りたい濃度が原液の濃度より高くなっています。水でうすめても、原液より濃くはできません。';table();tips(md,0);return}
+    bai=c0/c1}
+  if(md==='c'){conv();table();tips(md,0);return}
+  if(bai&&bai<1){clear('');$('msg').textContent='倍率は1倍以上にしてください（1倍＝うすめない原液のまま）。';table();tips(md,0);return}
+  if(!bai){clear('何倍にうすめるかを入れてください。');$('msg').textContent='';table();tips(md,0);return}
+  const a=amount();
+  if(!a){clear(`${fn(bai)}倍にうすめます（原液：水＝1：${fn(bai-1)}）。量を入れると、原液と水が何mlか出ます。`);$('s-ratio').textContent=`1：${fn(bai-1,2)}`;$('s-bai').textContent=fn(bai,2)+'倍';curBai=bai;$('msg').textContent='';table();tips(md,bai);return}
+  let stock,water;
+  if(base()==='total'){stock=a/bai;water=a-stock}else{stock=a;water=a*(bai-1)}
+  show(stock,water,bai,md==='p'?c0/bai:null);
+  $('r-sub').innerHTML=base()==='total'
+    ?`できあがり <b>${fml(a)}</b> を ${fn(bai)}倍のうすめ液にするには、原液 <b>${fml(stock)}</b>（キャップ約${fn(stock/CAP,1)}杯）を、水 <b>${fml(water)}</b> にまぜます。`
+    :`原液 <b>${fml(a)}</b> に水 <b>${fml(water)}</b> をまぜると、${fn(bai)}倍のうすめ液が <b>${fml(stock+water)}</b> できます。`;
+  if(md==='x')$('r-sub').innerHTML+=`<br><small style="color:var(--sub)">※「原液1に水${fn(bai)}」の意味なら、原液 ${fml(base()==='total'?a/(bai+1):a)} ＋ 水 ${fml(base()==='total'?a*bai/(bai+1):a*bai)} です。</small>`;
+  if(stock<1)m.push('原液が1ml未満です。正確に量るのがむずかしいので、できあがりの量をふやすと量りやすくなります。');
+  if(stock+water>20000)m.push('できあがりが20Lをこえています。量の単位（ml・L）を確かめてください。');
+  $('msg').textContent=m.join(' ');
+  table();tips(md,bai)}
+function conv(){const v=num('cv'),u=$('cvu').value,c0=num('cc0');$('msg').textContent='';
+  if(!v){clear('数を入れると、%・ppm・倍率を換算します。');return}
+  let pct=null,bai=null;
+  if(u==='pct')pct=v;else if(u==='ppm')pct=v/10000;else bai=v;
+  if(bai!=null&&bai<1){clear('');$('msg').textContent='倍率は1倍以上にしてください。';return}
+  if(pct!=null&&c0)bai=c0/pct;if(bai!=null&&c0&&pct==null)pct=c0/bai;
+  if(pct!=null&&pct>100){clear('');$('msg').textContent='100%をこえる濃度はありません。数と単位を確かめてください。';return}
+  const lines=[];
+  if(pct!=null)lines.push(`<b>${fpct(pct)}</b> ＝ <b>${fppm(pct*10000)}</b>`);
+  if(bai!=null&&c0)lines.push(c0<pct?'原液より濃いので、うすめてはつくれません':`原液${fn(c0,3)}%を <b>${fn(bai)}倍</b> にうすめた濃度（原液：水＝1：${fn(bai-1)}）`);
+  else if(bai!=null)lines.push(`<b>${fn(bai)}倍</b>にうすめる＝原液：水＝1：${fn(bai-1)}・原液は全体の${fn(100/bai,3)}%`);
+  $('r-big').innerHTML=lines.join('<br>');$('mix').hidden=true;
+  $('r-sub').innerHTML=c0?'':'原液の濃度を入れると、濃度と倍率も行き来できます。';
+  curBai=bai&&c0>=(pct||0)?bai:0}
+function table(){const B=[2,3,5,10,20,50,100,200,250,500,1000];const V=[500,1000,2000,5000];
+  $('tb').innerHTML=B.map(b=>`<tr data-b="${b}" class="${Math.abs(b-curBai)<1e-9?'me':''}"><td>${b}倍（1：${b-1}）</td>${V.map(v=>`<td>${fml(v/b)}<br><small style="color:var(--sub)">${fn(v/b/CAP,1)}杯</small></td>`).join('')}</tr>`).join('')}
+function tips(md,bai){const t=[];
+  t.push('先に水を入れてから原液を入れると、はねにくく、まぜやすくなります。');
+  if(md==='p')t.push('塩素系漂白剤の濃度は商品によってちがいます（約5〜6%が多い）。容器の表示を確かめて、原液の濃度に入れてください。');
+  if(md==='p')t.push('汚れが残っていると効き目が弱くなるので、先に汚れを落としてから使いましょう。');
+  if(md==='x'&&bai)t.push(`「${fn(bai)}倍にうすめる」と書いてあるのに、原液1に水${fn(bai)}でまぜると、少しうすくなります。ふつうは原液1に水${fn(bai-1)}です。`);
+  t.push('農薬・業務用の薬品・薬は、このツールのめやすではなく、ラベルや説明書の量にしたがってください。');
+  $('tips').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+document.querySelector('.opts').addEventListener('input',calc);
+document.querySelector('.opts').addEventListener('change',calc);
+document.querySelector('.opts').addEventListener('click',e=>{const b=e.target.closest('.chips button');if(!b)return;
+  const set=(id,v)=>{$(id).value=v};
+  if(b.dataset.c0){set('c0',b.dataset.c0);set('c1',b.dataset.c1);$('c1u').value='pct'}
+  else{const f=b.closest('.chips').dataset.for;set(f,b.dataset.v);if(b.dataset.u)$('amtu').value=b.dataset.u}
+  $(b.dataset.c0?'c1':b.closest('.chips').dataset.for).dispatchEvent(new Event('input',{bubbles:true}))});
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-b]');if(!tr)return;
+  document.querySelector('input[name=mode][value=x]').checked=true;$('bai').value=tr.dataset.b;$('bai').dispatchEvent(new Event('input',{bubbles:true}));
+  document.querySelector('.res').scrollIntoView({behavior:'smooth',block:'center'})});
+window.btShare=()=>$('r-big').textContent==='—'?'':`【うすめる計算】${$('r-big').innerText}\n${$('r-sub').innerText}`;
+window.addEventListener('load',()=>calc());
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
