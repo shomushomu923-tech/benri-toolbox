@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>心拍数ゾーン計算｜カルボーネン法で目標心拍数・最大心拍数を年齢から | べんりツール箱</title>
+<meta name="description" content="年齢と安静時心拍数から、カルボーネン法で運動の目標心拍数を計算する無料ツール。最大心拍数（220−年齢）、運動の強さ40〜100%の心拍数ゾーンの表、運動中の心拍数から今の強さ（%）もわかります。ウォーキング・ジョギング・ダイエットの心拍数のめやすに。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.tm{display:flex;align-items:center;gap:5px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.tm select{width:auto}
+.vu{max-width:18em}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:#be185d;border:1px solid #fbcfe8;border-radius:999px;font-weight:700}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.res{background:var(--card);border:2px solid #fbcfe8;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.75rem;font-weight:800;color:#be185d;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.15rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw td.zn{white-space:normal;min-width:9em;line-height:1.45}
+.tw td.zn small{display:block;color:var(--sub);font-size:.74rem;font-weight:500}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.click{cursor:pointer}
+.tw tr.me td{background:#fdf2f8;font-weight:700}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.bar{position:relative;height:18px;border-radius:99px;overflow:hidden;display:flex;margin:10px 0 2px}
+.bar i{flex:1}
+.bar b{position:absolute;top:-3px;width:4px;height:24px;background:#111827;border-radius:2px;transform:translateX(-2px);transition:left .3s}
+.bar-l{display:flex;justify-content:space-between;font-size:.72rem;color:var(--sub)}
+.now{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+#n-txt{font-size:.95rem;line-height:1.7;margin:8px 0 0}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>心拍数ゾーンの計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">年齢と安静時心拍数から、カルボーネン法で運動の目標心拍数と、強さごとの心拍数ゾーンを出します。運動中の心拍数から今の強さもわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div><div class="lbl"><label for="age">年齢</label> <button type="button" class="i" data-tip="今の年齢（満年齢）です。最大心拍数（心臓が1分間に打てるいちばん多い回数）のめやすを出すのに使います。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="age" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 20"><span>歳</span></div></div>
+  <div><div class="lbl"><label for="rest">安静時心拍数</label> <button type="button" class="i" data-tip="じっとしているときの1分間の脈の数です。座って2〜3分休んでから、手首の親指がわに人差し指・中指・薬指を当てて数えます。朝起きてすぐ、ねたまま測るのがいちばん正確です。スマートウォッチの「安静時心拍数」でもOKです。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="rest" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 65"><span>回</span>
+      <select id="sec" aria-label="数えた時間"><option value="60" selected>（1分間で）</option><option value="30">（30秒で）</option><option value="15">（15秒で）</option></select></div>
+    <p class="hint">30秒や15秒だけ数えたときは、右で選ぶと1分あたりに直します。</p></div>
+  <div><div class="lbl"><label for="fm">最大心拍数の出し方</label> <button type="button" class="i" data-tip="最大心拍数は、ふつう「220−年齢」で出します。高齢の人には「207−年齢×0.7」という式もあります。運動の検査などで自分の最大心拍数を測ったことがあれば「自分で入れる」を選んでください。" aria-label="説明">i</button></div>
+    <select id="fm" style="max-width:20em">
+      <option value="0" selected>220−年齢（ふつうはこれ）</option>
+      <option value="1">207−年齢×0.7（高齢の人向け）</option>
+      <option value="2">自分で入れる（測ったことがある）</option>
+    </select></div>
+  <div id="mx-box" hidden><div class="lbl"><label for="mx">最大心拍数</label> <button type="button" class="i" data-tip="運動の検査などで測った、自分の1分間のいちばん多い心拍数です。わからなければ上で「220−年齢」を選んでください。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="mx" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 195"><span>回/分</span></div></div>
+  <div><div class="lbl"><label for="pct">目標の運動の強さ</label> <button type="button" class="i" data-tip="どれくらいの強さで運動したいかを%で入れます。0%が安静、100%が全力です。運動になれていない人は40%から、体力がある人は70%くらいがめやすです。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="pct" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="例: 60"><span>%</span></div>
+    <div class="quick" data-for="pct"><button type="button" data-v="40">40%</button><button type="button" data-v="50">50%</button><button type="button" data-v="60">60%</button><button type="button" data-v="70">70%</button><button type="button" data-v="80">80%</button></div></div>
+</div>
+
+<div class="res" id="res"><div class="lb">目標心拍数 <button type="button" class="i" data-tip="カルボーネン法で出した、運動中にめざす1分間の心拍数です。（最大心拍数−安静時心拍数）×強さ＋安静時心拍数 で計算します。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-max">—</div><div class="l">最大心拍数 <button type="button" class="i" data-tip="心臓が1分間に打てるいちばん多い回数のめやすです。選んだ式（ふつうは220−年齢）で出しています。人によって±10回以上ちがうことがあります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-rest">—</div><div class="l">安静時心拍数 <button type="button" class="i" data-tip="計算に使った、じっとしているときの1分間の心拍数です。30秒・15秒で数えたときは1分あたりに直しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-hrr">—</div><div class="l">予備心拍数 <button type="button" class="i" data-tip="最大心拍数−安静時心拍数です。運動で上げられる心拍数の幅で、カルボーネン法ではこの幅に強さ（%）をかけます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-15">—</div><div class="l">15秒で数えると <button type="button" class="i" data-tip="運動中に脈を15秒だけ数えるときの回数です。目標心拍数÷4で出しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-hl">—</div><div class="l">健康づくりの範囲 <button type="button" class="i" data-tip="運動の強さ40〜70%の心拍数です。健康のための運動に効果的とされる範囲のめやすです（長寿科学振興財団「健康長寿ネット」）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-pm">—</div><div class="l">最大心拍数の何% <button type="button" class="i" data-tip="目標心拍数が最大心拍数の何%にあたるかです。安静時心拍数を入れるカルボーネン法の%とは、同じ数字になりません。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">心拍数ゾーンの表 <button type="button" class="i" data-tip="運動の強さごとに、カルボーネン法で出した心拍数の範囲です。ゾーンの名前と運動の例は、よく使われる分け方のめやすです。行を押すと、その強さを目標にします。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>強さ・ゾーン</th><th>心拍数（1分）</th><th>15秒で</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<h2 class="sub">運動中の心拍数から今の強さを出す <button type="button" class="i" data-tip="運動しているとき（または運動の直後）の心拍数を入れると、カルボーネンの式で今の運動の強さが何%かを出します。" aria-label="説明">i</button></h2>
+<div class="now opts" style="margin:0">
+  <div><div class="lbl"><label for="cur">運動中の心拍数</label> <button type="button" class="i" data-tip="運動中の1分間の心拍数です。スマートウォッチの数字か、運動を止めてすぐ15秒数えて4倍した数を入れます（止めると心拍数はすぐ下がるので、なるべく早く数えます）。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="cur" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 140"><span>回/分</span></div></div>
+  <div style="grid-column:1/-1"><div class="bar" id="n-bar"><b style="left:0" hidden></b></div><div class="bar-l"><span>40%</span><span>50%</span><span>60%</span><span>70%</span><span>80%</span><span>90%</span><span>100%</span></div>
+    <p id="n-txt">運動中の心拍数を入れると、ここに今の強さが出ます。</p></div>
+</div>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、年齢と<mark class="t">安静時心拍数</mark>から、運動中にめざす<mark class="t">目標心拍数</mark>を計算します。年齢と安静時心拍数を入れ、目標の運動の強さ（<b>40%</b>〜<b>80%</b>のボタン）を選ぶと、「1分間に何回くらいの心拍数で運動すればいいか」がすぐわかります。下の<mark class="t">心拍数ゾーン</mark>の表では、強さ40%から100%までの心拍数の範囲が一覧になり、行を押すとその強さを目標にできます。運動中の心拍数を入れると、今の運動がどのくらいの強さかもわかります。</p>
+<p>計算には<mark class="t">カルボーネン法</mark>を使っています。式は<b>目標心拍数＝（最大心拍数−安静時心拍数）×運動の強さ＋安静時心拍数</b>です。<mark class="t">最大心拍数</mark>は、ふつう<b>220−年齢</b>で出し、高齢の人には<b>207−年齢×0.7</b>の式もあります。たとえば50歳で安静時心拍数が60回の人が強さ50%で運動するなら、（170−60）×0.5＋60で<b>115回</b>です。安静時心拍数を入れるので、<mark class="k">同じ年齢でも、ふだんの心拍数が低い（体力がある）人ほど目標心拍数が変わり、自分に合っためやすになります</mark>。</p>
+<p>健康のための運動では、強さ<b>40〜70%</b>くらいが効果的とされ、運動になれていない人は40%から、体力がある人は70%くらいがめやすです（長寿科学振興財団「健康長寿ネット」）。ゾーンの名前（ウォームアップ・脂肪を使いやすい・持久力アップなど）は、スポーツでよく使われる分け方のめやすで、人によってちがいます。安静時心拍数は、座って2〜3分休んでから手首で1分間数えるか、30秒数えて2倍します。朝起きてすぐ測ると、毎日の変化もわかります。</p>
+<p><mark class="k">心拍数を下げる薬（血圧の薬など）を飲んでいる人やペースメーカーを使っている人は、心拍数で運動の強さを決められません</mark>。持病がある人や不整脈がある人は、運動を始める前に医師に相談してください。ここで出る数字はあくまでめやすです。走るペースは「ランニング・ウォーキングのペース計算」、歩いた距離やカロリーは「歩数⇔距離・カロリーの換算」も使ってみてください。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>年齢と、じっとしているときの心拍数（安静時心拍数）を入れます。</li><li>目標の運動の強さ（40%〜80%）を選びます。</li><li>目標心拍数と、強さごとの心拍数ゾーンの表が出ます。運動中の心拍数を入れると、今の強さもわかります。</li></ol>
+  <div class="tips">💡 安静時心拍数は、朝起きてすぐ、ねたまま1分間測るのがいちばん正確です。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const fi=x=>Math.round(x).toLocaleString('ja-JP');
+const f1=x=>(Math.round(x*10)/10).toLocaleString('ja-JP',{maximumFractionDigits:1});
+// ゾーン: [下の%, 上の%, 名前, 運動の例, 色]
+const Z=[[40,50,'ごく軽い','運動をはじめたばかりの人・散歩','#cbd5e1'],[50,60,'ウォームアップ','ゆっくり歩く・準備運動','#93c5fd'],[60,70,'脂肪を使いやすい','早歩き・ゆっくりジョギング','#34d399'],
+  [70,80,'持久力アップ','ジョギング・サイクリング','#fbbf24'],[80,90,'きつい','速いペースのランニング','#f97316'],[90,100,'全力に近い','短いダッシュ（長くは続かない）','#ef4444']];
+const touched=ids=>ids.some(id=>$(id).value!=='');
+let cur={pct:-1};
+function base(){const fm=$('fm').value,age=num('age');
+  let max=0,how='';
+  if(fm==='2'){max=num('mx');how='入れた最大心拍数'}
+  else if(fm==='1'){max=age?207-age*0.7:0;how='207−'+fi(age)+'×0.7'}
+  else{max=age?220-age:0;how='220−'+fi(age)}
+  const rest=num('rest')*60/(+$('sec').value);
+  return{max,rest,how,age,fm}}
+function hr(b,p){return (b.max-b.rest)*p/100+b.rest}
+function clear(t){$('r-big').textContent='—';$('r-sub').textContent=t||'';
+  ['s-max','s-rest','s-hrr','s-15','s-hl','s-pm'].forEach(k=>$(k).textContent='—');table(null);now(null);tips(null)}
+function calc(){$('msg').textContent='';$('mx-box').hidden=$('fm').value!=='2';
+  if(!touched(['age','rest','pct','mx']))return clear('年齢と安静時心拍数を入れると、ここに目標心拍数が出ます。');
+  const b=base();
+  if(!b.max){$('msg').textContent=b.fm==='2'?'最大心拍数が0です。測った最大心拍数を入れるか、上で「220−年齢」を選んでください。':'年齢が0です。年齢を入れてください。';return clear('')}
+  if(b.rest>=b.max){$('msg').textContent='安静時心拍数（'+fi(b.rest)+'回）が最大心拍数（'+fi(b.max)+'回）以上なので計算できません。数字と「数えた時間」を確かめてください。';return clear('')}
+  const p=Math.min(num('pct'),100),t=hr(b,p);cur.pct=p;
+  $('r-big').innerHTML=`${fi(t)}回/分 <small>（強さ${f1(p)}%・15秒で約${fi(t/4)}回）</small>`;
+  $('r-sub').innerHTML=b.rest?`（最大${fi(b.max)} − 安静時${fi(b.rest)}）× ${f1(p)}% ＋ 安静時${fi(b.rest)} ＝ <b>${f1(t)}回</b>`
+    :`安静時心拍数が0なので、最大心拍数${fi(b.max)} × ${f1(p)}% ＝ <b>${f1(t)}回</b>（安静時心拍数を入れると、自分に合っためやすになります）`;
+  $('s-max').textContent=fi(b.max)+'回';$('s-rest').textContent=b.rest?fi(b.rest)+'回':'0回（未入力）';
+  $('s-hrr').textContent=fi(b.max-b.rest)+'回';$('s-15').textContent='約'+fi(t/4)+'回';
+  $('s-hl').textContent=fi(hr(b,40))+'〜'+fi(hr(b,70))+'回';$('s-pm').textContent=f1(t/b.max*100)+'%';
+  const m=[];
+  if(b.fm!=='2'&&(b.age<10||b.age>100))m.push('年齢が'+fi(b.age)+'歳です。数字を確かめてください（この式は大人向けのめやすです）。');
+  if(b.rest&&b.rest<35)m.push('安静時心拍数が'+fi(b.rest)+'回です。30秒や15秒で数えたときは「数えた時間」を選んでください。');
+  if(b.rest>100)m.push('安静時心拍数が100回をこえています。座って2〜3分休んでから測りなおしてみてください。続くときは医師に相談しましょう。');
+  if(!num('pct'))m.push('目標の運動の強さが0%なので、目標心拍数は安静時と同じです。ボタンで強さを選んでください。');
+  if(num('pct')>100)m.push('運動の強さは100%までです。100%で計算しています。');
+  $('msg').textContent=m.join(' ');
+  table(b);now(b);tips(b)}
+function table(b){const tb=$('tb');
+  if(!b){tb.innerHTML='<tr><td colspan="3" style="text-align:left;color:var(--sub)">年齢を入れると表が出ます。</td></tr>';return}
+  tb.innerHTML=Z.map(z=>{const lo=hr(b,z[0]),hi=hr(b,z[1]),me=cur.pct>=z[0]&&(cur.pct<z[1]||(z[1]===100&&cur.pct===100));
+    return `<tr class="click${me?' me':''}" data-p="${z[0]}"><td class="zn"><span class="dot" style="background:${z[4]}"></span>${z[0]}〜${z[1]}% ${z[2]}<small>${z[3]}</small></td><td>${fi(lo)}〜${fi(hi)}回</td><td>${fi(lo/4)}〜${fi(hi/4)}回</td></tr>`}).join('')}
+function now(b){const bar=$('n-bar'),mk=bar.querySelector('b');
+  bar.querySelectorAll('i').forEach(x=>x.remove());Z.forEach(z=>{const i=document.createElement('i');i.style.background=z[4];bar.insertBefore(i,mk)});
+  const c=num('cur');
+  if(!b){mk.hidden=true;$('n-txt').textContent='上で年齢を入れ、運動中の心拍数を入れると、ここに今の強さが出ます。';return}
+  if(!c){mk.hidden=true;$('n-txt').innerHTML=`運動中の心拍数を入れると、今の強さが出ます。健康づくりの範囲（40〜70%）は <b>${fi(hr(b,40))}〜${fi(hr(b,70))}回/分</b> です。`;return}
+  const p=(c-b.rest)/(b.max-b.rest)*100;
+  mk.hidden=false;mk.style.left=Math.max(0,Math.min(100,(p-40)/60*100))+'%';
+  const z=Z.find(z=>p>=z[0]&&p<z[1])||(p>=100?Z[5]:null);
+  let t=`（${fi(c)} − ${fi(b.rest)}）÷（${fi(b.max)} − ${fi(b.rest)}）× 100 ＝ 今の強さ <b>${f1(p)}%</b>`;
+  if(p<0)t+='。安静時心拍数より低いので、数字を確かめてください。';
+  else if(p<40)t+='。40%より低い、とても軽い運動です。もう少しペースを上げてもだいじょうぶです。';
+  else if(p>100)t+='。最大心拍数のめやすをこえています。むりをせず、ペースを落としてください。';
+  else t+=`（<b>${z[2]}</b>のゾーン・${z[3]}）。`+(p>=80?'きつい強さです。長く続けるときは、ペースを落としましょう。':p>=40&&p<=70?'健康づくりにちょうどいい強さです。':'');
+  $('n-txt').innerHTML=t}
+function tips(b){const t=[];
+  if(b){if(!b.rest)t.push('安静時心拍数を入れると、カルボーネン法で自分の体力に合った目標心拍数になります。');
+    if(b.fm==='0'&&b.age>=60)t.push('60歳以上の人は「207−年齢×0.7」の式も選べます。');
+    if(cur.pct>=80)t.push('強さ80%以上はきつい運動です。運動になれていない人は、40〜60%から始めましょう。');}
+  t.push('心拍数を下げる薬（血圧の薬など）を飲んでいる人や、ペースメーカーを使っている人は、心拍数で運動の強さを決められません。持病がある人は医師に相談してください。');
+  $('tips').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.tagName==='SELECT'&&e.target.closest('.opts'))calc()});
+document.querySelectorAll('.quick').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;
+  const el=$(q.dataset.for);el.value=b.dataset.v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}));
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-p]');if(!r)return;$('pct').value=r.dataset.p;
+  $('pct').dispatchEvent(new Event('input',{bubbles:true}));$('pct').dispatchEvent(new Event('change',{bubbles:true}));$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+window.btShare=()=>{if($('r-big').textContent==='—')return'';return `目標心拍数：${$('r-big').textContent}\n${$('r-sub').textContent}`};
+calc();
+window.addEventListener('load',calc);
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
