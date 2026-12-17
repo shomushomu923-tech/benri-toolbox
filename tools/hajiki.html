@@ -30,6 +30,8 @@
 .hj{display:flex;gap:12px;align-items:center;margin-top:8px}
 .hj svg{flex:none}
 .hj p{margin:0;font-size:.85rem;line-height:1.6;color:var(--sub)}
+.hjm{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:.8rem;color:var(--sub);font-weight:700}
+.hjm select{width:auto;font-size:.85rem;padding:4px 6px}
 .stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
 .stat .n{font-size:1.15rem}
 #msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
@@ -91,7 +93,7 @@ h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5e
 <div class="res" id="res"><div class="lb"><span id="r-lb">速さ</span> <button type="button" class="i" id="r-i" data-tip="計算の答えです。" aria-label="説明">i</button></div>
   <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
   <div class="fx" id="fx" hidden></div>
-  <div class="hj"><svg id="hjz" width="96" height="84" viewBox="0 0 96 84" aria-hidden="true"></svg><p id="hjp"></p></div>
+  <div class="hj"><svg id="hjz" width="96" height="84" viewBox="0 0 96 84" aria-hidden="true"></svg><div><p id="hjp"></p><div class="hjm"><label for="hjm">図のおぼえ方</label> <select id="hjm"><option value="k">はじき</option><option value="m">みはじ</option></select> <button type="button" class="i" data-tip="学校や地域によって、上を「き（距離）」にする「はじき」と、「み（道のり）」にする「みはじ」があります。どちらも式は同じです。ならったほうを選んでください。" aria-label="説明">i</button></div></div></div>
 </div>
 <p id="msg" aria-live="polite"></p>
 
@@ -111,7 +113,7 @@ h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5e
 <section class="guide">
 <h2>使い方</h2>
 <p>このツールは、<mark class="t">速さ</mark>・<mark class="t">時間</mark>・<mark class="t">距離</mark>のうち2つがわかっているときに、残りの1つを計算します。上のタブで「速さを出す」「距離を出す」「時間を出す」を選び、わかっている数字を入れてください。距離はkmかm、速さは時速・分速・秒速から単位を選べます。答えといっしょに<b>途中の式</b>も出るので、算数の宿題の答え合わせにも使えます。</p>
-<p>速さの計算は、「はじき」（「みはじ」とも言います）の図でおぼえると便利です。上に「き（距離）」、下に「は（速さ）」と「じ（時間）」を書き、求めたいものをかくすと式がわかります。<b>速さ＝距離÷時間</b>、<b>距離＝速さ×時間</b>、<b>時間＝距離÷速さ</b>です。<mark class="k">いちばん大事なのは、計算の前に単位をそろえること</mark>で、時速ならkmと時間、分速ならmと分、秒速ならmと秒を使います。たとえば「40分」を時間になおすと40÷60＝2/3時間で、小数にすると割り切れません。このツールは分数でも表示します。</p>
+<p>速さの計算は、「はじき」の図でおぼえると便利です。上に「き（距離）」、下に「は（速さ）」と「じ（時間）」を書き、求めたいものをかくすと式がわかります。学校や地域によっては、上を「み（道のり）」にした「みはじ」でならうこともあり、答えの下の<b>図のおぼえ方</b>で切りかえられます。<b>速さ＝距離÷時間</b>、<b>距離＝速さ×時間</b>、<b>時間＝距離÷速さ</b>です。<mark class="k">いちばん大事なのは、計算の前に単位をそろえること</mark>で、時速ならkmと時間、分速ならmと分、秒速ならmと秒を使います。たとえば「40分」を時間になおすと40÷60＝2/3時間で、小数にすると割り切れません。このツールは分数でも表示します。</p>
 <p>時速・分速・秒速の<mark class="t">単位の換算</mark>は、<b>時速÷60×1000＝分速</b>、<b>分速÷60＝秒速</b>、<b>秒速×3.6＝時速</b>で計算できます。時速36kmは分速600m、秒速10mです。「単位の換算」のタブで、どの単位からでもまとめてなおせます。</p>
 <p>毎日の移動の計算にも使えます。出発の時刻を入れると到着の時刻が出て、下の表では同じ距離を徒歩・自転車・車・新幹線などで進んだときのめやすの時間もくらべられます。不動産の「駅から徒歩〇分」は<mark class="t">分速80m</mark>で計算されているので、実際に歩くと<mark class="k">信号や坂道で表示より時間がかかることが多い</mark>です。ランニングのペース（1kmあたりの時間）は「ランニング・ウォーキングのペース計算」が便利です。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
 </section>
@@ -143,13 +145,16 @@ function hourFrac(sec){const S=Math.round(sec);if(Math.abs(sec-S)>1e-6||!S)retur
 function tsec(p){return num('h'+p)*3600+num('m'+p)*60+num('s'+p)}
 function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});
   document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);$('depw').hidden=t==='4';calc()}
-function hjDraw(hide){ // はじきの図。求めるところを色つきに
+let hjLast='x';
+function hjDraw(hide){ // はじき（みはじ）の図。求めるところを色つきに
+  hjLast=hide;const M=$('hjm').value==='m',K=M?'み':'き',KN=M?'道のり':'距離';
   const c=(k)=>k===hide?'#2563eb':'#e2e8f0',tc=(k)=>k===hide?'#fff':'#334155';
   $('hjz').innerHTML=`<circle cx="48" cy="42" r="40" fill="#fff" stroke="#94a3b8" stroke-width="2"/><path d="M8 42h80M48 42v40" stroke="#94a3b8" stroke-width="2"/>`+
    `<path d="M8 42a40 40 0 0180 0z" fill="${c('d')}"/><path d="M8 42h40v40a40 40 0 01-40-40z" fill="${c('v')}"/><path d="M48 42h40a40 40 0 01-40 40z" fill="${c('t')}"/>`+
    `<circle cx="48" cy="42" r="40" fill="none" stroke="#94a3b8" stroke-width="2"/><path d="M8 42h80M48 42v40" stroke="#94a3b8" stroke-width="2"/>`+
-   `<text x="48" y="32" text-anchor="middle" font-size="16" font-weight="800" fill="${tc('d')}">き</text><text x="30" y="66" text-anchor="middle" font-size="16" font-weight="800" fill="${tc('v')}">は</text><text x="66" y="66" text-anchor="middle" font-size="16" font-weight="800" fill="${tc('t')}">じ</text>`;
-  $('hjp').innerHTML={v:'求めるのは「は（速さ）」。<br>き÷じ＝<b>距離÷時間</b>',d:'求めるのは「き（距離）」。<br>は×じ＝<b>速さ×時間</b>',t:'求めるのは「じ（時間）」。<br>き÷は＝<b>距離÷速さ</b>',x:'き＝距離、は＝速さ、じ＝時間。<br>単位をそろえてから計算します。'}[hide]}
+   `<text x="48" y="32" text-anchor="middle" font-size="16" font-weight="800" fill="${tc('d')}">${K}</text><text x="30" y="66" text-anchor="middle" font-size="16" font-weight="800" fill="${tc('v')}">は</text><text x="66" y="66" text-anchor="middle" font-size="16" font-weight="800" fill="${tc('t')}">じ</text>`;
+  $('hjp').innerHTML={v:`求めるのは「は（速さ）」。<br>${K}÷じ＝<b>${KN}÷時間</b>`,d:`求めるのは「${K}（${KN}）」。<br>は×じ＝<b>速さ×時間</b>`,t:`求めるのは「じ（時間）」。<br>${K}÷は＝<b>${KN}÷速さ</b>`,x:`${K}＝${KN}、は＝速さ、じ＝時間。<br>単位をそろえてから計算します。`}[hide]}
+$('hjm').addEventListener('change',()=>hjDraw(hjLast));
 function stats(mps,dm,sec){
   $('s-kmh').textContent=mps?f(mps*3.6)+'km/h':'—';$('s-mpm').textContent=mps?f(mps*60)+'m/分':'—';$('s-mps').textContent=mps?f(mps)+'m/秒':'—';
   $('s-d').innerHTML=dm&&tab!=='4'?f(dm/1000)+'km<br><small style="font-size:.8rem;color:var(--sub)">'+f(dm,1)+'m</small>':'—';
