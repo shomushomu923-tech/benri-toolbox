@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有給休暇の日数計算｜入社日からいつ何日もらえる？バイト・パートの比例付与、2年の時効、年5日 | べんりツール箱</title>
+<meta name="description" content="入社日と週の勤務日数・時間から、年次有給休暇（有給）がいつ何日もらえるかを計算する無料ツール。正社員の10日〜20日、バイト・パートの比例付与（週1〜4日）、今使える日数、2年の時効で消える日と期限、年5日取らせる義務まであと何日もわかります。労働基準法39条の表つき。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row2>div,.opts>div{min-width:0}
+.tm{display:flex;align-items:center;gap:5px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.opts input[type=date],.opts select{width:100%;min-width:0;box-sizing:border-box}
+.tm span{white-space:nowrap;font-size:.9rem}
+.minibtn{padding:6px 10px;font-size:.82rem;margin-top:5px}
+.opts label.chk,.chk{display:flex;flex-wrap:nowrap;font-weight:500;color:var(--text);align-items:flex-start;gap:6px;font-size:.9rem;line-height:1.5}
+.chk input{margin-top:3px;flex:none}
+.chk span{flex:1;min-width:0}
+.res{background:var(--card);border:2px solid #fed7aa;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.8rem;font-weight:800;color:#c2410c;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.badge{display:inline-block;font-size:.78rem;font-weight:700;padding:2px 8px;border-radius:99px;background:#ffedd5;color:#9a3412;margin-right:4px}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.15rem;line-height:1.4}
+.stat .n small{font-size:.75rem;color:var(--sub);font-weight:600;display:block}
+.alert{border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.7;margin:10px 0}
+.alert.red{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d}
+.alert.ylw{background:#fffbeb;border:1px solid #fde68a;color:#78350f}
+.alert.grn{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
+.meter{position:relative;height:16px;background:#f1f5f9;border-radius:8px;overflow:hidden;margin:8px 0 2px}
+.meter i{display:block;height:100%;background:#fb923c;border-radius:8px}
+.meter i.done{background:#22c55e}
+.mleg{display:flex;justify-content:space-between;font-size:.76rem;color:var(--sub)}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.74rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.cur td{background:#fff7ed;font-weight:700}
+.tw tr.past td{color:#94a3b8}
+.tw td.hl{background:#fed7aa;font-weight:800;color:#9a3412}
+.tw tr.click{cursor:pointer}
+.tw td small{color:var(--sub)}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>有給休暇の日数計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">入社日と週に働く日数・時間から、有給休暇（年次有給休暇）がいつ・何日もらえるかと、今使える日数、時効で消える日を計算します。バイト・パートにも対応。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="hire">入社日</label> <button type="button" class="i" data-tip="働きはじめた日（雇われた日）です。バイトも、働きはじめた日を入れます。この日から6か月たった日に、はじめての有給がもらえます。" aria-label="説明">i</button></div>
+      <input id="hire" type="date">
+    </div>
+    <div>
+      <div class="lbl"><label for="today">今日の日付</label> <button type="button" class="i" data-tip="空欄なら今日の日付で計算します。「来年の4月には何日ある？」のように、先の日付を入れて調べることもできます。" aria-label="説明">i</button></div>
+      <input id="today" type="date">
+    </div>
+  </div>
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="wd">週に働く日数</label> <button type="button" class="i" data-tip="契約（シフトの決まり）で、1週間に何日働くことになっているかです。週5日以上ならフルタイムと同じ日数。週4日以下で、週の時間が30時間未満なら、日数に合わせて少なくなります（比例付与）。シフトが毎週ちがう人は「決まっていない」を選んで、1年の日数を入れます。" aria-label="説明">i</button></div>
+      <select id="wd"><option value="5">5日以上</option><option value="4">4日</option><option value="3">3日</option><option value="2">2日</option><option value="1">1日</option><option value="y">決まっていない（1年の日数で）</option></select>
+    </div>
+    <div>
+      <div class="lbl"><label for="wh">週に働く時間</label> <button type="button" class="i" data-tip="契約で決まっている1週間の労働時間（休憩はのぞく）です。30時間以上なら、週4日以下でもフルタイムと同じ日数がもらえます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="wh" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 20"><span>時間</span></div>
+    </div>
+  </div>
+  <div id="ydbox" hidden>
+    <div class="lbl"><label for="yd">1年に働く日数</label> <button type="button" class="i" data-tip="週の日数が決まっていない人は、1年間に働くことになっている日数で決まります。217日以上はフルタイムと同じ、169〜216日は週4日、121〜168日は週3日、73〜120日は週2日、48〜72日は週1日と同じ日数です。48日未満だと有給はありません。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:14em"><input id="yd" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 150"><span>日</span></div>
+  </div>
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="carry">去年の分の残り</label> <button type="button" class="i" data-tip="前の回にもらった有給のうち、使わずに残っている日数です（くりこし）。有給は2年間使えるので、1年分だけ次の年にくりこせます。給与明細や会社の勤怠システムに書いてあることが多いです。半日は0.5日で入れます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="carry" type="number" inputmode="decimal" min="0" step="0.5" placeholder="例: 3"><span>日</span></div>
+      <button type="button" class="ghost minibtn" id="allcarry">去年の分を1日も使っていない</button>
+    </div>
+    <div>
+      <div class="lbl"><label for="used">今の期間に使った日数</label> <button type="button" class="i" data-tip="いちばん新しく有給をもらった日から今日までに使った日数です。古い分（去年の残り）から先に使ったとして計算します。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="used" type="number" inputmode="decimal" min="0" step="0.5" placeholder="例: 2"><span>日</span></div>
+    </div>
+  </div>
+  <label class="chk"><input type="checkbox" id="low"> <span>前の1年（はじめは6か月）に、出勤した日が8割に届かなかった <button type="button" class="i" data-tip="有給がもらえるのは、その前の期間に、働く日の8割以上出勤したときです。8割に届かなかった年は、その年の分の有給はもらえません（次の年は、また8割以上出勤すればもらえます）。有給を使った日・育児休業・産休・仕事のけがで休んだ日は、出勤したことになります。" aria-label="説明">i</button></span></label>
+</div>
+
+<div class="res" id="res"><div class="lb">今使える有給 <button type="button" class="i" data-tip="今回もらった日数＋去年の分の残り−今の期間に使った日数です。古い分から先に使ったとして計算しています。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+<div id="alerts"></div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-kind">—</div><div class="l">あなたの区分 <button type="button" class="i" data-tip="週5日以上か週30時間以上ならフルタイムと同じ表、週4日以下かつ30時間未満ならバイト・パート向けの比例付与の表で日数が決まります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-cur">—</div><div class="l">今回もらった日数 <button type="button" class="i" data-tip="いちばん新しく有給がもらえた日（付与日）と、その日数です。入社から6か月たった日と、そのあと1年ごとにもらえます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-next">—</div><div class="l">次にもらえる日 <button type="button" class="i" data-tip="次の付与日と、そのときもらえる日数のめやすです（8割以上出勤した場合）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-len">—</div><div class="l">働いている期間 <button type="button" class="i" data-tip="入社日から今日の日付までの期間（勤続）です。有給の日数は、この長さで増えていきます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-exp">—</div><div class="l">もうすぐ消える日数 <button type="button" class="i" data-tip="去年の分の残りは、次の付与日の前日で時効（2年）になり、使えなくなります。それまでに使わないと消えてしまう日数と期限です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-five">—</div><div class="l">年5日まであと <button type="button" class="i" data-tip="1回に10日以上もらえる人は、もらった日から1年のうちに5日は必ず休ませることが、会社の義務になっています。去年の分の残りを使った日も数えます。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">あなたの有給の予定 <button type="button" class="i" data-tip="付与日ごとに、もらえる日数と、その分を使える期限（2年）を並べました。オレンジの行が今の期間です。8割以上出勤した場合のめやすです。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>勤続</th><th>付与日</th><th>日数</th><th>使える期限</th></tr></thead><tbody id="tb1"><tr><td colspan="4">入社日を入れると出ます</td></tr></tbody></table></div>
+
+<h2 class="sub">もらえる日数の表（労働基準法39条） <button type="button" class="i" data-tip="勤続の長さと、週に働く日数ごとの有給の日数です。色のついたマスがあなたの今の日数です。行を押すと、週に働く日数をその行に切りかえます。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>週の日数<br><small>1年の日数</small></th><th>6か月</th><th>1年<br>6か月</th><th>2年<br>6か月</th><th>3年<br>6か月</th><th>4年<br>6か月</th><th>5年<br>6か月</th><th>6年<br>6か月〜</th></tr></thead><tbody id="tb2"></tbody></table></div>
+<p class="note">週30時間以上なら、週の日数にかかわらず「5日以上」の行です。</p>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、<mark class="t">年次有給休暇</mark>（有給）がいつ・何日もらえるかを計算します。<b>入社日</b>と<b>週に働く日数・時間</b>を入れると、今の期間にもらった日数、次にもらえる日、今使える日数が出ます。去年の分の残りと、今の期間に使った日数を入れると、残りの日数や、もうすぐ時効で消える日数もわかります。先の日付を「今日の日付」に入れれば、その日の時点の日数も調べられます。</p>
+<p>有給は、正社員だけでなくバイト・パートにもある権利です。<mark class="k">入社から6か月続けて働き、働く日の8割以上出勤すれば、雇い方に関係なくもらえます</mark>。フルタイム（週5日以上か週30時間以上）なら、6か月で<b>10日</b>、そのあと1年ごとに11日、12日、14日、16日、18日と増え、6年6か月で<b>20日</b>になります。</p>
+<p>週4日以下で週30時間未満の人は、働く日数に合わせて少なくなる<mark class="t">比例付与</mark>です。たとえば週3日のバイトなら6か月で<b>5日</b>、週2日なら<b>3日</b>、週1日でも<b>1日</b>もらえます。シフトが毎週ちがう人は、1年に働く日数（48日以上）で決まります。</p>
+<p>有給には<mark class="t">時効</mark>があり、もらった日から<b>2年</b>で使えなくなります。去年の残りは1年分だけくりこせますが、<mark class="k">次の付与日の前日までに使わないと消えてしまう</mark>ので、古い分から先に使うのが基本です。また、1回に10日以上もらう人には、会社が1年に<b>5日</b>は休ませる<mark class="t">年5日の取得義務</mark>があります（2019年4月から）。</p>
+<p>この計算は労働基準法39条と厚生労働省の比例付与の表にもとづくめやすです。会社によっては、入社日にすぐもらえる・全員の付与日をそろえる（斉一的付与）など、法律より有利な決まりのこともあるので、就業規則や給与明細もたしかめてください。バイトの時給から月の給料を出すときは「時給⇔月給・年収」も使えます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>入社日と、週に働く日数・時間を入れます。</li><li>去年の分の残りと、今の期間に使った日数を入れます（なくてもOK）。</li><li>今使える日数、次にもらえる日、消えそうな日数が出ます。</li></ol>
+  <div class="tips">💡 下の表の行を押すと、週に働く日数を切りかえられます。今日の日付に先の日を入れると、その日の時点の日数がわかります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const FULL=[10,11,12,14,16,18,20];
+const PROP={4:[7,8,9,10,12,13,15],3:[5,6,6,8,9,10,11],2:[3,4,4,5,6,6,7],1:[1,2,2,2,3,3,3]};
+const YD={4:'169〜216日',3:'121〜168日',2:'73〜120日',1:'48〜72日'};
+const LEN=['6か月','1年6か月','2年6か月','3年6か月','4年6か月','5年6か月','6年6か月〜'];
+const n=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:0};
+const fd=v=>(Math.round(v*10)/10).toLocaleString('ja-JP',{maximumFractionDigits:1});
+const W='日月火水木金土';
+const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],+m[2]-1,+m[3]):null};
+const today0=()=>{const d=new Date();return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+// nか月後の同じ日（その月にない日は翌月1日＝民法143条で前月末に満了した翌日）
+function addM(d,k){const y=d.getFullYear(),m=d.getMonth()+k,dim=new Date(y,m+1,0).getDate();
+  return d.getDate()>dim?new Date(y,m+1,1):new Date(y,m,d.getDate())}
+const addD=(d,k)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+k);
+const diff=(a,b)=>Math.round((b-a)/864e5);
+const ds=d=>`${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日（${W[d.getDay()]}）`;
+const dshort=d=>`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`;
+const grantDate=(h,k)=>addM(h,6+12*k);
+function group(){ // 0=フルタイム, 1〜4=比例付与, -1=なし
+  const wd=$('wd').value,wh=n($('wh').value);
+  if(wh>=30)return 0;
+  if(wd==='5')return 0;
+  if(wd==='y'){const y=n($('yd').value);return y>=217?0:y>=169?4:y>=121?3:y>=73?2:y>=48?1:-1}
+  return +wd;
+}
+const days=(g,k)=>g<0?0:(g===0?FULL:PROP[g])[Math.min(k,6)];
+function lenStr(h,t){ // 月の数は「その月にない日は月末」でかぞえる
+  const cl=k=>{const y=h.getFullYear(),m=h.getMonth()+k,dim=new Date(y,m+1,0).getDate();return new Date(y,m,Math.min(h.getDate(),dim))};
+  let k=0;while(k<1200&&cl(k+1)<=t)k++;const d=diff(cl(k),t),y=Math.floor(k/12),m=k%12;
+  return (y?y+'年':'')+(m||!y?m+'か月':'')+(d?d+'日':'')}
+function drawTable2(g){
+  const rows=[[0,'5日以上','217日以上'],[4,'4日',YD[4]],[3,'3日',YD[3]],[2,'2日',YD[2]],[1,'1日',YD[1]]];
+  const h=pd($('hire').value),t=pd($('today').value)||today0();
+  let k=-1;if(h){for(let i=0;i<60;i++){if(grantDate(h,i)<=t)k=i;else break}}
+  $('tb2').innerHTML=rows.map(([gg,a,b])=>`<tr class="click" data-g="${gg}"><td>${a}<br><small>${b}</small></td>${(gg===0?FULL:PROP[gg]).map((v,i)=>`<td${gg===g&&k>=0&&Math.min(k,6)===i?' class="hl"':''}>${v}日</td>`).join('')}</tr>`).join('');
+}
+function calc(){
+  $('ydbox').hidden=$('wd').value!=='y';
+  $('msg').textContent='';$('alerts').innerHTML='';
+  const g=group();drawTable2(g);
+  const kind=g===0?'フルタイム':g>0?`比例付与（週${g}日）`:'有給なし';
+  $('s-kind').innerHTML=g<0?'有給なし<small>1年48日未満</small>':g===0?'フルタイムと同じ<small>週5日以上か週30時間以上</small>':`比例付与<small>週${g}日・${YD[g]}の表</small>`;
+  const h=pd($('hire').value),t=pd($('today').value)||today0();
+  const set=(id,v)=>{$(id).innerHTML=v};
+  if(!h){$('r-big').textContent='—';$('r-sub').innerHTML='入社日を入れると、今使える日数が出ます。';['s-cur','s-next','s-len','s-exp','s-five'].forEach(i=>set(i,'—'));
+    $('tb1').innerHTML='<tr><td colspan="4">入社日を入れると出ます</td></tr>';return}
+  if(h>t){$('msg').textContent='入社日が今日の日付より後になっています。日付を見直してください。'}
+  set('s-len',h<=t?lenStr(h,t):'—');
+  // 今の期間
+  let L=-1;for(let i=0;i<80;i++){if(grantDate(h,i)<=t)L=i;else break}
+  const low=$('low').checked;
+  // 予定の表
+  const from=Math.max(0,L-1),to=Math.max(L+3,6);
+  let rows='';
+  for(let k=from;k<=to&&k<80;k++){const gd=grantDate(h,k),dd=(k===L&&low)?0:days(g,k),ex=addD(grantDate(h,k+2),-1);
+    const yrs=k===0?'6か月':k+'年6か月';
+    rows+=`<tr class="${k===L?'cur':k<L-1?'past':''}"><td>${yrs}${k===L?' <small>今</small>':''}</td><td>${dshort(gd)}</td><td>${dd}日</td><td>${dshort(ex)}まで</td></tr>`}
+  $('tb1').innerHTML=rows;
+  if(g<0){$('r-big').innerHTML='0<small>日</small>';$('r-sub').innerHTML='1年に働く日数が48日未満なので、法律の有給はありません（会社の決まりでもらえることはあります）。';
+    ['s-cur','s-next','s-exp','s-five'].forEach(i=>set(i,'—'));return}
+  if(L<0){const f=grantDate(h,0),left=diff(t,f);
+    $('r-big').innerHTML='0<small>日（まだもらう前）</small>';
+    $('r-sub').innerHTML=`はじめての有給は <b>${ds(f)}</b> に <b>${days(g,0)}日</b> もらえます（あと<b>${left}日</b>）。それまでに働く日の8割以上出勤するのが条件です。`;
+    set('s-cur','まだ<small>6か月たつ前</small>');set('s-next',`${dshort(f)}<small>${days(g,0)}日・あと${left}日</small>`);set('s-exp','0日');set('s-five',days(g,0)>=10?'5日<small>はじめてもらってから1年で</small>':'対象外<small>10日未満</small>');
+    if(n($('carry').value)||n($('used').value))$('msg').textContent='まだ有給をもらう前なので、「去年の分の残り」「使った日数」は計算に入れていません。';
+    return}
+  const C=low?0:days(g,L),P=L>=1?days(g,L-1):0,gd=grantDate(h,L),nx=grantDate(h,L+1),nd=days(g,L+1);
+  let carry=n($('carry').value),used=n($('used').value);
+  if(carry>P){$('msg').textContent=L===0?'はじめての付与なので、去年の分の残りはありません（0日で計算）。':`去年の分の残りは、前の回にもらった${P}日までです（${P}日で計算）。`;carry=P}
+  const total=carry+C,avail=Math.max(0,total-used);
+  if(used>total&&!$('msg').textContent)$('msg').textContent=`使った日数が、使える日数（${fd(total)}日）より多くなっています。数字を見直してください。`;
+  const expN=Math.max(0,carry-used),expD=addD(nx,-1),toExp=diff(t,expD);
+  $('r-big').innerHTML=`${fd(avail)}<small>日</small>`;
+  $('r-sub').innerHTML=`<span class="badge">${kind}</span>今回もらった<b>${C}日</b>＋去年の残り<b>${fd(carry)}日</b>−使った<b>${fd(used)}日</b>。次は <b>${ds(nx)}</b> に <b>${nd}日</b> もらえるめやすです（あと${diff(t,nx)}日）。`;
+  set('s-cur',`${C}日<small>${dshort(gd)}にもらった</small>`);
+  set('s-next',`${dshort(nx)}<small>${nd}日・あと${diff(t,nx)}日</small>`);
+  set('s-exp',expN?`${fd(expN)}日<small>${dshort(expD)}まで</small>`:'0日<small>消える分なし</small>');
+  let al='';
+  if(low)al+=`<div class="alert ylw">前の期間の出勤が8割に届かなかったので、今回の分（${days(g,L)}日）はもらえない計算です。次の付与日までに8割以上出勤すれば、<b>${dshort(nx)}</b>には${nd}日もらえます。</div>`;
+  if(expN&&toExp<=90)al+=`<div class="alert red">⚠ 去年の分の <b>${fd(expN)}日</b> が、<b>${ds(expD)}</b> で時効になって消えます（あと${toExp}日）。早めに使いましょう。</div>`;
+  if(C>=10){const need=Math.max(0,5-used);
+    set('s-five',need?`${fd(need)}日<small>${dshort(expD)}までに</small>`:'達成<small>5日以上取った</small>');
+    const r=Math.min(1,used/5);
+    al+=`<div class="alert ${need?'ylw':'grn'}">${need?`<b>年5日の取得義務</b>：${dshort(gd)}〜${dshort(expD)}のあいだに、あと <b>${fd(need)}日</b> 休む必要があります（会社の義務です。会社から日にちを決められることもあります）。`:'<b>年5日の取得義務</b>は、今の期間はもう達成しています。'}<div class="meter"><i class="${need?'':'done'}" style="width:${r*100}%"></i></div><div class="mleg"><span>0日</span><span>使った ${fd(Math.min(used,99))}日 / 5日</span></div></div>`}
+  else set('s-five','対象外<small>1回に10日未満</small>');
+  $('alerts').innerHTML=al;
+}
+['hire','today','wd','wh','yd','carry','used','low'].forEach(id=>{$(id).addEventListener('input',calc);$(id).addEventListener('change',calc)});
+$('allcarry').addEventListener('click',()=>{const h=pd($('hire').value),t=pd($('today').value)||today0(),g=group();
+  if(!h){$('msg').textContent='先に入社日を入れてください。';return}
+  let L=-1;for(let i=0;i<80;i++){if(grantDate(h,i)<=t)L=i;else break}
+  if(L<1){$('msg').textContent=L<0?'まだ有給をもらう前です。':'はじめての付与なので、去年の分の残りはありません。';$('carry').value='';calc();return}
+  $('carry').value=days(g,L-1);$('carry').dispatchEvent(new Event('input',{bubbles:true}))});
+$('tb2').addEventListener('click',e=>{const r=e.target.closest('tr[data-g]');if(!r)return;const g=+r.dataset.g;
+  $('wd').value=g===0?'5':String(g);if(g>0&&n($('wh').value)>=30)$('wh').value='';
+  ['wd','wh'].forEach(id=>$(id).dispatchEvent(new Event('change',{bubbles:true})));$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+window.btShare=()=>{if($('r-big').textContent==='—')return'';
+  return `今使える有給：${$('r-big').textContent}\n区分：${$('s-kind').textContent}\n次にもらえる日：${$('s-next').textContent}`+($('s-exp').textContent.startsWith('0')?'':`\nもうすぐ消える日数：${$('s-exp').textContent}`)};
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
