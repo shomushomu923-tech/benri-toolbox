@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>テストの目標点計算｜期末で何点取れば単位がもらえる？平常点・レポートの割合から逆算 | べんりツール箱</title>
+<meta name="description" content="平常点・出席・小テスト・レポート・中間・期末の割合（%）と今までの点数から、期末テストで何点取れば60点（単位）・70点・80点（A）・90点（S）になるかを逆算する無料ツール。最高で何点まで取れるか、期末の点ごとの最終成績の表、取れない場合のお知らせも。大学・高校の成績計算に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:var(--accent);border:1px solid #c7d2fe;border-radius:999px;font-weight:700}
+.ex{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.ex button{padding:6px 10px;font-size:.8rem}
+.items{display:grid;gap:8px}
+.it{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.it.todo{border-color:#fbbf24;background:#fffbeb}
+.it .top{display:flex;gap:6px;align-items:center;min-width:0}
+.it .top input{flex:1;min-width:0}
+.it .del{padding:6px 10px;font-size:.8rem;flex:none}
+.it .g3{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.it .g3>label{display:block;min-width:0;font-size:.75rem;color:var(--sub);font-weight:700}
+.it .g3 input{width:100%;min-width:0;margin-top:2px}
+.it .g3 input:disabled{background:#f1f5f9;color:#94a3b8}
+.it .st{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:.88rem;font-weight:700;justify-content:space-between;flex-wrap:wrap}
+.it .st label{display:flex;align-items:center;gap:6px}
+.it .st{justify-content:flex-start}.it .st .pt{margin-left:auto}
+.it .g3 button.i{margin-left:2px;vertical-align:middle}
+.it .pt{font-size:.8rem;color:var(--sub);font-weight:600}
+.tot{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0 0;font-size:.9rem;font-weight:700}
+.tot.ng{color:#b45309}
+.res{background:var(--card);border:2px solid #c7d2fe;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res.ok{border-color:#a7f3d0}
+.res.ng{border-color:#fecaca}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.7rem;font-weight:800;color:var(--accent);line-height:1.35}
+.res.ok .big{color:#059669}
+.res.ng .big{color:#dc2626}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.bar{position:relative;height:18px;background:#f1f5f9;border-radius:99px;overflow:hidden;margin:10px 0 2px;display:flex}
+.bar i{display:block;height:100%}
+.bar .a{background:#6366f1}.bar .b{background:#c7d2fe}
+.bar .tg{position:absolute;top:0;bottom:0;width:2px;background:#dc2626}
+.legend{font-size:.78rem;color:var(--sub);display:flex;gap:10px;flex-wrap:wrap}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.15rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.click{cursor:pointer}
+.tw tr.me td{background:#eef2ff;font-weight:700}
+.tw .ok{color:#059669;font-weight:700}.tw .ng{color:#dc2626;font-weight:700}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>テストの目標点計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">成績の割合（平常点・レポート・期末など）と今までの点から、期末で何点取れば目標の成績（単位・A・S）になるかを逆算します。入力内容は送信されません。</p>
+
+<div class="lbl">成績の割合の例 <button type="button" class="i" data-tip="シラバスによくある成績のつけ方の例です。押すと名前と割合（%）だけが入ります。点数は自分で入れてください。今の入力がある場合は2回押すと入れかわります。" aria-label="説明">i</button></div>
+<div class="ex" id="ex">
+  <button type="button" class="ghost" data-k="a">平常点30%＋期末70%</button>
+  <button type="button" class="ghost" data-k="b">出席・小テスト・レポート・期末</button>
+  <button type="button" class="ghost" data-k="c">中間40%＋期末60%</button>
+  <button type="button" class="ghost" data-k="d">レポート50%＋期末50%</button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します（満点だけは空欄なら100点満点）。</p>
+
+<div class="lbl">成績の項目 <button type="button" class="i" data-tip="成績を決める項目を入れます。シラバスの「成績評価の方法」に書いてある割合（%）を見て入れてください。まだ受けていないテストは「まだ（これから）」にチェックします。" aria-label="説明">i</button></div>
+<div class="items" id="items"></div>
+<div class="tot" id="tot"></div>
+<button type="button" class="ghost" id="add" style="margin-top:8px">＋ 項目をふやす</button>
+
+<div class="opts" style="margin-top:12px">
+  <div><div class="lbl"><label for="tg">目標の成績（100点満点）</label> <button type="button" class="i" data-tip="とりたい成績の点です。多くの大学では60点以上で単位がもらえ、70点・80点・90点で評価が上がります（大学によってちがうので、学生便覧で確かめてください）。" aria-label="説明">i</button></div>
+    <div style="display:flex;align-items:center;gap:6px;max-width:14em"><input id="tg" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="例: 60" style="width:100%"><span>点</span></div>
+    <div class="quick" data-for="tg"><button type="button" data-v="60">60点（単位）</button><button type="button" data-v="70">70点</button><button type="button" data-v="80">80点（A）</button><button type="button" data-v="90">90点（S）</button></div></div>
+</div>
+
+<div class="res" id="res"><div class="lb"><span id="r-lb">期末で必要な点</span> <button type="button" class="i" data-tip="「まだ」の項目で、この点以上取れば目標の成績になる点です。まだの項目が2つ以上あるときは、どれも同じ割合（得点率）で取るとしたときの点です。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+  <div class="bar" id="bar"><i class="a"></i><i class="b"></i><span class="tg"></span></div>
+  <div class="legend"><span style="--c:#6366f1">取った点</span><span style="--c:#c7d2fe">これから取れる点</span><span style="--c:#dc2626">目標</span></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-now">—</div><div class="l">今までに取った点 <button type="button" class="i" data-tip="受けた項目の点を、割合（%）でかけて足したものです。100点満点の成績のうち、もう決まった分です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-rest">—</div><div class="l">これからの配点 <button type="button" class="i" data-tip="「まだ」の項目の割合の合計です。この分をこれから取れます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-max">—</div><div class="l">最高で取れる成績 <button type="button" class="i" data-tip="まだの項目で全部満点を取ったときの成績です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-min">—</div><div class="l">0点でも取れる成績 <button type="button" class="i" data-tip="まだの項目が全部0点だったときの成績です。これが目標以上なら、もう目標は達成です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-rate">—</div><div class="l">今までの得点率 <button type="button" class="i" data-tip="受けた項目だけで見た、取った点の割合です。この調子で期末も取れたときの成績のめやすになります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-pace">—</div><div class="l">この調子なら <button type="button" class="i" data-tip="まだの項目も、今までと同じ得点率で取れたときの成績です。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">目標ごとに必要な点 <button type="button" class="i" data-tip="成績が60点・70点・80点・90点になるのに、まだの項目で必要な点です。行を押すと、その点を目標にします。評価の名前（S・A・B・Cや秀・優・良・可）は大学によってちがいます。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>目標の成績</th><th id="th-need">必要な点</th><th>できる？</th></tr></thead><tbody id="tb1"></tbody></table></div>
+
+<h2 class="sub" id="h2b">期末の点と最終の成績 <button type="button" class="i" data-tip="まだの項目で取った点（得点率）ごとに、最終の成績が何点になるかの表です。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th id="th-x">期末の点</th><th>最終の成績</th><th>評価のめやす</th></tr></thead><tbody id="tb2"></tbody></table></div>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、授業の<mark class="t">成績評価の割合</mark>と今までの点数から、期末テストで<b>何点</b>取れば目標の成績になるかを逆算します。シラバスに「平常点30%・期末試験70%」のように書いてある割合を項目ごとに入れ、受けたテストやレポートの点数を入れます。まだ受けていない期末テストには<b>「まだ（これから）」</b>のチェックを付けてください。上の例のボタンを押すと、よくある割合がすぐに入ります。</p>
+<p>計算は、受けた項目の点を<b>点数÷満点×割合</b>で足して「今までに取った点」を出し、目標の点との差を「まだ」の項目の割合でわって、必要な得点率を求めています。たとえば平常点30%で24点（30点中）、目標が60点なら、期末70%で残り36点が必要なので、期末は <b>100点満点で約52点</b> 取ればいい計算です。<mark class="k">割合の合計が100%にならないときは注意が出る</mark>ので、シラバスの書き方を確かめてください。</p>
+<p>多くの大学では<mark class="t">60点以上</mark>で単位がもらえ、90点以上をS（秀）、80点台をA（優）、70点台をB（良）、60点台をC（可）とする形がよく使われます。ただし、<mark class="k">評価の区切りや名前は大学や授業によってちがう</mark>ので、学生便覧で確かめてください。また、出席が3分の2に足りないと試験を受けられない授業や、期末で一定の点を取らないと単位が出ない授業もあります。</p>
+<p>下の表では、60点・70点・80点・90点のそれぞれに必要な点と、期末で取った点ごとの最終の成績がひと目でわかります。必要な点が満点をこえるときは「取れない」と表示され、反対に期末が0点でも目標に届くときは「もう達成」と出ます。GPAの計算は「GPA・単位計算」、卒業までの単位は「卒業・進級に必要な単位チェック」、テスト勉強の予定づくりは「試験日までの勉強計画」もあわせて使ってみてください。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>シラバスを見て、成績の項目と割合（%）を入れます（例のボタンでもOK）。</li><li>受けた項目の点数を入れ、まだの期末には「まだ」のチェックを付けます。</li><li>目標の成績（60点など）を選ぶと、期末で何点必要かが出ます。</li></ol>
+  <div class="tips">💡 点数が100点満点でないときは「満点」も入れてください（レポート20点満点など）。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-mokuhyo-v1',MAXN=10;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const n0=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:0};
+const f=(x,d=1)=>(Math.round(x*10**d)/10**d).toLocaleString('ja-JP',{maximumFractionDigits:d});
+const EX={a:[['平常点',30,0],['期末試験',70,1]],b:[['出席',10,0],['小テスト',20,0],['レポート',20,0],['期末試験',50,1]],c:[['中間試験',40,0],['期末試験',60,1]],d:[['レポート',50,0],['期末試験',50,1]]};
+let S={items:[],tg:''};
+try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.items))S={items:d.items.slice(0,MAXN),tg:d.tg||''}}catch(e){}
+if(!S.items.length)S.items=[{n:'',p:'',s:'',m:'',todo:false},{n:'',p:'',s:'',m:'',todo:true}];
+let tm=0;const save=()=>{clearTimeout(tm);tm=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},300)};
+const grade=x=>x>=90?'S（秀）':x>=80?'A（優）':x>=70?'B（良）':x>=60?'C（可）':'不可';
+function render(){
+  $('items').innerHTML=S.items.map((it,i)=>`<div class="it${it.todo?' todo':''}" data-i="${i}">
+    <div class="top"><input type="text" data-k="n" value="${esc(it.n)}" placeholder="項目の名前（例: 期末試験）" aria-label="項目の名前" maxlength="30"><button type="button" class="i" data-tip="項目の名前です（出席・小テスト・レポート・期末試験など）。空欄でも計算できます。" aria-label="説明">i</button></div>
+    <button type="button" class="ghost del" data-del="${i}">消す</button>
+    <div class="g3"><label>割合（%）<button type="button" class="i" data-tip="成績全体のうち、この項目がしめる割合です。シラバスの「成績評価の方法」に書いてあります。" aria-label="説明">i</button><input type="number" inputmode="decimal" min="0" step="any" data-k="p" value="${esc(it.p)}" placeholder="例: 30"></label>
+      <label>取った点<button type="button" class="i" data-tip="この項目で取った点数です。まだ受けていないときは、下の「まだ」にチェックします。" aria-label="説明">i</button><input type="number" inputmode="decimal" min="0" step="any" data-k="s" value="${it.todo?'':esc(it.s)}" placeholder="${it.todo?'これから':'例: 24'}" ${it.todo?'disabled':''}></label>
+      <label>満点<button type="button" class="i" data-tip="この項目の満点です（レポート20点満点なら20）。空欄なら100点満点として計算します。" aria-label="説明">i</button><input type="number" inputmode="decimal" min="0" step="any" data-k="m" value="${esc(it.m)}" placeholder="100"></label></div>
+    <div class="st"><label><input type="checkbox" data-k="todo" ${it.todo?'checked':''}> まだ（これから受ける）</label><button type="button" class="i" data-tip="まだ受けていない（点数が決まっていない）項目にチェックします。この項目で何点必要かを計算します。" aria-label="説明">i</button><span class="pt"></span></div></div>`).join('');
+  $('add').hidden=S.items.length>=MAXN;$('tg').value=S.tg;calc()}
+function calc(){$('msg').textContent='';
+  let tot=0,earned=0,rest=0,doneP=0;const warn=[];
+  S.items.forEach((it,i)=>{const p=n0(it.p),m=n0(it.m)||100,s=it.todo?0:n0(it.s);tot+=p;
+    const el=$('items').children[i].querySelector('.pt');
+    if(it.todo){rest+=p;el.textContent=p?`配点 ${f(p)}点ぶん`:''}
+    else{const g=p*s/m;earned+=g;doneP+=p;el.textContent=p?`→ ${f(g,2)}点 / ${f(p)}点`:'';if(s>m)warn.push(`「${it.n||'項目'+(i+1)}」の点が満点より大きくなっています。`)}});
+  const T=$('tot');T.className='tot'+(tot&&Math.abs(tot-100)>1e-9?' ng':'');
+  T.innerHTML=`<span>割合の合計：${f(tot)}%</span>${tot&&Math.abs(tot-100)>1e-9?`<span>${tot<100?'100%に'+f(100-tot)+'%足りません':'100%を'+f(tot-100)+'%こえています'}</span>`:''}`;
+  const tg=n0(S.tg),R=$('res');R.className='res';
+  const ids=['s-now','s-rest','s-max','s-min','s-rate','s-pace'];
+  if(!tot){$('r-big').textContent='—';$('r-sub').textContent='成績の項目と割合（%）を入れると、ここに必要な点が出ます。';ids.forEach(k=>$(k).textContent='—');bar(0,0,0);tables(0,0,0,null);tips([]);return}
+  // 割合の合計が100でないときは、合計を100点満点にそろえる
+  const k=100/tot,now=earned*k,restP=rest*k,mx=now+restP,rate=doneP?earned/doneP:null;
+  $('s-now').textContent=f(now)+'点';$('s-rest').textContent=f(restP)+'点';$('s-max').textContent=f(mx)+'点';$('s-min').textContent=f(now)+'点';
+  $('s-rate').textContent=rate===null?'—':f(rate*100)+'%';$('s-pace').textContent=rate===null?'—':f(now+restP*rate)+'点';
+  const todo=S.items.filter(it=>it.todo&&n0(it.p)),one=todo.length===1?todo[0]:null;
+  $('r-lb').textContent=one?`${one.n||'まだの項目'}で必要な点`:'これからの項目で必要な点';
+  bar(now,restP,tg);tables(now,restP,tg,one);
+  const t=[];
+  if(Math.abs(tot-100)>1e-9)t.push(`割合の合計が${f(tot)}%なので、合計を100点満点にそろえて計算しています。シラバスの割合を確かめてください。`);
+  if(!rest){const done=tg&&now>=tg;R.className='res'+(tg?(done?' ok':' ng'):'');
+    $('r-big').innerHTML=`成績は ${f(now)}点 <small>${grade(now)}のめやす</small>`;
+    $('r-sub').textContent='「まだ」の項目がないので、今の点で成績を出しました。期末がまだなら、その項目の「まだ」にチェックを付けてください。';tips(t.concat(warn));return}
+  if(!tg){$('r-big').textContent='—';$('r-sub').textContent='目標の成績（60点など）を選ぶと、ここに必要な点が出ます。';tips(t.concat(warn));return}
+  const x=(tg-now)/restP;
+  if(x<=0){R.className='res ok';$('r-big').innerHTML=`もう達成！ <small>0点でも${f(now)}点</small>`;
+    $('r-sub').textContent=`今までの点だけで目標の${f(tg)}点に届いています。ただし、期末を受けないと単位が出ない授業もあるので、受けるのを忘れずに。`}
+  else if(x>1){R.className='res ng';$('r-big').innerHTML=`取れません <small>満点でも${f(mx)}点</small>`;
+    $('r-sub').innerHTML=`これからの項目で全部満点を取っても、最高で <b>${f(mx)}点</b> で、目標の${f(tg)}点に${f(tg-mx)}点足りません。${mx>=60&&tg>60?'60点（単位）なら届く可能性があります。':''}`;
+    if(mx<60)t.push('最高でも60点に届かないため、この授業で単位をとるのはむずかしい計算です。追試・再試験やレポートの再提出がないか、先生やシラバスで確かめてみましょう。')}
+  else{const parts=todo.map(it=>{const m=n0(it.m)||100;return `${esc(it.n||'まだの項目')}：<b>${f(Math.ceil(x*m*10-1e-9)/10)}点</b> / ${f(m)}点`});
+    $('r-big').innerHTML=one?`${f(Math.ceil(x*(n0(one.m)||100)*10-1e-9)/10)}点以上 <small>/ ${f(n0(one.m)||100)}点満点</small>`:`得点率 ${f(Math.ceil(x*1000-1e-9)/10)}%以上 <small>（どれも同じ割合で取る場合）</small>`;
+    $('r-sub').innerHTML=(one?'':parts.join('<br>')+'<br>')+`今までに ${f(now)}点。目標の ${f(tg)}点まで、あと <b>${f(tg-now)}点</b> をこれからの ${f(restP)}点ぶんで取ります。`;
+    if(x>=0.9)t.push('必要な点が9割以上で、かなり高めです。過去問や先生の出題範囲の説明を確かめて、取りこぼしのないように準備しましょう。');
+    if(rate!==null&&rate>=x)t.push('今までの得点率なら目標に届く計算です。この調子で準備しましょう。')}
+  tips(t.concat(warn))}
+function bar(now,rest,tg){const b=$('bar');b.children[0].style.width=Math.min(100,now)+'%';b.children[1].style.width=Math.max(0,Math.min(100-now,rest))+'%';
+  const g=b.querySelector('.tg');g.style.left=Math.min(99.5,tg)+'%';g.hidden=!tg}
+function tables(now,restP,tg,one){const m=one?(n0(one.m)||100):100,unit=one?'点':'%';
+  $('th-need').textContent=one?`${one.n||'まだの項目'}で必要な点`:'これからの得点率';$('th-x').textContent=one?`${one.n||'まだの項目'}の点`:'これからの得点率';
+  if(!restP){$('tb1').innerHTML='<tr><td colspan="3" style="color:var(--sub)">「まだ」の項目を入れると表が出ます。</td></tr>';$('tb2').innerHTML=$('tb1').innerHTML;return}
+  $('tb1').innerHTML=[60,70,80,90].map(g=>{const x=(g-now)/restP;let need,ok;
+    if(x<=0){need='0'+unit;ok='<span class="ok">もう達成</span>'}else if(x>1){need=f(x*m)+unit;ok='<span class="ng">取れない</span>'}else{need=f(Math.ceil(x*m*10-1e-9)/10)+unit+'以上';ok='<span class="ok">できる</span>'}
+    return `<tr class="click${tg===g?' me':''}" data-g="${g}"><td>${g}点（${grade(g)}）</td><td>${need}</td><td>${ok}</td></tr>`}).join('');
+  $('tb2').innerHTML=[100,90,80,70,60,50,40,30,20,10,0].map(p=>{const fin=now+restP*p/100;
+    return `<tr><td>${f(m*p/100)}${unit}</td><td>${f(fin)}点</td><td class="${fin>=60?'ok':'ng'}">${grade(fin)}</td></tr>`}).join('')}
+function tips(t){$('tips').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+$('items').addEventListener('input',e=>{const el=e.target,i=+el.closest('.it').dataset.i,k=el.dataset.k;if(!k||k==='todo')return;S.items[i][k]=el.value;save();calc()});
+$('items').addEventListener('change',e=>{const el=e.target;if(el.dataset.k!=='todo')return;const i=+el.closest('.it').dataset.i;S.items[i].todo=el.checked;if(el.checked)S.items[i].s='';save();render()});
+$('items').addEventListener('click',e=>{const b=e.target.closest('button[data-del]');if(!b)return;S.items.splice(+b.dataset.del,1);if(!S.items.length)S.items.push({n:'',p:'',s:'',m:'',todo:false});save();render()});
+$('add').addEventListener('click',()=>{if(S.items.length>=MAXN)return;S.items.push({n:'',p:'',s:'',m:'',todo:false});save();render();const l=$('items').lastElementChild;l&&l.querySelector('input').focus()});
+$('tg').addEventListener('input',()=>{S.tg=$('tg').value;save();calc()});
+document.querySelector('.quick').addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;S.tg=b.dataset.v;save();$('tg').value=S.tg;calc()});
+$('tb1').addEventListener('click',e=>{const r=e.target.closest('tr[data-g]');if(!r)return;S.tg=r.dataset.g;$('tg').value=S.tg;save();calc();$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+let armed='',at=0;
+$('ex').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
+  const has=S.items.some(it=>it.n||it.p||it.s||it.m);
+  if(has&&!(armed===b.dataset.k&&Date.now()-at<4000)){armed=b.dataset.k;at=Date.now();$('msg').textContent='今の入力が入れかわります。もう一度押すと入れます。';return}
+  armed='';S.items=EX[b.dataset.k].map(([n,p,todo])=>({n,p:String(p),s:'',m:'',todo:!!todo}));save();render()});
+window.btShare=()=>{if($('r-big').textContent==='—')return'';return `${$('r-lb').textContent}：${$('r-big').textContent}\n${$('r-sub').textContent}`};
+render();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
