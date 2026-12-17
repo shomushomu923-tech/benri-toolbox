@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歩数⇔距離・カロリー計算｜身長から歩幅、1万歩は何km・何分・何kcal | べんりツール箱</title>
+<meta name="description" content="歩数を距離（km）・歩く時間・消費カロリーに換算する無料ツール。身長から歩幅を出し、1万歩は何km？5kmは何歩？30分歩くと何歩？もわかります。体重と歩く速さでカロリー（メッツ）を計算し、目標の歩数（1日8,000歩など）まであと何歩・何分かも表示。歩数の早見表つき。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:8px 4px;font-size:.88rem;line-height:1.35;min-height:52px}
+.tabs button small{font-weight:500;font-size:.72rem;color:var(--sub)}
+.tabs button.on{background:#ec4899;color:#fff;border-color:#ec4899}
+.tabs button.on small{color:#fce7f3}
+.opts>div,.pane>div{min-width:0}
+.tm{display:flex;align-items:center;gap:5px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.vu{max-width:16em}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:#be185d;border:1px solid #fbcfe8;border-radius:999px;font-weight:700}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.res{background:var(--card);border:2px solid #fbcfe8;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.75rem;font-weight:800;color:#be185d;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.15rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.goal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.meter{height:14px;background:#f1f5f9;border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.meter i{display:block;height:100%;background:#ec4899;border-radius:99px;transition:width .3s}
+.meter.ok i{background:#10b981}
+#g-txt{font-size:.95rem;line-height:1.7;margin:6px 0 0}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.click{cursor:pointer}
+.tw tr.me td{background:#fdf2f8;font-weight:700}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>歩数⇔距離・カロリーの換算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">歩数から歩いた距離・時間・消費カロリーを出します。距離や時間から何歩かもわかり、目標の歩数まであと何歩かも出ます。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" id="t-1" data-t="1" class="on">歩数から<br><small>→ 距離・時間</small></button>
+  <button type="button" id="t-2" data-t="2">距離から<br><small>→ 何歩？</small></button>
+  <button type="button" id="t-3" data-t="3">時間から<br><small>→ 何歩？</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div class="pane" data-p="1">
+    <div><div class="lbl"><label for="st">歩数</label> <button type="button" class="i" data-tip="歩いた歩数です。スマホの歩数計アプリや万歩計の数字を入れてください。" aria-label="説明">i</button></div>
+      <div class="tm vu"><input id="st" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 8000"><span>歩</span></div>
+      <div class="quick" data-for="st"><button type="button" data-v="3000">3,000歩</button><button type="button" data-v="5000">5,000歩</button><button type="button" data-v="8000">8,000歩</button><button type="button" data-v="10000">1万歩</button><button type="button" data-v="20000">2万歩</button></div></div>
+  </div>
+  <div class="pane" data-p="2" hidden>
+    <div><div class="lbl"><label for="dk">歩く距離</label> <button type="button" class="i" data-tip="歩く（歩いた）道のりです。単位はkm（キロメートル）です。500mなら0.5と入れます。" aria-label="説明">i</button></div>
+      <div class="tm vu"><input id="dk" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 5"><span>km</span></div>
+      <div class="quick" data-for="dk"><button type="button" data-v="1">1km</button><button type="button" data-v="3">3km</button><button type="button" data-v="5">5km</button><button type="button" data-v="10">10km</button><button type="button" data-v="21.0975">ハーフ</button><button type="button" data-v="42.195">フル</button></div></div>
+  </div>
+  <div class="pane" data-p="3" hidden>
+    <div><div class="lbl">歩く時間 <button type="button" class="i" data-tip="歩く（歩いた）時間です。1時間15分なら「1」「15」と入れます。分だけ（75分）でもかまいません。" aria-label="説明">i</button></div>
+      <div class="t2" style="max-width:20em"><div class="tm"><input id="th" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="時間"><span>時間</span></div><div class="tm"><input id="tmn" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 30" aria-label="分"><span>分</span></div></div>
+      <div class="quick" data-for="tmn"><button type="button" data-v="10">10分</button><button type="button" data-v="20">20分</button><button type="button" data-v="30">30分</button><button type="button" data-v="60">60分</button></div></div>
+  </div>
+  <div><div class="lbl"><label for="ht">身長</label> <button type="button" class="i" data-tip="歩幅を出すのに使います。歩幅のめやすは「身長×0.45」です（身長170cmなら約77cm）。下の「歩幅」を入れた場合は、そちらを使います。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="ht" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 165"><span>cm</span></div></div>
+  <div><div class="lbl"><label for="sl">歩幅（わかれば）</label> <button type="button" class="i" data-tip="1歩で進む長さです。10歩歩いた長さをはかって10でわるとわかります。空欄のときは「身長×0.45」で計算します。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="sl" type="number" inputmode="decimal" min="0" step="any" placeholder="空欄なら身長×0.45"><span>cm</span></div></div>
+  <div><div class="lbl"><label for="wt">体重</label> <button type="button" class="i" data-tip="消費カロリーの計算に使います。同じ距離でも、体重が重いほど使うカロリーは多くなります。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="wt" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 55"><span>kg</span></div></div>
+  <div><div class="lbl"><label for="sp">歩く速さ</label> <button type="button" class="i" data-tip="歩く時間とカロリーの計算に使います。ふだんの歩き方は「ふつう」（時速4km、分速約67m）くらいです。速く歩くほど、同じ距離でも時間は短く、1分あたりのカロリーは多くなります。" aria-label="説明">i</button></div>
+    <select id="sp" style="max-width:20em">
+      <option value="0">ゆっくり（時速3.2km・散歩）</option>
+      <option value="1" selected>ふつう（時速4.0km）</option>
+      <option value="2">やや速め（時速4.8km）</option>
+      <option value="3">速歩き（時速5.6km）</option>
+      <option value="4">とても速い（時速6.4km）</option>
+    </select></div>
+</div>
+
+<div class="res" id="res"><div class="lb"><span id="r-lb">歩いた距離</span> <button type="button" class="i" id="r-i" data-tip="計算の答えです。歩幅×歩数で出しています。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-st">—</div><div class="l">歩数 <button type="button" class="i" data-tip="入れた歩数、または距離・時間から出した歩数です。距離÷歩幅で計算しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-d">—</div><div class="l">距離 <button type="button" class="i" data-tip="歩いた道のりです。歩数×歩幅で出しています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-t">—</div><div class="l">歩く時間 <button type="button" class="i" data-tip="選んだ歩く速さで、その距離を歩くのにかかる時間のめやすです。信号や休けいは入っていません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-kc">—</div><div class="l">消費カロリー <button type="button" class="i" data-tip="メッツ（運動の強さ）×体重×時間×1.05で出しためやすです。じっとしていても使う分もふくみます。体重を入れると出ます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-ex">—</div><div class="l">歩いて増えた分 <button type="button" class="i" data-tip="消費カロリーから、じっとしていても使う分（1メッツ分）を引いた、歩いたことで増えたカロリーです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-rice">—</div><div class="l">ごはん何杯分 <button type="button" class="i" data-tip="消費カロリーを、ごはん茶わん1杯（150g・約234kcal）で何杯分かにしたものです（日本食品標準成分表の精白米ごはん 100gあたり156kcalで計算）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-sl">—</div><div class="l">使った歩幅 <button type="button" class="i" data-tip="計算に使った1歩の長さです。歩幅を入れたときはその数字、空欄のときは身長×0.45です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-cad">—</div><div class="l">1分あたりの歩数 <button type="button" class="i" data-tip="歩く速さ÷歩幅で出した、1分間に歩く歩数のめやすです。ふつうに歩くと1分に100歩前後です。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">目標の歩数まで <button type="button" class="i" data-tip="1日の目標の歩数を入れると、上の歩数（今日歩いた歩数）から、あと何歩・何km・何分歩けばいいかを出します。" aria-label="説明">i</button></h2>
+<div class="goal opts" style="margin:0">
+  <div><div class="lbl"><label for="gl">1日の目標の歩数</label> <button type="button" class="i" data-tip="厚生労働省の「健康づくりのための身体活動・運動ガイド2023」では、大人は1日約8,000歩以上、高齢の人は約6,000歩以上がめやすです。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="gl" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 8000"><span>歩</span></div>
+    <div class="quick" data-for="gl"><button type="button" data-v="6000">6,000歩</button><button type="button" data-v="8000">8,000歩</button><button type="button" data-v="10000">1万歩</button></div></div>
+  <div style="grid-column:1/-1"><div class="meter" id="g-m"><i style="width:0"></i></div><p id="g-txt">目標の歩数を入れると、ここに「あと何歩」が出ます。</p></div>
+</div>
+
+<h2 class="sub">歩数の早見表 <button type="button" class="i" data-tip="今の歩幅・速さ・体重で、歩数ごとの距離・時間・カロリーをまとめた表です。行を押すと、その歩数で計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>歩数</th><th>距離</th><th>時間</th><th>消費カロリー</th></tr></thead><tbody id="tb"></tbody></table></div>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、<mark class="t">歩数</mark>を歩いた距離（km）・歩く時間・<mark class="t">消費カロリー</mark>に換算します。上のタブで「歩数から」を選んで歩数を入れ、身長と体重を入れると、「8,000歩は何km？」「1万歩で何kcal？」がすぐわかります。「距離から」では駅まで<b>2km</b>なら何歩か、「時間から」では<b>30分</b>歩くと何歩かを出せます。下の早見表の行を押すと、その歩数で計算しなおします。</p>
+<p>距離は<b>歩数×歩幅</b>で計算します。<mark class="t">歩幅</mark>は人によってちがいますが、よく使われるめやすは<b>身長×0.45</b>で、身長160cmなら約72cm、1万歩で約7.2kmです。<mark class="k">自分の歩幅をはかって入れると、距離がぐっと正確になります</mark>。はかり方は、ふつうに10歩歩いた長さを10でわるだけです。歩く時間は、選んだ歩く速さ（ふつうは時速4km）で距離をわって出しています。</p>
+<p>消費カロリーは、運動の強さを表す<mark class="t">メッツ</mark>を使い、<b>メッツ×体重（kg）×時間×1.05</b>で計算します。歩く速さのメッツは、国立健康・栄養研究所の「改訂版 身体活動のメッツ表」の値（時速4kmで3.0メッツ、時速5.6kmで4.3メッツなど）です。この数字には、じっとしていても使うカロリーもふくまれるので、「歩いて増えた分」として1メッツ分を引いた数字も出しています。<mark class="k">カロリーはあくまでめやすで、坂道や荷物、体の状態で変わります</mark>。</p>
+<p>厚生労働省の「健康づくりのための身体活動・運動ガイド2023」では、大人は1日60分以上歩く（<b>約8,000歩以上</b>）、高齢の人は1日40分以上（<b>約6,000歩以上</b>）がすすめられています。1,000歩はだいたい10分の歩行です。目標の歩数を入れると、あと何歩・何分歩けばいいかがわかるので、帰り道にひと駅歩くかどうかを決めるときにも便利です。ランニングのペースは「ランニング・ウォーキングのペース計算」、体重の目安は「BMI・適正体重計算」も使ってみてください。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のタブで「歩数から」「距離から」「時間から」を選び、数字を入れます。</li><li>身長（または歩幅）と体重、歩く速さを入れます。</li><li>距離・時間・消費カロリーと、目標の歩数まであと何歩かが出ます。</li></ol>
+  <div class="tips">💡 自分の歩幅（10歩の長さ÷10）を入れると、距離がより正確になります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+// 歩く速さ: [時速km, メッツ（改訂版 身体活動のメッツ表）, 名前]
+const SP=[[3.2,2.8,'ゆっくり'],[4.0,3.0,'ふつう'],[4.8,3.5,'やや速め'],[5.6,4.3,'速歩き'],[6.4,5.0,'とても速い']];
+const f=(x,d=2)=>(Math.round(x*10**d)/10**d).toLocaleString('ja-JP',{maximumFractionDigits:d});
+const fi=x=>Math.round(x).toLocaleString('ja-JP');
+const hm=min=>{min=Math.round(min);if(min<60)return min+'分';const h=Math.floor(min/60),m=min%60;return h+'時間'+(m?m+'分':'')};
+const dist=km=>km<1?f(km*1000,0)+'m':f(km)+'km';
+let tab='1';
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);calc()}
+function stride(){const s=num('sl');if(s)return{cm:s,src:'入れた歩幅'};const h=num('ht');return{cm:h*0.45,src:h?'身長×0.45':''}}
+const touched=ids=>ids.some(id=>$(id).value!=='');
+function setStats(o){for(const k in o)$(k).textContent=o[k]}
+function clear(t){$('r-big').textContent='—';$('r-sub').textContent=t||'';
+  setStats({'s-st':'—','s-d':'—','s-t':'—','s-kc':'—','s-ex':'—','s-rice':'—','s-sl':'—','s-cad':'—'});goal(0,0,0);table();tips(0,0)}
+let cur={steps:0};
+function calc(){$('msg').textContent='';
+  const S=SP[+$('sp').value],sd=stride(),cm=sd.cm,w=num('wt');
+  const lb={1:'歩いた距離',2:'歩数',3:'歩数'}[tab];$('r-lb').textContent=lb;
+  $('r-i').dataset.tip={1:'歩数×歩幅で出した、歩いた道のりです。',2:'距離÷歩幅で出した、その距離を歩くのに必要な歩数のめやすです。',3:'歩く速さ×時間で距離を出し、それを歩幅でわった歩数のめやすです。'}[tab];
+  const ids={1:['st'],2:['dk'],3:['th','tmn']}[tab];
+  if(!touched(ids))return clear({1:'歩数を入れると、ここに距離が出ます。',2:'距離を入れると、ここに何歩かが出ます。',3:'時間を入れると、ここに何歩かが出ます。'}[tab]);
+  if(!cm){$('msg').textContent='身長か歩幅が0なので計算できません。身長（または歩幅）を入れてください。';return clear('')}
+  let steps,km,min;
+  if(tab==='1'){steps=Math.floor(num('st'));km=steps*cm/100000;min=km/S[0]*60}
+  else if(tab==='2'){km=num('dk');steps=Math.ceil(km*100000/cm);min=km/S[0]*60}
+  else{min=num('th')*60+num('tmn');km=S[0]*min/60;steps=Math.round(km*100000/cm)}
+  if(!steps&&!km){$('msg').textContent={1:'歩数が0です。',2:'距離が0です。',3:'時間が0です。'}[tab]+'数字を入れてください。';return clear('')}
+  cur={steps,km,min};
+  const kc=w?S[1]*w*(min/60)*1.05:0,ex=w?(S[1]-1)*w*(min/60)*1.05:0;
+  if(tab==='1'){$('r-big').innerHTML=`${dist(km)} <small>（${hm(min)}・${w?'約'+fi(kc)+'kcal':'カロリーは体重を入れると出ます'}）</small>`;
+    $('r-sub').innerHTML=`${fi(steps)}歩 × 歩幅${f(cm,1)}cm ＝ <b>${f(km,3)}km</b>`}
+  else if(tab==='2'){$('r-big').innerHTML=`約 ${fi(steps)}歩 <small>（${hm(min)}・${w?'約'+fi(kc)+'kcal':'カロリーは体重を入れると出ます'}）</small>`;
+    $('r-sub').innerHTML=`${f(km,3)}km（${fi(km*100000)}cm）÷ 歩幅${f(cm,1)}cm ＝ <b>${fi(steps)}歩</b>（小数は切り上げ）`}
+  else{$('r-big').innerHTML=`約 ${fi(steps)}歩 <small>（${dist(km)}・${w?'約'+fi(kc)+'kcal':'カロリーは体重を入れると出ます'}）</small>`;
+    $('r-sub').innerHTML=`時速${S[0]}km × ${hm(min)} ＝ ${f(km,3)}km、${f(km,3)}km ÷ 歩幅${f(cm,1)}cm ＝ <b>${fi(steps)}歩</b>`}
+  setStats({'s-st':fi(steps)+'歩','s-d':dist(km),'s-t':hm(min),'s-kc':w?fi(kc)+'kcal':'体重を入れると出ます','s-ex':w?fi(ex)+'kcal':'—','s-rice':w?f(kc/234,1)+'杯':'—','s-sl':f(cm,1)+'cm','s-cad':fi(S[0]*100000/60/cm)+'歩'});
+  if(w&&w<20)$('msg').textContent='体重が20kg未満です。単位（kg）を確かめてください。';
+  if(num('ht')&&num('ht')<100&&!num('sl'))$('msg').textContent='身長が100cm未満です。単位（cm）を確かめてください（1.65mなら165）。';
+  if(num('sl')&&(num('sl')<20||num('sl')>150))$('msg').textContent='歩幅が'+f(num('sl'),1)+'cmです。単位（cm）を確かめてください。';
+  goal(steps,cm,S);table();tips(steps,min)}
+function goal(steps,cm,S){const g=Math.floor(num('gl')),m=$('g-m');
+  if(!g){m.firstChild.style.width='0';m.classList.remove('ok');$('g-txt').textContent='目標の歩数を入れると、ここに「あと何歩」が出ます。';return}
+  if(!steps||!cm){m.firstChild.style.width='0';m.classList.remove('ok');$('g-txt').innerHTML=`目標は <b>${fi(g)}歩</b> です。上で歩数（または距離・時間）と身長を入れると、あと何歩かが出ます。`;return}
+  const p=Math.min(100,steps/g*100);m.firstChild.style.width=p+'%';m.classList.toggle('ok',steps>=g);
+  if(steps>=g){$('g-txt').innerHTML=`🎉 目標の <b>${fi(g)}歩</b> を達成しています${steps>g?`（${f(steps/g*100,0)}%、${fi(steps-g)}歩オーバー）`:''}。`;return}
+  const left=g-steps,km=left*cm/100000,min=km/S[0]*60;
+  $('g-txt').innerHTML=`あと <b>${fi(left)}歩</b>（${f(p,0)}%）。${S[2]}の速さで約 <b>${dist(km)}・${hm(min)}</b> 歩けば届きます。`}
+function table(){const S=SP[+$('sp').value],cm=stride().cm,w=num('wt'),tb=$('tb');
+  if(!cm){tb.innerHTML='<tr><td colspan="4" style="text-align:left;color:var(--sub)">身長か歩幅を入れると表が出ます。</td></tr>';return}
+  const L=[1000,2000,3000,4000,5000,6000,7000,8000,10000,12000,15000,20000];
+  tb.innerHTML=L.map(s=>{const km=s*cm/100000,min=km/S[0]*60,kc=w?S[1]*w*(min/60)*1.05:0;
+    return `<tr class="click${cur.steps===s&&tab==='1'?' me':''}" data-s="${s}"><td>${fi(s)}歩</td><td>${dist(km)}</td><td>${hm(min)}</td><td>${w?'約'+fi(kc)+'kcal':'—'}</td></tr>`}).join('')}
+function tips(steps,min){const t=[];
+  if(steps){if(steps<6000)t.push('1日の歩数のめやすは、大人で約8,000歩、高齢の人で約6,000歩です（身体活動・運動ガイド2023）。');
+    if(steps>=8000)t.push('大人のめやすの約8,000歩をこえています。この調子で続けましょう。');
+    if(min>=60)t.push('1時間以上歩くときは、こまめに水分をとりましょう。');}
+  if(!num('sl')&&num('ht'))t.push('歩幅は「身長×0.45」のめやすで計算しています。10歩歩いた長さ÷10を「歩幅」に入れると正確になります。');
+  if(!num('wt'))t.push('体重を入れると、消費カロリーも出ます。');
+  $('tips').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelectorAll('.quick').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;
+  const el=$(q.dataset.for);el.value=b.dataset.v;if(q.dataset.for==='tmn')$('th').value='';
+  el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}));
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-s]');if(!r)return;$('st').value=r.dataset.s;
+  $('st').dispatchEvent(new Event('input',{bubbles:true}));$('st').dispatchEvent(new Event('change',{bubbles:true}));show('1');$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+window.addEventListener('load',()=>{if(!touched(['st'])){if(touched(['dk']))show('2');else if(touched(['th','tmn']))show('3')}});
+window.btShare=()=>{if($('r-big').textContent==='—')return'';return `${$('r-lb').textContent}：${$('r-big').textContent}\n${$('r-sub').textContent}`};
+show('1');
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

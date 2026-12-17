@@ -70,6 +70,7 @@
     ['furima.html','フリマの手数料と利益計算','販売価格・手数料・送料・仕入れ値から手元に残るお金と利益率、ほしい利益から値段を逆算','money','ふりま フリマ フリマアプリ めるかり メルカリ らくま ラクマ ヤフーフリマ 手数料 てすうりょう 販売手数料 送料 そうりょう 利益 りえき 利益率 仕入れ せどり 転売 出品 値下げ 売上金 いくら残る'],
     ['jikanwari.html','時間割メーカー','マスを押して授業名・教室・単位を入れるだけ。色分け・単位とコマ数の合計・全休の日、画像で保存、前期・後期','univ','じかんわり 時間割 時間わり 授業 じゅぎょう 履修 りしゅう 履修登録 コマ 限 時限 教室 単位 前期 後期 大学 画像 壁紙 ロック画面'],
     ['shukatsu.html','就活のエントリー・締め切り管理','ES・Webテスト・面接の日程を会社ごとに。全社の締め切りを近い順に「あと〇日」、選考の段階、カレンダー登録','univ date','しゅうかつ 就活 就職活動 えんとりー エントリー es エントリーシート webテスト spi 適性検査 面接 めんせつ 説明会 インターン 締め切り しめきり 選考 内定 ないてい 志望度 マイページ カレンダー スケジュール 管理'],
+    ['hosuu.html','歩数⇔距離・カロリーの換算','1万歩は何km・何分・何kcal？身長から歩幅、距離や時間から何歩か、目標の歩数まであと何歩','other','ほすう 歩数 まんぽけい 万歩計 歩数計 1万歩 いちまんぽ 8000歩 何km なんきろ 歩幅 ほはば 距離 きょり 消費カロリー かろりー kcal ウォーキング うぉーきんぐ 散歩 さんぽ ダイエット メッツ'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -184,6 +185,7 @@
   'jikanwari.html':['#3b82f6',`<rect x="6" y="8" width="36" height="33" rx="4" fill="#fff"/><path d="M6 16h36" stroke="#bfdbfe" stroke-width="2.4"/><rect x="10" y="20" width="8" height="6" rx="1.5" fill="#fde68a"/><rect x="20" y="20" width="8" height="6" rx="1.5" fill="#bfdbfe"/><rect x="30" y="28" width="8" height="6" rx="1.5" fill="#a7f3d0"/><rect x="10" y="28" width="8" height="6" rx="1.5" fill="#fbcfe8"/><rect x="20" y="33" width="8" height="5" rx="1.5" fill="#bfdbfe"/><path d="M15 5v6M33 5v6" ${S}/>`],
   'shukatsu.html':['#f97316',`<rect x="9" y="6" width="26" height="35" rx="3" fill="#fff"/><path d="M15 15h14M15 21h14M15 27h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><rect x="17" y="3" width="10" height="6" rx="2" fill="#fed7aa"/><circle cx="35" cy="35" r="9" fill="#fde68a" stroke="#fff" stroke-width="2.6"/><path d="M35 30v5l3 2" fill="none" stroke="#c2410c" stroke-width="2.2" stroke-linecap="round"/>`],
   'giga.html':['#64748b',`<rect x="14" y="5" width="20" height="38" rx="4" fill="#fff"/><rect x="17" y="10" width="14" height="24" rx="1.5" fill="#cbd5e1"/><path d="M19 30v-3M23 30v-7M27 30v-11" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="38.5" r="1.8" fill="#cbd5e1"/><path d="M34 14a8 8 0 018 8M34 19a3.5 3.5 0 013.5 3.5" fill="none" stroke="#fde68a" stroke-width="2.6" stroke-linecap="round"/>`],
+  'hosuu.html':['#ec4899',`<path d="M15 9c4 0 6 4 6 9s-2 9-6 9-5-4-5-9 1-9 5-9z" fill="#fff"/><ellipse cx="15" cy="32" rx="4.5" ry="3.5" fill="#fff"/><path d="M33 16c4 0 5 4 5 9s-2 9-5 9-6-4-6-9 2-9 6-9z" fill="#fbcfe8" stroke="#fff" stroke-width="2"/><ellipse cx="33" cy="39" rx="4.5" ry="3.5" fill="#fbcfe8" stroke="#fff" stroke-width="2"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
   };
@@ -306,6 +308,7 @@
           ['大学 授業 じゅぎょう 教室 単位 時限 曜日',1,'大学の時間割と単位の合計をスマホで作れます']],
         'shukatsu.html':[['就活 しゅうかつ 就職活動 エントリー エントリーシート es es締め切り esの締め切り webテスト spi 玉手箱 適性検査 面接 一次面接 二次面接 最終面接 説明会 インターン 選考 内定 お祈り 志望度 マイページ 何社 締め切り管理 就活スケジュール 就活の予定',3,'会社ごとのES・Webテスト・面接の締め切りを、近い順に「あと〇日」で管理できます'],
           ['締め切り しめきり 予定 よてい スケジュール カレンダー',1,'就活の締め切りと選考の段階をまとめて管理できます']],
+        'hosuu.html':[['歩数 ほすう 何歩 万歩 1万歩 8000歩 歩数計 万歩計 歩幅 歩いた距離 何km歩 歩くと何kcal 歩いたカロリー 消費カロリー ウォーキング 散歩 ひと駅 何歩歩',3,'歩数から距離・時間・消費カロリー、距離や時間から何歩かがわかります']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
         'chokin.html':[['貯金 ちょきん 貯める 貯めたい ためる 積立 積み立て つみたて 目標額 毎月いくら いつ貯まる 貯まる 留学費 nisa 利息 複利 へそくり',3,'毎月いくら貯めればいつ目標に届くか、期限から毎月の金額を逆算できます']],
         'bunkatsu.html':[['分割 分割払い 分割手数料 リボ リボ払い リボルビング 手数料 実質年率 クレジットカード クレカ カード払い 何回払い 回払い 毎月の支払い ローン 金利',3,'カードの分割払い・リボ払いで、毎月の支払額と手数料の合計を出せます']],
