@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>漢数字・大字・ローマ数字の変換｜123⇔百二十三、金壱萬円也、Ⅻ | べんりツール箱</title>
+<meta name="description" content="数字を漢数字（百二十三）・位取りの漢数字（一二三）・大字（壱弐参・拾・萬）・金額の書き方（金壱萬円也）・ローマ数字（Ⅻ）に変換する無料ツール。漢数字や大字から数字にもどす、ローマ数字から数字への変換、縦書きの見本、のし袋・ご祝儀袋・領収書・戸籍の書き方にも。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:8px 4px;font-size:.88rem;line-height:1.35;min-height:52px}
+.tabs button small{font-weight:500;font-size:.72rem;color:var(--sub)}
+.tabs button.on{background:#8b5cf6;color:#fff;border-color:#8b5cf6}
+.tabs button.on small{color:#ede9fe}
+.opts>div,.pane>div{min-width:0}
+.opts input[type=text]{width:100%;font-size:1.05rem}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.quick button{padding:5px 10px;font-size:.82rem;background:#fff;color:#6d28d9;border:1px solid #ddd6fe;border-radius:999px;font-weight:700}
+.ck{display:flex;align-items:center;gap:6px;font-size:.9rem;margin:4px 0}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+.outs{display:grid;gap:8px;margin:12px 0}
+.out{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+.out.main{border:2px solid #ddd6fe}
+.out .lb{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--sub);font-weight:700}
+.out .v{font-size:1.25rem;font-weight:800;color:#4c1d95;overflow-wrap:anywhere;line-height:1.45}
+.out.main .v{font-size:1.5rem}
+.out .v.na{font-size:.9rem;font-weight:600;color:var(--sub)}
+.out button.cp{padding:6px 10px;font-size:.8rem;flex:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tate{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;overflow-x:auto;min-height:120px}
+.tate div{writing-mode:vertical-rl;font-size:1.35rem;font-weight:700;line-height:1.5;letter-spacing:.08em;color:#334155;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;max-height:22em}
+.tate small{writing-mode:horizontal-tb;font-size:.75rem;color:var(--sub);display:block}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.88rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:center;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.click{cursor:pointer}
+.tw td.l{text-align:left;white-space:normal}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>漢数字・ローマ数字の変換</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">数字を漢数字・大字（壱弐参）・金額の書き方・ローマ数字に変換します。漢数字やローマ数字から数字にもどすこともできます。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" id="t-1" data-t="1" class="on">数字→漢数字<br><small>123 → 百二十三</small></button>
+  <button type="button" id="t-2" data-t="2">漢数字→数字<br><small>壱萬 → 10000</small></button>
+  <button type="button" id="t-3" data-t="3">ローマ数字<br><small>12 ⇔ Ⅻ</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div class="pane" data-p="1">
+    <div><div class="lbl"><label for="n1">数字</label> <button type="button" class="i" data-tip="漢数字にしたい数字です。カンマ（1,000）や全角の数字でもかまいません。0から9999京（けい）までの整数に対応しています。" aria-label="説明">i</button></div>
+      <input id="n1" type="text" inputmode="numeric" autocomplete="off" placeholder="例: 10000">
+      <div class="quick" data-for="n1"><button type="button" data-v="10000">1万</button><button type="button" data-v="30000">3万</button><button type="button" data-v="50000">5万</button><button type="button" data-v="100000">10万</button><button type="button" data-v="2026">2026</button><button type="button" data-v="1234567">1234567</button></div></div>
+    <div><div class="lbl"><label for="dz">大字の使い方</label> <button type="button" class="i" data-tip="大字（だいじ）は、あとから書きかえられないようにするための漢字です。「壱・弐・参・拾だけ」は戸籍などで決められた形、「全部大字」は肆（4）・伍（5）なども大字にした形です。" aria-label="説明">i</button></div>
+      <select id="dz"><option value="a">壱・弐・参・拾だけ（よく使う形）</option><option value="b">全部大字（肆・伍・陸…阡・萬）</option></select></div>
+    <div><div class="lbl">書き方のオプション <button type="button" class="i" data-tip="「一千万」のように、千の前に「一」をつけるかどうか、金額を「円」と「圓」のどちらで書くかを選べます。" aria-label="説明">i</button></div>
+      <label class="ck"><input type="checkbox" id="ich"> 千の前に「一」をつける（一千万）</label>
+      <label class="ck"><input type="checkbox" id="en"> 金額を「圓」で書く（金壱萬圓也）</label></div>
+  </div>
+  <div class="pane" data-p="2" hidden>
+    <div><div class="lbl"><label for="k2">漢数字・大字</label> <button type="button" class="i" data-tip="数字にもどしたい漢数字です。百二十三・一二三（位取り）・二〇二六・壱萬・金参萬円也・3万5千のような書き方が読めます。" aria-label="説明">i</button></div>
+      <input id="k2" type="text" autocomplete="off" placeholder="例: 金壱萬五千円也">
+      <div class="quick" data-for="k2"><button type="button" data-v="百二十三">百二十三</button><button type="button" data-v="二〇二六">二〇二六</button><button type="button" data-v="金参萬円也">金参萬円也</button><button type="button" data-v="壱阡弐佰萬">壱阡弐佰萬</button><button type="button" data-v="3万5千">3万5千</button></div></div>
+  </div>
+  <div class="pane" data-p="3" hidden>
+    <div><div class="lbl"><label for="r3">数字かローマ数字</label> <button type="button" class="i" data-tip="数字（1〜3999）を入れるとローマ数字に、ローマ数字（XII・Ⅻなど）を入れると数字にします。小文字（xii）でも読めます。" aria-label="説明">i</button></div>
+      <input id="r3" type="text" autocomplete="off" autocapitalize="characters" placeholder="例: 2026 か MMXXVI">
+      <div class="quick" data-for="r3"><button type="button" data-v="4">4</button><button type="button" data-v="12">12</button><button type="button" data-v="2026">2026</button><button type="button" data-v="XIV">XIV</button><button type="button" data-v="MCMXCIX">MCMXCIX</button></div></div>
+  </div>
+</div>
+<p id="msg" aria-live="polite"></p>
+<div class="outs" id="outs"></div>
+
+<div id="tatew"><h2 class="sub">縦書きの見本 <button type="button" class="i" data-tip="のし袋・ご祝儀袋・はがきなどに縦に書くときの見本です。縦書きでは「二〇二六」のような位取りの書き方もよく使います。" aria-label="説明">i</button></h2>
+<div class="tate" id="tate"><p style="margin:0;color:var(--sub);font-size:.9rem">数字を入れると、ここに縦書きの見本が出ます。</p></div></div>
+
+<h2 class="sub" id="h-tb">漢数字・大字・ローマ数字の早見表 <button type="button" class="i" data-tip="よく使う数の漢数字・大字・ローマ数字です。行を押すと、その数で変換します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>数字</th><th>漢数字</th><th>大字</th><th>ローマ数字</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、数字を<mark class="t">漢数字</mark>・<mark class="t">大字</mark>・金額の書き方・<mark class="t">ローマ数字</mark>にまとめて変換します。「数字→漢数字」のタブで <b>10000</b> と入れると、「一万」「壱萬」「金壱萬円也」などが一度に出て、それぞれの <b>コピー</b> ボタンで写せます。「漢数字→数字」では、「百二十三」「二〇二六」「金参萬円也」のような書き方を数字にもどせるので、契約書や古い書類の金額の読みまちがいの確認にも使えます。</p>
+<p>漢数字には2つの書き方があります。「百二十三」のように十・百・千を入れる書き方と、「一二三」のように数字を1字ずつならべる<mark class="t">位取り</mark>の書き方です。縦書きの年月日や住所の番地では「二〇二六年」のような位取りがよく使われます。大きな数は、万・億・兆・京と4けたごとに単位が変わり、<b>1234567</b> は「百二十三万四千五百六十七」です。</p>
+<p>大字は、「一」を「二」や「十」に書きかえられないようにするための漢字で、<b>壱（1）・弐（2）・参（3）・拾（10）</b>がよく使われます。<mark class="k">戸籍法施行規則（31条）では、戸籍に年月日を書くときは壱・弐・参・拾の文字を使うと決められています</mark>。ご祝儀袋やのし袋の中袋、領収書の金額は「金参萬円也」のように「金」と「也」をつけ、萬・圓（円）も旧字で書くとていねいです。肆・伍・陸・漆・捌・玖・佰・阡などを使う「全部大字」も選べます。</p>
+<p>ローマ数字は <b>I（1）・V（5）・X（10）・L（50）・C（100）・D（500）・M（1000）</b> の7つの文字を組み合わせ、4はIV、9はIXのように小さい文字を左に置くと「引く」意味になります。<mark class="k">ふつうの書き方で表せるのは1から3999まで</mark>です。時計の文字盤や本の章番号、映画の続編タイトルなどで見かける数字の読み方の確認に便利です。数字の読み方や桁数の多い数の確認には、「全角⇔半角 変換」もあわせて使えます。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のタブで、変換の向き（数字→漢数字・漢数字→数字・ローマ数字）を選びます。</li><li>数字や漢数字を入れます（例のボタンでもOK）。</li><li>いろいろな書き方がまとめて出るので、コピーボタンで写します。</li></ol>
+  <div class="tips">💡 ご祝儀袋の金額は「金参萬円也」のような大字で書くのが一般的です。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const D='〇一二三四五六七八九',DA='〇壱弐参四五六七八九',DB='〇壱弐参肆伍陸漆捌玖';
+const BIG=['','万','億','兆','京'],BIGO=['','萬','億','兆','京'];
+const MAX=10n**20n-1n;
+let tab='1';
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);calc()}
+const z2h=s=>s.replace(/[０-９Ａ-Ｚａ-ｚ，．]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0));
+// 4けた（0〜9999）を漢数字に。mode: n=ふつう a=大字（壱弐参拾） b=全部大字
+function four(n,mode,ichi,isTop){const dg=mode==='n'?D:mode==='a'?DA:DB;
+  const U=mode==='b'?['','拾','佰','阡']:mode==='a'?['','拾','百','千']:['','十','百','千'];
+  let s='';const ds=String(n).padStart(4,'0').split('').map(Number);
+  ds.forEach((d,i)=>{const p=3-i;if(!d)return;
+    if(p===0){s+=dg[d];return}
+    if(d===1){if(mode!=='n')s+=dg[1];else if(p===3&&ichi)s+=dg[1]}
+    else s+=dg[d];
+    s+=U[p]});
+  return s}
+function kan(n,mode,ichi){if(n===0n)return mode==='n'?'零':'零';
+  const gs=[];let x=n;while(x>0n){gs.push(Number(x%10000n));x/=10000n}
+  let s='';for(let i=gs.length-1;i>=0;i--){if(!gs[i])continue;s+=four(gs[i],mode,ichi)+(mode==='n'?BIG[i]:(mode==='b'||i===1?BIGO[i]:BIG[i]))}
+  return s}
+function manStr(n){const gs=[];let x=n;if(x===0n)return'0';while(x>0n){gs.push(Number(x%10000n));x/=10000n}
+  let s='';for(let i=gs.length-1;i>=0;i--){if(!gs[i])continue;s+=(i===gs.length-1?String(gs[i]):String(gs[i]))+BIG[i]}return s}
+const kurai=n=>String(n).split('').map(c=>D[+c]).join('');
+const RV=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+const UNI='ⅠⅡⅢⅣⅤⅥⅦⅧⅨⅩⅪⅫ';
+function roman(n){if(n<1||n>3999)return'';let s='';for(const [v,r] of RV)while(n>=v){s+=r;n-=v}return s}
+function unroman(s){s=s.replace(/[Ⅰ-Ⅻ]/g,c=>roman(UNI.indexOf(c)+1)).replace(/[ⅰ-ⅻ]/g,c=>roman('ⅰⅱⅲⅳⅴⅵⅶⅷⅸⅹⅺⅻ'.indexOf(c)+1)).toUpperCase();
+  if(!/^[IVXLCDM]+$/.test(s))return null;const M={I:1,V:5,X:10,L:50,C:100,D:500,M:1000};let t=0;
+  for(let i=0;i<s.length;i++){const a=M[s[i]],b=M[s[i+1]]||0;t+=a<b?-a:a}
+  return{n:t,ok:roman(t)===s,s}}
+// 漢数字→数字
+const KD={'〇':0,'零':0,'一':1,'壱':1,'壹':1,'弌':1,'二':2,'弐':2,'貳':2,'弍':2,'三':3,'参':3,'參':3,'弎':3,'四':4,'肆':4,'五':5,'伍':5,'六':6,'陸':6,'七':7,'漆':7,'柒':7,'八':8,'捌':8,'九':9,'玖':9};
+const KU={'十':10,'拾':10,'什':10,'百':100,'佰':100,'陌':100,'千':1000,'阡':1000,'仟':1000};
+const KB={'万':4,'萬':4,'億':8,'兆':12,'京':16};
+function parseKan(src){let s=z2h(src).replace(/[\s,、，．・]/g,'').replace(/^金/,'').replace(/(円|圓)?(也|整|ナリ|なり)?$/,'').replace(/(円|圓)$/,'');
+  if(!s)return{err:'empty'};
+  let total=0n,sec=0n,run=null,bad='';
+  const flushRun=()=>{if(run!==null){sec+=BigInt(run);run=null}};
+  for(const c of s){
+    if(c in KD||/[0-9]/.test(c)){const d=c in KD?KD[c]:+c;run=run===null?d:run*10+d}
+    else if(c in KU){const v=BigInt(KU[c]);const m=run===null?1n:BigInt(run);run=null;sec+=m*v}
+    else if(c in KB){flushRun();if(sec===0n)sec=1n;total+=sec*10n**BigInt(KB[c]);sec=0n}
+    else{bad+=c}}
+  flushRun();total+=sec;
+  if(bad)return{err:'bad',bad:[...new Set(bad)].join('')};
+  return{n:total}}
+function outBox(label,tip,v,main){const na=!v||v.startsWith('（');
+  return `<div class="out${main?' main':''}"><div class="lb">${label} <button type="button" class="i" data-tip="${esc(tip)}" aria-label="説明">i</button></div><div class="v${na?' na':''}">${esc(v||'—')}</div>${na?'':`<button type="button" class="ghost cp" data-c="${esc(v)}">コピー</button>`}</div>`}
+function tate(list){$('tate').innerHTML=list.length?list.map(([l,v])=>`<div>${esc(v)}<small>${esc(l)}</small></div>`).join(''):'<p style="margin:0;color:var(--sub);font-size:.9rem">数字を入れると、ここに縦書きの見本が出ます。</p>'}
+function readNum(id){const raw=z2h($(id).value).replace(/[,\s]/g,'');return raw}
+function fromNum(n){const mode=$('dz').value,ichi=$('ich').checked,en=$('en').checked?'圓':'円';
+  const kn=kan(n,'n',ichi),dz=kan(n,mode,ichi),r=roman(Number(n<4000n?n:0n));
+  return {kn,dz,kin:n>0n?'金'+dz+en+'也':'（0円は金額の形にしません）',kur:kurai(n),man:manStr(n),r}}
+function calc(){$('msg').textContent='';const O=$('outs');
+  if(tab==='1'){const raw=readNum('n1');$('tatew').hidden=false;
+    if($('n1').value===''){O.innerHTML='';tate([]);return}
+    if(!/^\d+$/.test(raw)){$('msg').textContent=/^\d*\.\d+$/.test(raw)?'小数は変換できません。整数を入れてください。':/^-/.test(raw)?'マイナスの数は変換できません。':'数字（0〜9）だけを入れてください。';O.innerHTML='';tate([]);return}
+    const n=BigInt(raw);if(n>MAX){$('msg').textContent='大きすぎます。9999京（20けた）までの数を入れてください。';O.innerHTML='';tate([]);return}
+    const v=fromNum(n);
+    O.innerHTML=outBox('漢数字（ふつう）','十・百・千・万を入れたふつうの書き方です。文章の中や縦書きの本文で使います。',v.kn,1)+
+      outBox('大字（だいじ）','書きかえを防ぐための漢字です。上の「大字の使い方」で、壱弐参拾だけか全部大字かを選べます。',v.dz)+
+      outBox('金額の書き方','ご祝儀袋・のし袋の中袋や領収書に書く形です。「金」と「也」をつけ、大字で書きます。',v.kin)+
+      outBox('位取りの漢数字','数字を1字ずつ漢字にした書き方です。縦書きの年（二〇二六年）や番地、電話番号で使います。',v.kur)+
+      outBox('万・億を入れた数字','大きい数を読みやすくした形です。ニュースや書類でよく使います。',v.man)+
+      outBox('ローマ数字','I・V・X・L・C・D・Mを組み合わせた数字です。1〜3999の数だけ書けます。',v.r||'（ローマ数字は1〜3999だけです）')+
+      outBox('カンマ区切り','3けたごとにカンマを入れた形です。',n.toLocaleString('ja-JP'));
+    tate([['漢数字',v.kn],['位取り',v.kur],['金額',n>0n?v.kin:'']].filter(x=>x[1]&&!x[1].startsWith('（')))}
+  else if(tab==='2'){$('tatew').hidden=false;
+    if($('k2').value===''){O.innerHTML='';tate([]);return}
+    const p=parseKan($('k2').value);
+    if(p.err){$('msg').textContent=p.err==='empty'?'漢数字を入れてください。':`「${p.bad}」は読めませんでした。漢数字（一二三・壱弐参・十百千・万億兆）だけで入れてください。`;O.innerHTML='';tate([]);return}
+    if(p.n>MAX){$('msg').textContent='大きすぎます（9999京まで）。';O.innerHTML='';tate([]);return}
+    const v=fromNum(p.n);
+    O.innerHTML=outBox('数字','読み取った数です。',p.n.toString(),1)+outBox('カンマ区切り','3けたごとにカンマを入れた形です。',p.n.toLocaleString('ja-JP'))+
+      outBox('万・億を入れた数字','大きい数を読みやすくした形です。',v.man)+outBox('漢数字（ふつう）','十・百・千を入れたふつうの書き方に直したものです。入れた漢数字と同じか確かめてください。',v.kn)+
+      outBox('大字（だいじ）','書きかえを防ぐための漢字に直したものです。',v.dz);
+    tate([['漢数字',v.kn],['金額',p.n>0n?v.kin:'']].filter(x=>x[1]&&!x[1].startsWith('（')))}
+  else{$('tatew').hidden=true;const raw=z2h($('r3').value).trim();
+    if(!raw){O.innerHTML='';return}
+    if(/^\d+$/.test(raw.replace(/,/g,''))){const n=+raw.replace(/,/g,'');
+      if(n<1||n>3999){$('msg').textContent='ローマ数字は1〜3999の数だけ書けます（0やマイナスはありません）。';O.innerHTML='';return}
+      const r=roman(n);
+      O.innerHTML=outBox('ローマ数字','大文字で書いた形です。',r,1)+outBox('小文字','時計や本の前書きのページ番号などで小文字を使うこともあります。',r.toLowerCase())+
+        (n<=12?outBox('1文字の記号（Ⅰ〜Ⅻ）','1〜12は1文字の記号もあります。機種によって表示がちがうことがあるので、ふつうは大文字のアルファベットがおすすめです。',UNI[n-1]):'')+
+        outBox('しくみ','大きい順に分けて、記号をならべています。',split(n));return}
+    const u=unroman(raw.replace(/\s/g,''));
+    if(!u){$('msg').textContent='ローマ数字（I・V・X・L・C・D・M）か、数字を入れてください。';O.innerHTML='';return}
+    if(!u.ok)$('msg').textContent=`「${u.s}」はふつうの書き方ではありません。ふつうは「${roman(u.n)}」と書きます（計算すると ${u.n} です）。`;
+    O.innerHTML=outBox('数字','ローマ数字を数字にしたものです。',String(u.n),1)+outBox('漢数字','漢数字にした形です。',kan(BigInt(u.n),'n',false))+outBox('しくみ','大きい順に分けた内訳です。',split(u.n))}
+  table()}
+function split(n){const p=[];for(const [v,r] of RV)while(n>=v){p.push(`${r}(${v})`);n-=v}return p.join(' + ')}
+function table(){const L=[1,2,3,4,5,6,7,8,9,10,11,12,20,50,100,500,1000,3000,10000,100000];
+  $('tb').innerHTML=L.map(n=>`<tr class="click" data-n="${n}"><td>${n.toLocaleString('ja-JP')}</td><td>${kan(BigInt(n),'n',false)}</td><td>${kan(BigInt(n),'b',false)}</td><td>${roman(n)||'—'}</td></tr>`).join('')}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelectorAll('.quick').forEach(q=>q.addEventListener('click',e=>{const b=e.target.closest('button[data-v]');if(!b)return;
+  const el=$(q.dataset.for);el.value=b.dataset.v;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}));
+$('outs').addEventListener('click',e=>{const b=e.target.closest('button.cp');if(!b)return;
+  const done=()=>{b.textContent='コピーしました';setTimeout(()=>b.textContent='コピー',1500)};
+  if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.c).then(done,()=>{});else{const t=document.createElement('textarea');t.value=b.dataset.c;document.body.append(t);t.select();document.execCommand('copy');t.remove();done()}});
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-n]');if(!r)return;$('n1').value=r.dataset.n;
+  $('n1').dispatchEvent(new Event('input',{bubbles:true}));show('1');$('outs').scrollIntoView({behavior:'smooth',block:'center'})});
+window.addEventListener('load',()=>{if($('n1').value===''){if($('k2').value!=='')show('2');else if($('r3').value!=='')show('3')}});
+window.btShare=()=>{const v=[...$('outs').querySelectorAll('.out')].map(o=>o.querySelector('.lb').textContent.trim()+'：'+o.querySelector('.v').textContent).join('\n');return v};
+show('1');
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
