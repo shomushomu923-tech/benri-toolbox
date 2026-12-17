@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自炊と外食の食費くらべ｜1か月・1年の食費と、自炊にすると浮くお金・時給換算 | べんりツール箱</title>
+<meta name="description" content="外食・コンビニ（中食）・自炊の1食の値段と1週間の回数から、1か月・1年の食費を計算して、自炊にするといくら浮くかをくらべる無料ツール。週に何回自炊に変えたらいくら浮くかの表、料理・片づけ・買い物の時間をふくめた自炊の時給換算も。一人暮らしの大学生・社会人の節約に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.kind{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.kind h3{display:flex;align-items:center;gap:6px;margin:0 0 6px;font-size:.98rem}
+.kind .lbl{font-size:.78rem;white-space:nowrap;gap:4px}
+.kind h3 .dot{width:12px;height:12px;border-radius:3px}
+.t3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.t3>div,.t2>div{min-width:0}
+.t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.tm{display:flex;align-items:center;gap:4px}
+.opts .tm input{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.84rem}
+.chips{margin-top:6px}
+.chips button{min-height:32px;padding:3px 9px;font-size:.8rem}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.8rem;font-weight:800;color:#065f46;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.bar{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:10px 0 4px;background:#f1f5f9}
+.bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.74rem;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0}
+.save{background:#ecfdf5;border:2px solid #10b981;border-radius:14px;padding:12px 14px;margin:12px 0}
+.save .big{font-size:1.5rem;font-weight:800;color:#047857;line-height:1.4}
+.save .big small{font-size:.88rem;color:var(--sub);font-weight:600}
+.save .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.stat .n{font-size:1.15rem;word-break:break-word}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.me td{background:#ecfdf5;font-weight:700}
+.tw td .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>自炊と外食の食費くらべ</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">外食・コンビニ・自炊の1食の値段と1週間の回数から、1か月・1年の食費と、自炊にするといくら浮くかを計算します。作る時間をふくめた「自炊の時給」もわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div class="kind"><h3><span class="dot" style="background:#f97316"></span>外食 <button type="button" class="i" data-tip="お店で食べる食事です（ファストフード・定食屋・学食・ランチなど）。だいたいの1食の値段と、1週間に何回かを入れます。" aria-label="説明">i</button></h3>
+    <div class="t3">
+      <div><div class="lbl"><label for="ep">1食の値段</label> <button type="button" class="i" data-tip="外食1回で払う、だいたいの金額（飲みもの・トッピングもふくむ）です。" aria-label="説明">i</button></div><div class="tm"><input id="ep" type="number" inputmode="numeric" min="0" step="1" placeholder="900"><span>円</span></div></div>
+      <div><div class="lbl"><label for="en">週に何回</label> <button type="button" class="i" data-tip="1週間に外食する回数です。1日3食×7日＝21回が全部の食事です。" aria-label="説明">i</button></div><div class="tm"><input id="en" type="number" inputmode="decimal" min="0" step="any" placeholder="5"><span>回</span></div></div>
+      <div><div class="lbl"><label for="et">かかる時間</label> <button type="button" class="i" data-tip="お店までの行き帰り・待ち時間など、外食1回で食べる時間以外にかかる時間です。時給換算に使います。" aria-label="説明">i</button></div><div class="tm"><input id="et" type="number" inputmode="numeric" min="0" step="any" placeholder="15"><span>分</span></div></div>
+    </div>
+    <div class="chips" data-for="ep"><button type="button" data-v="500">500円</button><button type="button" data-v="800">800円</button><button type="button" data-v="1000">1,000円</button><button type="button" data-v="1500">1,500円</button></div></div>
+
+  <div class="kind"><h3><span class="dot" style="background:#8b5cf6"></span>コンビニ・お弁当 <button type="button" class="i" data-tip="コンビニ・スーパーのお弁当やおにぎり、テイクアウト、宅配など、買ってきて食べる食事（中食）です。" aria-label="説明">i</button></h3>
+    <div class="t3">
+      <div><div class="lbl"><label for="cp">1食の値段</label> <button type="button" class="i" data-tip="お弁当・おにぎり・飲みものなど、1食で買うだいたいの金額です。" aria-label="説明">i</button></div><div class="tm"><input id="cp" type="number" inputmode="numeric" min="0" step="1" placeholder="600"><span>円</span></div></div>
+      <div><div class="lbl"><label for="cn">週に何回</label> <button type="button" class="i" data-tip="1週間にコンビニ・お弁当ですませる回数です。" aria-label="説明">i</button></div><div class="tm"><input id="cn" type="number" inputmode="decimal" min="0" step="any" placeholder="5"><span>回</span></div></div>
+      <div><div class="lbl"><label for="ct">かかる時間</label> <button type="button" class="i" data-tip="お店へ行って買ってくるまでの時間です。時給換算に使います。" aria-label="説明">i</button></div><div class="tm"><input id="ct" type="number" inputmode="numeric" min="0" step="any" placeholder="10"><span>分</span></div></div>
+    </div>
+    <div class="chips" data-for="cp"><button type="button" data-v="300">300円</button><button type="button" data-v="500">500円</button><button type="button" data-v="700">700円</button></div></div>
+
+  <div class="kind"><h3><span class="dot" style="background:#10b981"></span>自炊 <button type="button" class="i" data-tip="家で作って食べる食事です（作り置き・お弁当を作って持っていくのもふくむ）。" aria-label="説明">i</button></h3>
+    <div class="t2">
+      <div><div class="lbl"><label for="jp">1食の材料費</label> <button type="button" class="i" data-tip="1食分の材料のだいたいの値段です。1週間の食材費を、自炊した回数でわるとわかりやすいです（米・調味料もふくめるとより正確）。" aria-label="説明">i</button></div><div class="tm"><input id="jp" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 300"><span>円</span></div></div>
+      <div><div class="lbl"><label for="jn">週に何回</label> <button type="button" class="i" data-tip="1週間に自炊する回数です。" aria-label="説明">i</button></div><div class="tm"><input id="jn" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 7"><span>回</span></div></div>
+      <div><div class="lbl"><label for="jt">作る＋片づけ</label> <button type="button" class="i" data-tip="1食を作る時間と、洗いものなど片づけの時間を足した分です。作り置きなら、まとめて作った時間を食数でわります。" aria-label="説明">i</button></div><div class="tm"><input id="jt" type="number" inputmode="numeric" min="0" step="any" placeholder="例: 30"><span>分</span></div></div>
+      <div><div class="lbl"><label for="js">買い物（週）</label> <button type="button" class="i" data-tip="自炊のための食材の買い物に、1週間で使う時間（行き帰りもふくむ）です。" aria-label="説明">i</button></div><div class="tm"><input id="js" type="number" inputmode="numeric" min="0" step="any" placeholder="例: 60"><span>分</span></div></div>
+    </div>
+    <div class="chips" data-for="jp"><button type="button" data-v="200">200円</button><button type="button" data-v="300">300円</button><button type="button" data-v="400">400円</button></div></div>
+
+  <div><div class="lbl"><label for="wage">あなたの時給（くらべる用）</label> <button type="button" class="i" data-tip="バイトの時給などを入れると、自炊の時給換算とくらべて「料理する時間でバイトしたほうが得か」がわかります。空欄なら、くらべません。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:12em"><input id="wage" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 1100"><span>円</span></div></div>
+</div>
+
+<div id="msg" role="status"></div>
+
+<div class="res">
+  <div class="lb">1か月の食費 <button type="button" class="i" data-tip="外食・コンビニ・自炊の「1食の値段×週の回数」を足して、1か月（1年÷12＝約4.35週）に直した金額です。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div>
+  <div class="bar" id="bar" hidden></div>
+  <div class="sub" id="r-sub">1食の値段と週の回数を入れると、食費が出ます。</div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-year">—</div><div class="l">1年の食費 <button type="button" class="i" data-tip="1週間の食費×52.14週（365日÷7）です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-day">—</div><div class="l">1日あたり <button type="button" class="i" data-tip="1週間の食費を7日でわった金額です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-meal">—</div><div class="l">1食の平均 <button type="button" class="i" data-tip="1週間の食費を、1週間の食事の回数（3つの合計）でわった金額です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-cnt">—</div><div class="l">1週間の食事 <button type="button" class="i" data-tip="外食・コンビニ・自炊の回数の合計と、そのうち自炊の割合です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-time">—</div><div class="l">食事の用意の時間（月） <button type="button" class="i" data-tip="お店への行き帰り・料理・片づけ・買い物など、食事の用意に1か月で使う時間です（食べる時間はふくみません）。" aria-label="説明">i</button></div></div>
+</div>
+
+<div class="save">
+  <div class="lb" style="display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700">外食・コンビニを全部自炊にすると <button type="button" class="i" data-tip="外食とコンビニの回数を、すべて自炊（入れた材料費）に変えたときに、1か月・1年でへる食費です。" aria-label="説明">i</button></div>
+  <div class="big" id="v-big">—</div>
+  <div class="sub" id="v-sub"></div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-wo">—</div><div class="l">自炊の時給（外食とくらべ） <button type="button" class="i" data-tip="外食を1回自炊に変えたときに浮くお金を、そのためにふえる時間（作る・片づけ・買い物−外食の行き帰り）でわったものです。料理の時間が「時給いくら」の仕事にあたるかのめやすです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-wc">—</div><div class="l">自炊の時給（コンビニとくらべ） <button type="button" class="i" data-tip="コンビニ・お弁当を1回自炊に変えたときの時給換算です。考え方は外食とくらべるときと同じです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-jtime">—</div><div class="l">自炊1食にかかる時間 <button type="button" class="i" data-tip="作る＋片づけの時間に、1週間の買い物時間を自炊の回数で分けた分を足した時間です。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">週に何回、自炊に変えたら？ <button type="button" class="i" data-tip="外食（高いほうから）を1回ずつ自炊に変えたときに、1か月・1年でいくら浮くかと、ふえる時間です。高いほうから変えると、いちばん早くお金がへります。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>自炊に変える回数（週）</th><th>浮くお金（月）</th><th>1年で</th><th>ふえる時間（月）</th></tr></thead><tbody id="tb2"></tbody></table></div>
+
+<h2 class="sub">くらべの表 <button type="button" class="i" data-tip="食事の種類ごとの、1食・1か月・1年の金額と、1食の用意にかかる時間です。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>種類</th><th>1食</th><th>週の回数</th><th>1か月</th><th>1年</th><th>1食の時間</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<h2 class="sub">食費を見直すヒント <button type="button" class="i" data-tip="入れた値段と回数に合わせたヒントです。" aria-label="説明">i</button></h2>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、<b>外食</b>・<b>コンビニ（お弁当）</b>・<b>自炊</b>の3つについて、1食のだいたいの値段と、1週間に何回かを入れるだけで、1か月と1年の食費を出すツールです。外食とコンビニを自炊に変えたら、1か月・1年でいくら浮くかもわかります。一人暮らしを始めた大学生や、食費をへらしたい社会人の家計の見直しに使えます。</p>
+<p>コンビニやスーパーのお弁当、テイクアウトのように、買ってきて家などで食べる食事を<mark class="t">中食（なかしょく）</mark>といいます。外食や中食は、1回の差が数百円でも、毎日だと大きな差になります。<mark class="k">1食500円の差でも、週5回なら1か月で約1万円、1年で約13万円になります</mark>。下の「週に何回、自炊に変えたら？」の表では、1回ずつ自炊に変えたときの差を見られるので、無理のない回数から始められます。</p>
+<p>自炊はお金がへるかわりに、料理・片づけ・買い物の時間がかかります。そこで、浮いたお金をふえた時間でわった<mark class="t">時給換算</mark>も出しています。たとえば、自炊で1食600円浮いて、そのために30分ふえるなら、自炊の時給は1,200円です。<mark class="k">自炊の時給がバイトの時給より高ければ、料理の時間はお金の面でも「得」といえます</mark>。作り置きやまとめ買いで1食の時間をへらすと、時給はもっと上がります。</p>
+<p>1か月は1年を12でわった約4.35週、1年は365日÷7＝約52.14週として計算しています。自炊の材料費には、米や調味料、ガス代・電気代もふくめるとより正確です。食費以外の家賃や光熱費もまとめて見たいときは「一人暮らしの生活費シミュレーション」、時給と1か月の給料は「時給⇔月給の換算」も使えます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>外食・コンビニ・自炊の、1食のだいたいの値段を入れます。</li><li>それぞれ1週間に何回かと、用意にかかる時間を入れます。</li><li>1か月・1年の食費と、自炊にすると浮くお金・時給換算が出ます。</li></ol>
+  <div class="tips">💡 全部を変えなくても、週に数回自炊にするだけで1年では大きな差になります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const WM=365/12/7,WY=365/7;
+const yen=x=>Math.round(x).toLocaleString('ja-JP')+'円';
+const man=x=>Math.abs(x)>=100000?(Math.round(x/1000)/10).toLocaleString('ja-JP')+'万円':yen(x);
+const hm=min=>{min=Math.round(min);if(min<60)return min+'分';const h=Math.floor(min/60),m=min%60;return h+'時間'+(m?m+'分':'')};
+const C={e:'#f97316',c:'#8b5cf6',j:'#10b981'},NM={e:'外食',c:'コンビニ・お弁当',j:'自炊'};
+function calc(){
+  const ep=num('ep'),en=num('en'),et=num('et'),cp=num('cp'),cn=num('cn'),ct=num('ct'),jp=num('jp'),jn=num('jn'),jt=num('jt'),js=num('js'),wage=num('wage'),m=[];
+  const N=en+cn+jn,week=ep*en+cp*cn+jp*jn;
+  const jmeal=jt+(jn?js/jn:0);// 自炊1食の時間
+  const tWeek=et*en+ct*cn+jt*jn+(jn?js:0);
+  $('s-jtime').textContent=jt||js?hm(jn?jmeal:jt+js):'—';
+  if(!week&&!N){$('r-big').textContent='—';$('bar').hidden=true;$('r-sub').textContent='1食の値段と週の回数を入れると、食費が出ます。';['s-year','s-day','s-meal','s-cnt','s-time','s-wo','s-wc'].forEach(k=>$(k).textContent='—');
+    $('v-big').textContent='—';$('v-sub').textContent='外食・コンビニと、自炊の材料費を入れると出ます。';$('tb').innerHTML='';$('tb2').innerHTML='';$('msg').textContent='';tips({});return}
+  if(N>21)m.push(`1週間の食事が${+N.toFixed(1)}回で、1日3食×7日＝21回より多くなっています。おやつや夜食もふくめるならそのままでOKです。`);
+  [['ep','en','外食'],['cp','cn','コンビニ・お弁当'],['jp','jn','自炊']].forEach(([p,n,nm])=>{if(num(n)&&!num(p))m.push(`${nm}の1食の値段が入っていません（0円で計算）。`)});
+  $('r-big').innerHTML=`${yen(week*WM)} <small>（1週間 ${yen(week)}）</small>`;
+  const parts=[['e',ep*en],['c',cp*cn],['j',jp*jn]].filter(x=>x[1]>0);
+  $('bar').hidden=!parts.length;$('bar').innerHTML=parts.map(([k,v])=>`<div style="flex:${v};background:${C[k]}">${v/week>=.15?NM[k].replace('・お弁当','')+' '+Math.round(v/week*100)+'%':''}</div>`).join('');
+  const big=parts.slice().sort((a,b)=>b[1]-a[1])[0];
+  $('r-sub').innerHTML=big?`食費のうち、いちばん多いのは <b>${NM[big[0]]}</b>（1か月 ${yen(big[1]*WM)}・${Math.round(big[1]/week*100)}%）です。`:'';
+  $('s-year').textContent=man(week*WY);$('s-day').textContent=yen(week/7);$('s-meal').textContent=N?yen(week/N):'—';
+  $('s-cnt').innerHTML=N?`${+N.toFixed(1)}回<br><small>自炊 ${Math.round(jn/N*100)}%</small>`:'—';
+  $('s-time').textContent=tWeek?hm(tWeek*WM):'—';
+  // 全部自炊にしたら
+  const outN=en+cn,outCost=ep*en+cp*cn,toJ=jp*outN,sv=outCost-toJ;
+  if(!outN){$('v-big').textContent='—';$('v-sub').textContent=jn?'外食・コンビニがないので、もう全部自炊です 👏':'外食・コンビニの回数を入れると出ます。'}
+  else if(!jp){$('v-big').textContent='—';$('v-sub').textContent='自炊の1食の材料費を入れると出ます。'}
+  else{const addT=(jmeal*outN-(et*en+ct*cn)+(jn?0:js))*WM;
+    $('v-big').innerHTML=sv>0?`1か月 ${yen(sv*WM)} 浮く <small>（1年で ${man(sv*WY)}）</small>`:`浮きません <small>（1か月 ${yen(-sv*WM)} 高くなる）</small>`;
+    $('v-sub').innerHTML=`食費は1か月 <b>${yen(week*WM)}</b> → <b>${yen((week-sv)*WM)}</b>（${Math.abs(Math.round(sv/week*100))}%${sv>=0?'へる':'ふえる'}）。${addT>0?`そのかわり、食事の用意の時間が1か月に <b>${hm(addT)}</b> ふえます。`:addT<0?`食事の用意の時間は1か月に${hm(-addT)}へります。`:''}${sv>0?`<br>10年つづけると約 <b>${man(sv*WY*10)}</b> です。`:''}`}
+  // 時給換算
+  const rate=(p,t)=>{if(!p||!jp)return null;const save=p-jp,add=jmeal-t;if(save<=0)return {s:'得にならない',v:-1};if(add<=0)return {s:'時間もへる',v:Infinity};return {s:yen(save/(add/60)),v:save/(add/60)}};
+  const wo=rate(ep,et),wc=rate(cp,ct);
+  const show=(id,r)=>{$(id).innerHTML=!r?'—':r.s+(wage&&r.v>0&&isFinite(r.v)?`<br><small style="color:${r.v>=wage?'#047857':'#b45309'}">${r.v>=wage?'時給より高い':'時給より低い'}</small>`:'')};
+  show('s-wo',wo);show('s-wc',wc);
+  // くらべの表
+  $('tb').innerHTML=[['e',ep,en,et],['c',cp,cn,ct],['j',jp,jn,jn?jmeal:jt+js]].map(([k,p,n,t])=>`<tr><td><span class="dot" style="background:${C[k]}"></span>${NM[k]}</td><td>${p?yen(p):'—'}</td><td>${n?+n.toFixed(1)+'回':'—'}</td><td>${yen(p*n*WM)}</td><td>${man(p*n*WY)}</td><td>${t?hm(t):'—'}</td></tr>`).join('')+
+    `<tr class="me"><td>合計</td><td>${N?yen(week/N):'—'}</td><td>${+N.toFixed(1)}回</td><td>${yen(week*WM)}</td><td>${man(week*WY)}</td><td>${tWeek?hm(tWeek*WM)+'/月':'—'}</td></tr>`;
+  // 1回ずつ自炊に
+  const seq=[];for(let i=0;i<Math.floor(en);i++)seq.push({p:ep,t:et});for(let i=0;i<Math.floor(cn);i++)seq.push({p:cp,t:ct});
+  seq.sort((a,b)=>b.p-a.p);
+  if(!jp||!seq.length){$('tb2').innerHTML=`<tr><td colspan="4" style="text-align:left;white-space:normal">${!seq.length?'外食・コンビニの回数を入れると出ます。':'自炊の材料費を入れると出ます。'}</td></tr>`}
+  else{let s=0,tt=0;const rows=[];const extraShop=jn?0:js;
+    seq.slice(0,14).forEach((x,i)=>{s+=x.p-jp;tt+=jmeal-x.t;rows.push(`<tr class="${i+1===seq.length?'me':''}"><td>${i+1}回${i+1===seq.length?'（全部）':''}</td><td style="color:${s>=0?'#047857':'#b91c1c'}">${s>=0?'':'−'}${yen(Math.abs(s*WM))}</td><td>${man(s*WY)}</td><td>${hm(Math.max((tt+extraShop)*WM,0))}</td></tr>`)});
+    $('tb2').innerHTML=rows.join('')}
+  $('msg').textContent=m.join(' ');
+  tips({ep,en,cp,cn,jp,jn,jt,js,wage,wo,wc,week,N})}
+function tips(o){const t=[];
+  if(!o.N){$('tips').innerHTML='<li>だいたいの値段で大丈夫です。1週間のレシートを見て、平均を出すとより正確になります。</li>';return}
+  if(o.ep&&o.en>=5)t.push('外食が週5回以上です。昼だけお弁当を作る、学食や社員食堂を使うなど、1回の値段が安い方法に変えると差が出やすいです。');
+  if(o.cp&&o.cn>=5)t.push('コンビニが多めです。飲みものやおかしを「ついで買い」していないか見直すと、1回100〜200円へることもあります。');
+  if(o.jp&&o.jt>=45)t.push('自炊1食に45分以上かかっています。作り置き・まとめて切る・電子レンジ料理で時間をへらすと、自炊の時給が上がります。');
+  if(o.wage&&o.wo&&o.wo.v>0&&isFinite(o.wo.v)&&o.wo.v<o.wage)t.push('自炊の時給がバイトの時給より低めです。ただし、料理は健康や将来の節約にもつながるので、お金だけで決めなくてOKです。');
+  if(o.jp&&o.jn)t.push('お米はまとめて炊いて冷凍しておくと、自炊の回数をふやしやすくなります。');
+  t.push('食費は「1か月の予算」を決めて、週ごとに分けて管理すると使いすぎに気づきやすくなります。');
+  $('tips').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+document.querySelectorAll('.chips[data-for]').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const el=$(c.dataset.for);el.value=b.dataset.v;el.dispatchEvent(new Event('input',{bubbles:true}))}));
+document.addEventListener('input',calc);document.addEventListener('change',calc);
+calc();window.addEventListener('load',calc);
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
