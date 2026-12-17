@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>フリマの手数料・利益計算｜販売価格・送料・仕入れ値から手元に残る金額と利益率、ほしい利益から値段を逆算 | べんりツール箱</title>
+<meta name="description" content="フリマアプリで売ったときの販売手数料・送料を引いた「手元に入るお金」と、仕入れ値・梱包材を引いた利益・利益率を計算する無料ツール。メルカリ・ラクマ・Yahoo!フリマなどの手数料（%）は自分で入れる形。赤字にならない最低の値段、値下げしたときの利益の表、ほしい利益から売る値段の逆算、自分で作る送料の早見表つき。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.note{font-size:.85rem;color:var(--sub)}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.tabs button{background:var(--card);color:var(--text);border:1px solid var(--line);font-weight:700;padding:8px 4px;font-size:.88rem;line-height:1.35;min-height:52px}
+.tabs button small{font-weight:500;font-size:.72rem;color:var(--sub)}
+.tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs button.on small{color:#dbeafe}
+.opts>div{min-width:0}
+.opts input,.opts select{width:100%;min-width:0;font-size:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g2>div{min-width:0}
+.tm{display:flex;align-items:center;gap:6px}.tm input{width:100%;min-width:0}.tm span{flex:none;white-space:nowrap;font-size:.9rem}
+.pre{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:4px 0 2px;-webkit-overflow-scrolling:touch}
+.pre button{flex:none;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:5px 11px;font-size:.82rem;min-height:36px;white-space:nowrap}
+.pre button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+.pre .em{font-size:.8rem;color:var(--sub);white-space:nowrap;padding:6px 2px}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg.s4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.seg label{display:flex;align-items:center;justify-content:center;text-align:center;min-height:42px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.84rem;line-height:1.3;cursor:pointer}
+.seg label{position:relative}
+.seg input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+.box-h{display:flex;align-items:center;gap:6px;font-weight:800;font-size:.95rem;margin:0}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res.ng{border-color:#fecaca}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.9rem;font-weight:800;color:#047857;line-height:1.35;overflow-wrap:anywhere}
+.res.ng .big{color:#dc2626}
+.res .big small{font-size:.95rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.8}
+.bar{display:flex;height:22px;border-radius:8px;overflow:hidden;margin:10px 0 4px;background:#f1f5f9}
+.bar i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.82rem}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;background:var(--c)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.25rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.3em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;margin:8px 0}
+.tw table{width:100%;border-collapse:collapse;font-size:.88rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:8px;text-align:right;white-space:nowrap}
+.tw th:first-child,.tw td:first-child{text-align:left}
+#sb td:first-child{white-space:normal;min-width:8em}
+.tw th{background:#f8fafc;color:var(--sub);font-size:.78rem}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.on td{background:#ecfdf5;font-weight:700}
+.tw tr.pk{cursor:pointer}
+.tw td.m{color:#dc2626;font-weight:700}
+.ships{display:grid;gap:8px}
+.ship{display:grid;grid-template-columns:minmax(0,1fr) 6.5em auto;gap:6px;align-items:center;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px}
+.ship input{min-width:0;width:100%;font-size:16px}
+.ship .memo2{grid-column:1/3}
+.ship .del{padding:6px 10px;background:#fff;color:#64748b;border:1px solid var(--line)}
+.addrow{display:flex;gap:8px;flex-wrap:wrap}
+.addrow button{flex:1;min-width:9em;font-weight:700}
+.tips{margin:8px 0 0;padding-left:1.2em;line-height:1.7;font-size:.92rem}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>フリマの手数料と利益計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">フリマアプリで売ったときに、販売手数料と送料を引いて手元に入るお金と、仕入れ値を引いた利益・利益率を計算します。ほしい利益から売る値段の逆算と、自分で作る送料の早見表つき。入力内容は送信されません。</p>
+
+<div class="tabs" role="tablist">
+  <button type="button" id="t-profit" data-t="1" class="on">利益を出す<br><small>この値段で売ると？</small></button>
+  <button type="button" id="t-price" data-t="2">値段を逆算<br><small>いくらで売る？</small></button>
+  <button type="button" id="t-ship" data-t="3">送料の早見表<br><small>自分で作る</small></button>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts pane" data-p="1">
+  <div><div class="lbl"><label for="f-p">販売価格</label> <button type="button" class="i" data-tip="フリマアプリに出品する（売れた）値段です。送料こみ（出品者が送料を払う）の値段を入れます。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="f-p" type="number" inputmode="numeric" min="0" placeholder="例: 3000"><span>円</span></div></div>
+</div>
+
+<div class="opts pane" data-p="2" hidden>
+  <div class="seg"><label><input type="radio" name="gm" value="yen" checked>ほしい利益（円）</label><label><input type="radio" name="gm" value="pct">ほしい利益率（%）</label></div>
+  <div><div class="lbl"><label for="g-t" id="g-tl">ほしい利益</label> <button type="button" class="i" id="g-ti" data-tip="" aria-label="説明">i</button></div>
+    <div class="tm"><input id="g-t" type="number" inputmode="decimal" min="0" placeholder="例: 1000"><span id="g-tu">円</span></div></div>
+  <div><div class="lbl">きりのいい値段にする <button type="button" class="i" data-tip="計算した値段を、10円・50円・100円単位に切り上げます。切り上げるので、利益はほしい金額より少し多くなります。" aria-label="説明">i</button></div>
+    <div class="seg s4"><label><input type="radio" name="gu" value="1" checked>1円</label><label><input type="radio" name="gu" value="10">10円</label><label><input type="radio" name="gu" value="50">50円</label><label><input type="radio" name="gu" value="100">100円</label></div></div>
+</div>
+
+<div class="opts pane" data-p="3" hidden>
+  <p class="box-h">🚚 自分の送料の早見表 <button type="button" class="i" data-tip="よく使う発送方法の名前と送料を入れておくと、「利益を出す」「値段を逆算」で押すだけで送料が入ります。送料はアプリや時期で変わるので、アプリの画面で確かめた金額を入れてください。この端末の中だけに保存します。" aria-label="説明">i</button></p>
+  <p class="note" style="margin:0">送料はアプリや発送方法で変わります。アプリの「配送方法」の画面で確かめた金額を入れてください（20行まで）。</p>
+  <div class="ships" id="ships"></div>
+  <div class="addrow"><button type="button" class="ghost" id="s-add">＋ 1行ふやす</button><button type="button" class="ghost" id="s-tpl">名前の例を入れる</button></div>
+</div>
+
+<div class="opts" id="costs">
+  <div><div class="lbl"><label for="f-r">販売手数料</label> <button type="button" class="i" data-tip="売れたときにアプリに引かれる手数料の割合です。アプリによってちがい、変わることもあるので、アプリのヘルプや出品画面で確かめて入れてください。手数料は1円未満を切り捨てて計算します。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="f-r" type="number" inputmode="decimal" min="0" max="99" step="0.1" placeholder="例: 10"><span>%</span></div>
+    <div class="pre" id="r-pre"></div></div>
+  <div><div class="lbl"><label for="f-s">送料（出品者が払う）</label> <button type="button" class="i" data-tip="商品を送るのにかかる送料です。「送料こみ」で出品するときは出品者が払います。購入者が払う「着払い」なら0（空欄）のままでOKです。下のボタンは「送料の早見表」タブで自分で作れます。" aria-label="説明">i</button></div>
+    <div class="tm"><input id="f-s" type="number" inputmode="numeric" min="0" placeholder="例: 210"><span>円</span></div>
+    <div class="pre" id="s-pre"></div></div>
+  <div class="g2">
+    <div><div class="lbl"><label for="f-c">仕入れ値</label> <button type="button" class="i" data-tip="その商品を買ったときの値段です。家にある使わない物を売るなら0（空欄）でかまいません。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="f-c" type="number" inputmode="numeric" min="0" placeholder="例: 1200"><span>円</span></div></div>
+    <div><div class="lbl"><label for="f-m">梱包材・そのほか</label> <button type="button" class="i" data-tip="封筒・箱・緩衝材（プチプチ）・テープなどの代金や、売上金を引き出すときの振込手数料など、1つ売るのにかかるそのほかのお金です。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="f-m" type="number" inputmode="numeric" min="0" placeholder="例: 50"><span>円</span></div></div>
+  </div>
+</div>
+
+<p id="msg" aria-live="polite"></p>
+
+<div class="res" id="res"><div class="lb"><span id="r-lb">利益</span> <button type="button" class="i" id="r-i" data-tip="" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div>
+  <div class="sub" id="r-sub">販売価格などを入れると、ここに結果が出ます。</div>
+  <div class="bar" id="bar"></div>
+  <div class="leg" id="leg"></div>
+</div>
+
+<div id="out">
+<div class="stats">
+  <div class="stat"><div class="n" id="s-in">—</div><div class="l">手元に入るお金 <button type="button" class="i" data-tip="販売価格から販売手数料と送料を引いた、アプリの売上金になる金額です。仕入れ値や梱包材はまだ引いていません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-rate">—</div><div class="l">利益率 <button type="button" class="i" data-tip="利益が販売価格の何%かです。利益÷販売価格×100で出します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-fee">—</div><div class="l">販売手数料 <button type="button" class="i" data-tip="販売価格×手数料の割合（1円未満切り捨て）です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-min">—</div><div class="l">赤字にならない値段 <button type="button" class="i" data-tip="送料・仕入れ値・梱包材をはらっても、利益が0円以上になるいちばん安い値段です。これより安くすると赤字になります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-roi">—</div><div class="l">仕入れ値の何倍 <button type="button" class="i" data-tip="手元に入るお金が仕入れ値の何倍かです。仕入れて売るとき、お金がどれだけ増えたかのめやすです（仕入れ値が0なら出しません）。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub" id="h-tbl">値下げしたときの利益 <button type="button" class="i" id="h-tbl-i" data-tip="今の値段から値下げしたとき、利益がどう変わるかの表です。行を押すと、その値段にします。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+
+<div id="shipcmp" hidden>
+<h2 class="sub">発送方法ごとの利益 <button type="button" class="i" data-tip="送料の早見表に入れた発送方法ごとに、今の値段で売ったときの利益をくらべます。行を押すと、その送料にします。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>発送方法</th><th>送料</th><th>利益</th><th>利益率</th></tr></thead><tbody id="sb"></tbody></table></div>
+</div>
+<ul class="tips" id="tips"></ul>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、フリマアプリで物を売るときに「結局いくら残るの？」をすぐ確かめるためのものです。売れた値段がそのまま入るわけではなく、アプリに<mark class="t">販売手数料</mark>が引かれ、送料こみで出品したなら<mark class="t">送料</mark>も出品者が払います。そこから仕入れ値や梱包材の代金を引いたのが、本当の<mark class="t">利益</mark>です。<mark class="k">手元に入るお金＝販売価格−販売手数料−送料、利益＝手元に入るお金−仕入れ値−梱包材など</mark>で計算します。</p>
+<p>「<b>利益を出す</b>」タブでは、販売価格・手数料（%）・送料・仕入れ値・梱包材を入れると、利益と<mark class="t">利益率</mark>、手数料の金額、赤字にならないいちばん安い値段がわかります。下の表には、100円・300円・500円などと値下げしたときの利益が出るので、値下げのお願い（値下げ交渉）が来たときに、どこまで下げられるかの判断に使えます。手数料の割合はアプリによってちがい、変わることもあるので、<mark class="k">アプリのヘルプや出品画面で確かめた%を入れてください</mark>。</p>
+<p>「<b>値段を逆算</b>」タブでは、「利益を1,000円にしたい」「利益率を30%にしたい」のように目標を入れると、いくらで出品すればいいかを出します。きりのいい値段（10円・50円・100円単位）に切り上げることもできます。「<b>送料の早見表</b>」タブでは、よく使う発送方法の名前と送料を自分で入れておくと、ボタンを押すだけで送料が入り、<mark class="k">発送方法ごとの利益のくらべ</mark>も表示されます。</p>
+<p>ここで出す金額は<b>めやす</b>です。アプリのキャンペーン、ポイント、売上金の振込手数料、支払い方法によって実際の金額は変わることがあります。不用品の売却は基本的に税金がかかりませんが、仕入れて売る副業として続ける場合は、「副業・バイトの確定申告チェック」で申告が必要か確かめておきましょう。入力した内容はこの端末の中だけで計算・保存され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>販売手数料（%）・送料・仕入れ値を入れます。</li><li>「利益を出す」なら販売価格を、「値段を逆算」ならほしい利益を入れます。</li><li>手元に入るお金・利益・利益率、または売る値段が出ます。</li></ol>
+  <div class="tips">💡 「送料の早見表」に発送方法と送料を入れておくと、押すだけで送料が入ります。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const yen=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString()+'円';
+const pct=n=>(Math.round(n*10)/10).toLocaleString()+'%';
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
+const SKEY='benri-furima-ship',MAXS=20;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+let tab='1';
+let ships=[];
+try{if(!memoOff())ships=(JSON.parse(localStorage.getItem(SKEY))||[]).slice(0,MAXS).map(s=>({n:String(s.n||'').slice(0,40),p:String(s.p||'').slice(0,8),m:String(s.m||'').slice(0,40)}))}catch(e){ships=[]}
+const saveShips=()=>{if(memoOff())return;try{localStorage.setItem(SKEY,JSON.stringify(ships))}catch(e){}};
+
+// 手数料は1円未満切り捨て（めやす）
+const feeOf=(p,r)=>Math.floor(p*r/100+1e-9);
+const calcAt=(p,r,s,c,m)=>{const fee=feeOf(p,r),inn=p-fee-s,pro=inn-c-m;return{p,fee,inn,pro,rate:p>0?pro/p*100:0}};
+// 利益が target 以上になるいちばん安い値段（整数）。mode: yen/pct
+function needPrice(r,K,target,mode){
+  const R=r/100;
+  if(mode==='pct'){const t=target/100;if(1-R-t<=0)return null;
+    let p=Math.max(0,Math.floor(K/(1-R-t))-3);
+    for(let i=0;i<2000000;i++,p++){if(p>0&&p-feeOf(p,r)-K>=t*p-1e-9)return p}return null}
+  if(R>=1)return null;
+  let p=Math.max(0,Math.floor((K+target)/(1-R))-3);
+  for(let i=0;i<100;i++,p++){if(p-feeOf(p,r)-K>=target)return p}return null;
+}
+
+const RPRE=[['5%',5],['6.6%',6.6],['8%',8],['10%',10],['手数料なし',0]];
+function renderPre(){
+  const r=$('f-r').value;
+  $('r-pre').innerHTML=RPRE.map(x=>`<button type="button" data-r="${x[1]}" class="${r!==''&&parseFloat(r)===x[1]?'on':''}">${x[0]}</button>`).join('');
+  const sv=$('f-s').value,list=ships.filter(s=>s.p!==''&&isFinite(parseFloat(s.p)));
+  $('s-pre').innerHTML=list.length?list.map((s,i)=>`<button type="button" data-s="${parseFloat(s.p)}" class="${sv!==''&&parseFloat(sv)===parseFloat(s.p)?'on':''}">${esc(s.n||'送料'+(i+1))} <small>${parseFloat(s.p).toLocaleString()}円</small></button>`).join('')
+    :'<span class="em">「送料の早見表」タブで、よく使う送料を登録できます</span><button type="button" data-go="3">登録する</button>';
+}
+function renderShips(){
+  $('ships').innerHTML=ships.length?ships.map((s,i)=>`<div class="ship" data-i="${i}">
+    <input data-k="n" type="text" maxlength="40" value="${esc(s.n)}" placeholder="発送方法の名前" aria-label="発送方法の名前">
+    <div class="tm"><input data-k="p" type="number" inputmode="numeric" min="0" value="${esc(s.p)}" placeholder="送料" aria-label="送料"><span>円</span></div>
+    <button type="button" class="del" aria-label="この行を消す">✕</button>
+    <input class="memo2" data-k="m" type="text" maxlength="40" value="${esc(s.m)}" placeholder="メモ（サイズ・厚さ・重さなど）" aria-label="メモ">
+  </div>`).join(''):'<p class="note" style="margin:0">まだありません。「＋ 1行ふやす」で追加してください。</p>';
+  $('s-add').disabled=ships.length>=MAXS;
+}
+
+function calc(){
+  const r=Math.max(0,num('f-r')),s=Math.max(0,num('f-s')),c=Math.max(0,num('f-c')),m=Math.max(0,num('f-m')),K=s+c+m;
+  const msgs=[];
+  if(r>=100)msgs.push('販売手数料が100%以上になっています。入れまちがいがないか確かめてください。');
+  else if($('f-r').value===''&&(num('f-p')||num('g-t')))msgs.push('販売手数料が空欄なので0%として計算しています。アプリの手数料（%）を入れてください。');
+  let p,mode=null,u=1;
+  const res=$('res');
+  if(tab==='2'){
+    mode=document.querySelector('input[name=gm]:checked').value;u=+document.querySelector('input[name=gu]:checked').value;
+    const t=Math.max(0,num('g-t'));
+    $('r-lb').textContent='この値段で出品すると目標どおり';
+    $('r-i').dataset.tip='目標の利益（または利益率）になる、いちばん安い販売価格です。きりのいい値段を選んだときは、その単位に切り上げています。';
+    if($('g-t').value===''&&!K){p=null}
+    else{
+      if(mode==='pct'&&t>=100-r){msgs.push(`利益率は「100%−手数料${pct(r)}」＝${pct(Math.max(0,100-r))}より高くはできません。`);p=null}
+      else{p=needPrice(r,K,t,mode);if(p!=null&&u>1)p=Math.ceil(p/u)*u}
+    }
+  }else{
+    $('r-lb').textContent='利益';
+    $('r-i').dataset.tip='販売価格から販売手数料・送料・仕入れ値・梱包材などを引いて、最後に残るお金です。マイナスなら赤字です。';
+    p=$('f-p').value===''?null:Math.max(0,num('f-p'));
+  }
+  $('msg').textContent=msgs.join(' ');
+  const empty=()=>{res.classList.remove('ng');$('r-big').textContent='—';
+    $('r-sub').textContent=tab==='2'?'ほしい利益（または利益率）と、手数料・送料などを入れると、売る値段が出ます。':'販売価格などを入れると、ここに結果が出ます。';
+    $('bar').innerHTML='';$('leg').innerHTML='';['s-in','s-rate','s-fee','s-min','s-roi'].forEach(i=>$(i).textContent='—');
+    $('th').innerHTML='';$('tb').innerHTML='<tr><td style="text-align:center;color:var(--sub)">入れると出ます</td></tr>';$('shipcmp').hidden=true;$('tips').innerHTML=''};
+  const minP=r<100&&K>0?needPrice(r,K,0,'yen'):null;
+  if(p==null){empty();if(minP!=null)$('s-min').textContent=yen(minP);return}
+  const x=calcAt(p,r,s,c,m);
+  res.classList.toggle('ng',x.pro<0);
+  if(tab==='2'){
+    $('r-big').innerHTML=`${yen(p)} <small>で出品</small>`;
+    $('r-sub').innerHTML=`利益 <b>${yen(x.pro)}</b>（利益率 ${pct(x.rate)}）・手元に入るお金 ${yen(x.inn)}<br>手数料 ${yen(x.fee)}・送料 ${yen(s)}・仕入れ値 ${yen(c)}${m?`・梱包材など ${yen(m)}`:''}`;
+  }else{
+    $('r-big').innerHTML=`${yen(x.pro)} <small>${x.pro<0?'赤字':'のこる'}</small>`;
+    $('r-sub').innerHTML=`${yen(p)} で売ると、手数料 ${yen(x.fee)}・送料 ${yen(s)} が引かれて <b>${yen(x.inn)}</b> が手元に入り、`+
+      `仕入れ値${m?'・梱包材など':''}を引いて <b>${yen(x.pro)}</b> ${x.pro<0?'の赤字です。':'の利益です。'}`;
+  }
+  // 内訳の帯
+  const parts=[['販売手数料',x.fee,'#f97316'],['送料',s,'#3b82f6'],['仕入れ値',c,'#a855f7'],['梱包材など',m,'#94a3b8'],['利益',Math.max(0,x.pro),'#10b981']].filter(q=>q[1]>0);
+  const tot=Math.max(p,parts.reduce((a,q)=>a+q[1],0));
+  $('bar').innerHTML=tot?parts.map(q=>`<i style="width:${q[1]/tot*100}%;background:${q[2]}" title="${q[0]}"></i>`).join(''):'';
+  $('leg').innerHTML=parts.map(q=>`<span style="--c:${q[2]}">${q[0]} ${yen(q[1])}（${p?pct(q[1]/p*100):'—'}）</span>`).join('')+(x.pro<0?`<span style="--c:#dc2626">足りない分 ${yen(-x.pro)}</span>`:'');
+  $('s-in').textContent=yen(x.inn);$('s-rate').textContent=p?pct(x.rate):'—';$('s-fee').textContent=yen(x.fee);
+  $('s-min').textContent=minP!=null?yen(minP):'—';
+  $('s-roi').textContent=c>0?(Math.round((x.inn-m)/c*100)/100).toLocaleString()+'倍':'—';
+  // 表
+  let rows;
+  if(tab==='2'){
+    $('h-tbl').firstChild.textContent='値段ごとの利益 ';$('h-tbl-i').dataset.tip='出す値段の前後で、利益と利益率がどう変わるかの表です。行を押すと「利益を出す」タブでその値段にします。';
+    const st=u>1?u:(p>=10000?500:p>=3000?100:p>=1000?50:10);
+    const base=Math.round(p/st)*st;rows=[];for(let k=-3;k<=3;k++){const q=base+k*st;if(q>0)rows.push(q)}
+    if(!rows.includes(p))rows.push(p);
+  }else{
+    $('h-tbl').firstChild.textContent='値下げしたときの利益 ';$('h-tbl-i').dataset.tip='今の値段から値下げしたとき、利益がどう変わるかの表です。行を押すと、その値段にします。';
+    rows=[p,p-100,p-200,p-300,p-500,p-1000,Math.round(p*0.9),Math.round(p*0.8)];
+    if(minP!=null)rows.push(minP);
+  }
+  rows=[...new Set(rows.filter(q=>q>0))].sort((a,b)=>b-a);
+  $('th').innerHTML=`<tr><th>販売価格</th>${tab==='1'?'<th>値下げ</th>':''}<th>手元に入る</th><th>利益</th><th>利益率</th></tr>`;
+  $('tb').innerHTML=rows.map(q=>{const y=calcAt(q,r,s,c,m);const lab=tab==='1'&&q!==p?(q===minP?'赤字ぎりぎり':'−'+yen(p-q)+(Math.round(p*0.9)===q?'（1割引き）':Math.round(p*0.8)===q?'（2割引き）':'')):(tab==='1'?'今の値段':'');
+    return `<tr class="pk${q===p?' on':''}" data-p="${q}"><td>${yen(q)}</td>${tab==='1'?`<td>${lab}</td>`:''}<td>${yen(y.inn)}</td><td class="${y.pro<0?'m':''}">${yen(y.pro)}</td><td class="${y.pro<0?'m':''}">${pct(y.rate)}</td></tr>`}).join('');
+  // 発送方法ごと
+  const list=ships.filter(q=>q.p!==''&&isFinite(parseFloat(q.p)));
+  $('shipcmp').hidden=!list.length;
+  if(list.length){const arr=list.map((q,i)=>({n:q.n||'送料'+(i+1),s:parseFloat(q.p),y:calcAt(p,r,parseFloat(q.p),c,m)})).sort((a,b)=>b.y.pro-a.y.pro);
+    $('sb').innerHTML=arr.map(a=>`<tr class="pk${a.s===s?' on':''}" data-s="${a.s}"><td>${esc(a.n)}</td><td>${yen(a.s)}</td><td class="${a.y.pro<0?'m':''}">${yen(a.y.pro)}</td><td class="${a.y.pro<0?'m':''}">${pct(a.y.rate)}</td></tr>`).join('')}
+  // ヒント
+  const tips=[];
+  if(x.pro<0&&minP!=null)tips.push(`今の条件では赤字です。${yen(minP)} 以上で売れば赤字になりません。`);
+  if(p>0&&s/p>=0.3)tips.push(`送料が販売価格の ${pct(s/p*100)} をしめています。小さい箱・薄い封筒で送れないか、まとめ売りにできないか考えてみましょう。`);
+  if(tab==='1'&&x.pro>0&&minP!=null&&p-minP>0)tips.push(`値下げのお願いが来ても、あと ${yen(p-minP)} までなら赤字になりません。`);
+  if(c>0&&x.pro>0)tips.push('仕入れて売る副業として続けるなら、1年の利益（所得）によって確定申告が必要なことがあります。');
+  tips.push('手数料・送料はアプリや時期で変わります。出品する前に、アプリの画面で最新の金額を確かめてください。');
+  $('tips').innerHTML=tips.map(t=>`<li>${t}</li>`).join('');
+}
+function show(t){tab=t;document.querySelectorAll('.tabs button').forEach(b=>{b.classList.toggle('on',b.dataset.t===t);b.setAttribute('aria-selected',b.dataset.t===t)});
+  document.querySelectorAll('.pane').forEach(p=>p.hidden=p.dataset.p!==t);
+  ['res','msg','costs','out'].forEach(i=>$(i).hidden=t==='3');
+  calc()}
+function gmLabel(){const pc=document.querySelector('input[name=gm]:checked').value==='pct';
+  $('g-tl').textContent=pc?'ほしい利益率':'ほしい利益';$('g-tu').textContent=pc?'%':'円';$('g-t').placeholder=pc?'例: 30':'例: 1000';
+  $('g-ti').dataset.tip=pc?'利益が販売価格の何%になってほしいかです。30%なら、3,000円で売ったとき900円の利益です。':'1つ売って、手数料・送料・仕入れ値などを引いたあとに残ってほしい金額です。0なら、赤字にならないいちばん安い値段が出ます。'}
+document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.t)});
+$('r-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('f-r').value=b.dataset.r;$('f-r').dispatchEvent(new Event('input',{bubbles:true}))});
+$('s-pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.go){show(b.dataset.go);$('t-ship').scrollIntoView({behavior:'smooth',block:'start'});return}
+  $('f-s').value=b.dataset.s;$('f-s').dispatchEvent(new Event('input',{bubbles:true}))});
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('#ships'))return;if(e.target.name==='gm')gmLabel();renderPre();calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.name==='gm'||e.target.name==='gu'){gmLabel();calc()}});
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr.pk');if(!tr)return;$('f-p').value=tr.dataset.p;if(tab!=='1')show('1');$('f-p').dispatchEvent(new Event('input',{bubbles:true}));$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+$('sb').addEventListener('click',e=>{const tr=e.target.closest('tr.pk');if(!tr)return;$('f-s').value=tr.dataset.s;$('f-s').dispatchEvent(new Event('input',{bubbles:true}))});
+$('ships').addEventListener('input',e=>{const k=e.target.dataset.k,row=e.target.closest('.ship');if(!k||!row)return;ships[+row.dataset.i][k]=e.target.value.slice(0,40);saveShips();renderPre()});
+$('ships').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;ships.splice(+b.closest('.ship').dataset.i,1);saveShips();renderShips();renderPre()});
+$('s-add').addEventListener('click',()=>{if(ships.length>=MAXS)return;ships.push({n:'',p:'',m:''});saveShips();renderShips();renderPre();const a=document.querySelectorAll('.ship');a[a.length-1].querySelector('input').focus()});
+$('s-tpl').addEventListener('click',()=>{const T=['小さい封筒（厚さ3cmまで）','厚めの封筒','小さい箱','60サイズの箱','80サイズの箱','100サイズの箱'];
+  T.forEach(n=>{if(ships.length<MAXS&&!ships.some(s=>s.n===n))ships.push({n,p:'',m:''})});saveShips();renderShips();renderPre()});
+window.btShare=()=>{if(tab==='3')return'';const r=$('r-big').textContent;if(r==='—')return'';
+  return (tab==='2'?'出品する値段：':'利益：')+r.replace(/\s+/g,' ')+'\n'+$('r-sub').textContent+'\n手元に入るお金 '+$('s-in').textContent+'・利益率 '+$('s-rate').textContent+'・赤字にならない値段 '+$('s-min').textContent};
+gmLabel();renderShips();renderPre();calc();
+// 前回「値段を逆算」で入れていたら、そのタブを開く（共通の入力の呼び出しのあと）
+addEventListener('load',()=>{if(/[?&]f\.g-t=/.test(location.search)){document.querySelector('input[name=gm][value=yen]').checked=true;document.querySelector('input[name=gm][value=yen]').dispatchEvent(new Event('change',{bubbles:true}))}gmLabel();renderPre();if(tab==='1'&&$('f-p').value===''&&$('g-t').value!=='')show('2');else calc()});
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
