@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>カフェイン量の計算｜コーヒー・お茶・エナジードリンクで1日何mg？寝る時刻に残る量のめやす | べんりツール箱</title>
+<meta name="description" content="コーヒー・紅茶・緑茶・玉露・エナジードリンクなどの杯数から、1日にとったカフェインの量（mg）を計算する無料ツール。健康な大人の1日400mg、妊娠中の300mg・200mg、子どものめやすとのくらべ、マグカップのコーヒー何杯分、飲んだ時刻と寝る時刻から寝るときに体に残る量のめやすもわかります。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.opts>div,.row2>div,#list,.drk,.drk .g2>div{min-width:0}
+.tm{display:flex;align-items:center;gap:5px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.opts select,.opts input[type=time]{width:100%;min-width:0;box-sizing:border-box}
+.tm span{white-space:nowrap;font-size:.88rem}
+.drk{border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:8px;background:#fff}
+.drk .top{display:flex;gap:6px;align-items:center}
+.drk .top select{flex:1;min-width:0}
+.drk .top .del{padding:6px 10px;font-size:.8rem;background:#fff;color:#b91c1c;border:1px solid #fecaca;flex:none}
+.drk .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px}
+.drk .g2 label{font-size:.74rem;color:var(--sub);font-weight:700;display:flex;align-items:center;gap:4px;margin-bottom:2px}
+.drk input,.drk select{width:100%;min-width:0;box-sizing:border-box}
+.drk .wide{grid-column:1/-1}
+.drk .vv{display:grid;grid-template-columns:minmax(0,1fr) 8em;gap:6px;align-items:center}
+.drk .vv select{font-size:.85rem}
+.tmn{max-width:16em}
+.drk .pa{font-size:.85rem;color:var(--sub);text-align:right}
+.drk .pa b{color:#be185d}
+.drk .warn{font-size:.8rem;color:#b45309;font-weight:700}
+.drk .warn:empty{display:none}
+.cnt{display:flex;align-items:center;gap:4px}
+.cnt button{padding:4px 0;width:32px;flex:none;font-weight:800;background:#fdf2f8;color:#be185d;border:1px solid #fbcfe8}
+.cnt input{text-align:center}
+.tmn{display:flex;gap:4px}
+.tmn button{padding:4px 8px;font-size:.78rem;flex:none}
+#add{width:100%;box-sizing:border-box}
+.res{background:var(--card);border:2px solid #fbcfe8;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.8rem;font-weight:800;color:#be185d;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.meter{position:relative;height:18px;background:#f1f5f9;border-radius:9px;overflow:hidden;margin:10px 0 2px}
+.meter i{display:block;height:100%;background:#f472b6;border-radius:9px}
+.meter i.over{background:#ef4444}
+.mleg{display:flex;justify-content:space-between;font-size:.76rem;color:var(--sub)}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.15rem;line-height:1.4}
+.stat .n small{font-size:.75rem;color:var(--sub);font-weight:600;display:block}
+.alert{border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.7;margin:8px 0}
+.alert.red{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d}
+.alert.ylw{background:#fffbeb;border:1px solid #fde68a;color:#78350f}
+.alert.grn{background:#f0fdf4;border:1px solid #bbf7d0;color:#14532d}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.click{cursor:pointer}
+.tw tr.bed td{background:#fdf2f8;font-weight:700}
+.tw td small{color:var(--sub)}
+.tw td.bar{width:40%;min-width:90px}
+.tw td.bar i{display:block;height:10px;border-radius:5px;background:#f9a8d4}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>カフェイン量の計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">コーヒー・お茶・エナジードリンクなどの杯数から、1日にとったカフェインの量（mg）を計算し、めやすとくらべます。飲んだ時刻と寝る時刻を入れると、寝るときに体に残る量のめやすもわかります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div>
+      <div class="lbl"><label for="who">めやすの区分</label> <button type="button" class="i" data-tip="日本には1日の上限の決まりがないので、海外の機関のめやすとくらべます。健康な大人は1日400mgまで（カナダ保健省。厚生労働省の睡眠ガイド2023も400mgをこえないようにと書いています）。妊娠中・授乳中は300mg（カナダ）か200mg（イギリス・欧州）。子どもは年齢ごとに少なくなります。" aria-label="説明">i</button></div>
+      <select id="who"><option value="a">健康な大人（400mg）</option><option value="p3">妊娠中・授乳中（300mg）</option><option value="p2">妊娠中（200mg・イギリス/欧州）</option><option value="k13">13歳以上の子ども（体重×2.5mg）</option><option value="k10">10〜12歳（85mg）</option><option value="k7">7〜9歳（62.5mg）</option><option value="k4">4〜6歳（45mg）</option></select>
+    </div>
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="w">体重</label> <button type="button" class="i" data-tip="13歳以上の子どもは「体重1kgあたり2.5mg」がめやすなので、体重が必要です。大人は、体重1kgあたり何mgかを出すのに使います（なくてもOK）。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="w" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 55"><span>kg</span></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="bed">寝る時刻</label> <button type="button" class="i" data-tip="入れると、寝るときに体に残っているカフェインの量のめやすを出します。飲んだ時刻も入れてください。" aria-label="説明">i</button></div>
+      <input id="bed" type="time">
+    </div>
+  </div>
+    <div>
+      <div class="lbl"><label for="hl">体からぬける速さ</label> <button type="button" class="i" data-tip="カフェインが体の中で半分にへるまでの時間（半減期）です。日本人では約3〜7時間と人によってちがいます（睡眠ガイド2023）。わからなければ5時間のままで計算します。妊娠中は、もっと長くなります。" aria-label="説明">i</button></div>
+      <select id="hl"><option value="5">半分になるまで5時間（めやす）</option><option value="3">半分になるまで3時間（早い人）</option><option value="4">半分になるまで4時間</option><option value="6">半分になるまで6時間</option><option value="7">半分になるまで7時間（おそい人）</option></select>
+    </div>
+  <div class="lbl" style="margin-top:4px">飲んだもの <button type="button" class="i" data-tip="種類を選ぶと、よくある量とカフェインの濃さ（日本食品標準成分表など）が入ります。ペットボトル・エナジードリンク・コーラは商品でちがうので、ラベルの「カフェイン〇mg」を入れてください。ラベルが1本あたりの表示なら「1杯あたり」に切りかえます。" aria-label="説明">i</button></div>
+  <div id="list" style="display:grid;gap:8px"></div>
+  <button type="button" class="ghost" id="add">＋ 飲みものを追加</button>
+</div>
+
+<div class="res" id="res"><div class="lb">今日のカフェインの合計 <button type="button" class="i" data-tip="量（ml）×100mlあたりのカフェイン÷100×杯数を、全部足した量です。1杯あたりで入れたものは、その量×杯数です。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+  <div class="meter"><i id="mbar" style="width:0"></i></div><div class="mleg"><span>0mg</span><span id="mlim"></span></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+<div id="alerts"></div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-pc">—</div><div class="l">めやすの何% <button type="button" class="i" data-tip="選んだ区分の1日のめやすにくらべて、今日の合計が何%かです。100%をこえたら、とりすぎのサインです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-left">—</div><div class="l">めやすまであと <button type="button" class="i" data-tip="1日のめやすまで、あと何mgかです。ドリップコーヒー1杯（150ml）で約90mgです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-cup">—</div><div class="l">コーヒー何杯分 <button type="button" class="i" data-tip="マグカップ1杯（237ml）のドリップコーヒー（約142mg）で割った数です。量のくらべのめやすです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-kg">—</div><div class="l">体重1kgあたり <button type="button" class="i" data-tip="合計を体重で割った量です。欧州食品安全機関は、大人が1回にとる量は約3mg/kg（200mg）までなら心配ないとしています。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-gap">—</div><div class="l">最後に飲んでから寝るまで <button type="button" class="i" data-tip="時刻を入れた飲みもののうち、いちばんおそい時刻から寝る時刻までの時間です。寝る時刻が飲んだ時刻より早いときは、次の日の時刻として計算します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-bed">—</div><div class="l">寝るときに残る量 <button type="button" class="i" data-tip="飲んだ時刻から寝る時刻までに、半減期ごとに半分ずつへるとして出しためやすです。時刻を入れた飲みものだけで計算します。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">体に残るカフェインの変化 <button type="button" class="i" data-tip="はじめて飲んだ時刻から、2時間ごとに体に残っている量のめやすです。ピンクの行が寝る時刻です。時刻を入れた飲みものだけで計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>時刻</th><th>残る量</th><th></th></tr></thead><tbody id="tb2"><tr><td colspan="3">飲んだ時刻を入れると出ます</td></tr></tbody></table></div>
+
+<h2 class="sub">飲みものごとの早見表 <button type="button" class="i" data-tip="よくある量でのカフェインのめやすです（日本食品標準成分表・食品安全委員会の資料から）。行を押すと、その飲みものを1杯追加します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>飲みもの（量）</th><th>カフェイン</th><th>100mlあたり</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、1日に飲んだコーヒーやお茶にふくまれる<mark class="t">カフェイン</mark>の合計を計算します。飲みものの種類を選ぶと、ドリップコーヒー1杯150mlなら約<b>90mg</b>のように、よくある量と濃さが入ります。杯数を＋−で合わせ、飲んだ時刻と<b>寝る時刻</b>を入れると、寝るときに体に残っている量のめやすもわかります。</p>
+<p>カフェインの濃さは飲みものでかなりちがいます。100mlあたりで、ドリップコーヒーは<b>60mg</b>、紅茶は30mg、せん茶・ほうじ茶・ウーロン茶は20mgです。いっぽう<mark class="t">玉露</mark>は160mgと、コーヒーよりも多くなります。<mark class="k">エナジードリンクは商品によって1本36〜150mgほどと差が大きいので、ラベルの表示を入れてください</mark>。</p>
+<p>日本には1日の上限の決まりはありませんが、カナダ保健省は健康な大人で<b>1日400mg</b>まで、妊娠中・授乳中は300mgまでとしています。子どもは4〜6歳で45mg、10〜12歳で85mg、13歳以上は体重1kgあたり2.5mgがめやすです。厚生労働省の<mark class="t">健康づくりのための睡眠ガイド2023</mark>でも、1日400mgをこえないようにと書かれています。</p>
+<p>カフェインが体の中で半分にへるまでの<mark class="t">半減期</mark>は、日本人で約3〜7時間です。たとえば半減期5時間の人が夕方5時にコーヒーを飲むと、夜10時にもまだ半分が残っています。<mark class="k">睡眠ガイドでは、夕方以降はカフェインをひかえることがすすめられています</mark>。眠れない日が続くときは、飲む時刻を早めてみましょう。</p>
+<p>このツールの結果はめやすで、体質や体調で大きく変わります。気分が悪い・どうきがするときは、飲むのをやめて医師に相談してください。眠る時刻から逆算するには「睡眠サイクル計算」も使えます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>めやすの区分と、寝る時刻を選びます（時刻はなくてもOK）。</li><li>飲んだものの種類を選び、杯数と飲んだ時刻を入れます。</li><li>カフェインの合計と、寝るときに残る量のめやすが出ます。</li></ol>
+  <div class="tips">💡 早見表の行を押すと、その飲みものを1杯追加できます。エナジードリンクやペットボトルは、ラベルの量を入れてください。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-caffeine-v1',MAX=15;
+// [名前, ml, カフェイン, 単位(100=100mlあたり / 1=1杯あたり), ラベルを見る]
+const P=[['ドリップコーヒー カップ1杯',150,60,100],['ドリップコーヒー マグカップ1杯',237,60,100],['インスタントコーヒー 1杯（粉2g）',140,57,100],['紅茶 カップ1杯',150,30,100],['せん茶 湯のみ1杯',120,20,100],['ほうじ茶 湯のみ1杯',120,20,100],['ウーロン茶 コップ1杯',200,20,100],['玄米茶 湯のみ1杯',120,10,100],['玉露 小さな湯のみ1杯',60,160,100],['抹茶 1杯（粉1.5g）',70,48,1],['ペットボトルのお茶・コーヒー（ラベルを見る）',500,'',100,1],['エナジードリンク（ラベルを見る）',250,'',100,1],['コーラなど炭酸飲料（ラベルを見る）',350,'',100,1],['自分で入れる','','',100]];
+const LIM={a:400,p3:300,p2:200,k10:85,k7:62.5,k4:45};
+const WHO={a:'健康な大人',p3:'妊娠中・授乳中',p2:'妊娠中（イギリス/欧州）',k13:'13歳以上の子ども',k10:'10〜12歳',k7:'7〜9歳',k4:'4〜6歳'};
+const n=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:0};
+const f1=v=>(Math.round(v*10)/10).toLocaleString('ja-JP',{maximumFractionDigits:1});
+const f0=v=>Math.round(v).toLocaleString('ja-JP');
+const one=d=>d.u==1?n(d.v):n(d.ml)*n(d.v)/100;
+const mg=d=>one(d)*n(d.k);
+let S={who:'a',w:'',bed:'',hl:'5',list:[]};
+try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&Array.isArray(o.list))S=Object.assign(S,o)}catch(e){}
+function save(){try{if(localStorage.getItem('bt-memo-off')==='1')return;localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const tmin=s=>{const m=/^(\d{1,2}):(\d{2})/.exec(s||'');return m?+m[1]*60+ +m[2]:null};
+const hhmm=m=>{m=((m%1440)+1440)%1440;return Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0')};
+const hm=m=>{m=Math.round(m);return m<60?m+'分':Math.floor(m/60)+'時間'+(m%60?m%60+'分':'')};
+function draw(){
+  $('list').innerHTML=S.list.map((d,i)=>`<div class="drk" data-i="${i}"><div class="top"><select class="k" aria-label="飲みものの種類">${P.map((p,j)=>`<option value="${j}"${+d.p===j?' selected':''}>${esc(p[0])}</option>`).join('')}</select><button type="button" class="del">消す</button></div>
+  <div class="g2"><div><label>量</label><div class="tm"><input class="ml" type="number" inputmode="decimal" min="0" step="any" value="${esc(d.ml)}" aria-label="量（ml）"><span>ml</span></div></div>
+  <div><label>杯数</label><div class="cnt"><button type="button" class="mi" aria-label="1杯へらす">−</button><input class="kk" type="number" inputmode="decimal" min="0" step="any" value="${esc(d.k)}" aria-label="杯数" style="width:100%;min-width:0"><button type="button" class="pl" aria-label="1杯ふやす">＋</button></div></div>
+  <div class="wide"><label>カフェイン</label><div class="vv"><div class="tm"><input class="v" type="number" inputmode="decimal" min="0" step="any" value="${esc(d.v)}" placeholder="ラベル" aria-label="カフェイン（mg）"><span>mg</span></div><select class="u" aria-label="カフェインの表示"><option value="100"${d.u==1?'':' selected'}>100mlあたり</option><option value="1"${d.u==1?' selected':''}>1杯あたり</option></select></div></div>
+  <div class="wide"><label>飲んだ時刻</label><div class="tmn"><input class="t" type="time" value="${esc(d.t||'')}" aria-label="飲んだ時刻" style="flex:1"><button type="button" class="ghost now">今</button></div></div></div>
+  <div class="warn"></div><div class="pa">カフェイン <b>0mg</b></div></div>`).join('')||'<p class="note" style="margin:0">「＋ 飲みものを追加」か、下の早見表の行を押してください。</p>';
+  $('add').disabled=S.list.length>=MAX;
+}
+function rowInfo(){document.querySelectorAll('.drk').forEach(el=>{const d=S.list[+el.dataset.i];
+  el.querySelector('.pa b').textContent=f1(mg(d))+'mg';
+  el.querySelector('.warn').textContent=(P[+d.p]&&P[+d.p][4]&&!n(d.v))?'ラベルの「カフェイン〇mg」を入れてください（100mlあたりか1杯あたりを右で選びます）':''})}
+function calc(){
+  rowInfo();$('msg').textContent='';
+  const w=n(S.w),hl=n(S.hl)||5,tot=S.list.reduce((a,d)=>a+mg(d),0);
+  const lim=S.who==='k13'?(w?w*2.5:0):LIM[S.who];
+  $('tb').innerHTML=P.slice(0,-1).map((p,j)=>{const lab=p[4],c=p[3]==1?p[2]:p[1]*p[2]/100;
+    return `<tr class="click" data-j="${j}"><td>${esc(p[0].replace('（ラベルを見る）',''))}<br><small>${p[1]}ml</small></td><td>${lab?'<small>ラベルを見る</small>':'約'+f0(c)+'mg'}</td><td>${lab?(j===11?'32〜300mg':'—'):p[3]==1?'<small>粉1.5gで48mg</small>':p[2]+'mg'}</td></tr>`}).join('');
+  $('s-cup').textContent=f1(tot/142.2)+'杯分';
+  $('s-kg').textContent=w?f1(tot/w)+'mg':'—';
+  if(S.who==='k13'&&!w)$('msg').textContent='13歳以上の子どものめやすは体重で決まるので、体重を入れてください。';
+  if(w&&(w<10||w>200))$('msg').textContent='体重が'+f1(w)+'kgになっています。kgで入れてください。';
+  $('mlim').textContent=lim?`${WHO[S.who]}のめやす ${f1(lim)}mg`:'';
+  const r=lim?tot/lim:0;$('mbar').style.width=Math.min(100,r*100)+'%';$('mbar').className=r>1?'over':'';
+  $('s-pc').textContent=lim?f0(r*100)+'%':'—';
+  $('s-left').innerHTML=lim?(tot>lim?`<span style="color:#b91c1c">${f1(tot-lim)}mgオーバー</span>`:f1(lim-tot)+'mg<small>コーヒー約'+f1((lim-tot)/90)+'杯</small>'):'—';
+  if(!S.list.length){$('r-big').textContent='—';$('r-sub').textContent='飲んだものを追加すると、ここにカフェインの合計が出ます。'}
+  else{$('r-big').innerHTML=f1(tot)+'<small>mg</small>';
+    $('r-sub').innerHTML=lim?(r>1?`<b style="color:#b91c1c">${WHO[S.who]}の1日のめやす（${f1(lim)}mg）をこえています（${f0(r*100)}%）。</b>`:`${WHO[S.who]}の1日のめやす（${f1(lim)}mg）の <b>${f0(r*100)}%</b> です。`):'体重を入れると、めやすとくらべます。'}
+  // 寝るときに残る量
+  const timed=S.list.filter(d=>tmin(d.t)!==null&&mg(d)>0),bed=tmin(S.bed);
+  let al='';
+  if(timed.length){
+    const t0=Math.min(...timed.map(d=>tmin(d.t)));
+    // 飲んだ時刻を、はじめの時刻からの分に（はじめより前の時刻は翌日とみなす＝夜中に飲んだ分）
+    const off=d=>{let m=tmin(d.t)-t0;return m<0?m+1440:m};
+    const last=Math.max(...timed.map(off));
+    let bm=null;if(bed!==null){bm=bed-t0;while(bm<last)bm+=1440}
+    const at=m=>timed.reduce((a,d)=>{const o=off(d);return o<=m?a+mg(d)*Math.pow(.5,(m-o)/60/hl):a},0);
+    if(bm!==null){const rb=at(bm),gap=bm-last;
+      $('s-gap').textContent=hm(gap);$('s-bed').innerHTML=f0(rb)+'mg<small>'+hhmm(t0+bm)+'に寝ると</small>';
+      if(rb>=100)al+=`<div class="alert red">🌙 寝る時刻に、まだ <b>約${f0(rb)}mg</b>（コーヒー${f1(rb/90)}杯分）が体に残るめやすです。寝つきが悪くなったり、眠りが浅くなったりすることがあります。</div>`;
+      else if(rb>=50)al+=`<div class="alert ylw">🌙 寝る時刻に約${f0(rb)}mgが残るめやすです。眠りにくい人は、飲む時刻を早めてみましょう。</div>`;
+      else al+=`<div class="alert grn">🌙 寝る時刻に残るのは約${f0(rb)}mgのめやすです。</div>`;
+      const near=timed.filter(d=>{const g=bm-off(d);return g<=9*60&&mg(d)>107});
+      if(near.length)al+=`<div class="alert ylw">睡眠ガイド2023で紹介されている研究では、約107mgより多いカフェインは、<b>寝る約9時間前</b>にとっても夜の眠りに影響することがあるとされています（${near.map(d=>esc(d.t)).join('・')}の分）。</div>`;
+    }else{$('s-gap').textContent='寝る時刻を入れると出ます';$('s-bed').textContent='—'}
+    const late=timed.filter(d=>tmin(d.t)>=16*60);
+    if(late.length)al+=`<div class="alert ylw">夕方以降（16時〜）に飲んだものがあります。睡眠ガイド2023では、夕方以降はカフェインをひかえることがすすめられています。</div>`;
+    // 2時間ごとの表
+    const end=Math.max(bm!==null?bm+120:0,last+600),mx=Math.max(1,...Array.from({length:Math.ceil(end/120)+1},(_,k)=>at(k*120)));
+    let rows='';for(let m=0;m<=end;m+=120){if(bm!==null&&bm>m-120&&bm<m)rows+=tr(bm,true);rows+=tr(m,bm===m)}
+    function tr(m,isBed){const v=at(m);return `<tr${isBed?' class="bed"':''}><td>${hhmm(t0+m)}${m>=1440-t0?' <small>翌日</small>':''}${isBed?' 🌙寝る':''}</td><td>${f0(v)}mg</td><td class="bar"><i style="width:${v/mx*100}%"></i></td></tr>`}
+    $('tb2').innerHTML=rows;
+  }else{$('s-gap').textContent='—';$('s-bed').textContent=S.list.length&&bed!==null?'飲んだ時刻を入れると出ます':'—';$('tb2').innerHTML='<tr><td colspan="3">飲んだ時刻を入れると出ます</td></tr>'}
+  const big=S.list.filter(d=>one(d)>200);
+  if(big.length&&(S.who==='a'))al+=`<div class="alert ylw">1杯で200mgをこえる飲みものがあります。欧州食品安全機関は、大人が1回にとる量は200mgまでなら心配ないとしています。</div>`;
+  if(S.who.startsWith('p'))al+=`<div class="alert ylw">妊娠中は、カフェインが体からぬけるのがかなりおそくなります（食品安全委員会）。体からぬける速さは「7時間」を選ぶと、より安全がわの計算になります。</div>`;
+  $('alerts').innerHTML=al;
+}
+function all(){draw();calc();save()}
+const field=(el,cls)=>el.classList.contains(cls);
+$('list').addEventListener('input',e=>{const c=e.target.closest('.drk');if(!c)return;const d=S.list[+c.dataset.i];
+  for(const [cl,k] of [['ml','ml'],['v','v'],['kk','k'],['t','t']])if(field(e.target,cl))d[k]=e.target.value;calc();save()});
+$('list').addEventListener('change',e=>{const c=e.target.closest('.drk');if(!c)return;const d=S.list[+c.dataset.i];
+  if(field(e.target,'u')){d.u=e.target.value;calc();save();return}
+  if(field(e.target,'t')){d.t=e.target.value;calc();save();return}
+  if(!field(e.target,'k'))return;const p=P[+e.target.value];d.p=+e.target.value;d.ml=String(p[1]);d.v=String(p[2]);d.u=p[3];all()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('button');const c=e.target.closest('.drk');if(!b||!c)return;const i=+c.dataset.i,d=S.list[i];
+  if(field(b,'del')){S.list.splice(i,1);all();return}
+  if(field(b,'now')){const t=new Date();d.t=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');c.querySelector('.t').value=d.t;calc();save();return}
+  if(field(b,'pl')||field(b,'mi')){const k=Math.max(0,n(d.k)+(field(b,'pl')?1:-1));d.k=String(k);c.querySelector('.kk').value=k;calc();save()}});
+function addDrink(j){if(S.list.length>=MAX){$('msg').textContent='飲みものは'+MAX+'こまで追加できます。';return false}
+  const p=P[j];S.list.push({p:j,ml:String(p[1]),v:String(p[2]),u:p[3],k:'1',t:''});all();return true}
+$('add').addEventListener('click',()=>{if(addDrink(0)){const s=document.querySelector('.drk:last-child select');s&&s.focus()}});
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-j]');if(!r)return;const j=+r.dataset.j;
+  const same=S.list.find(d=>+d.p===j&&!d.t&&String(d.ml)===String(P[j][1])&&String(d.v)===String(P[j][2]));
+  if(same){same.k=String(n(same.k)+1);all()}else if(!addDrink(j))return;
+  $('res').scrollIntoView({behavior:'smooth',block:'center'})});
+['who','w','bed','hl'].forEach(id=>{$(id).value=S[id]||($(id).tagName==='SELECT'?$(id).options[0].value:'');['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{S[id]=$(id).value;calc();save()}))});
+window.btShare=()=>{if($('r-big').textContent==='—')return'';
+  return `今日のカフェイン：${$('r-big').textContent}（${$('mlim').textContent}の${$('s-pc').textContent}）`+($('s-bed').textContent.includes('mg')?`\n寝るときに残る量：${$('s-bed').textContent}`:'')+'\n※めやすです'};
+all();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
