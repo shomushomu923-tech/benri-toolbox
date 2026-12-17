@@ -18,7 +18,7 @@
    - 使い方の説明文は広告の下で `<section class="guide">` で囲む。**用語は緑マーカー** `<mark class="t">`、**大事な説明は黄色マーカー** `<mark class="k">`、数字やボタン名は `<b>`。カラフルにしすぎない（色は緑と黄の2色だけ。黄色は1段落に1〜2か所まで。用語の多いページでは、出てくる大事な用語ごとに緑を付けてよい）。オーナーの希望。
    - h1の横に「ⓘ 使い方」ボタン＋`<dialog id="howto" class="help">`（3ステップ）、`</main>`の前に`<div id="related"></div>`、`</body>`の前に`<script src="../common.js"></script>`。既存ツールと同じ形にする。
    - 新ツールは `common.js` の `TOOLS` 一覧と `sitemap.xml` にも1行追加する。
-   - 新ツールには `common.js` の `ICONS` に自作SVGのイラストも1つ足す（48×48、白い線と面、背景はカテゴリ色: 緑=お金 青=勉強 オレンジ=日付・時間 紫=文字 ピンク=体・くじ グレー=その他。人のピクトグラムは入れない＝オーナーの判断）。
+   - 新ツールには `common.js` の `ICONS` に自作SVGのイラストも1つ足す（48×48、白い線と面、背景はカテゴリ色: 緑=お金 青=勉強 オレンジ=日付・時間 紫=文字 ピンク=健康（体）・くじ グレー=その他。人のピクトグラムは入れない＝オーナーの判断）。
 4. `index.html` のカードを更新（「近日公開」を実リンクに）。
 5. `TODO.md` を更新し、`CHANGELOG.md` に1行追記。
 6. 1つのコミットで `main` にpushし、公開用に `gh-pages` にも同じものをpush（`git push origin main main:gh-pages`）。公開URL: https://shorn0618.github.io/benri-toolbox/
