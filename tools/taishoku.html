@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>退職日と有給消化の逆算｜最終出勤日・退職を伝える日はいつ？土日祝つきカレンダー | べんりツール箱</title>
+<meta name="description" content="退職日と残っている有給休暇の日数から、有給を全部使い切れる最終出勤日を逆算する無料ツール。土日・祝日など休みの曜日を入れて計算し、引きつぎを始める日、退職を伝える日のめやす（民法627条の2週間・就業規則の1か月前など）、有給消化の期間をカレンダーで表示します。最終出勤日から退職日を出すこともできます。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.tm{display:flex;align-items:center;gap:6px}
+.opts .tm input[type=number],.opts .tm input[type=date]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.tm select{flex:none;padding:8px 4px}
+.vu{max-width:16em}
+.t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.t2>div{min-width:0}
+.seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:46px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.86rem;line-height:1.3;cursor:pointer}
+.seg input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#f97316;color:#fff;border-color:#f97316}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk label{position:relative;display:flex;align-items:center;justify-content:center;min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;font-weight:700;font-size:.9rem;cursor:pointer}
+.wk input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.wk label:has(input:checked){background:#e2e8f0;color:#475569;border-color:#94a3b8;text-decoration:line-through}
+.chk{display:flex;align-items:center;gap:6px;font-size:.9rem;font-weight:700;margin-top:6px}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.res{background:var(--card);border:2px solid #fed7aa;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.6rem;font-weight:800;color:#c2410c;line-height:1.35;word-break:break-word}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.1rem;word-break:break-word}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b91c1c}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tl{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tl li{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font-size:.9rem;line-height:1.5}
+.tl li:last-child{border-bottom:0}
+.tl li b.d{font-variant-numeric:tabular-nums}
+.tl li.past{color:#94a3b8}
+.tl li.late{background:#fef2f2}
+.tl li .tg{display:inline-block;font-size:.72rem;font-weight:700;border-radius:99px;padding:0 7px;margin-left:4px;background:#ffedd5;color:#c2410c}
+.cals{display:grid;gap:12px}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px}
+.cal h3{margin:2px 4px 6px;font-size:.95rem}
+.cal .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cal .h{text-align:center;font-size:.72rem;color:var(--sub);font-weight:700}
+.cal .c{min-height:40px;border-radius:7px;font-size:.82rem;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;background:#fff;border:1px solid #f1f5f9}
+.cal .c small{font-size:.58rem;font-weight:700;margin-top:2px;white-space:nowrap}
+.cal .c.e{background:transparent;border:0}
+.cal .c.off{background:#f1f5f9;color:#94a3b8}
+.cal .c.hk{background:#e0f2fe;color:#0369a1}
+.cal .c.last{background:#2563eb;color:#fff;font-weight:800}
+.cal .c.yu{background:#d1fae5;color:#047857;font-weight:700}
+.cal .c.half{background:linear-gradient(135deg,#2563eb 50%,#d1fae5 50%);color:#fff;font-weight:800}
+.cal .c.end{outline:3px solid #dc2626;outline-offset:-3px}
+.cal .c.tell{outline:3px solid #a855f7;outline-offset:-3px}
+.cal .c.today{text-decoration:underline}
+.leg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.78rem;color:var(--sub);margin:6px 2px 0}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>退職日と有給消化の逆算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">退職日と残っている有給休暇の日数から、有給を全部使い切れる最終出勤日、引きつぎを始める日、退職を伝える日のめやすを出します。土日・祝日はカレンダーどおりに休みとして数えます。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します（今日の日付は、空欄なら今日にします）。</p>
+
+<div class="opts">
+  <div><div class="lbl">何から計算する？ <button type="button" class="i" data-tip="退職日が決まっているときは「退職日から逆算」、最後に出勤する日が決まっているときは「最終出勤日から計算」をえらびます。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="mode" value="r" checked>退職日から逆算<br>（最終出勤日を出す）</label><label><input type="radio" name="mode" value="f">最終出勤日から計算<br>（退職日を出す）</label></div></div>
+  <div id="w-end"><div class="lbl"><label for="end">退職日</label> <button type="button" class="i" data-tip="会社をやめる日（会社に在籍する最後の日）です。有給休暇を使っている日も、退職日までは会社の人のままです。月末を退職日にする人が多いです。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="end" type="date"></div></div>
+  <div id="w-last" hidden><div class="lbl"><label for="last">最終出勤日</label> <button type="button" class="i" data-tip="最後に会社へ出勤する日です。この日の次の日から有給休暇を使いはじめて、使い切った日を退職日として計算します。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="last" type="date"></div></div>
+  <div class="t2">
+    <div><div class="lbl"><label for="yu">残っている有給</label> <button type="button" class="i" data-tip="今残っている有給休暇の日数です。給与明細や勤怠のシステムで確かめられます。半日（0.5日）単位でも入れられます。わからないときは「有給休暇の日数計算」も使えます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="yu" type="number" inputmode="decimal" min="0" step="0.5" placeholder="例: 15"><span>日</span></div></div>
+    <div><div class="lbl"><label for="hk">引きつぎの日数</label> <button type="button" class="i" data-tip="後任の人への引きつぎに使いたい出勤日の数です。最終出勤日から数えてこの日数ぶん前の出勤日を「引きつぎを始める日」にします。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="hk" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 10"><span>日</span></div></div>
+  </div>
+  <div><div class="lbl">会社の決まり（就業規則） <button type="button" class="i" data-tip="就業規則に「退職の〇か月前（〇日前）までに申し出ること」と書いてあれば入れます。会社との関係をこじらせないためにも、できるだけ合わせるのがおすすめです。わからなければ空欄のままで、民法の2週間だけで計算します。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="rule" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 1"><select id="ru" aria-label="単位"><option value="m">か月前</option><option value="d">日前</option></select></div></div>
+  <div><div class="lbl">休みの曜日 <button type="button" class="i" data-tip="お休みの曜日を押して、線を引いた状態にします。休みの日には有給を使わないので、有給の日数は出勤する日だけで数えます。シフト制で曜日が決まっていない人は、いちばん近い曜日をえらんでください。" aria-label="説明">i</button></div>
+    <div class="wk" id="wk">
+      <label><input type="checkbox" id="w0" checked>日</label><label><input type="checkbox" id="w1">月</label><label><input type="checkbox" id="w2">火</label><label><input type="checkbox" id="w3">水</label><label><input type="checkbox" id="w4">木</label><label><input type="checkbox" id="w5">金</label><label><input type="checkbox" id="w6" checked>土</label>
+    </div>
+    <label class="chk"><input type="checkbox" id="holoff" checked> 祝日・振替休日も休み <button type="button" class="i" data-tip="オンにすると、国民の祝日・振替休日・国民の休日を休みの日として数えます。祝日も出勤する会社ならオフにします。年末年始や夏休みなど会社だけの休みは入っていないので、そのぶんは有給が少なくてすみます。" aria-label="説明">i</button></label></div>
+  <div><div class="lbl"><label for="today">今日の日付</label> <button type="button" class="i" data-tip="今日から退職を伝える日まであと何日か、最終出勤日まで何日出勤するかを出すのに使います。空欄なら今日の日付にします。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="today" type="date"></div></div>
+</div>
+
+<div class="res"><div class="lb" id="r-l">最終出勤日 <button type="button" class="i" data-tip="残っている有給休暇を退職日までに全部使い切るための、最後に出勤する日です。この日の次の出勤日から退職日まで、出勤するはずの日はすべて有給休暇になります。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-tell">—</div><div class="l">伝える日のめやす <button type="button" class="i" data-tip="民法の2週間前・会社の決まり・引きつぎを始める日のうち、いちばん早い日です。この日までに上司に退職の意思を伝えると、予定どおりに進めやすくなります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-left">—</div><div class="l">伝える日まで <button type="button" class="i" data-tip="今日から、伝える日のめやすまであと何日かです。過ぎているときは赤で表示します。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-hk">—</div><div class="l">引きつぎを始める日 <button type="button" class="i" data-tip="最終出勤日から、引きつぎの日数ぶんさかのぼった出勤日です。引きつぎの日数が空欄なら出ません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-per">—</div><div class="l">有給消化の期間 <button type="button" class="i" data-tip="最終出勤日の次の日から退職日までの日数です。あいだの土日・祝日もふくみます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-off">—</div><div class="l">期間中の休みの日 <button type="button" class="i" data-tip="有給消化の期間に入っている、もともと休みの日（休みの曜日・祝日）の数です。この日には有給を使いません。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-work">—</div><div class="l">出勤はあと何日 <button type="button" class="i" data-tip="今日から最終出勤日までの出勤日の数です（今日が出勤日なら今日もふくみます）。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">やることの日付 <button type="button" class="i" data-tip="退職までの流れを日付の順にならべました。もう過ぎた日はうすい色、伝える日が過ぎているときは赤になります。" aria-label="説明">i</button></h2>
+<ul class="tl" id="tl"><li><span>—</span><span>退職日（または最終出勤日）を入れると出ます。</span></li></ul>
+
+<h2 class="sub">カレンダー <button type="button" class="i" data-tip="引きつぎから退職日までを色分けしたカレンダーです。青が最終出勤日、緑が有給休暇、水色が引きつぎ期間、灰色が休みの日です。紫のわくが伝える日のめやす、赤のわくが退職日です。" aria-label="説明">i</button></h2>
+<div class="cals" id="cals"></div>
+<div class="leg"><span><i style="background:#e0f2fe"></i>引きつぎ</span><span><i style="background:#2563eb"></i>最終出勤日</span><span><i style="background:#d1fae5"></i>有給</span><span><i style="background:#f1f5f9;border:1px solid #cbd5e1"></i>休み</span><span><i style="outline:2px solid #a855f7;outline-offset:-2px"></i>伝える日</span><span><i style="outline:2px solid #dc2626;outline-offset:-2px"></i>退職日</span></div>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、会社やバイトをやめるときに「有給休暇を全部使い切るには、いつまで出勤すればいい？」を計算するツールです。<b>退職日</b>と<b>残っている有給の日数</b>を入れると、土日や祝日をのぞいて有給を数え、<mark class="t">最終出勤日</mark>を逆算します。<b>引きつぎの日数</b>と<b>会社の決まり</b>（就業規則の「〇か月前までに申し出る」）を入れると、引きつぎを始める日と、退職を伝える日のめやすもわかります。最後に出勤する日が先に決まっているときは、上で<b>最終出勤日から計算</b>をえらぶと、有給を使い切ったときの退職日が出ます。</p>
+<p>有給休暇は、もともと休みの土日や祝日には使いません。たとえば土日休みで有給が10日残っているなら、最終出勤日の次の日から<b>約2週間</b>が有給の期間になります。<mark class="t">有給消化</mark>中も退職日までは会社に在籍しているので、給料が出て、社会保険にも入ったままです。<mark class="k">有給休暇は働く人の権利なので、退職の前にまとめて使うこともできます</mark>が、引きつぎのことも考えて、早めに上司と相談しておくとスムーズです。</p>
+<p>期間の定めのない雇用（正社員や、契約期間のないバイトなど）の場合、<mark class="t">民法627条</mark>1項では、やめると申し入れた日から<b>2週間</b>がたつと雇用が終わるとされています。このツールでは、退職日の14日前を「民法での期限」として表示します。ただし、<mark class="k">就業規則で「1か月前まで」などと決まっている会社では、できるだけその決まりに合わせて伝えるのがおすすめ</mark>です。契約社員のように期間が決まった契約の人は、ルールがちがう（民法628条）ので、契約書を確かめてください。</p>
+<p>月末を退職日にすると、その月の健康保険や厚生年金の保険料も給料から引かれます。月の途中で退職すると、その月は自分で国民健康保険や国民年金に入ることになります（次の会社にすぐ入る場合などは別です）。祝日は国民の祝日・振替休日・国民の休日を自動で入れていますが、会社だけの休み（年末年始・夏休みなど）は入っていないので、そのぶんは自分で調整してください。くわしい有給の日数は「有給休暇の日数計算」、日付の計算は「日数計算」も使えます。入力した内容は外に送られません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>退職日（または最終出勤日）と、残っている有給の日数を入れます。</li><li>休みの曜日を押して線を引き、引きつぎの日数や会社の決まりがあれば入れます。</li><li>最終出勤日・伝える日のめやす・有給の期間がカレンダーつきで出ます。</li></ol>
+  <div class="tips">💡 会社だけの休み（年末年始など）は入っていないので、その分は有給が少なくてすみます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const WD=['日','月','火','水','木','金','土'];
+const DAY=86400000;
+const U=(y,m,d)=>{const t=new Date(Date.UTC(2000,m-1,d));t.setUTCFullYear(y);return t};
+const wdOf=(y,m,d)=>U(y,m,d).getUTCDay();
+const nth=(y,m,n,w)=>1+((w-wdOf(y,m,1)+7)%7)+(n-1)*7;
+const shun=y=>Math.floor(20.8431+0.242194*(y-1980)-Math.floor((y-1980)/4));
+const shuu=y=>Math.floor(23.2488+0.242194*(y-1980)-Math.floor((y-1980)/4));
+// 祝日（1989〜2099年。「曜日・カレンダー計算」と同じ計算）
+const HC={};
+function hol(y){
+  if(HC[y])return HC[y];
+  const B={},H={};
+  if(y<1989||y>2099)return HC[y]=H;
+  const a=(m,d,n)=>{B[m*100+d]=n};
+  a(1,1,'元日');a(1,y<2000?15:nth(y,1,2,1),'成人の日');a(2,11,'建国記念の日');
+  if(y>=2020)a(2,23,'天皇誕生日');
+  a(3,shun(y),'春分の日');
+  a(4,29,y>=2007?'昭和の日':'みどりの日');
+  a(5,3,'憲法記念日');if(y>=2007)a(5,4,'みどりの日');a(5,5,'こどもの日');
+  if(y===2020)a(7,23,'海の日');else if(y===2021)a(7,22,'海の日');else if(y>=2003)a(7,nth(y,7,3,1),'海の日');else if(y>=1996)a(7,20,'海の日');
+  if(y===2020)a(8,10,'山の日');else if(y===2021)a(8,8,'山の日');else if(y>=2016)a(8,11,'山の日');
+  a(9,y>=2003?nth(y,9,3,1):15,'敬老の日');
+  a(9,shuu(y),'秋分の日');
+  if(y===2020)a(7,24,'スポーツの日');else if(y===2021)a(7,23,'スポーツの日');
+  else if(y>=2020)a(10,nth(y,10,2,1),'スポーツの日');else if(y>=2000)a(10,nth(y,10,2,1),'体育の日');else a(10,10,'体育の日');
+  a(11,3,'文化の日');a(11,23,'勤労感謝の日');
+  if(y<=2018)a(12,23,'天皇誕生日');
+  if(y===2019){a(5,1,'天皇の即位の日');a(10,22,'即位礼正殿の儀')}
+  Object.assign(H,B);
+  const key=t=>(t.getUTCMonth()+1)*100+t.getUTCDate();
+  Object.keys(B).map(Number).sort((p,q)=>p-q).forEach(k=>{
+    const m=Math.floor(k/100),d=k%100;if(wdOf(y,m,d)!==0)return;
+    let t=new Date(U(y,m,d).getTime()+DAY);
+    if(y>=2007){while(B[key(t)])t=new Date(t.getTime()+DAY)}else if(B[key(t)])return;
+    if(t.getUTCFullYear()===y)H[key(t)]='振替休日';
+  });
+  for(let t=U(y,1,2);t.getUTCFullYear()===y;t=new Date(t.getTime()+DAY)){
+    const k=key(t);if(H[k]||t.getUTCDay()===0)continue;
+    const p=new Date(t.getTime()-DAY),n=new Date(t.getTime()+DAY);
+    if(B[key(p)]&&n.getUTCFullYear()===y&&B[key(n)])H[k]='国民の休日';
+  }
+  return HC[y]=H;
+}
+// 日付は「1970/1/1からの日数」で持つ
+const dn=t=>Math.round(t.getTime()/DAY);
+const td=n=>new Date(n*DAY);
+const parse=v=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v||'');return m?dn(U(+m[1],+m[2],+m[3])):null};
+const ymd=n=>{const t=td(n);return[t.getUTCFullYear(),t.getUTCMonth()+1,t.getUTCDate()]};
+const holName=n=>{const[y,m,d]=ymd(n);return hol(y)[m*100+d]||''};
+const fd=(n,yr)=>{const[y,m,d]=ymd(n);return (yr?y+'年':'')+m+'月'+d+'日（'+WD[td(n).getUTCDay()]+'）'};
+const nowN=()=>{const d=new Date();return dn(U(d.getFullYear(),d.getMonth()+1,d.getDate()))};
+let OFFW=[],HOL=true;
+const isOff=n=>OFFW[td(n).getUTCDay()]||(HOL&&!!holName(n));
+const offWhy=n=>OFFW[td(n).getUTCDay()]?'休み':holName(n);
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const mode=()=>(document.querySelector('input[name=mode]:checked')||{}).value||'r';
+// n日前の「同じ日」（その月にない日は月末）
+function monthsBefore(n,k){const[y,m,d]=ymd(n);let mm=m-k,yy=y;while(mm<1){mm+=12;yy--}
+  const last=U(yy,mm+1,0).getUTCDate();return dn(U(yy,mm,Math.min(d,last)))}
+function calc(){
+  OFFW=[0,1,2,3,4,5,6].map(i=>$('w'+i).checked);HOL=$('holoff').checked;
+  const md=mode();$('w-end').hidden=md!=='r';$('w-last').hidden=md!=='f';
+  $('r-l').firstChild.textContent=md==='r'?'最終出勤日 ':'有給を使い切ったときの退職日 ';
+  const yu=Math.min(200,Math.round(num('yu')*2)/2),hk=Math.min(250,Math.floor(num('hk'))),rule=Math.floor(num('rule')),ru=$('ru').value;
+  const T=parse($('today').value)??nowN();
+  const m=[];
+  if(OFFW.every(x=>x)){reset('休みの曜日がすべてえらばれています。出勤する曜日の線を外してください。');return}
+  let E,L,half=false;const Y={};// Y[日]=1（有給）/0.5
+  if(md==='r'){
+    E=parse($('end').value);if(E==null){reset('');return}
+    let d=E,rem=yu,guard=0;
+    while(rem>0&&guard++<3000){if(!isOff(d)){if(rem>=1){Y[d]=1;rem-=1}else{Y[d]=0.5;rem=0;half=true;L=d}}if(rem>0)d--}
+    if(!half){d=Object.keys(Y).length?d-1:E;while(isOff(d)&&guard++<3000)d--;L=d}
+  }else{
+    L=parse($('last').value);if(L==null){reset('');return}
+    if(isOff(L))m.push('最終出勤日が休みの曜日（または祝日）になっています。日付か休みの曜日を確かめてください。');
+    let rem=yu,d=L,guard=0;
+    if(rem%1){Y[L]=0.5;half=true;rem-=0.5}
+    while(rem>0&&guard++<3000){d++;if(!isOff(d)){Y[d]=1;rem-=1}}
+    E=d;
+  }
+  // 引きつぎを始める日（最終出勤日をふくめて hk 日目の出勤日）
+  let H=null;if(hk>0){let c=0,d=L,g=0;while(g++<3000){if(!isOff(d)||d===L){c++;if(c>=hk)break}d--}H=d}
+  // 伝える日
+  const civ=E-14,rl=rule?(ru==='m'?monthsBefore(E,rule):E-rule):null;
+  const cand=[['民法での期限（退職日の2週間前）',civ]];if(rl!=null)cand.push([`会社の決まり（${rule}${ru==='m'?'か月':'日'}前）`,rl]);if(H!=null)cand.push(['引きつぎを始める日',H]);
+  const tell=cand.reduce((a,b)=>b[1]<a[1]?b:a);
+  const yuUsed=Object.values(Y).reduce((a,b)=>a+b,0);
+  const per=E-L,offN=(()=>{let c=0;for(let d=L+1;d<=E;d++)if(isOff(d))c++;return c})();
+  let work=0;for(let d=T;d<=L;d++)if(!isOff(d)||d===L)work++;
+  // 結果
+  if(md==='r'){$('r-big').innerHTML=fd(L,true)+(half?' <small>（半日出勤＋半日有給）</small>':'');
+    $('r-sub').innerHTML=yu?`退職日 <b>${fd(E)}</b> までに有給 <b>${yuUsed}日</b> を使い切るには、この日が最後の出勤です。`:'有給の日数を入れると、使い切れる最終出勤日を逆算します。今は退職日の前の、最後の出勤日を出しています。'}
+  else{$('r-big').innerHTML=fd(E,true);
+    $('r-sub').innerHTML=yu?`最終出勤日 <b>${fd(L)}</b> の${half?'半日と、':''}次の出勤日から有給 <b>${yuUsed}日</b> を使うと、この日に退職になります。`:'有給の日数を入れると、使い切ったときの退職日が出ます。'}
+  $('s-tell').textContent=fd(tell[1]);
+  const left=tell[1]-T;$('s-left').innerHTML=left>0?`あと${left}日`:left===0?'<span style="color:#b91c1c">今日</span>':`<span style="color:#b91c1c">${-left}日すぎています</span>`;
+  $('s-hk').textContent=H!=null?fd(H):'—';
+  $('s-per').textContent=per>0?`${per}日間${half?'＋半日':''}`:half?'半日':'0日';
+  $('s-off').textContent=offN+'日';
+  $('s-work').textContent=T>L?'もう終わっています':work+'日';
+  if(yu>40)m.push('有給が40日をこえています。ふつうは前の年からの繰り越しをふくめても最大40日なので、日数を確かめてください。');
+  if(E<T)m.push('退職日が今日より前になっています。日付を確かめてください。');
+  else if(civ<T)m.push(`民法の2週間前（${fd(civ)}）をもう過ぎています。今日伝えた場合、民法では最短で ${fd(T+14)} に退職になります。会社と相談してください。`);
+  if(md==='r'&&L<T&&E>=T)m.push('最終出勤日が今日より前になります。有給の日数がそのまま使い切れない可能性があるので、会社と相談してください。');
+  $('msg').textContent=m.join(' ');
+  // やることの日付
+  const ev=[];
+  cand.forEach(c=>ev.push([c[1],c[0]+(c===tell?'<span class="tg">いちばん早い</span>':''),c===tell&&c[1]<T]));
+  if(H!=null&&tell[0]!=='引きつぎを始める日')ev.push([H,'引きつぎを始める日',false]);
+  ev.push([L,'最終出勤日'+(half?'（半日出勤）':'')+'。あいさつ・貸与品（社員証・パソコンなど）を返す',false]);
+  if(yuUsed>0&&per>0)ev.push([L+1,`有給消化のはじまり（${fd(L+1)}〜${fd(E)}）`,false]);
+  ev.push([E,'退職日（この日まで会社に在籍）',false]);
+  ev.sort((a,b)=>a[0]-b[0]);
+  const seen={};
+  $('tl').innerHTML=ev.filter(e=>{const k=e[0]+e[1];if(seen[k])return false;return seen[k]=1}).map(e=>`<li class="${e[2]?'late':e[0]<T?'past':''}"><b class="d">${fd(e[0])}</b><span>${e[1]}${e[0]===T?' <span class="tg">今日</span>':''}</span></li>`).join('');
+  cal(Math.min(tell[1],H??L,L),E,{L,E,H,Y,tell:tell[1],T,half});
+  tips({E,yuUsed,md,half,rule});
+  window.btShare=()=>`【退職日と有給消化】\n退職日：${fd(E,true)}\n最終出勤日：${fd(L,true)}${half?'（半日）':''}\n有給：${yuUsed}日（${fd(L+1)}〜）\n伝える日のめやす：${fd(tell[1],true)}${H!=null?'\n引きつぎ開始：'+fd(H,true):''}`;
+}
+function reset(t){$('r-big').textContent='—';$('r-sub').textContent=mode()==='r'?'退職日を入れると、最終出勤日を逆算します。':'最終出勤日を入れると、有給を使い切ったときの退職日を出します。';
+  ['s-tell','s-left','s-hk','s-per','s-off','s-work'].forEach(k=>$(k).textContent='—');$('msg').textContent=t;
+  $('tl').innerHTML='<li><span>—</span><span>退職日（または最終出勤日）を入れると出ます。</span></li>';$('cals').innerHTML='';$('tips').innerHTML='';window.btShare=null}
+function cal(a,b,o){const[ya,ma]=ymd(a),[yb,mb]=ymd(b);let y=ya,m=ma,out='',cnt=0;
+  while((y<yb||(y===yb&&m<=mb))&&cnt<6){cnt++;
+    const first=dn(U(y,m,1)),dimN=U(y,m+1,0).getUTCDate(),w0=td(first).getUTCDay();
+    let g=WD.map(w=>`<div class="h">${w}</div>`).join('')+'<div class="c e"></div>'.repeat(w0);
+    for(let d=1;d<=dimN;d++){const n=first+d-1,off=isOff(n);let c='',s='';
+      if(n===o.L&&o.half){c='half';s='半日'}else if(n===o.L){c='last';s='最終出勤'}
+      else if(o.Y[n]){c='yu';s='有給'}
+      else if(n>o.L&&n<=o.E){c=off?'off':'';s=off?(offWhy(n)==='休み'?'':'休'):''}
+      else if(o.H!=null&&n>=o.H&&n<o.L){c=off?'off':'hk';s=off?'':'引きつぎ'}
+      else if(off)c='off';
+      if(n===o.E){c+=' end';s=s?s:'退職日'}
+      if(n===o.tell){c+=' tell';if(!s)s='伝える'}
+      if(n===o.T)c+=' today';
+      const hn=holName(n);
+      g+=`<div class="c ${c}" title="${fd(n)}${hn?' '+hn:''}">${d}${s?`<small>${s}</small>`:hn&&HOL?'<small>祝</small>':''}</div>`}
+    out+=`<div class="cal"><h3>${y}年${m}月</h3><div class="g">${g}</div></div>`;
+    m++;if(m>12){m=1;y++}}
+  if(cnt>=6&&(y<yb||(y===yb&&m<=mb)))out+='<p class="hint">期間が長いので、最初の6か月だけ表示しています。</p>';
+  $('cals').innerHTML=out}
+function tips(o){const t=[];const[y,m,d]=ymd(o.E),last=U(y,m+1,0).getUTCDate();
+  if(d===last)t.push('月末に退職すると、その月の健康保険・厚生年金の保険料も給料から引かれます（資格がなくなるのは退職日の次の日）。');
+  else t.push('月の途中で退職すると、その月の会社の社会保険料はかかりませんが、次の会社にすぐ入らないときは、国民健康保険・国民年金への切りかえが必要です。');
+  if(o.yuUsed>0)t.push('有給をまとめて使うときは、最終出勤日までに引きつぎを終わらせ、有給の期間中も連絡がとれるようにしておくと安心です。');
+  if(o.half)t.push('半日の有給が使えるかどうかは会社によってちがいます。使えない会社では、0.5日は使い切れないことがあります。');
+  if(!o.rule)t.push('就業規則に「〇か月前までに申し出る」と書いてあることが多いので、一度確かめてみましょう。');
+  t.push('会社だけの休み（年末年始・夏休み・創立記念日など）が有給の期間に入るときは、その日には有給を使わないので、実際の最終出勤日をもう少しあとにできます。');
+  t.push('契約社員など、契約の期間が決まっている人は、民法628条のルールになり、2週間の決まりとはちがいます。契約書を確かめてください。');
+  $('tips').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+document.querySelector('.opts').addEventListener('input',calc);
+document.querySelector('.opts').addEventListener('change',calc);
+window.addEventListener('load',()=>calc());
+calc();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
