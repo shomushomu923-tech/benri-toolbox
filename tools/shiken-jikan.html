@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>試験の時間配分の計算｜1問あたり何分？大問ごとの時間割と「何時何分までにここまで」の表 | べんりツール箱</title>
+<meta name="description" content="試験時間・問題数・配点から、1問あたり何分かけられるか、大問ごとに何分使うか、「何時何分までにここまで」の時間割を作る無料ツール。見直しの時間をのこして計算し、配点に合わせる・問題数に合わせるを選べます。スタートを押すと、今やる大問とのこり時間も表示。模試・資格試験・TOEIC・SPI・大学の期末試験の練習に。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.t2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.t2>div{min-width:0}
+.tm{display:flex;align-items:center;gap:6px}
+.opts .tm input{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.chips{margin-top:6px}
+.chips button{min-height:34px;padding:4px 10px;font-size:.82rem}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:6px 4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.84rem;line-height:1.3;cursor:pointer}
+.seg input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:#3b82f6;color:#fff;border-color:#3b82f6}
+.qs{display:grid;gap:6px}
+.q{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;align-items:center}
+.q input{width:100%;min-width:0}
+.q .del{min-height:34px;padding:0;background:#fff;color:#b91c1c;border:1px solid #fecaca;border-radius:8px;font-weight:700}
+.qh{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 34px;gap:6px;font-size:.76rem;color:var(--sub);font-weight:700}
+.qh span{display:flex;align-items:center;gap:4px}
+.add{margin-top:6px}
+.res{background:var(--card);border:2px solid #bfdbfe;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.6rem;font-weight:800;color:#1e3a8a;line-height:1.4}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.bar{display:flex;height:30px;border-radius:8px;overflow:hidden;margin:10px 0 4px;background:#f1f5f9}
+.bar div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:.74rem;font-weight:700;white-space:nowrap;overflow:hidden;min-width:0;border-right:1px solid #fff}
+.bar .rv{background:#f59e0b}
+.stat .n{font-size:1.15rem;word-break:break-word}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.me td{background:#dbeafe;font-weight:700}
+.tw tr.rvr td{background:#fffbeb}
+.tw td .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.live{background:#eff6ff;border:2px solid #3b82f6;border-radius:14px;padding:12px 14px;margin:12px 0}
+.live .now{font-size:1.35rem;font-weight:800;color:#1e3a8a;line-height:1.4}
+.live .rem{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums;color:#1d4ed8}
+.live .rem.late{color:#b91c1c}
+.live .s{font-size:.9rem;line-height:1.6;margin:4px 0 0}
+.lbtn{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.lbtn button{flex:1;min-height:44px}
+button.stop{background:#fff;color:#b91c1c;border:1px solid #fecaca}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>試験の時間配分</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">試験時間・問題数・配点から、1問あたり何分かけられるか、大問ごとの時間と「何時何分までにここまで」の表を作ります。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div class="t2">
+    <div><div class="lbl"><label for="tot">試験時間</label> <button type="button" class="i" data-tip="試験ぜんぶの時間を分で入れます。90分の試験なら90、1時間なら60です。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="tot" type="number" inputmode="numeric" min="0" step="any" placeholder="例: 90"><span>分</span></div></div>
+    <div><div class="lbl"><label for="rv">見直しの時間</label> <button type="button" class="i" data-tip="最後にのこしておく、見直し・マークのたしかめの時間です。この時間を引いた時間で、問題を解く時間を分けます。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="rv" type="number" inputmode="numeric" min="0" step="any" placeholder="例: 10"><span>分</span></div></div>
+  </div>
+  <div class="chips" data-for="tot"><button type="button" data-v="45">45分</button><button type="button" data-v="60">60分</button><button type="button" data-v="90">90分</button><button type="button" data-v="120">120分</button></div>
+  <div class="chips" data-for="rv"><button type="button" data-v="0">見直しなし</button><button type="button" data-v="5">5分</button><button type="button" data-v="10">10分</button><button type="button" data-r="0.1">1割</button></div>
+
+  <div><div class="lbl"><label for="st">はじまる時刻</label> <button type="button" class="i" data-tip="試験がはじまる時刻です。入れると「何時何分までにここまで」が時刻で出ます。空欄のときは、はじまってから何分かで表示します。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:14em"><input id="st" type="time"><button type="button" id="nowb" style="min-height:40px;white-space:nowrap">今</button></div></div>
+
+  <div><div class="lbl">時間の分け方 <button type="button" class="i" data-tip="「配点に合わせる」は点数の多い大問に多く時間を使います。「問題数に合わせる」は1問あたりの時間が同じになります。「同じ時間」は大問ごとに同じ時間です。配点が空欄の大問は、問題数で分けます。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="by" value="pt" checked>配点に<br>合わせる</label><label><input type="radio" name="by" value="n">問題数に<br>合わせる</label><label><input type="radio" name="by" value="eq">同じ<br>時間</label></div></div>
+
+  <div><div class="lbl">大問（パート） <button type="button" class="i" data-tip="大問やパートごとに、名前・問題数・配点を入れます。大問に分かれていない試験は、1行だけに全部の問題数を入れます。15こまで足せます。" aria-label="説明">i</button></div>
+    <div class="qh"><span>名前</span><span>問題数 <button type="button" class="i" data-tip="その大問の中の小問の数です。1問あたりの時間の計算に使います。" aria-label="説明">i</button></span><span>配点 <button type="button" class="i" data-tip="その大問の点数の合計です。わからないときは空欄でもOK（問題数で分けます）。" aria-label="説明">i</button></span><span></span></div>
+    <div class="qs" id="qs"></div>
+    <button type="button" class="add" id="add">＋ 大問をふやす</button>
+    <div class="chips"><button type="button" data-p="toeic">TOEIC リーディング（75分）</button><button type="button" data-p="univ">期末（90分・大問4つ）</button><button type="button" data-p="mark">マーク式（60分・50問）</button></div>
+    <p class="hint">例のボタンは数を入れるだけです。本当の試験の形は、要項で確かめてください。</p></div>
+</div>
+
+<div id="msg" role="status"></div>
+
+<div class="res">
+  <div class="lb">1問あたりの時間 <button type="button" class="i" data-tip="見直しの時間を引いた「解く時間」を、ぜんぶの問題数でわった時間です。大問ごとの1問あたりは下の表を見てください。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div>
+  <div class="bar" id="bar" hidden></div>
+  <div class="sub" id="r-sub">試験時間と問題数を入れると、時間配分が出ます。</div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-solve">—</div><div class="l">解く時間 <button type="button" class="i" data-tip="試験時間から見直しの時間を引いた、問題を解くのに使える時間です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-n">—</div><div class="l">問題数の合計 <button type="button" class="i" data-tip="大問ごとの問題数を足した数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-pt">—</div><div class="l">配点の合計 <button type="button" class="i" data-tip="大問ごとの配点を足した数です。満点と合っているか確かめましょう。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-ppm">—</div><div class="l">1分あたりの点 <button type="button" class="i" data-tip="解く時間1分で、平均何点分を解けばよいかです。配点の多い大問ほど、1分の重みが大きくなります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-end">—</div><div class="l">見直しを始める <button type="button" class="i" data-tip="全部の大問を解き終えて、見直しに入る時刻（または開始から何分か）です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-fin">—</div><div class="l">試験が終わる <button type="button" class="i" data-tip="はじまる時刻に試験時間を足した、終わりの時刻です。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">時間割（何時何分までにここまで） <button type="button" class="i" data-tip="大問ごとの使える時間と、その大問を終わらせたい時刻（目標）です。時刻は1分未満を切り捨てて、少し早めに出しています。スタート中は、今やる大問に色がつきます。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>大問</th><th>使える時間</th><th>1問あたり</th><th>ここまでに</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<h2 class="sub">本番の練習（スタート） <button type="button" class="i" data-tip="スタートを押すと、今の時刻をはじまる時刻にして、今やる大問とその大問ののこり時間を1秒ごとに出します。画面を開いたままにしてください（音は鳴りません）。" aria-label="説明">i</button></h2>
+<div class="live" id="live">
+  <div class="now" id="l-now">スタートを押すと、今やる大問が出ます。</div>
+  <div class="rem" id="l-rem"></div>
+  <div class="s" id="l-s"></div>
+  <div class="lbtn"><button type="button" id="go">▶ 今からスタート</button><button type="button" id="stop" class="stop" hidden>■ やめる</button></div>
+</div>
+
+<h2 class="sub">時間配分のヒント <button type="button" class="i" data-tip="入れた時間と問題数に合わせたヒントです。" aria-label="説明">i</button></h2>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、試験の<b>時間配分</b>を前もって決めておくためのツールです。<b>試験時間</b>と<b>見直しの時間</b>を入れ、大問（パート）ごとに<b>問題数</b>と<b>配点</b>を入れると、1問あたり何分かけられるか、大問ごとに何分使うか、何時何分までにどこまで終わらせればいいかの時間割が出ます。模試や資格試験、TOEIC、SPI、大学の期末試験の練習に使えます。</p>
+<p>時間の分け方は3つあります。<mark class="t">配点に合わせる</mark>は、点数の多い大問ほど時間を多く使う分け方で、ふつうはこれがおすすめです。<mark class="t">問題数に合わせる</mark>は、どの問題にも同じ時間を使う分け方で、1問1点のマーク式のテストに向いています。<mark class="k">試験の前に「何時何分までにここまで」を決めておくと、1つの問題で考えこんで時間が足りなくなるのをふせげます</mark>。</p>
+<p><mark class="t">見直しの時間</mark>は、試験時間の1割くらいをのこす人が多いです。90分の試験なら10分くらいです。マークシートの試験では、マークのずれがないかを確かめる時間にもなります。<b>今からスタート</b>を押すと、今やる大問と、その大問ののこり時間が1秒ごとに出るので、家で過去問を解くときに本番と同じ時間で練習できます。<mark class="k">決めた時間をすぎた問題は、いったん飛ばして先に進み、最後にもどるのがコツです</mark>。</p>
+<p>時間は1秒単位で分けていて、「ここまでに」の時刻は1分未満を切り捨てて、少し早めに出しています。英語の長文のように読む量の多い大問や、苦手な大問は、表を見ながら少し多めに時間を回すなど、自分に合わせて調整してください。試験日までの毎日の勉強量は「試験日までの勉強計画」、目標の点数は「テストの目標点計算」も使えます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>試験時間と、のこしておく見直しの時間を入れます。</li><li>大問ごとに問題数と配点を入れます（1行だけでもOK）。</li><li>1問あたりの時間と「何時何分までにここまで」の表が出ます。スタートで練習もできます。</li></ol>
+  <div class="tips">💡 時間をすぎた問題は飛ばして、最後にもどりましょう。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const pv=el=>{const v=parseFloat(el.value);return isFinite(v)&&v>0?v:0};
+const num=id=>pv($(id));
+const MAX=15,COL=['#3b82f6','#10b981','#8b5cf6','#ec4899','#14b8a6','#6366f1','#0ea5e9','#22c55e','#a855f7','#f43f5e','#06b6d4','#84cc16','#d946ef','#0284c7','#65a30d'];
+// 秒を「12分30秒」に
+const ms=s=>{s=Math.round(s);if(s<60)return s+'秒';const m=Math.floor(s/60),r=s%60;return m+'分'+(r?r+'秒':'')};
+const msShort=s=>{s=Math.round(s);if(s<60)return s+'秒';const m=Math.floor(s/60),r=s%60;return r?`${m}分${r}秒`:`${m}分`};
+const pad=n=>String(n).padStart(2,'0');
+const clock=sec=>{sec=Math.floor(sec/60)*60;const d=Math.floor(sec/86400);sec-=d*86400;return `${Math.floor(sec/3600)}:${pad(Math.floor(sec%3600/60))}`+(d?'（翌日）':'')};
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const by=()=>(document.querySelector('input[name=by]:checked')||{}).value||'pt';
+let rows=1;
+// 行は静的なidで15行分作り、使う分だけ見せる（共通の入力保存で覚えられるように）
+$('qs').innerHTML=Array.from({length:MAX},(_,k)=>`<div class="q" id="q${k}"${k?' hidden':''}><input id="qn${k}" type="text" maxlength="16" placeholder="大問${k+1}" aria-label="大問${k+1}の名前"><input id="qc${k}" type="number" inputmode="numeric" min="0" step="1" placeholder="問題数" aria-label="大問${k+1}の問題数"><input id="qp${k}" type="number" inputmode="decimal" min="0" step="any" placeholder="配点" aria-label="大問${k+1}の配点"><button type="button" class="del" data-k="${k}" aria-label="この大問を消す">×</button></div>`).join('');
+function showRows(){for(let k=0;k<MAX;k++)$('q'+k).hidden=k>=rows;$('add').hidden=rows>=MAX}
+function fitRows(){let last=0;for(let k=0;k<MAX;k++)if($('qn'+k).value||$('qc'+k).value||$('qp'+k).value)last=k+1;rows=Math.max(rows,last,1);showRows()}
+const startSec=()=>{const v=$('st').value;if(!v)return null;const [h,m]=v.split(':').map(Number);return h*3600+m*60};
+let plan=null;
+function calc(){
+  const T=num('tot')*60,R=num('rv')*60,m=[];
+  const qs=[];for(let k=0;k<rows;k++){const n=pv($('qc'+k)),p=pv($('qp'+k)),nm=$('qn'+k).value.trim();if(n||p||nm)qs.push({k,nm:nm||'大問'+(k+1),n,p})}
+  const N=qs.reduce((a,q)=>a+q.n,0),P=qs.reduce((a,q)=>a+q.p,0),S=Math.max(T-R,0),st=startSec();
+  $('s-solve').textContent=T?msShort(S):'—';$('s-n').textContent=N?N+'問':'—';$('s-pt').textContent=P?(+P.toFixed(2))+'点':'—';
+  $('s-ppm').textContent=P&&S?(+(P/(S/60)).toFixed(2))+'点':'—';
+  $('s-fin').textContent=T?(st!=null?clock(st+T):`開始${msShort(T)}後`):'—';
+  $('s-end').textContent=T?(st!=null?clock(st+S):`開始${msShort(S)}後`):'—';
+  if(T&&R>=T)m.push('見直しの時間が試験時間と同じか長くなっています。');
+  if(!T||!qs.length||S<=0){$('r-big').textContent='—';$('bar').hidden=true;$('r-sub').textContent=!T?'試験時間を入れてください。':!qs.length?'大問の問題数（または配点）を入れてください。':'';$('tb').innerHTML='';$('msg').textContent=m.join(' ');plan=null;tips(0,0,0,0,[]);live();return}
+  // 分け方の重み
+  const md=by();let ws;
+  if(md==='eq')ws=qs.map(()=>1);
+  else if(md==='n')ws=qs.map(q=>q.n||0);
+  else{ws=qs.map(q=>q.p);if(qs.some(q=>!q.p)){const per=P&&N?qs.filter(q=>q.p).reduce((a,q)=>a+q.p,0)/Math.max(qs.filter(q=>q.p).reduce((a,q)=>a+q.n,0),1):1;ws=qs.map(q=>q.p||q.n*per);if(P)m.push('配点が空欄の大問は、ほかの大問の1問あたりの配点で分けました。')}}
+  let W=ws.reduce((a,b)=>a+b,0);if(!W){ws=qs.map(()=>1);W=qs.length;if(md!=='eq')m.push(md==='n'?'問題数が入っていないので、同じ時間で分けました。':'配点も問題数も入っていないので、同じ時間で分けました。')}
+  let acc=0;plan=qs.map((q,i)=>{const t=S*ws[i]/W;const from=acc;acc+=t;return {...q,t,from,to:acc,c:COL[q.k%COL.length]}});
+  plan.push({rv:true,nm:'見直し',t:R,from:S,to:T,c:'#f59e0b'});
+  // 結果
+  $('r-big').innerHTML=N?`${ms(S/N)} <small>（${N}問を${msShort(S)}で）</small>`:`— <small>問題数を入れると出ます</small>`;
+  $('bar').hidden=false;$('bar').innerHTML=plan.filter(p=>p.t>0).map(p=>`<div class="${p.rv?'rv':''}" style="flex:${p.t};${p.rv?'':'background:'+p.c}">${p.t/T>=.12?esc(p.nm):''}</div>`).join('');
+  const big=plan.filter(p=>!p.rv).sort((a,b)=>b.t-a.t)[0];
+  $('r-sub').innerHTML=`試験 <b>${msShort(T)}</b> のうち、見直しに <b>${msShort(R)}</b> のこして、解く時間は <b>${msShort(S)}</b> です。${plan.length>2?`いちばん時間を使うのは <b>${esc(big.nm)}</b>（${msShort(big.t)}）です。`:''}`;
+  if(N&&S/N<30)m.push('1問あたり30秒未満です。考える問題は先に飛ばし、すぐ解ける問題から進めましょう。');
+  $('msg').textContent=m.join(' ');
+  table();tips(T,R,S,N,qs);live()}
+function table(cur){if(!plan){$('tb').innerHTML='';return}const st=startSec();
+  $('tb').innerHTML=plan.filter(p=>!p.rv||p.t>0).map((p,i)=>`<tr class="${p.rv?'rvr':''}${cur===p?' me':''}"><td><span class="dot" style="background:${p.c}"></span>${esc(p.nm)}${p.n?`<br><small style="color:var(--sub)">${p.n}問${p.p?'・'+(+p.p.toFixed(2))+'点':''}</small>`:p.p?`<br><small style="color:var(--sub)">${+p.p.toFixed(2)}点</small>`:''}</td><td>${msShort(p.t)}</td><td>${p.n?ms(p.t/p.n):'—'}</td><td>${st!=null?clock(st+p.to):'開始'+msShort(Math.floor(p.to/60)*60)+'後'}</td></tr>`).join('')}
+function tips(T,R,S,N,qs){const t=[];
+  if(!T){$('tips').innerHTML='<li>試験時間と問題数を入れると、時間配分のヒントが出ます。</li>';return}
+  if(R<T*0.05)t.push('見直しの時間が少なめです。試験時間の1割くらいのこすと、マークのずれや書きわすれに気づけます。');
+  t.push('問題用紙の大問のはじめに「〇時〇分まで」と書いておくと、時計を見るだけで進み具合がわかります。');
+  t.push('決めた時間をすぎた問題は、印をつけて飛ばし、最後にもどりましょう。');
+  if(qs.length>=2)t.push('解く順番は自由なことが多いので、点を取りやすい大問から始めるのも手です（表の時間はそのまま使えます）。');
+  if(N&&S/N>=600)t.push('1問に10分以上使えます。記述式なら、書く前に答えの組み立て（メモ）に時間の2〜3割を使うと書きなおしが減ります。');
+  $('tips').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+// 本番の練習
+let timer=null,t0=null;
+const nowSec=()=>{const d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()+d.getMilliseconds()/1000};
+function live(){if(!timer){$('l-rem').textContent='';$('l-s').textContent='';$('l-now').textContent=plan?'スタートを押すと、今やる大問が出ます。':'時間配分を入れてからスタートしてください。';table();return}
+  const st=t0!=null&&$('st').value===`${pad(Math.floor(t0/3600))}:${pad(Math.floor(t0%3600/60))}`?t0:startSec(),now=nowSec();
+  let el=now-st;if(el<-43200)el+=86400;
+  if(!plan){$('l-now').textContent='時間配分を入れてください。';return}
+  const T=plan[plan.length-1].to;
+  if(el<0){$('l-now').textContent='まだ始まっていません';$('l-rem').textContent=ms(-el);$('l-s').textContent='はじまるまで';table();return}
+  if(el>=T){$('l-now').textContent='試験終了の時間です 🎉';$('l-rem').textContent='';$('l-s').textContent=`${msShort(T)}おつかれさまでした。`;table();stop(true);return}
+  const cur=plan.find(p=>el>=p.from&&el<p.to)||plan[plan.length-1];
+  $('l-now').innerHTML=`今は <span style="color:${cur.c}">${esc(cur.nm)}</span>`;
+  $('l-rem').textContent=ms(Math.ceil(cur.to-el));
+  const nx=plan[plan.indexOf(cur)+1];
+  $('l-s').innerHTML=`この${cur.rv?'見直し':'大問'}ののこり（${clock(st+cur.to)}まで）・試験全体ののこり ${ms(Math.ceil(T-el))}${nx?`<br>次は ${esc(nx.nm)}`:''}`;
+  table(cur)}
+function stop(keep){clearInterval(timer);timer=null;$('go').hidden=false;$('stop').hidden=true;if(!keep)live()}
+$('go').onclick=()=>{const d=new Date();t0=nowSec();$('st').value=`${pad(d.getHours())}:${pad(d.getMinutes())}`;$('st').dispatchEvent(new Event('input',{bubbles:true}));
+  clearInterval(timer);timer=setInterval(live,1000);$('go').hidden=true;$('stop').hidden=false;calc()};
+$('stop').onclick=()=>stop();
+$('nowb').onclick=()=>{const d=new Date();$('st').value=`${pad(d.getHours())}:${pad(d.getMinutes())}`;$('st').dispatchEvent(new Event('input',{bubbles:true}))};
+$('add').onclick=()=>{rows=Math.min(rows+1,MAX);showRows();$('qn'+(rows-1)).focus();calc()};
+$('qs').addEventListener('click',e=>{const b=e.target.closest('.del');if(!b)return;const k=+b.dataset.k;
+  for(let j=k;j<MAX-1;j++)['qn','qc','qp'].forEach(f=>$(f+j).value=$(f+(j+1)).value);['qn','qc','qp'].forEach(f=>$(f+(MAX-1)).value='');
+  rows=Math.max(rows-1,1);showRows();$('qn0').dispatchEvent(new Event('input',{bubbles:true}))});
+document.querySelectorAll('.chips[data-for]').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const el=$(c.dataset.for);
+  el.value=b.dataset.r?Math.round(num('tot')*b.dataset.r):b.dataset.v;el.dispatchEvent(new Event('input',{bubbles:true}))}));
+const P={toeic:{tot:75,rv:0,q:[['Part 5 短文穴うめ',30,''],['Part 6 長文穴うめ',16,''],['Part 7 読解',54,'']],by:'n'},
+  univ:{tot:90,rv:10,q:[['大問1',5,20],['大問2',5,20],['大問3',3,30],['大問4',1,30]],by:'pt'},
+  mark:{tot:60,rv:6,q:[['マーク',50,100]],by:'n'}};
+let armed=null;
+document.querySelectorAll('[data-p]').forEach(b=>b.addEventListener('click',()=>{const has=[...Array(MAX).keys()].some(k=>$('qn'+k).value||$('qc'+k).value||$('qp'+k).value);
+  if(has&&armed!==b){armed=b;b.textContent='もう一度押すと入れかえ';setTimeout(()=>{if(armed===b){armed=null;b.textContent=b.dataset.t}},3000);return}
+  armed=null;b.textContent=b.dataset.t;const p=P[b.dataset.p];$('tot').value=p.tot;$('rv').value=p.rv;
+  for(let k=0;k<MAX;k++){const q=p.q[k]||['','',''];$('qn'+k).value=q[0];$('qc'+k).value=q[1];$('qp'+k).value=q[2]}
+  rows=p.q.length;showRows();document.querySelector(`input[name=by][value=${p.by}]`).checked=true;$('tot').dispatchEvent(new Event('input',{bubbles:true}))}));
+document.querySelectorAll('[data-p]').forEach(b=>b.dataset.t=b.textContent);
+document.addEventListener('input',calc);document.addEventListener('change',calc);
+fitRows();calc();window.addEventListener('load',()=>{fitRows();calc()});
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
