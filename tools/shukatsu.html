@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>就活の締め切り管理｜ES・Webテスト・面接の日程を会社ごとに、近い順カウントダウンとカレンダー登録 | べんりツール箱</title>
+<meta name="description" content="就活でエントリーした会社ごとに、ESの締め切り・Webテストの期限・説明会・面接の日時と選考の段階（ES提出済み・1次面接・最終面接・内定など）をまとめて管理できる無料ツール。全社の締め切りを近い順に「あと〇日」でカウントダウン、期限切れの予定、7日以内の予定数、志望度の★、カレンダー（Googleカレンダー・iPhone）に登録できる.icsファイルの保存つき。登録不要で、入力はブラウザ内だけに保存します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.note{font-size:.85rem;color:var(--sub)}
+.lbl{display:flex;align-items:center;gap:6px;font-size:.84rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.opts input,.opts select{width:100%;min-width:0;font-size:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.g2>div{min-width:0}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.seg label{position:relative;display:flex;align-items:center;justify-content:center;text-align:center;min-height:40px;padding:4px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-weight:700;font-size:.84rem;line-height:1.3;cursor:pointer}
+.seg input{position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1.02rem;margin:1.3em 0 .5em}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.2rem;overflow-wrap:anywhere}
+.up{display:grid;gap:6px}
+.ev{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c,#cbd5e1);border-radius:10px;padding:8px 10px}
+.ev .dt{text-align:center;line-height:1.2}
+.ev .dt b{display:block;font-size:1.05rem}
+.ev .dt small{font-size:.72rem;color:var(--sub)}
+.ev .bd{min-width:0;font-size:.88rem;line-height:1.45}
+.ev .bd .co{font-weight:800;font-size:.95rem;overflow-wrap:anywhere}
+.ev .bd .k{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:999px;background:#eef2ff;color:#3730a3;margin-right:4px}
+.ev .bd .mm{color:var(--sub);font-size:.8rem;overflow-wrap:anywhere}
+.ev .cd{font-weight:800;font-size:.86rem;white-space:nowrap;text-align:right}
+.ev .cd button{display:block;margin:4px 0 0 auto;padding:4px 10px;font-size:.78rem;background:#fff;color:var(--accent);border:1px solid var(--accent)}
+.ev.u0{--c:#dc2626}.ev.u0 .cd{color:#dc2626}
+.ev.u1{--c:#f97316}.ev.u1 .cd{color:#c2410c}
+.ev.u2{--c:#eab308}.ev.u2 .cd{color:#a16207}
+.ev.u3{--c:#94a3b8}
+.ev.late{--c:#dc2626;background:#fef2f2}.ev.late .cd{color:#dc2626}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:14px;text-align:center;color:var(--sub);font-size:.9rem}
+.stg{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.stg span{font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.stg span b{margin-left:4px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}
+.tools select{flex:1;min-width:9em;font-size:16px}
+.tools label{display:flex;align-items:center;gap:6px;font-size:.88rem}
+.cos{display:grid;gap:10px}
+details.co{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+details.co[open]{border-color:#93c5fd;box-shadow:0 0 0 2px #dbeafe}
+details.co summary{list-style:none;cursor:pointer;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;align-items:center}
+details.co summary::-webkit-details-marker{display:none}
+details.co summary .nm{font-weight:800;font-size:1rem;overflow-wrap:anywhere}
+details.co summary .nm small{color:#f59e0b;font-size:.85rem;margin-left:4px;letter-spacing:-1px}
+details.co summary .badge{font-size:.74rem;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff;white-space:nowrap}
+details.co summary .nx{grid-column:1/-1;font-size:.82rem;color:var(--sub)}
+details.co summary .nx b{color:var(--text)}
+details.co.end{opacity:.72}
+.cb{padding:0 12px 12px;display:grid;gap:10px}
+.cb>div{min-width:0}
+.cb input[type=text],.cb select{width:100%;min-width:0;font-size:16px}
+.evs{display:grid;gap:8px}
+.er{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px}
+.er select,.er input{width:100%;min-width:0;font-size:16px;padding:6px}
+.er .full{grid-column:1/-1}
+.er .ft{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:.86rem}
+.er .ft label{display:flex;align-items:center;gap:6px;font-weight:700}
+.er .ft input{width:1.2em;height:1.2em}
+.er .del{padding:5px 10px;background:#fff;color:#64748b;border:1px solid var(--line);font-size:.8rem}
+.er.done{opacity:.6}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.btnrow button{flex:1;min-width:9em;font-weight:700}
+.add{width:100%;font-weight:700;margin-top:10px}
+.out{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:14px 0;display:grid;gap:8px}
+.out label{display:flex;align-items:center;gap:6px;font-size:.9rem}
+#done{font-size:.86rem;color:#047857;font-weight:700}
+#done:empty{display:none}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 8px;color:#b45309}
+#msg:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>就活のエントリー・締め切り管理</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">会社ごとに、ESの締め切り・Webテスト・説明会・面接の日時と選考の段階をまとめて、全社の予定を近い順に「あと〇日」で表示します。カレンダーに入れられる.icsファイルも作れます。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します（日付が空欄の予定は、カウントダウンに出しません）。</p>
+
+<div class="opts">
+  <div class="g2">
+    <div><div class="lbl"><label for="today">今日の日付</label> <button type="button" class="i" data-tip="「あと何日」を数える基準の日です。空欄なら今日の日付を使います。先の日付を入れると、その日から見た予定がわかります。" aria-label="説明">i</button></div><input id="today" type="date" data-nosave></div>
+    <div><div class="lbl">表示する期間 <button type="button" class="i" data-tip="下の「近い締め切り・予定」に出す期間です。終わった（チェックした）予定と、お見送り・辞退にした会社の予定は出しません。" aria-label="説明">i</button></div>
+      <select id="range" data-nosave><option value="7">7日以内</option><option value="14">2週間以内</option><option value="31" selected>1か月以内</option><option value="9999">全部</option></select></div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-next">—</div><div class="l">次の締め切り・予定 <button type="button" class="i" data-tip="まだ終わっていない予定のうち、いちばん近いものです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-week">—</div><div class="l">7日以内の予定 <button type="button" class="i" data-tip="今日から7日以内にある、まだ終わっていない予定の数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-late">—</div><div class="l">期限が過ぎた予定 <button type="button" class="i" data-tip="日付が過ぎたのに「終わった」にチェックしていない予定の数です。出し忘れがないか確かめて、終わったらチェックしましょう。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-co">—</div><div class="l">登録した会社 <button type="button" class="i" data-tip="登録した会社の数と、そのうち選考が進んでいる（エントリー済み〜最終面接）会社の数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-ok">—</div><div class="l">内定 <button type="button" class="i" data-tip="選考の段階を「内定」にした会社の数です。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">⏰ 近い締め切り・予定 <button type="button" class="i" data-tip="全部の会社の予定を、近い順にならべています。赤は今日・明日、オレンジは3日以内、黄色は7日以内です。「終わった」を押すと一覧から消えます。" aria-label="説明">i</button></h2>
+<div class="up" id="late"></div>
+<div class="up" id="up"></div>
+
+<h2 class="sub">🏢 会社ごとの選考 <button type="button" class="i" data-tip="会社ごとに、志望度・選考の段階・予定を入れます。会社名を押すと開いたり閉じたりします。" aria-label="説明">i</button></h2>
+<div class="stg" id="stg"></div>
+<div class="tools">
+  <select id="sort" aria-label="ならべかた" data-nosave><option value="next">予定が近い順</option><option value="star">志望度が高い順</option><option value="stage">選考が進んでいる順</option><option value="add">登録した順</option></select>
+  <label><input type="checkbox" id="hideend" data-nosave> お見送り・辞退をかくす</label>
+</div>
+<div class="cos" id="cos"></div>
+<button type="button" class="add" id="addco">＋ 会社を追加する</button>
+<p id="msg" aria-live="polite"></p>
+
+<div class="out">
+  <div class="lbl" style="margin:0">カレンダー・コピー <button type="button" class="i" data-tip="まだ終わっていない予定を、カレンダーアプリ（Googleカレンダー・iPhoneのカレンダーなど）に読みこめる.icsファイルにします。ファイルを開くと、カレンダーに追加できます。時刻のない予定は終日の予定になります。" aria-label="説明">i</button></div>
+  <label><input type="checkbox" id="alarm" data-nosave checked> 前日に通知する（時刻のない予定は前日の9時）</label>
+  <div class="btnrow"><button type="button" id="ics">📅 カレンダー用に保存（.ics）</button><button type="button" class="ghost" id="copy">📋 予定を文字でコピー</button></div>
+  <div id="done" aria-live="polite"></div>
+</div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、就活でいくつもの会社にエントリーしたときに、締め切りや面接の日を忘れないためのものです。会社ごとの<mark class="t">マイページ</mark>やメールにバラバラに届く予定を1か所にまとめ、<mark class="k">全部の会社の締め切りを、近い順に「あと〇日」でならべて表示します</mark>。今日・明日は赤、3日以内はオレンジ、7日以内は黄色になるので、ひと目で急ぐものがわかります。</p>
+<p>「<b>＋ 会社を追加する</b>」で会社名を入れ、<mark class="t">志望度</mark>（★1〜3）と<mark class="t">選考の段階</mark>（気になる・エントリー済み・ES提出済み・Webテスト・1次面接〜最終面接・内定・お見送り・辞退）を選びます。「＋ 予定を足す」で、<mark class="t">ES</mark>の締め切り、<mark class="t">Webテスト</mark>の受検期限、説明会・面接・グループディスカッション・インターンなどの日付と時刻、場所やURLのメモを入れられます。終わった予定は「終わった」にチェックすると、カウントダウンから消えます。</p>
+<p>日付が過ぎたのにチェックしていない予定は「期限が過ぎた予定」として赤で上に出るので、出し忘れに気づけます。<mark class="k">ESの締め切りは「当日の正午まで」など時刻つきのことが多いので、時刻まで入れておくと安心です</mark>。会社の一覧は、予定が近い順・志望度順・選考が進んでいる順にならべかえられます。</p>
+<p>「<b>カレンダー用に保存</b>」を押すと、まだ終わっていない予定を<b>.ics</b>ファイルにして、Googleカレンダーやスマホのカレンダーに入れられます（前日の通知つき）。履歴書の学歴の年は「履歴書の学歴・職歴の年表」、ESの文字数は「文字数カウント」も使ってみてください。入力した内容はこの端末のブラウザの中だけに保存され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>「＋ 会社を追加する」で会社名・志望度・選考の段階を入れます。</li><li>「＋ 予定を足す」で、ES・Webテスト・面接などの日付と時刻を入れます。</li><li>全部の会社の予定が、近い順に「あと〇日」で出ます。終わったらチェック。</li></ol>
+  <div class="tips">💡 「カレンダー用に保存」で、予定をスマホのカレンダーに入れられます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const KEY='benri-shukatsu-v1',MAXC=60,MAXE=20,W='日月火水木金土';
+const KINDS=['ES締切','Webテスト締切','説明会','面接','グループディスカッション','インターン','面談・OB訪問','書類提出','内定の返事','その他'];
+const STG=[['気になる','#94a3b8'],['エントリー済み','#60a5fa'],['ES提出済み','#3b82f6'],['Webテスト・適性検査','#6366f1'],['1次面接','#8b5cf6'],['2次面接','#a855f7'],['3次面接','#c026d3'],['最終面接','#db2777'],['内定','#10b981'],['お見送り','#6b7280'],['辞退','#9ca3af']];
+const ACTIVE=i=>i>=1&&i<=7,ENDED=i=>i>=9;
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+let C=[],openId=null,seq=1;
+try{const o=memoOff()?null:JSON.parse(localStorage.getItem(KEY));
+  if(o&&Array.isArray(o.c))C=o.c.slice(0,MAXC).map(c=>({id:seq++,n:String(c.n||'').slice(0,40),ind:String(c.ind||'').slice(0,20),star:[0,1,2,3].includes(c.star)?c.star:0,st:Number.isInteger(c.st)&&c.st>=0&&c.st<STG.length?c.st:0,m:String(c.m||'').slice(0,100),
+    e:(Array.isArray(c.e)?c.e:[]).slice(0,MAXE).map(e=>({k:Number.isInteger(e.k)&&e.k>=0&&e.k<KINDS.length?e.k:0,d:/^\d{4}-\d{2}-\d{2}$/.test(e.d||'')?e.d:'',t:/^\d{2}:\d{2}$/.test(e.t||'')?e.t:'',m:String(e.m||'').slice(0,100),done:!!e.done}))}));
+}catch(e){C=[]}
+const save=()=>{if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify({c:C.map(({id,...r})=>r)}))}catch(e){}};
+const dn=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3])/864e5:null};
+const todayDn=()=>{const v=dn($('today').value);if(v!=null)return v;const t=new Date();return Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())/864e5};
+const md=n=>{const d=new Date(n*864e5);return{m:d.getUTCMonth()+1,d:d.getUTCDate(),w:W[d.getUTCDay()],y:d.getUTCFullYear()}};
+const left=(n,t)=>{const k=n-t;return k===0?'今日':k===1?'明日':k===2?'あさって':k>0?`あと${k}日`:`${-k}日前`};
+const urg=k=>k<=1?0:k<=3?1:k<=7?2:3;
+const coName=c=>c.n.trim()||'（会社名なし）';
+function allEvents(){const r=[];C.forEach(c=>!ENDED(c.st)&&c.e.forEach((e,j)=>{const n=dn(e.d);if(n!=null)r.push({c,e,j,n})}));
+  return r.sort((a,b)=>a.n-b.n||(a.e.t||'99').localeCompare(b.e.t||'99'))}
+function nextOf(c,t){let b=null;c.e.forEach(e=>{const n=dn(e.d);if(n==null||e.done||n<t)return;if(!b||n<b.n||(n===b.n&&(e.t||'99')<(b.e.t||'99')))b={n,e}});return b}
+function evHtml(x,t,late){const k=x.n-t,D=md(x.n);
+  return `<div class="ev ${late?'late':'u'+urg(k)}"><div class="dt"><b>${D.m}/${D.d}</b><small>(${D.w})${x.e.t?' '+x.e.t:''}</small></div>
+  <div class="bd"><div class="co">${esc(coName(x.c))}</div><span class="k">${KINDS[x.e.k]}</span>${x.c.st?`<small style="color:${STG[x.c.st][1]};font-weight:700">${STG[x.c.st][0]}</small>`:''}${x.e.m?`<div class="mm">${esc(x.e.m)}</div>`:''}</div>
+  <div class="cd">${left(x.n,t)}<button type="button" data-done="${x.c.id}:${x.j}">終わった</button></div></div>`}
+function renderUp(){
+  const t=todayDn(),R=+$('range').value,all=allEvents().filter(x=>!x.e.done);
+  const late=all.filter(x=>x.n<t),up=all.filter(x=>x.n>=t&&x.n-t<=R);
+  $('late').innerHTML=late.length?`<div class="note" style="color:#dc2626;font-weight:700">期限が過ぎた予定（終わっていたら「終わった」を押してください）</div>`+late.map(x=>evHtml(x,t,true)).join(''):'';
+  const rest=all.filter(x=>x.n-t>R).length;
+  $('up').innerHTML=up.length?up.map(x=>evHtml(x,t,false)).join('')+(rest?`<div class="note">このあとにも ${rest}件 の予定があります（「表示する期間」を「全部」にすると出ます）。</div>`:'')
+    :`<div class="empty">${C.length?(all.some(x=>x.n>=t)?'この期間に予定はありません。「表示する期間」を長くすると出ます。':'これからの予定はありません。会社を開いて「＋ 予定を足す」で入れてください。'):'まだ会社がありません。下の「＋ 会社を追加する」から入れてください。'}</div>`;
+  const nx=all.find(x=>x.n>=t);
+  $('s-next').innerHTML=nx?`${left(nx.n,t)}<div style="font-size:.78rem;font-weight:600;color:var(--sub)">${esc(coName(nx.c))}・${KINDS[nx.e.k]}</div>`:'—';
+  $('s-week').textContent=C.length?all.filter(x=>x.n>=t&&x.n-t<=7).length+'件':'—';
+  $('s-late').textContent=C.length?late.length+'件':'—';$('s-late').style.color=late.length?'#dc2626':'';
+  $('s-co').textContent=C.length?`${C.length}社（選考中${C.filter(c=>ACTIVE(c.st)).length}）`:'—';
+  $('s-ok').textContent=C.length?C.filter(c=>c.st===8).length+'社':'—';
+  const cnt=STG.map((s,i)=>C.filter(c=>c.st===i).length);
+  $('stg').innerHTML=C.length?STG.map((s,i)=>cnt[i]?`<span style="border-color:${s[1]};color:${s[1]}">${s[0]}<b>${cnt[i]}</b></span>`:'').join(''):'';
+  const msgs=[];
+  C.forEach(c=>{const nod=c.e.filter(e=>!e.d&&(e.m||e.t)).length;if(nod)msgs.push(`${coName(c)}：日付が空欄の予定が${nod}件あります（カウントダウンに出ません）。`)});
+  $('msg').textContent=msgs.slice(0,3).join(' ');
+}
+function sorted(){const t=todayDn();let a=C.slice();
+  if($('hideend').checked)a=a.filter(c=>!ENDED(c.st)||c.id===openId);
+  const s=$('sort').value,nx=c=>{const b=nextOf(c,t);return b?b.n*2000+(b.e.t?parseInt(b.e.t)*60+parseInt(b.e.t.slice(3)):1999):Infinity};
+  if(s==='next')a.sort((x,y)=>(ENDED(x.st)-ENDED(y.st))||(nx(x)-nx(y))||x.id-y.id);
+  else if(s==='star')a.sort((x,y)=>y.star-x.star||x.id-y.id);
+  else if(s==='stage')a.sort((x,y)=>(ENDED(x.st)-ENDED(y.st))||y.st-x.st||x.id-y.id);
+  return a}
+function sumHtml(c){const t=todayDn(),b=nextOf(c,t);
+  return `<span class="nm">${esc(coName(c))}${c.star?`<small>${'★'.repeat(c.star)}</small>`:''}</span><span class="badge" style="background:${STG[c.st][1]}">${STG[c.st][0]}</span>
+  <span class="nx">${b?`次：<b>${KINDS[b.e.k]} ${md(b.n).m}/${md(b.n).d}(${md(b.n).w})${b.e.t?' '+b.e.t:''}</b>（${left(b.n,t)}）`:'これからの予定なし'}${c.ind?`・${esc(c.ind)}`:''}</span>`}
+function erHtml(e,j){return `<div class="er${e.done?' done':''}" data-j="${j}">
+  <select data-f="k" aria-label="予定の種類">${KINDS.map((k,i)=>`<option value="${i}"${i===e.k?' selected':''}>${k}</option>`).join('')}</select>
+  <input data-f="d" type="date" value="${e.d}" aria-label="日付">
+  <input data-f="t" type="time" value="${e.t}" aria-label="時刻（任意）">
+  <input data-f="m" type="text" maxlength="100" value="${esc(e.m)}" placeholder="場所・URL・持ち物など" aria-label="メモ">
+  <div class="ft"><label><input data-f="done" type="checkbox"${e.done?' checked':''}> 終わった</label><button type="button" class="del" data-del="${j}">この予定を消す</button></div></div>`}
+function coHtml(c){return `<details class="co${ENDED(c.st)?' end':''}" data-id="${c.id}"${c.id===openId?' open':''}><summary>${sumHtml(c)}</summary><div class="cb">
+  <div class="g2"><div><div class="lbl">会社名 <button type="button" class="i" data-tip="エントリーした会社の名前です。" aria-label="説明">i</button></div><input data-c="n" type="text" maxlength="40" value="${esc(c.n)}" placeholder="例: 〇〇株式会社"></div>
+  <div><div class="lbl">業界・職種 <button type="button" class="i" data-tip="「IT」「メーカー」「営業職」など、自分がわかるように入れます（任意）。" aria-label="説明">i</button></div><input data-c="ind" type="text" maxlength="20" value="${esc(c.ind)}" placeholder="例: 金融"></div></div>
+  <div class="g2"><div><div class="lbl">志望度 <button type="button" class="i" data-tip="どれくらい行きたいかを★1〜3で入れます。もう一度押すと消せます。「志望度が高い順」にならべられます。" aria-label="説明">i</button></div>
+    <div class="seg">${[1,2,3].map(s=>`<label><input type="radio" name="star-${c.id}" value="${s}" data-c="star"${c.star===s?' checked':''}>${'★'.repeat(s)}</label>`).join('')}</div></div>
+  <div><div class="lbl">選考の段階 <button type="button" class="i" data-tip="今どこまで進んでいるかです。「内定」「お見送り」「辞退」にすると、終わった会社として下にならびます。" aria-label="説明">i</button></div>
+    <select data-c="st">${STG.map((s,i)=>`<option value="${i}"${i===c.st?' selected':''}>${s[0]}</option>`).join('')}</select></div></div>
+  <div><div class="lbl">メモ <button type="button" class="i" data-tip="マイページのID（パスワードは書かないでください）、志望動機のメモ、面接で聞かれたことなどを自由に書けます。" aria-label="説明">i</button></div><input data-c="m" type="text" maxlength="100" value="${esc(c.m)}" placeholder="例: マイページID / 面接で聞かれたこと"></div>
+  <div><div class="lbl">予定（種類・日付・時刻・メモ） <button type="button" class="i" data-tip="ESの締め切り、Webテストの期限、説明会・面接の日時などです。時刻は空欄でもかまいません（締め切りは「当日の何時まで」かを入れると安心）。終わったらチェックします。" aria-label="説明">i</button></div>
+    <div class="evs">${c.e.length?c.e.map(erHtml).join(''):'<p class="note" style="margin:0">まだ予定がありません。</p>'}</div></div>
+  <div class="btnrow"><button type="button" class="ghost" data-adde="1"${c.e.length>=MAXE?' disabled':''}>＋ 予定を足す</button><button type="button" class="ghost" data-delco="1" style="color:#64748b;border-color:#cbd5e1">この会社を消す</button></div>
+</div></details>`}
+function renderCos(){const a=sorted();
+  $('cos').innerHTML=a.length?a.map(coHtml).join(''):`<div class="empty">${C.length?'表示する会社がありません（お見送り・辞退をかくしています）。':'まだ会社がありません。'}</div>`;
+  $('addco').disabled=C.length>=MAXC;$('addco').textContent=C.length>=MAXC?`会社は${MAXC}社までです`:'＋ 会社を追加する'}
+function all(){renderUp();renderCos()}
+const find=id=>C.find(c=>c.id===+id);
+function refreshSum(c){const d=document.querySelector(`details.co[data-id="${c.id}"]`);if(d){d.querySelector('summary').innerHTML=sumHtml(c);d.classList.toggle('end',ENDED(c.st))}}
+
+$('cos').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.co'))return;if(d.open)openId=+d.dataset.id;else if(openId===+d.dataset.id)openId=null},true);
+$('cos').addEventListener('input',e=>{const el=e.target,d=el.closest('details.co');if(!d)return;const c=find(d.dataset.id);if(!c)return;
+  if(el.dataset.c&&el.type!=='radio'){const f=el.dataset.c;c[f]=f==='st'?+el.value:el.value.slice(0,f==='m'?100:f==='n'?40:20)}
+  else if(el.dataset.f){const r=el.closest('.er'),ev=c.e[+r.dataset.j],f=el.dataset.f;
+    if(f==='done'){ev.done=el.checked;r.classList.toggle('done',ev.done)}else if(f==='k')ev.k=+el.value;else ev[f]=el.value.slice(0,100)}
+  else return;
+  save();refreshSum(c);renderUp()});
+$('cos').addEventListener('change',e=>{const el=e.target;if(el.dataset.c==='st'){const c=find(el.closest('details.co').dataset.id);c.st=+el.value;save();refreshSum(c);renderUp()}});
+$('cos').addEventListener('click',e=>{const el=e.target,d=el.closest('details.co');if(!d)return;const c=find(d.dataset.id);if(!c)return;
+  if(el.type==='radio'&&el.dataset.c==='star'){const v=+el.value;if(c.star===v){c.star=0;el.checked=false}else c.star=v;save();refreshSum(c);return}
+  const b=el.closest('button');if(!b)return;
+  if(b.dataset.adde){if(c.e.length>=MAXE)return;c.e.push({k:c.e.length?0:0,d:'',t:'',m:'',done:false});save();openId=c.id;renderCos();
+    const rows=document.querySelectorAll(`details.co[data-id="${c.id}"] .er`);const last=rows[rows.length-1];last.querySelector('select').focus();last.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  else if(b.dataset.del!=null){c.e.splice(+b.dataset.del,1);save();renderCos();renderUp()}
+  else if(b.dataset.delco){if(!b.dataset.arm){b.dataset.arm='1';b.textContent='もう一度押すと消します';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='この会社を消す'}},3000);return}
+    C=C.filter(x=>x!==c);if(openId===c.id)openId=null;save();all()}});
+$('addco').addEventListener('click',()=>{if(C.length>=MAXC)return;const c={id:seq++,n:'',ind:'',star:0,st:0,m:'',e:[]};C.push(c);openId=c.id;save();
+  if($('sort').value!=='add'&&$('sort').value!=='next'){}renderUp();renderCos();const d=document.querySelector(`details.co[data-id="${c.id}"]`);d.scrollIntoView({behavior:'smooth',block:'start'});d.querySelector('input[data-c="n"]').focus({preventScroll:true})});
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('button[data-done]');if(!b)return;const [id,j]=b.dataset.done.split(':');const c=find(id);if(!c||!c.e[+j])return;
+  c.e[+j].done=true;save();all()});
+['today','range'].forEach(i=>$(i).addEventListener('input',all));
+$('sort').addEventListener('change',renderCos);$('hideend').addEventListener('change',renderCos);
+
+// カレンダー（.ics）。ブラウザの中で作って保存するだけ
+const icsT=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const fold=l=>{const out=[];let cur='',len=0;for(const ch of l){const b=new TextEncoder().encode(ch).length;if(len+b>73){out.push(cur);cur=' '+ch;len=1+b}else{cur+=ch;len+=b}}out.push(cur);return out.join('\r\n')};
+function ics(list,alarm){const p=n=>String(n).padStart(2,'0'),now=new Date(),st=`${now.getUTCFullYear()}${p(now.getUTCMonth()+1)}${p(now.getUTCDate())}T${p(now.getUTCHours())}${p(now.getUTCMinutes())}${p(now.getUTCSeconds())}Z`;
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//benri-toolbox//shukatsu//JA','CALSCALE:GREGORIAN','BEGIN:VTIMEZONE','TZID:Asia/Tokyo','BEGIN:STANDARD','DTSTART:19700101T000000','TZOFFSETFROM:+0900','TZOFFSETTO:+0900','TZNAME:JST','END:STANDARD','END:VTIMEZONE'];
+  list.forEach((x,i)=>{const ds=x.e.d.replace(/-/g,'');L.push('BEGIN:VEVENT','UID:'+st+'-'+i+'-'+Math.random().toString(36).slice(2,8)+'@benri-toolbox','DTSTAMP:'+st);
+    if(x.e.t){const [h,m]=x.e.t.split(':').map(Number),e=h*60+m+60,eh=Math.min(23,Math.floor(e/60)),em=e>=24*60?59:e%60;
+      L.push(`DTSTART;TZID=Asia/Tokyo:${ds}T${p(h)}${p(m)}00`,`DTEND;TZID=Asia/Tokyo:${ds}T${p(eh)}${p(em)}00`)}
+    else{const d=new Date((x.n+1)*864e5);L.push('DTSTART;VALUE=DATE:'+ds,'DTEND;VALUE=DATE:'+d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate()),'TRANSP:TRANSPARENT')}
+    L.push(fold('SUMMARY:'+icsT(`【${KINDS[x.e.k]}】${coName(x.c)}`)));
+    const desc=[x.e.m,x.c.st?'選考：'+STG[x.c.st][0]:''].filter(Boolean).join('\n');if(desc)L.push(fold('DESCRIPTION:'+icsT(desc)));
+    if(alarm)L.push('BEGIN:VALARM','ACTION:DISPLAY',fold('DESCRIPTION:'+icsT(`明日：${KINDS[x.e.k]}（${coName(x.c)}）`)),'TRIGGER:'+(x.e.t?'-P1D':'-PT15H'),'END:VALARM');
+    L.push('END:VEVENT')});
+  L.push('END:VCALENDAR');return L.join('\r\n')}
+$('ics').addEventListener('click',()=>{const t=todayDn(),list=allEvents().filter(x=>!x.e.done&&x.n>=t);
+  if(!list.length){$('done').textContent='カレンダーに入れる予定がありません（日付のある、まだ終わっていない予定だけ入れます）。';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics(list,$('alarm').checked)],{type:'text/calendar'}));a.download='shukatsu.ics';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);$('done').textContent=`これからの予定 ${list.length}件 を shukatsu.ics に保存しました。ファイルを開くとカレンダーに追加できます。`});
+const asText=()=>{const t=todayDn(),list=allEvents().filter(x=>!x.e.done&&x.n>=t);if(!list.length)return'';
+  return '【就活の予定】\n'+list.map(x=>{const D=md(x.n);return `${D.m}/${D.d}(${D.w})${x.e.t?' '+x.e.t:''} ${KINDS[x.e.k]}：${coName(x.c)}（${left(x.n,t)}）${x.e.m?' '+x.e.m:''}`}).join('\n')};
+$('copy').addEventListener('click',async()=>{const t=asText();if(!t){$('done').textContent='コピーする予定がありません。';return}
+  try{await navigator.clipboard.writeText(t);$('done').textContent='コピーしました。メモアプリなどに貼りつけられます。'}catch(e){
+    const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');$('done').textContent='コピーしました。'}catch(_){$('done').textContent='コピーできませんでした。'}ta.remove()}});
+all();
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
