@@ -226,7 +226,8 @@ function calc(){
   else set('s-five','対象外<small>1回に10日未満</small>');
   $('alerts').innerHTML=al;
 }
-['hire','today','wd','wh','yd','carry','used','low'].forEach(id=>{$(id).addEventListener('input',calc);$(id).addEventListener('change',calc)});
+// 数字の欄は input だけ（blur の change で表を作りなおすと、行を押せなくなるため）
+['hire','today','wd','wh','yd','carry','used','low'].forEach(id=>{$(id).addEventListener('input',calc);if(!/^(number|text)$/.test($(id).type))$(id).addEventListener('change',calc)});
 $('allcarry').addEventListener('click',()=>{const h=pd($('hire').value),t=pd($('today').value)||today0(),g=group();
   if(!h){$('msg').textContent='先に入社日を入れてください。';return}
   let L=-1;for(let i=0;i<80;i++){if(grantDate(h,i)<=t)L=i;else break}

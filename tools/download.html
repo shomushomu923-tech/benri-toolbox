@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ダウンロード時間の計算｜〇GBは何分？Mbpsとファイルサイズからかかる時間、MB/sの換算 | べんりツール箱</title>
+<meta name="description" content="ファイルのサイズ（GB・MB）と回線の速さ（Mbps）から、ダウンロード・アップロードにかかる時間を計算する無料ツール。実際に出る速さの割合、速さごとの早見表、〇分で終わらせるのに必要な速さ、Mbps⇔MB/sなど速さの単位の換算も。ゲーム・アプリ・動画のダウンロードのめやすに。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 12px}
+.tabs label{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:10px;font-weight:700;padding:8px 4px;font-size:.88rem;line-height:1.35;min-height:52px;cursor:pointer}
+.tabs label small{font-weight:500;font-size:.72rem;color:var(--sub)}
+.tabs input{position:absolute;left:0;top:0;opacity:0;width:1px;height:1px;margin:0}
+.tabs label:has(input:checked){background:var(--accent);color:#fff;border-color:var(--accent)}
+.tabs label:has(input:checked) small{color:#dbeafe}
+.tabs label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.vu{display:grid;grid-template-columns:minmax(0,1fr) 6.5em;gap:6px}
+.opts .vu input,.opts .vu select{width:100%;max-width:none;min-width:0;box-sizing:border-box}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.row2>div{min-width:0}
+.tm{display:flex;align-items:center;gap:5px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin-top:5px;scrollbar-width:thin}
+.chips button{flex:none;padding:5px 10px;font-size:.8rem;border-radius:99px;background:#f1f5f9;color:var(--text);border:1px solid var(--line);font-weight:600}
+.chips button small{color:var(--sub);font-weight:500}
+.res{background:var(--card);border:2px solid #cbd5e1;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.8rem;font-weight:800;color:#334155;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.92rem;line-height:1.7}
+.stats{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.stat .n{font-size:1.15rem;line-height:1.4;word-break:break-all}
+.stat .n small{font-size:.75rem;color:var(--sub);font-weight:600;display:block}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.85rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left;white-space:normal}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.click{cursor:pointer}
+.tw tr.cur td{background:#f1f5f9;font-weight:800}
+.tw td small{color:var(--sub)}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>ダウンロード時間の計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">ファイルのサイズと回線の速さ（Mbps）から、ダウンロードやアップロードにかかる時間を計算します。〇分で終わらせるのに必要な速さや、Mbps⇔MB/sの換算もできます。入力内容は送信されません。</p>
+
+<div class="tabs" role="radiogroup" aria-label="計算の種類">
+  <label><input type="radio" name="mode" value="t" id="m-t"><span>かかる時間</span><small>サイズと速さから</small></label>
+  <label><input type="radio" name="mode" value="s" id="m-s"><span>必要な速さ</span><small>〇分で終わらせる</small></label>
+  <label><input type="radio" name="mode" value="c" id="m-c"><span>単位の換算</span><small>Mbps⇔MB/s</small></label>
+</div>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts" id="o-main">
+  <div>
+    <div class="lbl"><label for="size">ファイルのサイズ</label> <button type="button" class="i" data-tip="ダウンロード（またはアップロード）するデータの大きさです。ストアやダウンロードページに「〇GB」「〇MB」と書いてあります。下のボタンで、よくあるもののめやすも入れられます。" aria-label="説明">i</button></div>
+    <div class="vu"><input id="size" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 50"><select id="su" aria-label="サイズの単位"><option value="2">MB</option><option value="3">GB</option><option value="1">KB</option><option value="4">TB</option></select></div>
+    <div class="chips" id="sizeP"></div>
+  </div>
+  <div class="row2">
+    <div>
+      <div class="lbl"><label for="cnt">ファイルの数</label> <button type="button" class="i" data-tip="同じ大きさのファイルをいくつダウンロードするかです。空欄なら1つとして計算します。写真100枚なら「100」。" aria-label="説明">i</button></div>
+      <div class="tm"><input id="cnt" type="number" inputmode="numeric" min="0" step="1" placeholder="空欄は1つ"><span>こ</span></div>
+    </div>
+    <div>
+      <div class="lbl"><label for="base">1GBは</label> <button type="button" class="i" data-tip="ふつうは1GB＝1000MBで計算します。パソコンのOS（Windowsなど）では1GB＝1024MB（正しくはGiB）で表示されることがあり、そのときは1024を選びます。差は数%です。" aria-label="説明">i</button></div>
+      <select id="base" style="width:100%"><option value="1000">1000MB</option><option value="1024">1024MB</option></select>
+    </div>
+  </div>
+  <div id="spdBox">
+    <div class="lbl"><label for="spd">回線の速さ</label> <button type="button" class="i" data-tip="スピードテストで測った下り（ダウンロード）の速さか、契約の速さです。アップロードの時間を出すときは上りの速さを入れます。Mbps（メガビット毎秒）とMB/s（メガバイト毎秒）は8倍ちがうので、単位に気をつけてください。" aria-label="説明">i</button></div>
+    <div class="vu"><input id="spd" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 100"><select id="spu" aria-label="速さの単位"><option value="1e6">Mbps</option><option value="1e3">kbps</option><option value="1e9">Gbps</option><option value="8e6">MB/s</option></select></div>
+    <div class="chips" id="spdP"></div>
+  </div>
+  <div id="goalBox" hidden>
+    <div class="lbl">終わらせたい時間 <button type="button" class="i" data-tip="何時間何分でダウンロードを終わらせたいかです。その時間で終わるのに必要な回線の速さを出します。" aria-label="説明">i</button></div>
+    <div class="row2"><div class="tm"><input id="gh" type="number" inputmode="decimal" min="0" step="any" aria-label="時間"><span>時間</span></div><div class="tm"><input id="gm" type="number" inputmode="decimal" min="0" step="any" aria-label="分"><span>分</span></div></div>
+  </div>
+  <div>
+    <div class="lbl"><label for="eff">実際に出る速さの割合</label> <button type="button" class="i" data-tip="契約の速さ（最大〇Gbpsなど）は「いちばん速いとき」の数字で、実際はもっと遅いのがふつうです。契約の速さを入れたときは、50%や30%を選ぶと実際に近くなります。スピードテストで測った速さを入れたときは、空欄（100%）のままでOKです。" aria-label="説明">i</button></div>
+    <div class="tm" style="max-width:12em"><input id="eff" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="空欄は100"><span>%</span></div>
+    <div class="chips" id="effP"></div>
+  </div>
+</div>
+
+<div class="opts" id="o-conv" hidden>
+  <div>
+    <div class="lbl"><label for="cv">換算する速さ</label> <button type="button" class="i" data-tip="Mbps・kbps・Gbpsは1秒に送れる「ビット」、MB/s・KB/sは1秒に送れる「バイト」の数です。1バイト＝8ビットなので、100Mbps＝12.5MB/sです。" aria-label="説明">i</button></div>
+    <div class="vu"><input id="cv" type="number" inputmode="decimal" min="0" step="any" placeholder="例: 100"><select id="cu" aria-label="単位"><option value="1e6">Mbps</option><option value="1e3">kbps</option><option value="1e9">Gbps</option><option value="1">bps</option><option value="8e3">KB/s</option><option value="8e6">MB/s</option><option value="8e9">GB/s</option></select></div>
+  </div>
+</div>
+
+<div class="res" id="res"><div class="lb"><span id="r-lb">かかる時間</span> <button type="button" class="i" id="r-i" data-tip="サイズ（ビットに直した量）÷実際に出る速さで出した時間です。サーバーの混み具合や、Wi-Fiの電波で変わるので、めやすとして見てください。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats" id="stats">
+  <div class="stat"><div class="n" id="s-tot">—</div><div class="l">データの合計 <button type="button" class="i" data-tip="サイズ×ファイルの数です。モバイル回線でダウンロードすると、これだけギガ（データ量）を使います。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-eff">—</div><div class="l">実際の速さ <button type="button" class="i" data-tip="回線の速さ×実際に出る速さの割合です。MB/sは、1秒に何MBダウンロードできるかです（Mbps÷8）。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-min">—</div><div class="l">1分でダウンロードできる量 <button type="button" class="i" data-tip="実際の速さで1分間に送れるデータの量です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-gb">—</div><div class="l">1GBあたりの時間 <button type="button" class="i" data-tip="1GBのダウンロードにかかる時間です。ほかのサイズのめやすにしてください。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub" id="h-tb">速さごとの早見表 <button type="button" class="i" data-tip="同じサイズを、いろいろな速さでダウンロードしたときの時間です（実際に出る速さの割合もかけています）。行を押すと、その速さで計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead id="thd"><tr><th>回線の速さ</th><th>かかる時間</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、ファイルの<b>サイズ</b>と回線の<b>速さ</b>から、ダウンロードやアップロードにかかる時間を計算します。「50GBのゲームは何分で終わる？」「動画を送るのにどれくらいかかる？」というときに、サイズと速さを入れるだけで時間がわかります。「必要な速さ」のタブでは、〇分で終わらせるのに何Mbpsいるかを逆算できます。</p>
+<p>回線の速さは<mark class="t">Mbps</mark>（メガビット毎秒）で表すのがふつうですが、ファイルのサイズは<mark class="t">MB</mark>（メガバイト）で書かれています。<mark class="k">1バイト＝8ビットなので、100Mbpsの回線でも1秒に進むのは約12.5MB</mark>です。たとえば1GB（1000MB）なら、100Mbpsで約<b>80秒</b>、10Mbpsで約<b>13分</b>かかります。</p>
+<p>契約の「最大1Gbps」などは、いちばん速いときの数字です。実際の速さは時間帯・Wi-Fiの電波・ダウンロード先の混み具合で下がるので、<mark class="t">実効速度</mark>はその数分の1になることもよくあります。<mark class="k">スピードテストで測った速さを入れると、実際に近い時間になります</mark>。契約の速さを入れるときは、割合を50%や30%にしてみてください。</p>
+<p>スマホのモバイル回線では、ダウンロードした分だけデータ量（ギガ）を使います。大きなゲームやアップデートはWi-Fiのあるところで行うのがおすすめです。月のギガが足りるかは「スマホのギガ（データ量）計算」でたしかめられます。「単位の換算」タブでは、Mbps・kbps・Gbps・MB/sなどを一度に換算できます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>上のタブで「かかる時間」「必要な速さ」「単位の換算」を選びます。</li><li>ファイルのサイズと、回線の速さ（または終わらせたい時間）を入れます。</li><li>かかる時間や必要な速さと、速さごとの早見表が出ます。</li></ol>
+  <div class="tips">💡 スピードテストで測った速さを入れると、実際に近い時間がわかります。早見表の行を押すと、その速さで計算します。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const n=v=>{const x=parseFloat(v);return isFinite(x)&&x>0?x:0};
+const fmt=(v,d=2)=>{if(!isFinite(v))return'—';const a=Math.abs(v);const dd=a>=100?(a>=1000?0:1):a>=10?d-1:d;return (Math.round(v*10**dd)/10**dd).toLocaleString('ja-JP',{maximumFractionDigits:dd})};
+const SIZEP=[['写真1枚',3,2],['音楽1曲',8,2],['スマホのアプリ',300,2],['動画1時間（HD）',1.5,3],['映画1本（フルHD）',4,3],['大きなアップデート',10,3],['ゲーム',50,3],['大きなゲーム',150,3]];
+const SPDP=[['速度制限',128,'1e3'],['',1,'1e6'],['',10,'1e6'],['',30,'1e6'],['',100,'1e6'],['',300,'1e6'],['',1,'1e9']];
+const TBL=[[128e3,'128kbps','速度制限のときによくある'],[1e6,'1Mbps','速度制限の中でも速め'],[5e6,'5Mbps',''],[10e6,'10Mbps','混んだモバイル回線'],[30e6,'30Mbps',''],[100e6,'100Mbps','光回線のよくある実測'],[300e6,'300Mbps',''],[1e9,'1Gbps',''],[10e9,'10Gbps','']];
+const mode=()=>(document.querySelector('input[name=mode]:checked')||{value:'t'}).value;
+function tstr(s){if(!isFinite(s))return'—';if(s<1)return s>0?'1秒未満':'0秒';
+  s=Math.round(s);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60;
+  if(d)return d+'日'+(h?h+'時間':'')+(d<3&&m?m+'分':'');if(h)return h+'時間'+(m?m+'分':'');if(m)return m+'分'+(m<10&&x?x+'秒':'');return x+'秒'}
+function bstr(bytes,base){const u=['B','KB','MB','GB','TB','PB'];let i=0;while(bytes>=base&&i<u.length-1){bytes/=base;i++}return fmt(bytes)+u[i]}
+function spstr(bps){if(bps>=1e9)return fmt(bps/1e9)+'Gbps';if(bps>=1e6)return fmt(bps/1e6)+'Mbps';if(bps>=1e3)return fmt(bps/1e3)+'kbps';return fmt(bps)+'bps'}
+function chips(id,arr,fn){$(id).innerHTML=arr.map((a,i)=>`<button type="button" data-i="${i}">${a}</button>`).join('');$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(b)fn(+b.dataset.i)})}
+const fire=id=>$(id).dispatchEvent(new Event('input',{bubbles:true}));
+chips('sizeP',SIZEP.map(p=>`${p[0]} <small>${p[1]}${p[2]===3?'GB':'MB'}</small>`),i=>{$('size').value=SIZEP[i][1];$('su').value=String(SIZEP[i][2]);fire('size');$('su').dispatchEvent(new Event('change',{bubbles:true}))});
+chips('spdP',SPDP.map(p=>(p[0]?p[0]+' <small>':'')+p[1]+(p[2]==='1e3'?'kbps':p[2]==='1e9'?'Gbps':'Mbps')+(p[0]?'</small>':'')),i=>{$('spd').value=SPDP[i][1];$('spu').value=SPDP[i][2];fire('spd');$('spu').dispatchEvent(new Event('change',{bubbles:true}))});
+chips('effP',['100%','70%','50%','30%'],i=>{$('eff').value=[100,70,50,30][i];fire('eff')});
+function calc(){
+  const m=mode(),base=+$('base').value,msg=[];
+  $('o-main').hidden=m==='c';$('o-conv').hidden=m!=='c';$('spdBox').hidden=m!=='t';$('goalBox').hidden=m!=='s';
+  $('stats').hidden=m==='c';
+  const set=(id,v)=>{$(id).innerHTML=v};
+  if(m==='c'){
+    $('r-lb').textContent='換算した速さ';$('r-i').dataset.tip='入れた速さを、ビット（bps）とバイト（B/s）のいろいろな単位に直しました。1バイト＝8ビットです。';
+    const bps=n($('cv').value)*+$('cu').value;
+    $('r-big').innerHTML=bps?fmt(bps/8e6)+'<small>MB/s</small>':'—';
+    $('r-sub').innerHTML=bps?`＝ <b>${spstr(bps)}</b>。1GBのダウンロードに約${tstr(8e9/bps)}かかる速さです。`:'速さを入れると、いろいろな単位に換算します。';
+    $('h-tb').firstChild.textContent='単位ごとの数字 ';
+    $('thd').innerHTML='<tr><th>単位</th><th>数字</th></tr>';
+    const U=[['bps（ビット毎秒）',1],['kbps',1e3],['Mbps',1e6],['Gbps',1e9],['KB/s（キロバイト毎秒）',8e3],['MB/s',8e6],['GB/s',8e9]];
+    $('tb').innerHTML=U.map(u=>`<tr${+$('cu').value===u[1]?' class="cur"':''}><td>${u[0]}</td><td>${bps?fmt(bps/u[1],3):'—'}</td></tr>`).join('');
+    $('msg').textContent='';return}
+  $('h-tb').firstChild.textContent='速さごとの早見表 ';
+  const size=n($('size').value),k=+$('su').value,cnt=$('cnt').value.trim()===''?1:n($('cnt').value),bytes=size*Math.pow(base,k)*cnt,bits=bytes*8;
+  const effIn=$('eff').value.trim(),eff=effIn===''?1:n(effIn)/100;
+  if(effIn!==''&&!n(effIn))msg.push('実際に出る速さの割合が0%なので、計算できません。空欄なら100%で計算します。');
+  if(n(effIn)>100)msg.push('割合は100%までです（100%で計算）。');
+  const ef=Math.min(eff,1);
+  set('s-tot',bytes?bstr(bytes,base)+(cnt!==1?`<small>${fmt(size)}${['','KB','MB','GB','TB'][k]}×${fmt(cnt)}こ</small>`:''):'—');
+  if(m==='t'){
+    $('r-lb').textContent='かかる時間';$('r-i').dataset.tip='サイズ（ビットに直した量）÷実際に出る速さで出した時間です。サーバーの混み具合や、Wi-Fiの電波で変わるので、めやすとして見てください。';
+    const sp=n($('spd').value)*+$('spu').value,real=sp*ef;
+    set('s-eff',real?spstr(real)+`<small>${fmt(real/8e6)}MB/s</small>`:'—');
+    set('s-min',real?bstr(real*60/8,base):'—');
+    set('s-gb',real?tstr(8*Math.pow(base,3)/real):'—');
+    if(!bytes||!real){$('r-big').textContent='—';$('r-sub').textContent=!bytes?'ファイルのサイズを入れると、かかる時間が出ます。':'回線の速さを入れると、かかる時間が出ます。'}
+    else{const s=bits/real,now=new Date(Date.now()+s*1000);
+      $('r-big').innerHTML=tstr(s);
+      $('r-sub').innerHTML=`${bstr(bytes,base)}を${spstr(real)}${ef<1?`（${spstr(sp)}の${fmt(ef*100)}%）`:''}でダウンロードすると、約<b>${tstr(s)}</b>かかります。${s>=60?`今はじめると <b>${now.getMonth()+1}/${now.getDate()} ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}</b> ごろに終わるめやすです。`:''}`;
+      if(s>=86400)msg.push('1日以上かかります。Wi-Fiや光回線など、速い回線を使うのがおすすめです。');
+      if(+$('spu').value===8e6)msg.push('速さをMB/s（メガバイト毎秒）で計算しています。スピードテストの「Mbps」なら、単位をMbpsにしてください（8倍ちがいます）。')}
+    $('thd').innerHTML='<tr><th>回線の速さ</th><th>かかる時間</th></tr>';
+    $('tb').innerHTML=TBL.map(r=>`<tr class="click${Math.abs(r[0]-sp)<1?' cur':''}" data-b="${r[0]}"><td>${r[1]}${r[2]?`<br><small>${r[2]}</small>`:''}</td><td>${bytes?tstr(bits/(r[0]*ef)):'—'}</td></tr>`).join('');
+  }else{
+    $('r-lb').textContent='必要な回線の速さ';$('r-i').dataset.tip='サイズ（ビットに直した量）÷終わらせたい時間÷実際に出る速さの割合で出した、必要な速さです。';
+    const sec=(n($('gh').value)*60+n($('gm').value))*60,need=sec?bits/sec/ef:0;
+    set('s-eff',need?spstr(need*ef)+'<small>実際に出てほしい速さ</small>':'—');
+    set('s-min',need?bstr(bytes/sec*60,base):'—');
+    set('s-gb',need?tstr(8*Math.pow(base,3)/(need*ef)):'—');
+    if(!bytes||!sec){$('r-big').textContent='—';$('r-sub').textContent=!bytes?'ファイルのサイズを入れると、必要な速さが出ます。':'終わらせたい時間を入れると、必要な速さが出ます。'}
+    else{$('r-big').innerHTML=fmt(need/1e6)+'<small>Mbps以上</small>';
+      $('r-sub').innerHTML=`${bstr(bytes,base)}を<b>${tstr(sec)}</b>で終わらせるには、回線の速さが <b>${spstr(need)}</b> 以上いります${ef<1?`（実際に出る速さが${fmt(ef*100)}%として）`:''}。MB/sなら${fmt(need*ef/8e6)}MB/sです。`}
+    $('thd').innerHTML='<tr><th>回線の速さ</th><th>かかる時間</th></tr>';
+    $('tb').innerHTML=TBL.map(r=>`<tr${need&&r[0]>=need&&!TBL.some(q=>q[0]>=need&&q[0]<r[0])?' class="cur"':''}><td>${r[1]}${r[2]?`<br><small>${r[2]}</small>`:''}</td><td>${bytes?tstr(bits/(r[0]*ef)):'—'}</td></tr>`).join('');
+  }
+  $('msg').textContent=msg.join(' ');
+}
+// 数字の欄は input だけで計算（blur の change で表を作りなおすと、行を押せなくなるため）
+document.querySelector('main').addEventListener('input',calc);document.querySelector('main').addEventListener('change',e=>{if(e.target.matches('select,input[type=radio],input[type=checkbox]'))calc()});
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-b]');if(!r||mode()!=='t')return;const b=+r.dataset.b;
+  const [v,u]=b>=1e9?[b/1e9,'1e9']:b>=1e6?[b/1e6,'1e6']:[b/1e3,'1e3'];$('spd').value=v;$('spu').value=u;fire('spd');$('spu').dispatchEvent(new Event('change',{bubbles:true}));$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+addEventListener('load',()=>{if(!document.querySelector('input[name=mode]:checked'))$('m-t').checked=true;calc()});
+if(!document.querySelector('input[name=mode]:checked'))$('m-t').checked=true;
+calc();
+window.btShare=()=>{if($('r-big').textContent==='—')return'';return `${$('r-lb').textContent}：${$('r-big').textContent}\n${$('r-sub').textContent}`};
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

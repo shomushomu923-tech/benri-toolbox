@@ -237,7 +237,7 @@ $('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-j]');if(!
   const same=S.list.find(d=>+d.p===j&&!d.t&&String(d.ml)===String(P[j][1])&&String(d.v)===String(P[j][2]));
   if(same){same.k=String(n(same.k)+1);all()}else if(!addDrink(j))return;
   $('res').scrollIntoView({behavior:'smooth',block:'center'})});
-['who','w','bed','hl'].forEach(id=>{$(id).value=S[id]||($(id).tagName==='SELECT'?$(id).options[0].value:'');['input','change'].forEach(ev=>$(id).addEventListener(ev,()=>{S[id]=$(id).value;calc();save()}))});
+['who','w','bed','hl'].forEach(id=>{$(id).value=S[id]||($(id).tagName==='SELECT'?$(id).options[0].value:'');($(id).tagName==='SELECT'?['change']:['input']).forEach(ev=>$(id).addEventListener(ev,()=>{S[id]=$(id).value;calc();save()}))});
 window.btShare=()=>{if($('r-big').textContent==='—')return'';
   return `今日のカフェイン：${$('r-big').textContent}（${$('mlim').textContent}の${$('s-pc').textContent}）`+($('s-bed').textContent.includes('mg')?`\n寝るときに残る量：${$('s-bed').textContent}`:'')+'\n※めやすです'};
 all();
