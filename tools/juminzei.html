@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>住民税の計算｜年収からいくら？毎月の天引き・新社会人2年目の住民税（令和8・9年度） | べんりツール箱</title>
+<meta name="description" content="前の年の年収（給与）と社会保険料・扶養から、住民税の年額と、6月から毎月給料から引かれる額（特別徴収）、自分で払う4回分（普通徴収）のめやすを計算する無料ツール。令和8年度・令和9年度（給与所得控除74万円）に対応。新社会人の2年目にいくら引かれるか、非課税になる年収、年収ごとの早見表つき。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.tm{display:flex;align-items:center;gap:5px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.vu{max-width:18em}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.sec{font-size:.92rem;font-weight:800;color:#047857;margin:4px 0 0;border-top:1px dashed var(--line);padding-top:10px}
+.sec:first-child{border-top:0;padding-top:0}
+.seg{display:flex;gap:6px;flex-wrap:wrap;width:100%}
+.seg label{position:relative;flex:1 1 0;min-width:0;display:flex;justify-content:center;align-items:center;text-align:center;background:#fff;color:var(--text)!important;border:1px solid var(--line);border-radius:10px;padding:7px 4px;font-weight:700;font-size:.82rem;min-height:44px;line-height:1.3;cursor:pointer}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--accent);color:#fff!important;border-color:var(--accent)}
+.deps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px}
+.pm{display:flex;align-items:center;gap:4px}
+.pm button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:1.1rem;font-weight:800;color:var(--accent);padding:0;flex:none}
+.pm input{width:100%;min-width:0;text-align:center}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.res .big{font-size:1.75rem;font-weight:800;color:#047857;line-height:1.35}
+.res .big small{font-size:.9rem;font-weight:600;color:var(--sub)}
+.res .sub{margin:6px 0 0;font-size:.9rem;line-height:1.7}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.15rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+.bar{height:20px;border-radius:99px;overflow:hidden;display:flex;margin:10px 0 2px;background:#e5e7eb}
+.bar i{display:block;height:100%;font-style:normal;font-size:.68rem;color:#fff;font-weight:700;text-align:center;line-height:20px;white-space:nowrap;overflow:hidden}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.75rem;color:var(--sub)}
+.lg span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;background:var(--c)}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.click{cursor:pointer}
+.tw tr.me td{background:#ecfdf5;font-weight:700}
+.tw tr.sum td{font-weight:800;background:#f8fafc}
+.tw td.zero{color:var(--sub)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.flow>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.flow>div.now{border:2px solid #10b981;background:#ecfdf5}
+.flow .t{font-size:.76rem;font-weight:800;color:var(--sub)}
+.flow .v{font-size:1.05rem;font-weight:800;color:#047857;margin:2px 0}
+.flow .d{font-size:.72rem;color:var(--sub);line-height:1.45}
+#flow-txt{font-size:.9rem;line-height:1.7;margin:8px 0 0}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>住民税の計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">前の年の年収と社会保険料・扶養から、住民税の1年の金額と、6月から毎月給料から引かれる額のめやすを出します。新社会人が2年目にいくら引かれるかもわかります。入力した内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <p class="sec">いつの住民税？</p>
+  <div><div class="lbl">払う年度 <button type="button" class="i" data-tip="住民税は、前の年（1月〜12月）の所得で決まり、その年の6月から次の年の5月まで払います。2025年の年収で決まるのが令和8年度（2026年6月〜）、2026年の年収で決まるのが令和9年度（2027年6月〜）です。令和9年度からは給与所得控除の最低額が74万円に上がります。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="yr" value="8">令和8年度<br>2025年の年収</label><label><input type="radio" name="yr" value="9" checked>令和9年度<br>2026年の年収</label></div>
+    <p class="hint" id="yr-hint"></p></div>
+  <p class="sec">年収と社会保険料</p>
+  <div><div class="lbl"><label for="g">前の年の年収（給与の額面）</label> <button type="button" class="i" data-tip="1月〜12月にもらった給料とボーナスの合計で、税金や保険料が引かれる前の金額です。源泉徴収票の「支払金額」にあたります。交通費（通勤手当）は入れません。新社会人は、入社した月から12月までの分です。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="g" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 3000000"><span>円</span></div>
+    <p class="hint">源泉徴収票の「支払金額」を見てください。</p></div>
+  <div><div class="lbl">社会保険料 <button type="button" class="i" data-tip="健康保険・厚生年金・雇用保険などで、1年に払った金額です。所得から引かれるので、住民税が安くなります。わからないときは「自動」を選ぶと、会社員のふつうの率（協会けんぽの平均など）で見積もります。正確には源泉徴収票の「社会保険料等の金額」を入れてください。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="si" value="a" checked>自動<br>40歳未満</label><label><input type="radio" name="si" value="b">自動<br>40〜64歳</label><label><input type="radio" name="si" value="m">自分で<br>入れる</label><label><input type="radio" name="si" value="n">入って<br>いない</label></div>
+    <div class="tm vu" id="f-si" style="margin-top:6px" hidden><input id="si" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 450000"><span>円</span></div>
+    <p class="hint" id="si-hint"></p></div>
+  <p class="sec">家族と控除</p>
+  <div style="display:flex;align-items:center;gap:6px"><label style="flex-wrap:nowrap;gap:6px"><input type="checkbox" id="sp"><span>配偶者控除を受けている</span></label> <button type="button" class="i" data-tip="結婚している相手の年収が少なく（所得62万円以下＝給与だけなら年収136万円以下。令和8年度は58万円以下＝123万円以下）、あなたの扶養に入っているときにチェックします。住民税では33万円が引かれます（あなたの所得が900万円をこえると減ります）。" aria-label="説明">i</button></div>
+  <div><div class="lbl">扶養している家族の人数 <button type="button" class="i" data-tip="あなたが養っている家族（所得が少ない子ども・親など）の人数を、年れいごとに入れます。年れいは前の年の12月31日の時点です。16歳未満の子どもは控除はありませんが、非課税になるかどうかの計算に使います。" aria-label="説明">i</button></div>
+    <div class="deps">
+      <div><div class="lbl" style="font-weight:600"><label for="d0">16歳未満</label> <button type="button" class="i" data-tip="16歳未満の子どもです。住民税の扶養控除はありませんが、人数が多いほど「住民税がかからない年収」が上がります。" aria-label="説明">i</button></div><div class="pm"><button type="button" data-pm="d0:-1" aria-label="へらす">−</button><input id="d0" type="number" inputmode="numeric" min="0" max="9" step="1" placeholder="0"><button type="button" data-pm="d0:1" aria-label="ふやす">＋</button></div></div>
+      <div><div class="lbl" style="font-weight:600"><label for="d1">16〜18歳・23〜69歳</label> <button type="button" class="i" data-tip="一般の扶養親族です。1人につき33万円が引かれます。" aria-label="説明">i</button></div><div class="pm"><button type="button" data-pm="d1:-1" aria-label="へらす">−</button><input id="d1" type="number" inputmode="numeric" min="0" max="9" step="1" placeholder="0"><button type="button" data-pm="d1:1" aria-label="ふやす">＋</button></div></div>
+      <div><div class="lbl" style="font-weight:600"><label for="d2">19〜22歳</label> <button type="button" class="i" data-tip="特定扶養親族（大学生の年れいの子どもなど）です。1人につき45万円が引かれます。" aria-label="説明">i</button></div><div class="pm"><button type="button" data-pm="d2:-1" aria-label="へらす">−</button><input id="d2" type="number" inputmode="numeric" min="0" max="9" step="1" placeholder="0"><button type="button" data-pm="d2:1" aria-label="ふやす">＋</button></div></div>
+      <div><div class="lbl" style="font-weight:600"><label for="d3">70歳以上</label> <button type="button" class="i" data-tip="老人扶養親族です。1人につき38万円（いっしょに住んでいる親・祖父母は45万円）が引かれます。ここでは38万円で計算します。" aria-label="説明">i</button></div><div class="pm"><button type="button" data-pm="d3:-1" aria-label="へらす">−</button><input id="d3" type="number" inputmode="numeric" min="0" max="9" step="1" placeholder="0"><button type="button" data-pm="d3:1" aria-label="ふやす">＋</button></div></div>
+    </div></div>
+  <div><div class="lbl"><label for="o">そのほかの控除（住民税の金額）</label> <button type="button" class="i" data-tip="生命保険料控除（住民税は最大7万円）、地震保険料控除（最大2.5万円）、iDeCo（全額）、医療費控除、障害者控除（26万円）、ひとり親控除（30万円）などの合計です。住民税の控除額は所得税と少しちがうので注意してください。わからなければ空欄で大丈夫です。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="o" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 70000"><span>円</span></div></div>
+  <div style="display:flex;align-items:center;gap:6px"><label style="flex-wrap:nowrap;gap:6px"><input type="checkbox" id="hs"><span>障害者・ひとり親・寡婦・18歳未満のどれか</span></label> <button type="button" class="i" data-tip="この人は、前の年の合計所得が135万円以下（給与だけなら年収209万円以下。令和8年度は200万円以下）なら住民税がかかりません。控除の金額（障害者控除など）は「そのほかの控除」に入れてください。" aria-label="説明">i</button></div>
+  <p class="sec">払い方</p>
+  <div><div class="lbl">どうやって払う？ <button type="button" class="i" data-tip="会社員は、ふつう会社が毎月の給料から引いて払います（特別徴収）。6月〜次の年の5月の12回です。会社をやめた人・フリーランスなどは、家に届く納付書で自分で払います（普通徴収）。6月・8月・10月・1月の4回です。" aria-label="説明">i</button></div>
+    <div class="seg"><label><input type="radio" name="pay" value="t" checked>給料から天引き<br>（12回）</label><label><input type="radio" name="pay" value="f">自分で払う<br>（4回）</label></div></div>
+  <p class="sec">次の年とくらべる（新社会人など）</p>
+  <div><div class="lbl"><label for="g2">次の年の年収の見込み</label> <button type="button" class="i" data-tip="入れると、次の年度の住民税とくらべて、毎月の天引きがいくら変わるかを出します。たとえば4月入社の新社会人は、1年目の年収（9か月分）で2年目の住民税が決まり、2年目のまるまる1年分の年収で3年目の住民税が決まります。社会保険料・家族は上と同じとして計算します。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="g2" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 3800000"><span>円</span></div></div>
+</div>
+
+<div class="res" id="res"><div class="lb">住民税の1年の金額（めやす） <button type="button" class="i" data-tip="所得割（所得の10%から調整控除を引いた額）と、均等割（市区町村3,000円＋都道府県1,000円）、森林環境税1,000円の合計です。住んでいる市区町村によって、少しちがうことがあります。" aria-label="説明">i</button></div>
+  <div class="big" id="r-big">—</div><div class="sub" id="r-sub"></div>
+  <div class="bar" id="bar"></div>
+  <div class="lg" id="lg"></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-mon">—</div><div class="l">毎月の天引き（7月〜5月） <button type="button" class="i" data-tip="給料から引かれるときの、7月〜次の年の5月の1か月分です。1年の金額を12で割り、100円未満は切り捨てます。切り捨てた分は6月分に足されます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-jun">—</div><div class="l">6月の天引き <button type="button" class="i" data-tip="最初の6月分です。12で割ったときの100円未満の端数がまとめて足されるので、ほかの月より少し多くなります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-sho">—</div><div class="l">所得割 <button type="button" class="i" data-tip="所得に応じてかかる部分です。課税される所得×10%（市区町村6%・都道府県4%）から調整控除を引き、100円未満を切り捨てます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-kin">—</div><div class="l">均等割＋森林環境税 <button type="button" class="i" data-tip="所得にかかわらず同じ額がかかる部分です。市区町村3,000円・都道府県1,000円・森林環境税（国の税金で、住民税といっしょに払う）1,000円の合計5,000円です。一部の自治体はもう少し多くなります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-kyu">—</div><div class="l">給与所得 <button type="button" class="i" data-tip="年収から給与所得控除（会社員の経費のようなもの）を引いた金額です。源泉徴収票の「給与所得控除後の金額」と同じです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-kaz">—</div><div class="l">課税される所得 <button type="button" class="i" data-tip="給与所得から、基礎控除（43万円）・社会保険料・扶養などの控除を引いた金額（1,000円未満切り捨て）です。この10%が所得割のもとになります。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-rate">—</div><div class="l">年収の何% <button type="button" class="i" data-tip="住民税の1年の金額が、年収の何%にあたるかです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-free">—</div><div class="l">住民税がかからない年収 <button type="button" class="i" data-tip="今の家族の人数で、住民税が全部0円になる年収（給与だけのとき）のめやすです。人口の多い市区町村（1級地）の基準で、町村などでは少し低くなります。所得割だけ0円になる年収は、もう少し高くなります。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">払う時期と金額 <button type="button" class="i" data-tip="選んだ払い方で、いつ・いくら払うかの一覧です。給料から天引きのときは、6月の給料から次の年の5月の給料まで、12回に分けて引かれます。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>いつ</th><th>金額</th><th>払ったあとの合計</th></tr></thead><tbody id="sched"></tbody></table></div>
+
+<h2 class="sub">次の年とのくらべ <button type="button" class="i" data-tip="「次の年の年収の見込み」を入れると、次の年度の住民税と毎月の天引きをくらべます。新社会人は、入社した年の次の年の6月から住民税が引かれはじめ、3年目の6月にもう一度上がることが多いです。" aria-label="説明">i</button></h2>
+<div class="flow" id="flow">
+  <div><div class="t" id="f1-t">入社1年目</div><div class="v" id="f1-v">0円</div><div class="d">前の年の所得がないので、ふつうは引かれません</div></div>
+  <div class="now"><div class="t" id="f2-t">—</div><div class="v" id="f2-v">—</div><div class="d" id="f2-d">上の年収の分</div></div>
+  <div><div class="t" id="f3-t">—</div><div class="v" id="f3-v">—</div><div class="d" id="f3-d">次の年の年収の見込みの分</div></div>
+</div>
+<p id="flow-txt"></p>
+
+<h2 class="sub">年収ごとの早見表 <button type="button" class="i" data-tip="今の家族・社会保険の設定のまま、年収だけを変えたときの住民税です。行を押すと、その年収で計算します。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>前の年の年収</th><th>1年の住民税</th><th>毎月（7月〜）</th><th>年収の何%</th></tr></thead><tbody id="tb"></tbody></table></div>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、前の年の年収から<mark class="t">住民税</mark>の1年の金額と、毎月の天引きのめやすを計算します。<b>払う年度</b>を選び、<b>前の年の年収</b>を入れるだけで、1年の金額・6月と7月以降の天引き・払う時期の一覧がすぐ出ます。社会保険料は「自動」でも見積もれますが、源泉徴収票の「社会保険料等の金額」を入れると、より正確になります。扶養している家族や、生命保険料控除などがある人は、その分も入れてください。</p>
+<p>住民税は、前の年（1月〜12月）の所得をもとに、<mark class="k">その年の6月から次の年の5月までの12回に分けて払う</mark>税金です。会社員は、会社が毎月の給料から引いて払う<mark class="t">特別徴収</mark>がふつうで、会社をやめた人やフリーランスは、届いた納付書で6月・8月・10月・1月の4回に払う<mark class="t">普通徴収</mark>になります。金額は、所得の10%にあたる<mark class="t">所得割</mark>と、だれでも同じ額の<mark class="t">均等割</mark>（市区町村3,000円＋都道府県1,000円）、<mark class="t">森林環境税</mark>1,000円の合計です。</p>
+<p>新社会人は、1年目は前の年の所得がないので住民税が引かれませんが、<mark class="k">2年目の6月から急に引かれはじめ、手取りが減ったように感じます</mark>。たとえば2026年4月に入社して、その年の年収が約250万円なら、2027年6月からおよそ毎月7,500円（1年で約9万円）が引かれます。さらに3年目は、まるまる1年分の年収で計算されるので、もう一度上がることが多いです。「次の年の年収の見込み」を入れると、この変化もくらべられます。</p>
+<p>令和9年度（2026年の年収の分）からは、<mark class="t">給与所得控除</mark>の最低額が65万円から<b>74万円</b>に上がり、給与だけの人は年収<b>119万円</b>以下なら住民税がかかりません（令和8年度は110万円以下）。住民税の<mark class="t">基礎控除</mark>は43万円のままです。ここで出る金額は、人口の多い市区町村の基準で計算した<b>めやす</b>で、住宅ローン控除・ふるさと納税・給与以外の収入などは入っていません。正確な金額は、5〜6月ごろに届く「住民税決定通知書」で確かめてください。手取りは「手取り計算」、ふるさと納税は「ふるさと納税の上限額のめやす」も使えます。入力した内容はこのページの中だけで計算され、外に送られることはありません。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>払う年度を選び、前の年の年収（源泉徴収票の「支払金額」）を入れます。</li><li>社会保険料・扶養している家族・そのほかの控除があれば入れます。</li><li>住民税の1年の金額と、毎月の天引き・払う時期が出ます。次の年の年収を入れると、くらべられます。</li></ol>
+  <div class="tips">💡 新社会人は、2年目の6月から住民税が引かれはじめます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const rv=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value;
+const num=id=>{const v=parseFloat($(id).value);return isFinite(v)&&v>0?v:0};
+const int=id=>Math.min(9,Math.floor(num(id)));
+const yen=x=>Math.round(x).toLocaleString('ja-JP')+'円';
+const man=x=>{x=Math.round(x);return x>=10000&&x%10000===0?(x/10000).toLocaleString('ja-JP')+'万円':(x>=10000?(Math.round(x/1000)/10).toLocaleString('ja-JP')+'万円':yen(x))};
+// 年度ごとの決まり（令和8年度＝2025年の所得、令和9年度＝2026年の所得。令和10年度も給与所得控除74万円）
+const Y={8:{min:650000,lo:1900000,sp:580000,sy:2025,inc:2025},9:{min:740000,lo:2200000,sp:620000,sy:2026,inc:2026},10:{min:740000,lo:2200000,sp:620000,sy:2027,inc:2027}};
+// 給与所得（給与所得控除後の金額）。660万円未満は4,000円単位に切り捨てた額で計算する（所得税法の別表第五と同じ）
+function kyuyoShotoku(g,y){g=Math.floor(g);const c=Y[y];
+  if(g<=c.lo)return Math.max(0,g-c.min);
+  if(g<6600000){const a=Math.floor(g/4000)*4000;return g<3600000?a*.7-80000:a*.8-440000}
+  if(g<8500000)return Math.floor(g*.9-1100000);
+  return g-1950000}
+// 社会保険料の自動見積もり（本人負担）。健康保険（協会けんぽ平均）・介護・厚生年金9.15%（標準報酬の上限のめやす）・雇用保険・子ども子育て支援金（2026年4月〜）
+function autoSI(g,old,yr){const ken=yr>=2026?.0495:.05,kai=yr>=2026?.0081:.00795,koyo=yr>=2026?.005:.0055,shien=yr>=2027?.00115:yr===2026?.00115*9/12:0;
+  return Math.round(Math.min(g,9300000)*.0915+Math.min(g,16000000)*(ken+shien+(old?kai:0))+g*koyo)}
+function siOf(g,y){const m=rv('si');if(m==='n')return 0;if(m==='m')return num('si');return autoSI(g,m==='b',Y[y].inc)}
+function calcFor(g,y,o){
+  const kyu=kyuyoShotoku(g,y),si=siOf(g,y);
+  const d=o.d,n=1+(o.sp?1:0)+d[0]+d[1]+d[2]+d[3]; // 本人＋配偶者＋扶養（16歳未満もふくむ）
+  const fam=n>1;
+  // 非課税（1級地）。均等割: 合計所得≦35万×人数＋10万＋21万（ひとりは45万）。所得割: 総所得≦35万×人数＋10万＋32万（ひとりは45万）
+  const kinLine=fam?350000*n+100000+210000:450000,shoLine=fam?350000*n+100000+320000:450000;
+  const res={g,y,kyu,si,kinLine,shoLine,kaz:0,adj:0,sho:0,kin:0,tot:0,free:false,shoFree:false};
+  if(kyu<=kinLine||(o.hs&&kyu<=1350000)){res.free=true;return res}
+  res.kin=4000; // 均等割（市区町村3,000円＋都道府県1,000円）。森林環境税1,000円は別に足す
+  // 人的控除（住民税）と、所得税との差（調整控除用）
+  const sp=o.sp?(kyu<=9000000?[330000,50000]:kyu<=9500000?[220000,40000]:kyu<=10000000?[110000,20000]:[0,0]):[0,0];
+  const kiso=kyu<=24000000?430000:kyu<=24500000?290000:kyu<=25000000?150000:0;
+  const ded=kiso+si+o.o+sp[0]+d[1]*330000+d[2]*450000+d[3]*380000;
+  const diff=50000+sp[1]+d[1]*50000+d[2]*180000+d[3]*100000;
+  const kaz=Math.max(0,Math.floor((kyu-ded)/1000)*1000);res.kaz=kaz;
+  if(kyu<=shoLine||kaz===0){res.shoFree=true;res.tot=res.kin+1000;return res}
+  let adj=0;if(kyu<=25000000)adj=kaz<=2000000?Math.min(diff,kaz)*.05:Math.max((diff-(kaz-2000000))*.05,2500);
+  // 市区町村（6%・調整控除3%）と都道府県（4%・2%）を別々に100円未満切り捨て
+  const shi=Math.max(0,Math.floor((kaz*.06-adj*.6)/100)*100),ken=Math.max(0,Math.floor((kaz*.04-adj*.4)/100)*100);
+  res.adj=adj;res.sho=shi+ken;res.shi=shi;res.ken=ken;res.tot=res.sho+res.kin+1000;return res}
+// 天引き: 12で割って100円未満切り捨て、端数は6月分に
+const monthly=t=>{const m=Math.floor(t/12/100)*100;return{jun:t-m*11,m}};
+// 自分で払う: 4回。1,000円未満の端数は1回目に（市区町村で少しちがう）
+const quarter=t=>{const q=Math.floor(t/4/1000)*1000;return[t-q*3,q,q,q]};
+// 給与だけの人の、住民税が0円になる年収（二分探索）
+function freeGross(y,o,line){let lo=0,hi=5000000;for(let i=0;i<40;i++){const mid=Math.floor((lo+hi)/2);if(kyuyoShotoku(mid,y)<=line)lo=mid;else hi=mid}return lo}
+function opts(){return{sp:$('sp').checked,d:['d0','d1','d2','d3'].map(int),o:num('o'),hs:$('hs').checked}}
+const touched=ids=>ids.some(id=>$(id).value!=='');
+let cur=null;
+function clear(t){$('r-big').textContent='—';$('r-sub').textContent=t;$('bar').innerHTML='';$('lg').innerHTML='';
+  ['s-mon','s-jun','s-sho','s-kin','s-kyu','s-kaz','s-rate','s-free'].forEach(k=>$(k).textContent='—');
+  $('sched').innerHTML='<tr><td colspan="3" style="color:var(--sub)">年収を入れると払う時期が出ます。</td></tr>';
+  $('tb').innerHTML='<tr><td colspan="4" style="color:var(--sub)">年収を入れると表が出ます。</td></tr>';
+  ['f2-t','f2-v','f3-t','f3-v'].forEach(k=>$(k).textContent='—');$('flow-txt').textContent='';$('tips').innerHTML='';cur=null}
+function hints(y){const c=Y[y];
+  $('yr-hint').textContent=`${c.inc}年1月〜12月の年収で決まり、${c.inc+1}年6月〜${c.inc+2}年5月に払います。`;
+  $('f-si').hidden=rv('si')!=='m';
+  $('si-hint').textContent=rv('si')==='m'?'源泉徴収票の「社会保険料等の金額」を入れてください。':rv('si')==='n'?'国民健康保険・国民年金を自分で払った人は「自分で入れる」で、その金額を入れてください。':''}
+function calc(){$('msg').textContent='';const y=+(rv('yr')||9);hints(y);
+  if(!touched(['g','si','o','g2']))return clear('前の年の年収を入れると、ここに住民税のめやすが出ます。');
+  const o=opts(),g=num('g'),r=calcFor(g,y,o);cur={r,o,y};
+  const mo=monthly(r.tot),pay=rv('pay');
+  if(r.free){$('r-big').innerHTML='0円 <small>（住民税はかかりません）</small>';
+    $('r-sub').innerHTML=o.hs&&r.kyu<=1350000&&r.kyu>r.kinLine?`障害者・ひとり親などで、合計所得 ${yen(r.kyu)} が135万円以下なので、住民税はかかりません。`:`給与所得 ${yen(r.kyu)} が、非課税のライン ${yen(r.kinLine)} 以下なので、住民税はかかりません。`}
+  else{$('r-big').innerHTML=`${yen(r.tot)} <small>（${pay==='t'?'毎月 約'+yen(mo.m):'4回で 1回 約'+yen(quarter(r.tot)[1])}）</small>`;
+    $('r-sub').innerHTML=r.shoFree?`所得が少ないので所得割は0円で、均等割と森林環境税の <b>${yen(r.tot)}</b> だけかかります。`
+      :`課税される所得 ${yen(r.kaz)} ×10% − 調整控除 ${yen(r.adj)} ＝ 所得割 <b>${yen(r.sho)}</b>（市区町村${yen(r.shi)}・都道府県${yen(r.ken)}）<br>＋ 均等割 ${yen(r.kin)} ＋ 森林環境税 1,000円 ＝ <b>${yen(r.tot)}</b>`}
+  // 帯: 年収の内訳
+  const parts=[['給与所得控除',g-r.kyu,'#94a3b8'],['基礎・社会保険料・扶養などの控除',Math.max(0,r.kyu-r.kaz),'#60a5fa'],['課税される所得（この10%が所得割）',r.kaz,'#10b981']].filter(x=>x[1]>0);
+  const all=parts.reduce((a,x)=>a+x[1],0);
+  $('bar').innerHTML=g&&all&&!r.free?parts.map(x=>`<i style="width:${x[1]/all*100}%;background:${x[2]}">${x[1]/all>=.16?man(x[1]):''}</i>`).join(''):'';
+  $('lg').innerHTML=g&&!r.free?parts.map(x=>`<span style="--c:${x[2]}">${x[0]} ${man(x[1])}</span>`).join('')+'<span style="--c:transparent">（年収 '+man(g)+' の内訳）</span>':'';
+  $('s-mon').textContent=r.tot?yen(mo.m):'0円';$('s-jun').textContent=r.tot?yen(mo.jun):'0円';
+  $('s-sho').textContent=yen(r.sho);$('s-kin').textContent=yen(r.free?0:r.kin+1000);
+  $('s-kyu').textContent=yen(r.kyu);$('s-kaz').textContent=yen(r.kaz);
+  $('s-rate').textContent=g?(Math.round(r.tot/g*1000)/10)+'%':'—';
+  const fg=freeGross(y,o,o.hs?Math.max(r.kinLine,1350000):r.kinLine);$('s-free').textContent=man(fg)+'以下';
+  // 払う時期
+  const sy=Y[y].inc+1;let rows=[];
+  if(pay==='t'){const ms=[6,7,8,9,10,11,12,1,2,3,4,5];let s=0;
+    rows=ms.map((m,i)=>{const v=r.tot?(i===0?mo.jun:mo.m):0;s+=v;return[`${m<6?sy+1:sy}年${m}月の給料`,v,s]})}
+  else{const q=r.tot?quarter(r.tot):[0,0,0,0],lb=[`${sy}年6月末（1期）`,`${sy}年8月末（2期）`,`${sy}年10月末（3期）`,`${sy+1}年1月末（4期）`];let s=0;
+    rows=q.map((v,i)=>{s+=v;return[lb[i],v,s]})}
+  $('sched').innerHTML=rows.map(x=>`<tr><td>${x[0]}</td><td${x[1]?'':' class="zero"'}>${yen(x[1])}</td><td>${yen(x[2])}</td></tr>`).join('')+`<tr class="sum"><td>合計</td><td>${yen(r.tot)}</td><td></td></tr>`;
+  // 次の年とのくらべ
+  $('f1-t').textContent=`${Y[y].inc}年（入社1年目なら）`;
+  $('f2-t').textContent=`${sy}年6月〜`;$('f2-v').textContent=r.tot?'月 '+yen(mo.m):'0円';$('f2-d').textContent=`${Y[y].inc}年の年収 ${g?man(g):'0円'} の分`;
+  const g2=num('g2'),ny=y+1;$('f3-t').textContent=`${sy+1}年6月〜`;
+  if($('g2').value===''){$('f3-v').textContent='—';$('f3-d').textContent='次の年の年収の見込みを入れるとわかります';$('flow-txt').textContent=''}
+  else{const r2=calcFor(g2,ny,o),m2=monthly(r2.tot);$('f3-v').textContent=r2.tot?'月 '+yen(m2.m):'0円';$('f3-d').textContent=`${Y[y].inc+1}年の年収 ${g2?man(g2):'0円'} の分（1年 ${yen(r2.tot)}）`;
+    const dm=m2.m-mo.m,dy=r2.tot-r.tot;
+    $('flow-txt').innerHTML=dy>0?`${sy+1}年6月から、天引きが <b>毎月 ${yen(dm)}</b> ふえます（1年で ${yen(dy)}）。同じ給料なら、その分手取りが減ります。`
+      :dy<0?`${sy+1}年6月から、天引きが <b>毎月 ${yen(-dm)}</b> へります（1年で ${yen(-dy)}）。`:'次の年も、住民税は同じくらいです。'}
+  // メッセージ
+  const m=[];
+  if(!$('g').value)m.push('年収が入っていないので0円として計算しています。');
+  if(rv('si')==='m'&&!$('si').value)m.push('社会保険料が空欄なので0円として計算しています（その分、住民税は多めに出ます）。');
+  if(g>=20000000)m.push('年収2,000万円をこえる人は確定申告が必要で、ほかの所得もふくめて計算されるため、ずれやすくなります。');
+  if(o.sp&&r.kyu>10000000)m.push('あなたの所得が1,000万円をこえると、配偶者控除は受けられません。');
+  $('msg').textContent=m.join(' ');
+  table(y,o,g);tips(r,y,o)}
+function table(y,o,g){const base=[1000000,1100000,1190000,1300000,1500000,2000000,2500000,3000000,3500000,4000000,4500000,5000000,6000000,7000000,8000000,10000000];
+  const list=[...new Set(base.filter(v=>v!==1190000||y>=9).concat(g?[Math.round(g)]:[]))].sort((a,b)=>a-b);
+  $('tb').innerHTML=list.map(v=>{const r=calcFor(v,y,o),mo=monthly(r.tot);
+    return `<tr class="click${v===Math.round(g)?' me':''}" data-v="${v}"><td>${man(v)}</td><td${r.tot?'':' class="zero"'}>${yen(r.tot)}</td><td${r.tot?'':' class="zero"'}>${yen(r.tot?mo.m:0)}</td><td${r.tot?'':' class="zero"'}>${v?(Math.round(r.tot/v*1000)/10)+'%':'—'}</td></tr>`}).join('')}
+function tips(r,y,o){const t=[];
+  if(r.free)t.push(`住民税がかからないのは、今の家族の人数で年収 約${man(freeGross(y,o,o.hs?Math.max(r.kinLine,1350000):r.kinLine))}まで（給与だけのとき）です。`);
+  else if(r.shoFree)t.push('所得割は0円ですが、均等割と森林環境税（5,000円）はかかります。');
+  if(!r.free&&r.g<1600000)t.push('年収が少し上がって住民税がかかりはじめても、かかるのは「こえた分」に対してだけなので、手取りが急に大きく減ることはありません。');
+  t.push('会社をやめた年は、のこりの住民税を最後の給料からまとめて引かれる（1〜5月にやめた人）か、自分で払う（6〜12月にやめた人）ことが多いです。');
+  if(y===8)t.push('令和9年度（2026年の年収の分）からは、給与所得控除の最低額が74万円になり、年収が190万円以下の人などは住民税が少し安くなります。');
+  t.push('ふるさと納税・住宅ローン控除・医療費控除をした人は、その分安くなります。正確な金額は、5〜6月ごろに会社や市区町村から届く「住民税決定通知書」で確かめてください。');
+  $('tips').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelector('main').addEventListener('change',e=>{if(e.target.closest('.opts'))calc()});
+document.querySelector('.opts').addEventListener('click',e=>{const b=e.target.closest('[data-pm]');if(!b)return;const[id,d]=b.dataset.pm.split(':');
+  const el=$(id);el.value=Math.max(0,Math.min(9,int(id)+(+d)));el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))});
+$('tb').addEventListener('click',e=>{const r=e.target.closest('tr[data-v]');if(!r)return;$('g').value=r.dataset.v;
+  $('g').dispatchEvent(new Event('input',{bubbles:true}));$('g').dispatchEvent(new Event('change',{bubbles:true}));$('res').scrollIntoView({behavior:'smooth',block:'center'})});
+window.btShare=()=>{if(!cur)return'';const r=cur.r,mo=monthly(r.tot);return `住民税のめやす（令和${cur.y}年度）：年収${man(r.g)}で1年 ${yen(r.tot)}、毎月の天引き 約${yen(mo.m)}`};
+calc();
+window.addEventListener('load',calc);
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
