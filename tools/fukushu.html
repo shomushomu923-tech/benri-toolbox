@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>復習日カレンダー｜忘却曲線の1・3・7・14・30日後の復習日を自動で計算 | べんりツール箱</title>
+<meta name="description" content="勉強した日を入れるだけで、1日後・3日後・7日後・14日後・30日後などの復習日を自動で計算する無料ツール。今日やる復習の一覧、遅れている復習、これからの予定、月のカレンダー、科目ごとの一覧、カレンダーアプリに入れられる.icsファイルの保存つき。資格・受験・定期テストの勉強に。登録不要で、入力はブラウザ内だけに保存します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.opts input[type=text],.opts input[type=date],.opts select{width:100%;max-width:22em}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.f2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.add{background:#eff6ff;border-color:#bfdbfe}
+.btnrow{display:flex;flex-wrap:wrap;gap:8px}
+.btnrow button{font-weight:700}
+#addmsg{font-size:.88rem;font-weight:700;color:#1d4ed8;margin:0}
+#addmsg:empty{display:none}
+.stats{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}
+.stat .n{font-size:1.2rem}
+.stat.red .n{color:#dc2626}.stat.blue .n{color:#1d4ed8}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em;flex-wrap:wrap}
+h2.sub select{font-size:.85rem;padding:4px 8px;margin-left:auto}
+.list{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.it{display:flex;align-items:center;gap:8px;padding:9px 10px;border-bottom:1px solid var(--line)}
+.it:last-child{border-bottom:0}
+.it .tx{flex:1;min-width:0;line-height:1.4}
+.it .tx b{display:block;font-size:.95rem;overflow-wrap:anywhere}
+.it .tx small{color:var(--sub);font-size:.78rem}
+.it.late{background:#fef2f2}
+.badge{display:inline-block;font-size:.72rem;font-weight:700;padding:1px 7px;border-radius:99px;background:#dbeafe;color:#1d4ed8;margin-right:4px;vertical-align:1px}
+.badge.r{background:#fee2e2;color:#b91c1c}.badge.g{background:#dcfce7;color:#15803d}
+.ck{flex:none;padding:7px 10px;font-size:.82rem;border-radius:999px;font-weight:700}
+.ck.done{background:#dcfce7;color:#15803d}
+.empty{padding:12px;color:var(--sub);font-size:.9rem}
+.dh{background:#f8fafc;font-size:.8rem;font-weight:700;color:var(--sub);padding:5px 10px;border-bottom:1px solid var(--line)}
+.cal{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.calh b{font-size:1rem}
+.calh button{padding:5px 12px;font-size:.85rem}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.cg .w{font-size:.72rem;text-align:center;color:var(--sub);font-weight:700}
+.cg .w:first-child{color:#dc2626}.cg .w:last-child{color:#2563eb}
+.cg button{background:#fff;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:4px 0 2px;min-height:46px;display:flex;flex-direction:column;align-items:center;font-size:.85rem}
+.cg button.o{visibility:hidden}
+.cg button.td{border:2px solid #2563eb;font-weight:800}
+.cg button.sel{background:#dbeafe}
+.cg button i{font-style:normal;font-size:.68rem;font-weight:700;border-radius:99px;padding:0 5px;margin-top:2px;background:#bfdbfe;color:#1e3a8a}
+.cg button i.r{background:#fecaca;color:#991b1b}.cg button i.g{background:#bbf7d0;color:#166534}
+#daylist{margin-top:8px}
+.rec{padding:10px;border-bottom:1px solid var(--line)}
+.rec:last-child{border-bottom:0}
+.rec .top{display:flex;gap:8px;align-items:flex-start}
+.rec .top .tx{flex:1;min-width:0}
+.rec .top .tx b{overflow-wrap:anywhere}
+.rec .del{flex:none;background:#fff;color:#dc2626;border:1px solid #fecaca;padding:4px 10px;font-size:.78rem;border-radius:999px}
+.steps{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.steps button{padding:4px 8px;font-size:.76rem;border-radius:8px;background:#f1f5f9;color:#334155;border:1px solid #e2e8f0;line-height:1.3;text-align:center}
+.steps button.d{background:#dcfce7;color:#166534;border-color:#bbf7d0}
+.steps button.l{background:#fee2e2;color:#991b1b;border-color:#fecaca}
+.steps button.t{background:#dbeafe;color:#1e3a8a;border-color:#93c5fd}
+.prog{height:6px;background:#e5e7eb;border-radius:99px;overflow:hidden;margin-top:6px}
+.prog i{display:block;height:100%;background:#22c55e}
+#exmsg{font-size:.88rem;margin:6px 0 0;color:#15803d;font-weight:700}
+#exmsg:empty{display:none}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>復習日のカレンダー</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">勉強した日と内容を入れると、1日後・3日後・7日後…の復習日を自動で計算し、「今日やる復習」と月のカレンダーにまとめます。カレンダーアプリ用の.icsファイルも作れます。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します（勉強した日が空欄のときは今日として登録します）。</p>
+
+<div class="opts">
+  <div><div class="lbl"><label for="iv">復習のタイミング</label> <button type="button" class="i" data-tip="勉強した日から何日後に復習するかです。人は覚えたことをすぐに忘れはじめるので、間をだんだん広げながら何回か復習すると、忘れにくくなると言われています。これから登録する勉強に使います（登録ずみの分は変わりません）。" aria-label="説明">i</button></div>
+    <select id="iv">
+      <option value="1,3,7,14,30" selected>1・3・7・14・30日後（5回・おすすめ）</option>
+      <option value="1,7,30">1・7・30日後（3回・かんたん）</option>
+      <option value="1,2,4,7,15,30">1・2・4・7・15・30日後（6回・しっかり）</option>
+      <option value="1,3,7,14,30,60">1・3・7・14・30・60日後（6回・長く覚える）</option>
+      <option value="c">自分で決める</option>
+    </select></div>
+  <div id="ivc-box" hidden><div class="lbl"><label for="ivc">何日後に復習するか</label> <button type="button" class="i" data-tip="勉強した日から何日後に復習するかを、「、」か「,」で区切って入れます（例: 1,3,7,14）。1〜365日まで、10回までです。" aria-label="説明">i</button></div>
+    <input id="ivc" type="text" inputmode="numeric" placeholder="例: 1,3,7,14,30" data-nosave></div>
+  <div><div class="lbl"><label for="today">今日の日付</label> <button type="button" class="i" data-tip="「今日やる復習」や「あと〇日」を数えるときの今日です。空欄のときは、スマホの今日の日付を使います。" aria-label="説明">i</button></div>
+    <input id="today" type="date" data-nosave></div>
+</div>
+
+<div class="opts add">
+  <div class="lbl" style="margin:0">勉強したことを登録する <button type="button" class="i" data-tip="今日（またはその日）に勉強した科目と内容を登録すると、上のタイミングで復習日が決まります。" aria-label="説明">i</button></div>
+  <div class="f2">
+    <div><div class="lbl"><label for="sj">科目</label> <button type="button" class="i" data-tip="英語・民法・簿記など、科目や資格の名前です。前に入れた科目は、入力するときに候補に出ます。" aria-label="説明">i</button></div>
+      <input id="sj" type="text" maxlength="30" list="sjlist" placeholder="例: 英単語" data-nosave><datalist id="sjlist"></datalist></div>
+    <div><div class="lbl"><label for="sd">勉強した日</label> <button type="button" class="i" data-tip="その内容を勉強した日です。空欄のときは今日になります。前に勉強した分も、日付を入れれば登録できます。" aria-label="説明">i</button></div>
+      <input id="sd" type="date" data-nosave></div>
+  </div>
+  <div><div class="lbl"><label for="ct">内容</label> <button type="button" class="i" data-tip="教科書のページ・章・単語帳の番号など、あとで何を復習すればいいかわかるように書きます（例: 第3章 p.40〜55）。" aria-label="説明">i</button></div>
+    <input id="ct" type="text" maxlength="60" placeholder="例: 単語帳 No.1〜100" data-nosave></div>
+  <div class="btnrow"><button type="button" id="add">＋ 登録する</button></div>
+  <p id="addmsg" aria-live="polite"></p>
+</div>
+
+<div class="stats">
+  <div class="stat blue"><div class="n" id="s-today">0</div><div class="l">今日やる復習 <button type="button" class="i" data-tip="今日が予定日で、まだ終わっていない復習の数です。" aria-label="説明">i</button></div></div>
+  <div class="stat red"><div class="n" id="s-late">0</div><div class="l">遅れている <button type="button" class="i" data-tip="予定日を過ぎても、まだ「やった」を押していない復習の数です。気づいたときにやれば大丈夫です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-week">0</div><div class="l">これから7日 <button type="button" class="i" data-tip="明日から7日のあいだにある復習の数です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-rec">0</div><div class="l">登録した勉強 <button type="button" class="i" data-tip="登録した勉強（内容）の数です。全部の復習が終わったものもふくみます。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-pct">—</div><div class="l">終わった復習 <button type="button" class="i" data-tip="予定日が今日までの復習のうち、「やった」を押した割合です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-next">—</div><div class="l">次の復習 <button type="button" class="i" data-tip="明日以降でいちばん近い復習の日です。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">今日やる復習 <button type="button" class="i" data-tip="今日が予定日の復習と、遅れている復習です。終わったら「やった」を押します。まちがえて押したら、もう一度押すと戻ります。" aria-label="説明">i</button></h2>
+<div class="list" id="tlist"></div>
+
+<h2 class="sub">これからの復習 <button type="button" class="i" data-tip="明日からの復習の予定を、日付の順に出します。右で出す期間を選べます。" aria-label="説明">i</button>
+  <select id="span" aria-label="出す期間"><option value="7">7日</option><option value="14" selected>2週間</option><option value="31">1か月</option><option value="9999">全部</option></select></h2>
+<div class="list" id="flist"></div>
+
+<h2 class="sub">カレンダー <button type="button" class="i" data-tip="その日の復習の数です。青はこれから、赤は遅れている（やっていない）、緑は全部終わった日です。日付を押すと、その日の復習が下に出ます。" aria-label="説明">i</button></h2>
+<div class="cal">
+  <div class="calh"><button type="button" class="ghost" id="prev">◀ 前の月</button><b id="ym"></b><button type="button" class="ghost" id="next">次の月 ▶</button></div>
+  <div class="cg" id="cg"></div>
+  <div id="daylist"></div>
+</div>
+
+<h2 class="sub">科目ごとの一覧 <button type="button" class="i" data-tip="登録した勉強と、それぞれの復習日です。日付のボタンを押すと「やった」の印をつけたり外したりできます。緑=やった、赤=遅れている、青=今日です。" aria-label="説明">i</button>
+  <select id="fsj" aria-label="科目でしぼる"><option value="">全部の科目</option></select></h2>
+<div class="list" id="rlist"></div>
+
+<div class="opts" style="margin-top:14px">
+  <div class="lbl" style="margin:0">カレンダー・コピー <button type="button" class="i" data-tip="まだ終わっていない今日以降の復習を、カレンダーアプリ（Googleカレンダー・iPhoneのカレンダーなど）に読みこめる.icsファイルにします。終日の予定になります。" aria-label="説明">i</button></div>
+  <label><input type="checkbox" id="alarm" checked data-nosave> その日の朝8時に通知する</label>
+  <div class="btnrow"><button type="button" id="ics">📅 カレンダー用に保存（.ics）</button><button type="button" class="ghost" id="copy">📋 予定を文字でコピー</button></div>
+  <p id="exmsg" aria-live="polite"></p>
+  <div class="btnrow"><button type="button" class="ghost" id="wipe" style="color:#dc2626;border-color:#fecaca">全部の登録を消す</button></div>
+</div>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、勉強した日から<mark class="t">復習日</mark>を自動で計算して、今日どの復習をすればいいかを教えてくれる<b>復習のカレンダー</b>です。科目と内容を入れて<b>登録する</b>を押すと、選んだタイミング（はじめは<b>1・3・7・14・30日後</b>）の復習日が決まります。毎日このページを開けば、「<b>今日やる復習</b>」に、その日やる内容と、やり忘れて遅れている内容が出ます。終わったら<b>やった</b>を押しましょう。</p>
+<p>人は覚えたことを、時間がたつほど忘れていきます。この忘れ方をグラフにしたものが<mark class="t">忘却曲線</mark>で、心理学者のエビングハウスの実験が有名です。<mark class="k">一度に長く勉強するより、間をあけて何回か思い出すほうが、記憶は長く残りやすい</mark>と言われていて、これを<mark class="t">分散学習</mark>（間隔をあけた復習）と呼びます。そのため復習の間は、1日後・3日後・1週間後…と、だんだん広げていくのがよく使われるやり方です。ここでの日数はよく使われるめやすで、「自分で決める」で好きな日数にもできます。</p>
+<p>カレンダーでは、復習がある日に数が出て、<b>青</b>はこれから、<b>赤</b>は遅れている日、<b>緑</b>は全部終わった日です。科目ごとの一覧では、登録した内容ごとに何回目の復習まで終わったかがわかります。遅れても、気づいた日にやれば大丈夫です。<mark class="k">復習は読み直すだけでなく、何も見ずに思い出してから答えを確かめると効果が上がりやすいです</mark>。</p>
+<p><b>カレンダー用に保存</b>を押すと、これからの復習を<b>.ics</b>ファイルにして、Googleカレンダーやスマホのカレンダーに入れられます（朝の通知つき）。入力した内容はこの端末のブラウザの中だけに保存され、外に送られることはありません。単語の暗記は「暗記カード」、テストまでの計画は「勉強計画（1日のノルマ）」、集中して勉強する時間は「タイマー」も使ってみてください。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>復習のタイミング（はじめは1・3・7・14・30日後）を選びます。</li><li>勉強した科目と内容を入れて「登録する」を押します。</li><li>毎日開くと「今日やる復習」が出ます。終わったら「やった」を押します。</li></ol>
+  <div class="tips">💡 「カレンダー用に保存」で、スマホのカレンダーに復習日を入れられます。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='benri-fukushu-v1',MAXR=300,W='日月火水木金土';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dn=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?Date.UTC(+m[1],+m[2]-1,+m[3])/864e5:null};
+const ds=n=>{const d=new Date(n*864e5),p=x=>String(x).padStart(2,'0');return d.getUTCFullYear()+'-'+p(d.getUTCMonth()+1)+'-'+p(d.getUTCDate())};
+const md=n=>{const d=new Date(n*864e5);return (d.getUTCMonth()+1)+'/'+d.getUTCDate()+'（'+W[d.getUTCDay()]+'）'};
+const realToday=()=>{const d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5};
+const todayDn=()=>dn($('today').value)??realToday();
+const memoOff=()=>{try{return localStorage.getItem('bt-memo-off')==='1'}catch(e){return false}};
+let R=[],seq=1,openDay=null,vm=null,wipeArm=0,delArm=null;
+try{const o=memoOff()?null:JSON.parse(localStorage.getItem(KEY));
+  if(o&&Array.isArray(o.r))R=o.r.slice(0,MAXR).filter(r=>dn(r.d)!==null&&Array.isArray(r.iv)).map(r=>{const iv=r.iv.map(Number).filter(x=>Number.isInteger(x)&&x>=1&&x<=365).slice(0,10);
+    return{id:seq++,s:String(r.s||'').slice(0,30),c:String(r.c||'').slice(0,60),d:r.d,iv,done:iv.map((_,i)=>!!(r.done&&r.done[i]))}});
+  if(o&&typeof o.iv==='string'){const sel=$('iv');if([...sel.options].some(x=>x.value===o.iv))sel.value=o.iv}
+  if(o&&typeof o.ivc==='string')$('ivc').value=o.ivc.slice(0,60);
+}catch(e){}
+const save=()=>{if(memoOff())return;try{localStorage.setItem(KEY,JSON.stringify({iv:$('iv').value,ivc:$('ivc').value,r:R.map(({id,...x})=>x)}))}catch(e){}};
+function ivList(){const v=$('iv').value==='c'?$('ivc').value:$('iv').value;
+  const a=[...new Set(String(v).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).split(/[^0-9]+/).filter(Boolean).map(Number).filter(x=>x>=1&&x<=365))].sort((a,b)=>a-b).slice(0,10);
+  return a}
+// すべての復習（記録・何回目・日）
+function all(){const out=[];R.forEach(r=>{const b=dn(r.d);r.iv.forEach((k,i)=>out.push({r,i,n:b+k,done:r.done[i]}))});return out.sort((a,b)=>a.n-b.n||a.r.id-b.r.id)}
+const nm=r=>(r.s?r.s:'（科目なし）')+(r.c?'　'+r.c:'');
+function item(x,t){const late=!x.done&&x.n<t;
+  const tag=late?`<span class="badge r">${t-x.n}日遅れ</span>`:x.n===t?'<span class="badge">今日</span>':`<span class="badge">あと${x.n-t}日</span>`;
+  return `<div class="it${late?' late':''}"><div class="tx"><b>${esc(nm(x.r))}</b><small>${tag}${x.i+1}回目の復習（${x.r.iv[x.i]}日後）・勉強した日 ${md(dn(x.r.d))}</small></div>`+
+    `<button type="button" class="ck${x.done?' done':''}" data-id="${x.r.id}" data-i="${x.i}">${x.done?'✓ やった':'やった'}</button></div>`}
+function draw(){const t=todayDn(),A=all();
+  $('ivc-box').hidden=$('iv').value!=='c';
+  // 科目の候補・しぼりこみ
+  const subs=[...new Set(R.map(r=>r.s).filter(Boolean))];
+  $('sjlist').innerHTML=subs.map(s=>`<option value="${esc(s)}">`).join('');
+  const fv=$('fsj').value;$('fsj').innerHTML='<option value="">全部の科目</option>'+subs.map(s=>`<option${s===fv?' selected':''}>${esc(s)}</option>`).join('');
+  if(fv&&!subs.includes(fv))$('fsj').value='';
+  // 数字
+  const due=A.filter(x=>!x.done&&x.n<=t),late=due.filter(x=>x.n<t),past=A.filter(x=>x.n<=t),fut=A.filter(x=>x.n>t);
+  $('s-today').textContent=due.length-late.length;$('s-late').textContent=late.length;
+  $('s-week').textContent=fut.filter(x=>x.n<=t+7).length;$('s-rec').textContent=R.length;
+  $('s-pct').textContent=past.length?Math.round(past.filter(x=>x.done).length/past.length*100)+'%':'—';
+  $('s-next').textContent=fut.length?md(fut[0].n):'—';
+  // 今日（遅れているもの→今日のもの。今日「やった」を押したものも残して表示）
+  const tl=late.concat(A.filter(x=>x.n===t));
+  $('tlist').innerHTML=tl.length?tl.map(x=>item(x,t)).join(''):`<div class="empty">${R.length?'今日やる復習はありません 🎉':'まだ登録がありません。上で勉強したことを登録してください。'}</div>`;
+  // これから
+  const sp=+$('span').value,fl=fut.filter(x=>x.n<=t+sp);let h='',cur=null;
+  fl.forEach(x=>{if(x.n!==cur){cur=x.n;h+=`<div class="dh">${md(x.n)}　あと${x.n-t}日</div>`}h+=item(x,t)});
+  $('flist').innerHTML=h||`<div class="empty">${sp>=9999?'これからの復習はありません。':'この期間の復習はありません。'}</div>`;
+  cal(A,t);recs(t);tips(A,t,late);save()}
+function cal(A,t){if(vm===null){const d=new Date(t*864e5);vm=[d.getUTCFullYear(),d.getUTCMonth()]}
+  const [y,m]=vm,f=Date.UTC(y,m,1)/864e5,len=new Date(Date.UTC(y,m+1,0)).getUTCDate(),st=new Date(f*864e5).getUTCDay();
+  $('ym').textContent=y+'年'+(m+1)+'月';
+  const by={};A.forEach(x=>{if(x.n>=f&&x.n<f+len)(by[x.n]=by[x.n]||[]).push(x)});
+  let h=[...W].map(w=>`<div class="w">${w}</div>`).join('');
+  for(let i=0;i<st;i++)h+='<button type="button" class="o" tabindex="-1" aria-hidden="true"></button>';
+  for(let d=0;d<len;d++){const n=f+d,L=by[n]||[];let b='';
+    if(L.length){const und=L.filter(x=>!x.done).length;b=und===0?`<i class="g">✓${L.length}</i>`:n<t?`<i class="r">${und}</i>`:`<i>${und}</i>`}
+    h+=`<button type="button" data-n="${n}" class="${n===t?'td':''}${n===openDay?' sel':''}" aria-label="${m+1}月${d+1}日 復習${L.length}件">${d+1}${b}</button>`}
+  $('cg').innerHTML=h;
+  if(openDay!==null){const L=A.filter(x=>x.n===openDay);
+    $('daylist').innerHTML=`<div class="list"><div class="dh">${md(openDay)}の復習 ${L.length}件</div>${L.length?L.map(x=>item(x,t)).join(''):'<div class="empty">この日の復習はありません。</div>'}</div>`}
+  else $('daylist').innerHTML=''}
+function recs(t){const fv=$('fsj').value,L=R.filter(r=>!fv||r.s===fv).slice().sort((a,b)=>dn(b.d)-dn(a.d)||b.id-a.id);
+  $('rlist').innerHTML=L.length?L.map(r=>{const b=dn(r.d),dc=r.done.filter(Boolean).length;
+    return `<div class="rec"><div class="top"><div class="tx"><b>${esc(nm(r))}</b><br><small style="color:var(--sub)">勉強した日 ${md(b)}・復習 ${dc}/${r.iv.length}回</small></div>`+
+      `<button type="button" class="del" data-del="${r.id}">${delArm===r.id?'もう一度押すと消す':'消す'}</button></div>`+
+      `<div class="steps">${r.iv.map((k,i)=>{const n=b+k,c=r.done[i]?'d':n<t?'l':n===t?'t':'';
+        return `<button type="button" class="${c}" data-id="${r.id}" data-i="${i}" aria-pressed="${r.done[i]}">${r.done[i]?'✓':''}${i+1}回目<br>${md(n)}</button>`}).join('')}</div>`+
+      `<div class="prog"><i style="width:${dc/r.iv.length*100}%"></i></div></div>`}).join(''):`<div class="empty">${R.length?'この科目の登録はありません。':'まだ登録がありません。'}</div>`}
+function tips(A,t,late){const T=[];
+  if(late.length>=5)T.push('遅れている復習が'+late.length+'件あります。全部やり直すのがたいへんなときは、古いものから少しずつやれば大丈夫です。');
+  const tomorrow=A.filter(x=>x.n===t+1).length;if(tomorrow>=8)T.push('明日の復習が'+tomorrow+'件あります。1件5〜10分くらいの短い復習にすると続けやすいです。');
+  if($('iv').value==='c'&&!ivList().length)T.push('「何日後に復習するか」に数字が入っていません。このままでは登録できません。');
+  if(R.length&&!memoOff())T.push('登録した内容は、このスマホ（パソコン）のブラウザだけに保存されます。ブラウザのデータを消すと消えるので、.icsでカレンダーに入れておくと安心です。');
+  if(memoOff())T.push('「この端末に入力を覚えておく」がオフなので、ページを閉じると登録が消えます。');
+  $('tips').innerHTML=T.map(x=>`<li>${x}</li>`).join('')}
+function toggle(id,i){const r=R.find(r=>r.id===id);if(!r)return;r.done[i]=!r.done[i];draw()}
+document.querySelector('main').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(b){toggle(+b.dataset.id,+b.dataset.i);return}
+  const d=e.target.closest('button[data-del]');if(d){const id=+d.dataset.del;
+    if(delArm===id){R=R.filter(r=>r.id!==id);delArm=null}else{delArm=id;setTimeout(()=>{if(delArm===id){delArm=null;draw()}},4000)}draw();return}
+  const c=e.target.closest('#cg button[data-n]');if(c){const n=+c.dataset.n;openDay=openDay===n?null:n;draw()}});
+$('add').addEventListener('click',()=>{const iv=ivList(),s=$('sj').value.trim().slice(0,30),c=$('ct').value.trim().slice(0,60);
+  if(!iv.length){$('addmsg').textContent='「何日後に復習するか」に数字を入れてください（例: 1,3,7,14）。';return}
+  if(!s&&!c){$('addmsg').textContent='科目か内容のどちらかを入れてください。';return}
+  if(R.length>=MAXR){$('addmsg').textContent='登録は'+MAXR+'件までです。終わったものを消してから登録してください。';return}
+  const d=dn($('sd').value)??todayDn();
+  R.push({id:seq++,s,c,d:ds(d),iv,done:iv.map(()=>false)});
+  $('addmsg').textContent=`登録しました。最初の復習は ${md(d+iv[0])} です。`;$('ct').value='';draw()});
+['iv','ivc','today','span','fsj'].forEach(id=>$(id).addEventListener(id==='ivc'||id==='today'?'input':'change',()=>{if(id==='today'){vm=null;openDay=null}draw()}));
+$('today').addEventListener('change',()=>{vm=null;draw()});
+$('prev').addEventListener('click',()=>{vm=vm[1]===0?[vm[0]-1,11]:[vm[0],vm[1]-1];openDay=null;draw()});
+$('next').addEventListener('click',()=>{vm=vm[1]===11?[vm[0]+1,0]:[vm[0],vm[1]+1];openDay=null;draw()});
+$('wipe').addEventListener('click',()=>{if(!R.length)return;if(wipeArm){R=[];wipeArm=0;$('wipe').textContent='全部の登録を消す';$('exmsg').textContent='全部の登録を消しました。';draw();return}
+  wipeArm=1;$('wipe').textContent='もう一度押すと全部消えます';setTimeout(()=>{wipeArm=0;$('wipe').textContent='全部の登録を消す'},4000)});
+// カレンダー（.ics）。ブラウザの中で作って保存するだけ
+const icsT=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n');
+const fold=l=>{const out=[];let cur='',len=0;for(const ch of l){const b=new TextEncoder().encode(ch).length;if(len+b>73){out.push(cur);cur=' '+ch;len=1+b}else{cur+=ch;len+=b}}out.push(cur);return out.join('\r\n')};
+function ics(list,alarm){const p=n=>String(n).padStart(2,'0'),now=new Date(),st=`${now.getUTCFullYear()}${p(now.getUTCMonth()+1)}${p(now.getUTCDate())}T${p(now.getUTCHours())}${p(now.getUTCMinutes())}${p(now.getUTCSeconds())}Z`;
+  const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//benri-toolbox//fukushu//JA','CALSCALE:GREGORIAN'];
+  list.forEach((x,i)=>{const a=ds(x.n).replace(/-/g,''),b=ds(x.n+1).replace(/-/g,'');
+    L.push('BEGIN:VEVENT','UID:'+st+'-'+i+'-'+Math.random().toString(36).slice(2,8)+'@benri-toolbox','DTSTAMP:'+st,'DTSTART;VALUE=DATE:'+a,'DTEND;VALUE=DATE:'+b,'TRANSP:TRANSPARENT');
+    L.push(fold('SUMMARY:'+icsT(`【復習${x.i+1}回目】${nm(x.r)}`)),fold('DESCRIPTION:'+icsT(`勉強した日 ${x.r.d}・${x.r.iv[x.i]}日後の復習`)));
+    if(alarm)L.push('BEGIN:VALARM','ACTION:DISPLAY',fold('DESCRIPTION:'+icsT(`今日の復習：${nm(x.r)}`)),'TRIGGER:PT8H','END:VALARM');
+    L.push('END:VEVENT')});
+  L.push('END:VCALENDAR');return L.join('\r\n')+'\r\n'}
+$('ics').addEventListener('click',()=>{const t=todayDn(),list=all().filter(x=>!x.done&&x.n>=t);
+  if(!list.length){$('exmsg').textContent='今日以降の、まだ終わっていない復習がありません。';return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([ics(list,$('alarm').checked)],{type:'text/calendar'}));a.download='fukushu.ics';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);$('exmsg').textContent=`これからの復習 ${list.length}件 を fukushu.ics に保存しました。ファイルを開くとカレンダーに追加できます。`});
+$('copy').addEventListener('click',()=>{const t=todayDn(),A=all().filter(x=>!x.done&&x.n<=t+31);
+  if(!A.length){$('exmsg').textContent='コピーする復習がありません。';return}
+  let s='【復習の予定】\n',cur=null;A.forEach(x=>{const k=x.n<t?'遅れている分':md(x.n)+(x.n===t?'（今日）':'');if(k!==cur){cur=k;s+='\n■ '+k+'\n'}s+='・'+nm(x.r)+'（'+(x.i+1)+'回目）\n'});
+  const ok=()=>{$('exmsg').textContent='これから1か月の復習をコピーしました。'};
+  (navigator.clipboard?navigator.clipboard.writeText(s).then(ok):Promise.reject()).catch(()=>{const ta=document.createElement('textarea');ta.value=s;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){$('exmsg').textContent='コピーできませんでした。'}ta.remove()})});
+draw();
+window.addEventListener('load',draw);
+</script>
+<script src="../common.js"></script>
+</body>
+</html>

@@ -89,6 +89,7 @@
     ['gasoline.html','ガソリン代・交通費の計算','距離・燃費・ガソリンの値段から往復のガソリン代、高速代・駐車場代を足して1人あたり、電車とのくらべ','money','がそりん ガソリン ガソリン代 がそりんだい 燃費 ねんぴ 交通費 こうつうひ 車 くるま ドライブ 高速代 駐車場 割り勘 帰省 旅行 往復 マイカー通勤 km'],
     ['insatsu.html','印刷の枚数と料金の計算','ページ数と部数から、両面・2in1・4in1で紙は何枚？白黒・カラーの1枚の値段を入れて料金、印刷のしかたのくらべ表','other','いんさつ 印刷 プリント ぷりんと 枚数 両面 りょうめん 2in1 4in1 集約 割り付け コピー コンビニ 料金 白黒 カラー レジュメ 資料 論文 PDF 部数'],
     ['pfc.html','PFCバランスの計算','目標カロリーとたんぱく質・脂質・炭水化物の%から何gとればいいか、食事摂取基準とのくらべ、1食ごとの量、食べた量からPFCの%','health','ぴーえふしー pfc PFCバランス たんぱく質 タンパク質 プロテイン 脂質 炭水化物 糖質 マクロ栄養素 栄養 えいよう 何g カロリー ダイエット 減量 筋トレ 増量 食事'],
+    ['fukushu.html','復習日のカレンダー','勉強した日から1・3・7・14・30日後の復習日を自動で計算、今日やる復習・遅れている復習、月のカレンダー、科目ごとの一覧、.ics','univ','ふくしゅう 復習 復習日 復習のタイミング 忘却曲線 ぼうきゃくきょくせん エビングハウス 分散学習 暗記 記憶 勉強 資格 受験 テスト カレンダー スケジュール'],
     ['kanji.html','幹事ツール','飲み会・旅行・合宿の参加者と出欠をまとめて管理','other money','かんじ 幹事 出欠 しゅっけつ 参加者 名簿 旅行 合宿 飲み会 イベント 計画 精算 せいさん 集金 しゅうきん 立て替え'],
     ['ai.html','ツール箱AI（AIに相談）','やりたいことを書くと、AIが合うツールと計算のめやすを教えてくれる','other','えーあい ai チャット 相談 そうだん 質問 しつもん'],
   ];
@@ -221,6 +222,7 @@
   'bonus.html':['#10b981',`<rect x="8" y="16" width="32" height="24" rx="3" fill="#fff"/><rect x="21" y="16" width="6" height="24" fill="#fde68a"/><rect x="6" y="12" width="36" height="7" rx="2" fill="#fff" stroke="#a7f3d0" stroke-width="1.5"/><rect x="21" y="12" width="6" height="7" fill="#fde68a"/><path d="M24 12c-3-5-9-6-9-2s6 2 9 2zM24 12c3-5 9-6 9-2s-6 2-9 2z" fill="#fde68a" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><text x="14.5" y="33" font-size="10" font-weight="800" fill="#059669" text-anchor="middle" font-family="Arial">¥</text>`],
   'gasoline.html':['#10b981',`<path d="M6 31l4-9c1-2 2-3 4-3h14c2 0 3 1 4 3l4 9v6H6z" fill="#fff"/><path d="M13 22h17l2.5 7h-22z" fill="#a7f3d0"/><circle cx="13" cy="37" r="4" fill="#065f46" stroke="#fff" stroke-width="2"/><circle cx="30" cy="37" r="4" fill="#065f46" stroke="#fff" stroke-width="2"/><path d="M40 8c0 0-5 6-5 9.5a5 5 0 0010 0C45 14 40 8 40 8z" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'pfc.html':['#ec4899',`<circle cx="24" cy="24" r="16" fill="#fff"/><path d="M24 24V8a16 16 0 0115.2 11z" fill="#fbcfe8"/><path d="M24 24l15.2-5A16 16 0 0130 38.8z" fill="#fde68a"/><circle cx="24" cy="24" r="5" fill="#ec4899"/>`],
+  'fukushu.html':['#3b82f6',`<rect x="8" y="11" width="32" height="29" rx="4" fill="#fff"/><path d="M8 19h32" stroke="#3b82f6" stroke-width="2.5"/><path d="M16 8v6M32 8v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M30 29a6 6 0 11-2-4.5" stroke="#3b82f6" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M29 21v4h-4" stroke="#3b82f6" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`],
   'insatsu.html':['#64748b',`<rect x="14" y="7" width="20" height="12" rx="1.5" fill="#fff"/><rect x="6" y="17" width="36" height="16" rx="4" fill="#fff"/><circle cx="36" cy="23" r="2" fill="#a7f3d0"/><rect x="13" y="28" width="22" height="14" rx="1.5" fill="#fde68a" stroke="#fff" stroke-width="2"/><path d="M17 33h14M17 37h9" stroke="#b45309" stroke-width="2" stroke-linecap="round"/>`],
   'kanji.html':['#f97316',`<rect x="10" y="9" width="28" height="33" rx="4" fill="#fff"/><rect x="17" y="5" width="14" height="7" rx="2.5" fill="#fed7aa" stroke="#fff" stroke-width="2"/><path d="M15 21l2.5 2.5 4.5-4.5M15 30l2.5 2.5 4.5-4.5" fill="none" stroke="#10b981" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 21h8M25 30h8" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round"/><path d="M37 30v13M37 31h8l-2.5 3 2.5 3h-8" fill="#fde68a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>`],
   'ai.html':['#64748b',`<path d="M8 12a5 5 0 015-5h18a5 5 0 015 5v12a5 5 0 01-5 5H19l-7 6v-6h0a5 5 0 01-4-5z" fill="#fff"/><circle cx="16" cy="18" r="2" fill="#64748b"/><circle cx="22" cy="18" r="2" fill="#64748b"/><circle cx="28" cy="18" r="2" fill="#64748b"/><path d="M38 26l1.6 3.6L43 31l-3.4 1.6L38 36l-1.6-3.4L33 31l3.4-1.4z" fill="#fde68a"/><path d="M33 37l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="#fde68a"/>`],
@@ -363,6 +365,8 @@
         'gasoline.html':[['がそりん ガソリン ガソリン代 燃費 ねんぴ 交通費 車 くるま ドライブ 高速代 高速料金 駐車場代 割り勘 わりかん 帰省 旅行 往復 何リットル 電車と車 マイカー通勤 1kmあたり',3,'距離と燃費から、ガソリン代と1人あたりの交通費がわかります']],
         'pfc.html':[['pfc PFC pfcバランス マクロ マクロ栄養素 たんぱく質 タンパク質 たんぱく質何g タンパク質何g プロテイン 脂質 炭水化物 糖質 栄養バランス 三大栄養素 何gとれば 筋トレの食事 減量の食事 増量 バルクアップ 食事管理',3,'目標カロリーから、たんぱく質・脂質・炭水化物を1日何gとればいいかがわかります'],
           ['ダイエット 食事 カロリー 栄養 えいよう',1,'目標カロリーとPFCバランスから1日の量がわかります']],
+        'fukushu.html':[['復習 ふくしゅう 復習日 復習のタイミング 復習の間隔 いつ復習 何日後に復習 忘却曲線 エビングハウス 分散学習 間隔反復 スペースドリピティション 暗記 記憶 忘れない 覚え方 単語 英単語 資格勉強 受験勉強 テスト勉強',3,'勉強した日から、1・3・7・14・30日後などの復習日を自動で出し、今日やる復習がわかります'],
+          ['勉強 カレンダー スケジュール 予定',1,'復習の予定をカレンダーで管理できます']],
         'insatsu.html':[['いんさつ 印刷 プリント 印刷枚数 紙の枚数 両面印刷 両面 2in1 4in1 集約印刷 割り付け コピー代 印刷代 コンビニ印刷 白黒 カラー レジュメ 資料 論文 部数 何枚',3,'ページ数と部数から、紙の枚数と印刷の料金がわかります']],
         'kanji.html':[['幹事 かんじ 出欠 しゅっけつ 出席 参加者 参加者リスト 名簿 メンバー 人数集計 未回答 返事 旅行の計画 合宿 送別会 歓迎会 忘年会 新年会 bbq イベント 準備 段取り',3,'イベントごとに参加者と出欠をまとめて、参加人数や未回答の人を自動で数えます']],
         'chokin.html':[['貯金 ちょきん 貯める 貯めたい ためる 積立 積み立て つみたて 目標額 毎月いくら いつ貯まる 貯まる 留学費 nisa 利息 複利 へそくり',3,'毎月いくら貯めればいつ目標に届くか、期限から毎月の金額を逆算できます']],
@@ -540,7 +544,7 @@
 
   // 入力をこの端末に覚えておく（次に開いたとき続きから。外部には送らない）
   // 行を足すタイプのツールは自分で保存しているので、そのキーを消すだけにする
-  const OWN={'tsuhan.html':'benri-tsuhan-v1','caffeine.html':'benri-caffeine-v1','mokuhyo-ten.html':'benri-mokuhyo-v1','shukatsu.html':'benri-shukatsu-v1','jikanwari.html':'benri-jikanwari-v1','jisshitsu-jikyu.html':'benri-jjikyu-v1','schedule.html':'benri-schedule-v1','sotsugyo-tani.html':'benri-sotsugyo-v1','benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1','osake.html':'benri-osake-v1','subsc.html':'benri-subsc-v1'};
+  const OWN={'fukushu.html':'benri-fukushu-v1','tsuhan.html':'benri-tsuhan-v1','caffeine.html':'benri-caffeine-v1','mokuhyo-ten.html':'benri-mokuhyo-v1','shukatsu.html':'benri-shukatsu-v1','jikanwari.html':'benri-jikanwari-v1','jisshitsu-jikyu.html':'benri-jjikyu-v1','schedule.html':'benri-schedule-v1','sotsugyo-tani.html':'benri-sotsugyo-v1','benkyo-keikaku.html':'benri-benkyo-v1','denki.html':'benri-denki-v1','gpa.html':'benri-gpa-v1','warikan.html':'benri-warikan','shohizei.html':'benri-shohizei','shusseki.html':'benri-shusseki-v1','kyuryobi.html':'benri-kyuryobi-v1','tanka.html':'benri-tanka-v1','counter.html':'benri-counter-v1','osake.html':'benri-osake-v1','subsc.html':'benri-subsc-v1'};
   // ほかの入力は共通の仕組みで覚えつつ、ツールが自分で別に保存している分（消すときだけ一緒に消す）
   const EXTRA={'mizu.html':'benri-mizu-log','enbun.html':'benri-enbun-list','rirekisho.html':'benri-rireki-jobs','nissu.html':'benri-nissu-dl','jisa.html':'benri-jisa-cities','kinmu-jikan.html':'benri-kinmu-shift','qr.html':'benri-qr-tab','jikan-keisan.html':'benri-jikan-rows','gaika.html':'benri-gaika-v1','kinenbi.html':'benri-kinenbi-v1','furima.html':'benri-furima-ship'};
   const main=document.querySelector('main'),head=main&&main.querySelector('.h1row');
@@ -593,7 +597,7 @@
 
   // 結果を「コピー」「LINEで送る」（押したときだけ。文章はブラウザの中で作り、サイトからはどこにも送らない）
   // ツール側で window.btShare=()=>'文章' を決めればそれを使う。無ければ見えている .stat / .big の数字をまとめる
-  const NOSHARE=['shukatsu.html','jikanwari.html','renban.html','sankou.html','counter.html','password.html','qr.html','timer.html','zenkaku.html','seikei.html','ai.html','kanji.html','anki.html'];
+  const NOSHARE=['fukushu.html','shukatsu.html','jikanwari.html','renban.html','sankou.html','counter.html','password.html','qr.html','timer.html','zenkaku.html','seikei.html','ai.html','kanji.html','anki.html'];
   const ad=main&&main.querySelector(':scope > .ad');
   if(isTool&&ad&&!NOSHARE.includes(me)){
     const vis=el=>!!(el&&el.getClientRects().length);
