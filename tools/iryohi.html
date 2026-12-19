@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>医療費控除の計算｜いくら戻る？10万円・所得の5%とセルフメディケーション税制のくらべ | べんりツール箱</title>
+<meta name="description" content="1年に払った医療費と、保険金などで補てんされる額、所得から、医療費控除の額と戻ってくる所得税・へる住民税のめやすを計算する無料ツール。10万円か総所得金額等の5%の足切り、セルフメディケーション税制（市販薬）とのどちらが得かのくらべ、医療費ごとの早見表も。入力はブラウザ内だけで処理します。">
+<link rel="stylesheet" href="../style.css">
+<style>
+.lbl{display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--sub);font-weight:700;margin:0 0 3px}
+.opts>div{min-width:0}
+.tm{display:flex;align-items:center;gap:5px}
+.opts .tm input[type=number]{width:100%;min-width:0}
+.tm span{white-space:nowrap;font-size:.9rem}
+.vu{max-width:18em}
+.hint{font-size:.8rem;color:var(--sub);margin:3px 0 0;line-height:1.5}
+.grp{grid-column:1/-1;font-weight:800;font-size:.95rem;margin:10px 0 0;padding:6px 10px;border-left:4px solid #10b981;background:#ecfdf5;border-radius:6px;display:flex;align-items:center;gap:6px}
+.sumrow{font-size:.88rem;font-weight:700;margin:4px 0 0;color:#047857}
+.res{background:var(--card);border:2px solid #a7f3d0;border-radius:14px;padding:12px 14px;margin:12px 0}
+.res .lb{display:flex;align-items:center;gap:6px;font-size:.85rem;color:var(--sub);font-weight:700}
+.big{font-size:1.9rem;font-weight:800;color:#047857;line-height:1.3}
+.big small{font-size:.9rem}
+.res .sub{margin:6px 0 0;font-size:.9rem;line-height:1.7}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0 2px}
+.g2 div{border-radius:10px;padding:8px 6px;text-align:center;background:#ecfdf5}
+.g2 .k{font-size:.78rem;font-weight:700;color:#047857}
+.g2 .v{font-size:1.3rem;font-weight:800;line-height:1.3}
+.g2 .c{font-size:.72rem;color:var(--sub)}
+.bar{height:22px;border-radius:99px;overflow:hidden;display:flex;margin:10px 0 2px;background:#e5e7eb}
+.bar i{display:block;height:100%;font-style:normal;font-size:.7rem;color:#fff;font-weight:700;text-align:center;line-height:22px;white-space:nowrap;overflow:hidden}
+.leg{font-size:.75rem;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 12px}
+.leg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:3px;vertical-align:-1px}
+.stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.stat .n{font-size:1.15rem}
+#msg{font-weight:700;line-height:1.6;margin:4px 0 10px;color:#b45309}
+#msg:empty{display:none}
+h2.sub{display:flex;align-items:center;gap:6px;font-size:1rem;margin:1.4em 0 .5em}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.tw table{width:100%;border-collapse:collapse;font-size:.86rem}
+.tw th,.tw td{border-bottom:1px solid var(--line);padding:7px 5px;text-align:right;white-space:nowrap}
+.tw th{background:#f8fafc;color:var(--sub);font-weight:700;font-size:.76rem;white-space:normal}
+.tw th:first-child,.tw td:first-child{text-align:left}
+.tw tr:last-child td{border-bottom:0}
+.tw tr.me td{background:#ecfdf5;font-weight:700}
+.tw tbody tr[data-v]{cursor:pointer}
+.win{color:#047857;font-weight:800}
+.cmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.cmp>div{border:2px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.cmp>div.best{border-color:#10b981;background:#ecfdf5}
+.cmp .k{font-size:.8rem;font-weight:800;color:var(--sub)}
+.cmp .v{font-size:1.2rem;font-weight:800;margin:2px 0}
+.cmp .c{font-size:.76rem;color:var(--sub);line-height:1.5}
+#cmp-msg{font-size:.9rem;font-weight:700;margin:8px 0 0;line-height:1.6}
+.tips2{margin:10px 0 0;padding-left:1.2em;font-size:.9rem;line-height:1.7}
+.tips2:empty{display:none}
+.ok{color:#15803d;font-weight:700}.lo{color:#b45309;font-weight:700}
+</style>
+</head>
+<body>
+<header><div class="in"><a href="../index.html">🧰 べんりツール箱</a></div></header>
+<main>
+<div class="h1row"><h1>医療費控除のめやす計算</h1><button class="howto" data-dialog="howto">ⓘ 使い方</button></div>
+<p class="lead">1年に払った医療費と所得から、医療費控除の額と、戻ってくる所得税・へる住民税のめやすを出します。市販薬のセルフメディケーション税制とどちらが得かもくらべられます。入力内容は送信されません。</p>
+
+<p class="note" style="margin:0 0 8px">※入力しなかった項目は「0」として計算します。</p>
+
+<div class="opts">
+  <div class="grp">1年（1月〜12月）に払った医療費 <button type="button" class="i" data-tip="自分と、生計をいっしょにしている家族（同じお財布でくらしている家族）のために、その年の1月1日〜12月31日に実際に払った医療費です。分けて入れると下で合計します。" aria-label="説明">i</button></div>
+  <div><div class="lbl"><label for="m1">病院・歯医者・薬局（処方薬）</label> <button type="button" class="i" data-tip="病院や歯医者の窓口で払ったお金、処方せんの薬代です。入院の食事代もふくみます。差額ベッド代（自分で希望した個室）はふくみません。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="m1" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 120000"><span>円</span></div></div>
+  <div><div class="lbl"><label for="m2">市販薬（治療のため）</label> <button type="button" class="i" data-tip="かぜ薬・痛み止め・胃腸薬など、病気やけがを治すために薬局で買った薬です。病気の予防やビタミン剤・サプリはふくみません。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="m2" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 8000"><span>円</span></div></div>
+  <div><div class="lbl"><label for="m3">通院の交通費</label> <button type="button" class="i" data-tip="病院へ行くための電車・バスの運賃です。歩けないときなどのタクシー代もふくみます。自分の車のガソリン代・駐車場代はふくみません。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="m3" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 6000"><span>円</span></div></div>
+  <div><div class="lbl"><label for="m4">そのほか（はり・きゅう、出産など）</label> <button type="button" class="i" data-tip="治療のための、はり・きゅう・マッサージ（あん摩マッサージ指圧師など）、出産の費用、介護保険の一部のサービスなどです。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="m4" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 0"><span>円</span></div></div>
+  <div style="grid-column:1/-1"><p class="sumrow" id="msum"></p></div>
+
+  <div><div class="lbl"><label for="hoten">保険金などで補てんされる額</label> <button type="button" class="i" data-tip="医療費のうち、あとからもどってくるお金です。生命保険・医療保険の入院給付金や手術給付金、健康保険の高額療養費、出産育児一時金など。もらう予定のお金もふくみます。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="hoten" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 0"><span>円</span></div>
+    <p class="hint">補てんは、その給付の対象になった医療費の額までしか引きません。入院給付金が入院費より多いときは、入院費と同じ額を入れます。</p></div>
+
+  <div class="grp">所得（源泉徴収票を見て入れます） <button type="button" class="i" data-tip="会社員・バイトの人は、年末にもらう源泉徴収票の数字を入れると正確になります。所得とは、収入から必要経費（給料なら給与所得控除）を引いたものです。" aria-label="説明">i</button></div>
+  <div><div class="lbl"><label for="shotoku">総所得金額等</label> <button type="button" class="i" data-tip="給料だけの人は、源泉徴収票の「給与所得控除後の金額」です。これが200万円未満の人は、足切りの額が10万円ではなく、この金額の5%になります。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="shotoku" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 2800000"><span>円</span></div></div>
+  <div><div class="lbl"><label for="kojo">所得控除の額の合計額</label> <button type="button" class="i" data-tip="源泉徴収票の「所得控除の額の合計額」です（基礎控除・社会保険料控除などの合計）。総所得金額等からこれを引いたものが、税率を決める「課税される所得」になります。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="kojo" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 1200000"><span>円</span></div></div>
+  <div><div class="lbl"><label for="gensen">源泉徴収税額</label> <button type="button" class="i" data-tip="源泉徴収票の「源泉徴収税額」です。所得税は、払った（引かれた）分までしか戻りません。入れると、戻る額の上限をチェックします。空欄（0）のときはチェックしません。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="gensen" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 50000"><span>円</span></div></div>
+  <div><div class="lbl"><label for="rate">所得税の税率</label> <button type="button" class="i" data-tip="「所得から計算」は、総所得金額等−所得控除の合計で出した課税される所得から、税率と戻る額を計算します。源泉徴収票がないときは、自分の税率を選んでもかまいません（その税率で控除額×税率として計算します）。" aria-label="説明">i</button></div>
+    <select id="rate" style="max-width:18em"><option value="auto">所得から計算</option><option value="5">5%</option><option value="10">10%</option><option value="20">20%</option><option value="23">23%</option><option value="33">33%</option><option value="40">40%</option><option value="45">45%</option></select></div>
+
+  <div class="grp">セルフメディケーション税制とくらべる <button type="button" class="i" data-tip="対象の市販薬（パッケージに「セルフメディケーション 税控除対象」のマークがあるもの）を1年に12,000円より多く買ったとき使える特例です。ふつうの医療費控除とどちらか1つしか使えません。" aria-label="説明">i</button></div>
+  <div><div class="lbl"><label for="otc">対象の市販薬を買った額</label> <button type="button" class="i" data-tip="レシートに★などの印がある、セルフメディケーション税制の対象の市販薬の合計です。上の「市販薬」にふくめた分でも、ここにもう一度入れます。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="otc" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 20000"><span>円</span></div></div>
+  <div><div class="lbl"><label for="otch">そのうち補てんされる額</label> <button type="button" class="i" data-tip="市販薬の代金のうち、保険などからもどってくるお金です。ふつうはありません。" aria-label="説明">i</button></div>
+    <div class="tm vu"><input id="otch" type="number" inputmode="numeric" min="0" step="1" placeholder="例: 0"><span>円</span></div></div>
+</div>
+
+<div class="res" id="res"><div class="lb">医療費控除の額 <button type="button" class="i" data-tip="（払った医療費−補てんされる額）−10万円（総所得金額等が200万円未満なら、その5%）で出します。最高200万円です。この額が所得から引かれて、税金が安くなります。" aria-label="説明">i</button></div>
+  <div class="big" id="r-kojo">—</div>
+  <div class="g2">
+    <div><div class="k">戻る所得税 <button type="button" class="i" data-tip="医療費控除で安くなる所得税（復興特別所得税2.1%をふくむ）のめやすです。確定申告（還付申告）をすると、口座にふりこまれます。" aria-label="説明">i</button></div><div class="v" id="r-tax">—</div><div class="c" id="r-taxc"></div></div>
+    <div><div class="k">へる住民税 <button type="button" class="i" data-tip="住民税（税率10%）は、お金が戻るのではなく、次の年の6月からの住民税が安くなります。控除額×10%のめやすです。" aria-label="説明">i</button></div><div class="v" id="r-jumin">—</div><div class="c">次の年の住民税から</div></div>
+  </div>
+  <div class="bar" id="bar"></div>
+  <div class="leg" id="leg"></div>
+  <div class="sub" id="r-sub"></div>
+</div>
+<p id="msg" aria-live="polite"></p>
+
+<div class="stats">
+  <div class="stat"><div class="n" id="s-total">—</div><div class="l">税金が安くなる合計 <button type="button" class="i" data-tip="戻る所得税と、へる住民税を足したものです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-ashi">—</div><div class="l">足切りの額 <button type="button" class="i" data-tip="医療費のうち、この額までは控除にならない部分です。ふつうは10万円、総所得金額等が200万円未満の人はその5%です。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-more">—</div><div class="l">控除まであと <button type="button" class="i" data-tip="医療費（補てんを引いたあと）があといくら増えると、医療費控除が使えるかです。" aria-label="説明">i</button></div></div>
+  <div class="stat"><div class="n" id="s-kazei">—</div><div class="l">課税される所得 <button type="button" class="i" data-tip="総所得金額等−所得控除の合計（1,000円未満切り捨て）です。この額で所得税の税率が決まります。医療費控除のあとの額も下に出します。" aria-label="説明">i</button></div></div>
+</div>
+
+<h2 class="sub">セルフメディケーション税制とどちらが得？ <button type="button" class="i" data-tip="2つの制度は同時には使えず、どちらか1つを選びます。控除の額が大きいほうが、税金がより安くなります。" aria-label="説明">i</button></h2>
+<div class="cmp">
+  <div id="c1"><div class="k">ふつうの医療費控除</div><div class="v" id="c1v">—</div><div class="c" id="c1c"></div></div>
+  <div id="c2"><div class="k">セルフメディケーション税制</div><div class="v" id="c2v">—</div><div class="c" id="c2c"></div></div>
+</div>
+<p id="cmp-msg"></p>
+
+<h2 class="sub">医療費ごとの早見表 <button type="button" class="i" data-tip="あなたの所得・税率で、医療費（補てんを引いたあと）がいくらなら、どれだけ税金が安くなるかの表です。行を押すと、その医療費を「病院・歯医者・薬局」に入れて計算します（ほかの医療費の欄は0にします）。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>医療費</th><th>控除の額</th><th>戻る所得税</th><th>へる住民税</th><th>合計</th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<h2 class="sub">所得税の税率の表 <button type="button" class="i" data-tip="課税される所得ごとの所得税の税率です（国税庁の速算表）。このほかに、所得税の2.1%の復興特別所得税がかかります。" aria-label="説明">i</button></h2>
+<div class="tw"><table><thead><tr><th>課税される所得</th><th>税率</th><th>控除額</th></tr></thead><tbody id="tr"></tbody></table></div>
+<ul class="tips2" id="tips"></ul>
+
+<div class="ad">広告スペース</div>
+<section class="guide">
+<h2>使い方</h2>
+<p>このツールは、1年に払った医療費から<mark class="t">医療費控除</mark>の額を出し、確定申告で戻ってくる<mark class="t">所得税</mark>と、次の年に安くなる<mark class="t">住民税</mark>のめやすを計算します。病院や薬局で払ったお金、通院の交通費などを入れ、源泉徴収票の<b>給与所得控除後の金額</b>・<b>所得控除の額の合計額</b>・<b>源泉徴収税額</b>を入れると、すぐに結果が出ます。</p>
+<p>医療費控除の額は、<b>（払った医療費−保険金などで補てんされる額）−10万円</b>で、最高<b>200万円</b>です。<mark class="t">総所得金額等</mark>が200万円未満の人は、10万円のかわりに<b>総所得金額等の5%</b>を引きます。たとえば総所得金額等が150万円なら、7万5千円をこえた分が控除になります。<mark class="k">「医療費が10万円をこえないと使えない」とは限らず、所得が少ない人はもっと少ない医療費でも使えます</mark>。医療費は、自分だけでなく、<mark class="t">生計を一にする家族</mark>の分も合計できます。</p>
+<p>戻ってくるのは、医療費控除の額そのものではありません。<mark class="k">戻る所得税は「控除の額×所得税の税率（5〜45%）」くらい</mark>で、ここに復興特別所得税（2.1%）がつきます。住民税は控除の額×10%がめやすで、お金が戻るのではなく、次の年の6月からの住民税が安くなります。また、所得税は<b>払った分まで</b>しか戻らないので、源泉徴収税額を入れて確かめると安心です。</p>
+<p>薬局で買う市販薬が多い人は、<mark class="t">セルフメディケーション税制</mark>も使えます。対象の市販薬を1年に<b>12,000円</b>より多く買ったとき、こえた分（最高<b>88,000円</b>）を所得から引ける特例で、<mark class="k">ふつうの医療費控除とはどちらか1つしか選べません</mark>。このツールでは2つの控除の額をくらべて、得なほうに印をつけます。使うには、健康診断や予防接種などを受けていることが条件です。</p>
+<p>ここで出る金額は、ほかの控除や所得の種類を考えない<b>めやす</b>です。美容のための施術、病気の予防や健康のためのサプリ、異常が見つからなかった健康診断の費用などは対象外です。くわしくは国税庁の「タックスアンサー No.1120 医療費を支払ったとき（医療費控除）」で確かめ、確定申告は国税庁の「確定申告書等作成コーナー」で行えます。医療費の領収書は5年間保管しておきましょう。</p>
+</section>
+<div id="related"></div>
+</main>
+<dialog id="howto" class="help">
+  <h2>かんたん使い方</h2>
+  <ol><li>1年に払った医療費（病院・市販薬・通院の交通費など）と、保険金などでもどるお金を入れます。</li><li>源泉徴収票の「給与所得控除後の金額」「所得控除の額の合計額」「源泉徴収税額」を入れます。</li><li>医療費控除の額と、戻る所得税・へる住民税のめやすが出ます。</li></ol>
+  <div class="tips">💡 市販薬をよく買う人は、下のセルフメディケーション税制とのくらべも見てみましょう。</div>
+  <button class="close">閉じる</button>
+</dialog>
+<footer>© べんりツール箱</footer>
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const v=parseFloat(String($(id).value).replace(/[,，]/g,''));return isFinite(v)&&v>0?Math.floor(v):0};
+const yen=x=>Math.round(x).toLocaleString('ja-JP')+'円';
+const man=x=>{x=Math.round(x);if(x>=10000&&x%10000===0)return (x/10000).toLocaleString('ja-JP')+'万円';if(x>=10000)return (x/10000).toLocaleString('ja-JP',{maximumFractionDigits:1})+'万円';return yen(x)};
+// 所得税の速算表（国税庁 No.2260）
+const BR=[[1949000,5,0],[3299000,10,97500],[6949000,20,427500],[8999000,23,636000],[17999000,33,1536000],[39999000,40,2796000],[Infinity,45,4796000]];
+const bracket=k=>BR.find(b=>k<=b[0]);
+// 所得税＋復興特別所得税（2.1%）、課税所得は1,000円未満切り捨て
+function itax(k){k=Math.floor(Math.max(0,k)/1000)*1000;if(!k)return 0;const b=bracket(k);return Math.floor((k*b[1]/100-b[2])*1.021)}
+const IDS=['m1','m2','m3','m4','hoten','shotoku','kojo','gensen','otc','otch'];
+const touched=ids=>ids.some(id=>$(id).value!=='');
+let last=null;
+// 控除額 → 所得税・住民税
+function saving(kj,S){const mode=$('rate').value;let tax,info;
+  if(mode==='auto'){const k0=Math.max(0,S.shotoku-S.kojo);
+    tax=itax(k0)-itax(k0-kj);info='課税される所得から計算';}
+  else{tax=Math.floor(kj*(+mode)/100*1.021);info=mode+'%×1.021で計算';}
+  let capped=false;if(S.gensen&&tax>S.gensen){tax=S.gensen;capped=true}
+  return{tax,jumin:Math.floor(kj*.1),info,capped}}
+function ashikiri(sh){return Math.min(100000,Math.floor(sh*.05))}
+function iryoKojo(net,sh){return Math.min(2000000,Math.max(0,net-ashikiri(sh)))}
+function smKojo(o,h){return Math.min(88000,Math.max(0,o-h-12000))}
+function calc(){
+  const S={};IDS.forEach(id=>S[id]=num(id));
+  const paid=S.m1+S.m2+S.m3+S.m4;
+  const hoten=Math.min(S.hoten,paid),net=paid-hoten;
+  $('msum').textContent=touched(['m1','m2','m3','m4'])?`医療費の合計 ${yen(paid)}`+(S.hoten?` − 補てん ${yen(hoten)} ＝ ${yen(net)}`:''):'';
+  const ash=ashikiri(S.shotoku),kj=iryoKojo(net,S.shotoku);
+  const sv=saving(kj,S);
+  const msg=[];
+  if(!touched(IDS)){last=null;reset();tableRates(null);tips(null);return}
+  last={paid,hoten,net,ash,kj,...sv,S};
+  $('r-kojo').innerHTML=kj?yen(kj).replace('円','<small>円</small>'):'0<small>円</small>';
+  $('r-tax').textContent=yen(sv.tax);$('r-taxc').textContent=sv.capped?'源泉徴収税額まで':sv.info;
+  $('r-jumin').textContent=yen(sv.jumin);
+  $('r-sub').innerHTML=`（${yen(paid)} − 補てん ${yen(hoten)}）− 足切り ${yen(ash)}${S.shotoku<2000000?'（総所得金額等の5%）':'（10万円）'} ＝ <b>${yen(kj)}</b>`+(net-ash>2000000?'（上限200万円）':'');
+  // 帯: 足切り / 控除
+  if(net){const a=Math.min(net,ash),b=Math.max(0,net-a);
+    $('bar').innerHTML=(a?`<i style="width:${a/net*100}%;background:#9ca3af">${a/net>=.15?'足切り':''}</i>`:'')+(b?`<i style="width:${b/net*100}%;background:#10b981">${b/net>=.15?'控除になる':''}</i>`:'');
+    $('leg').innerHTML='<span><b style="background:#9ca3af"></b>足切り（控除にならない）</span><span><b style="background:#10b981"></b>控除になる</span>';}
+  else{$('bar').innerHTML='';$('leg').innerHTML=''}
+  $('s-total').textContent=yen(sv.tax+sv.jumin);
+  $('s-ashi').textContent=yen(ash);
+  $('s-more').innerHTML=net>ash?'<span class="ok">✓ 使えます</span>':'あと'+yen(ash-net+1);
+  if($('rate').value==='auto'){const k0=Math.floor(Math.max(0,S.shotoku-S.kojo)/1000)*1000,k1=Math.floor(Math.max(0,S.shotoku-S.kojo-kj)/1000)*1000;
+    $('s-kazei').innerHTML=yen(k0)+(kj?`<br><small style="font-size:.75rem;color:var(--sub)">控除のあと ${yen(k1)}</small>`:'');}
+  else $('s-kazei').textContent='税率を選んでいます';
+  // 注意
+  if(!S.shotoku)msg.push('総所得金額等が0円なので、足切りは0円で計算しています。所得がない人は所得税がかからないので、医療費控除で戻る税金はありません。');
+  else if($('rate').value==='auto'&&S.shotoku<=S.kojo)msg.push('課税される所得が0円です（所得控除の合計が総所得金額等以上）。所得税は戻りません。住民税は計算方法がちがうので、少し安くなることがあります。');
+  if(S.hoten>paid)msg.push('補てんされる額が医療費より多いので、医療費と同じ額まで引いています。');
+  if(sv.capped)msg.push('戻る所得税が源泉徴収税額をこえるので、源泉徴収税額（'+yen(S.gensen)+'）までにしています。');
+  if(S.shotoku&&S.shotoku<10000)msg.push('総所得金額等が'+yen(S.shotoku)+'です。万円ではなく円で入れているか確かめてください。');
+  $('msg').textContent=msg.join(' ');
+  compare(S,kj);table(S);tableRates(S);tips(S)}
+function reset(){$('r-kojo').textContent='—';$('r-tax').textContent='—';$('r-taxc').textContent='';$('r-jumin').textContent='—';
+  $('r-sub').textContent='医療費と所得を入れると、ここに医療費控除の額が出ます。';$('bar').innerHTML='';$('leg').innerHTML='';$('msg').textContent='';
+  ['s-total','s-ashi','s-more','s-kazei'].forEach(k=>$(k).textContent='—');
+  ['c1v','c2v'].forEach(k=>$(k).textContent='—');['c1c','c2c'].forEach(k=>$(k).textContent='');$('c1').className='';$('c2').className='';$('cmp-msg').textContent='';
+  $('tb').innerHTML='<tr><td colspan="5" style="color:var(--sub)">所得を入れると表が出ます。</td></tr>'}
+function compare(S,kj){const sm=smKojo(S.otc,S.otch),a=saving(kj,S),b=saving(sm,S);
+  $('c1v').textContent=yen(kj);$('c1c').innerHTML=`税金が安くなる ${yen(a.tax+a.jumin)}<br>（所得税${yen(a.tax)}＋住民税${yen(a.jumin)}）`;
+  $('c2v').textContent=yen(sm);$('c2c').innerHTML=S.otc?`（${yen(S.otc)}${S.otch?'−'+yen(Math.min(S.otch,S.otc)):''} − 12,000円、上限88,000円）<br>税金が安くなる ${yen(b.tax+b.jumin)}`:'対象の市販薬を買った額を入れるとくらべます';
+  $('c1').className=kj>sm?'best':'';$('c2').className=sm>kj?'best':'';
+  let m='';
+  if(!S.otc)m='';
+  else if(!kj&&!sm)m='どちらも控除の額が0円です。';
+  else if(kj>sm)m=`👑 ふつうの医療費控除のほうが、控除の額が${yen(kj-sm)}多く得です。`;
+  else if(sm>kj)m=`👑 セルフメディケーション税制のほうが、控除の額が${yen(sm-kj)}多く得です（健康診断などを受けていることが条件です）。`;
+  else m='どちらも控除の額は同じです。';
+  if(S.otc&&S.otc-Math.min(S.otch,S.otc)<=12000)m+=' 対象の市販薬が12,000円以下なので、セルフメディケーション税制は使えません（あと'+yen(12001-(S.otc-Math.min(S.otch,S.otc)))+'）。';
+  $('cmp-msg').textContent=m}
+function table(S){const vals=[50000,75000,100000,120000,150000,200000,300000,500000,1000000];
+  const net=last?last.net:-1;
+  $('tb').innerHTML=vals.map(v=>{const k=iryoKojo(v,S.shotoku),s=saving(k,S);
+    return `<tr data-v="${v}"${v===net?' class="me"':''}><td>${man(v)}</td><td>${yen(k)}</td><td>${yen(s.tax)}</td><td>${yen(s.jumin)}</td><td class="${s.tax+s.jumin?'win':''}">${yen(s.tax+s.jumin)}</td></tr>`}).join('')}
+function tableRates(S){let k=-1;if(S&&$('rate').value==='auto')k=Math.max(0,S.shotoku-S.kojo);
+  let prev=1000;$('tr').innerHTML=BR.map(b=>{const me=(k>=0&&(k===0?b[1]===5:bracket(Math.floor(k/1000)*1000)===b))||(S&&$('rate').value===String(b[1]));
+    const r=`<tr${me?' class="me"':''}><td>${b[0]===Infinity?man(prev)+'以上':(prev<=1000?'':man(prev))+'〜'+man(b[0])}</td><td>${b[1]}%</td><td>${yen(b[2])}</td></tr>`;prev=b[0]+1000;return r}).join('')}
+function tips(S){const t=[];
+  if(S&&last){const{net,ash,kj}=last;
+    if(!kj&&net>0&&ash-net<30000)t.push('控除まであと'+yen(ash-net+1)+'です。年内に払う予定の医療費（歯の治療など）や、通院の交通費の入れわすれがないか見てみましょう。');
+    if(S.shotoku>=2000000&&net<100000&&net>0)t.push('家族の中に総所得金額等が200万円未満の人がいて、その人が医療費を払っているなら、その人の足切りは10万円より少なくなります（医療費控除は、実際に払った人が受けます）。');
+    if(kj&&$('rate').value==='auto'&&S.shotoku>S.kojo){const k0=S.shotoku-S.kojo;if(k0-kj<0)t.push('医療費控除の額が課税される所得より大きいので、全部は使いきれません。');}
+    if(S.m2&&!S.otc)t.push('市販薬を買っているなら、レシートに★などの印がある「セルフメディケーション税制」の対象の薬の額を下に入れると、どちらが得かくらべられます。');}
+  t.push('医療費控除は確定申告で受けます（会社の年末調整ではできません）。5年前までさかのぼって申告できます。');
+  t.push('ここで出る金額はめやすです。ほかの控除・所得や住民税のくわしい計算で、実際の額は少しちがうことがあります。');
+  $('tips').innerHTML=t.map(x=>`<li>${x}</li>`).join('')}
+document.querySelector('main').addEventListener('input',e=>{if(e.target.closest('.opts'))calc()});
+$('rate').addEventListener('change',calc);
+$('tb').addEventListener('click',e=>{const tr=e.target.closest('tr[data-v]');if(!tr)return;
+  $('m1').value=tr.dataset.v;['m2','m3','m4','hoten'].forEach(id=>$(id).value='');$('m1').dispatchEvent(new Event('input',{bubbles:true}));$('res').scrollIntoView({behavior:'smooth',block:'start'})});
+window.btShare=()=>{if(!last)return'';return `医療費控除のめやす：医療費${yen(last.net)} → 控除${yen(last.kj)}、戻る所得税${yen(last.tax)}・へる住民税${yen(last.jumin)}`};
+calc();
+window.addEventListener('load',calc);
+</script>
+<script src="../common.js"></script>
+</body>
+</html>
